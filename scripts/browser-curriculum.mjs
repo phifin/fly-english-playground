@@ -47,6 +47,11 @@ export async function verifyCurriculum({newContext,observe,ready,noError,axe,bas
  const adult=await traveler('Curriculum reader','entry-beginner',{width:1280,height:800});
  try{
   const {p,go,skip,shot,snapshot,button}=adult;
+  async function submission(experience,key,value){
+   const matches=(await snapshot()).events.filter(e=>e.kind==='mission'&&e.payload?.experience===experience&&e.payload[key]===value);
+   assert.equal(matches.length,1,'The first submission must have exactly one completed result for this edition.');
+   return matches[0];
+  }
   async function fill(form,items,prefix,wrong=false){
    for(const [i,item] of items.entries()){
     const controls=form.locator('[name="'+prefix+i+'"]');
@@ -71,7 +76,7 @@ export async function verifyCurriculum({newContext,observe,ready,noError,axe,bas
    await go('course-practise');const retry=u.level==='A1';if(retry)await go('course-help');
    await fill(courseForm,u.items,'course-',retry);await submit(courseForm,u.items.length);
    if(retry){
-    assert.equal((await snapshot()).events.filter(e=>e.payload?.unit===id).at(-1).payload.supported,true);
+    assert.equal((await submission('course-session-v1','unit',id)).payload.supported,true);
     await go('course-retry',id);assert.equal(await courseForm.locator('fieldset').count(),1);
     await fill(courseForm,[u.items[0]],'course-');await submit(courseForm,1);
    }
@@ -89,7 +94,7 @@ export async function verifyCurriculum({newContext,observe,ready,noError,axe,bas
   const firstClip=p.locator('.course-voice:has(audio[data-course-clip="0"])');
   assert.equal(await firstClip.locator('p[lang="en"]').innerText(),listening.items[0].clip.script);
   await fill(courseForm,listening.items,'course-');await submit(courseForm,listening.items.length);
-  assert.equal((await snapshot()).events.filter(e=>e.payload?.unit===listening.id).at(-1).payload.supported,true);
+  assert.equal((await submission('course-session-v1','unit',listening.id)).payload.supported,true);
   check('A1, B1 and C2 learners completed course practice, used support, reviewed a mistake, searched the reading reference and played a published recording.');
 
   await go('library');await skip();await go('academic');
@@ -101,7 +106,7 @@ export async function verifyCurriculum({newContext,observe,ready,noError,axe,bas
    assert.equal(await form.locator('[data-action="practice-help"],[data-action="course-help"]').count(),0);
    if(timed)await shot('timed-reading');
    await fill(form,set.items,'q',true);await submit(form,set.items.length);
-   const record=(await snapshot()).events.filter(e=>e.payload?.setId===id).at(-1);assert.ok(record);
+   const record=await submission('academic-practice-v1','setId',id);
    if(timed)assert.ok(Number.isSafeInteger(record.payload.elapsedMs)&&record.payload.elapsedMs>=0,'The timed checkpoint records elapsed time');
    await go('academic-track',track);await go('academic-record',record.id);
    assert.ok((await p.locator('.academic-heading').innerText()).includes((set.items.length-1)+' / '+set.items.length));
