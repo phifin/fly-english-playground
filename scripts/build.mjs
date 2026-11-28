@@ -10,8 +10,10 @@ import {contentHash} from './content.mjs';
 import { validCloudConfig } from '../src/cloud.js';
 import {checkWorkshop} from './accept-workshop.mjs';
 import {checkPlacement} from './accept-placement.mjs';
+import {verifyCompanionEditions} from './check-companion-editions.mjs';
 import {verifyPreservedEditions} from './check-course-editions.mjs';
 import {checkLittle} from './accept-little.mjs';
+import {offlineCollections} from './offline-collections.mjs';
 import {checkPracticeRelease} from './validate-practice-edition.mjs';
 
 const defaultRoot = fileURLToPath(new URL('../', import.meta.url));
@@ -37,6 +39,7 @@ export async function build({ sourceRoot = defaultRoot, config = null } = {}) {
     await checkPlacement();
     await checkLittle();
     await verifyPreservedEditions();
+    await verifyCompanionEditions();
     const accepted=await acceptedContent(),actual=JSON.parse(await readFile(join(sourceRoot,'data/published/atlas.json'),'utf8'));
     if(contentHash(accepted)!==contentHash(actual))throw new Error('Published learning data is not the reviewed library.');
     const worlds=await acceptedBoards(actual.missions),published=JSON.parse(await readFile(join(sourceRoot,'data/published/boards.json'),'utf8'));
@@ -49,7 +52,7 @@ export async function build({ sourceRoot = defaultRoot, config = null } = {}) {
   if (!config) config = (await import(`${pathToFileURL(join(sourceRoot, 'public-config.js')).href}?build=${Date.now()}`)).cloudConfig;
   if (config?.enabled === true && !validCloudConfig(config)) throw new Error('Enabled cloud configuration must be complete and internally consistent before publishing.');
   const paths = [];
-  for (const rootFile of ['index.html', '404.html', 'observatory.html', 'styles.css', 'atlas.css', 'public-config.js', 'sw.js']) {
+  for (const rootFile of ['index.html', '404.html', 'observatory.html', 'styles.css', 'atlas.css', 'public-config.js', 'sw.js', 'atlas.webmanifest']) {
     try {
       const info = await lstat(join(sourceRoot, rootFile));
       if (!info.isFile() || info.isSymbolicLink()) throw new Error(`Public root must be a regular file: ${rootFile}`);
@@ -92,7 +95,8 @@ export async function build({ sourceRoot = defaultRoot, config = null } = {}) {
     publicDirectories: ['src', 'assets', 'data/published'], stagingIncluded: false, cloudConfigured: config?.enabled === true,
   };
   files.set('build-report.json', Buffer.from(JSON.stringify(report, null, 2)));
-  const cached = [...files].filter(([path]) => path !== 'sw.js').map(([path, body]) => ({ path, bytes: body.length, sha256: hash(body) }));
+  const collections=offlineCollections(files);
+  const cached = [...files].filter(([path]) => path !== 'sw.js').map(([path, body]) => ({ path, bytes: body.length, sha256: hash(body), ...(collections.has(path)?{collections:collections.get(path)}:{}) }));
   if (cached.reduce((total, entry) => total + entry.bytes, 0) > 50 * 1024 * 1024) throw new Error('Offline release exceeds the 50 MiB cache budget. Split optional media before publishing.');
   files.set('offline-manifest.json', Buffer.from(JSON.stringify({ schemaVersion: 1, releaseId, files: cached }, null, 2)));
 

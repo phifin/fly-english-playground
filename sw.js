@@ -5,11 +5,12 @@ const CACHE_PREFIX = `atlas-static:${encodeURIComponent(SCOPE.pathname)}:`;
 const CACHE_NAME = `${CACHE_PREFIX}${RELEASE_ID}`;
 const MANIFEST_URL = new URL('offline-manifest.json', SCOPE).href;
 let manifestPromise;
+const COLLECTIONS=['lessons','exams','audio','stories','dictionary'];
 
 function safePublicPath(path) {
   if (typeof path !== 'string' || path.includes('\\') || path.includes('?') || path.includes('#')
       || path.split('/').some(part => !part || part.startsWith('.'))) return false;
-  return /^(index\.html|404\.html|observatory\.html|styles\.css|atlas\.css|public-config\.js|build-report\.json)$/.test(path)
+  return /^(index\.html|404\.html|observatory\.html|atlas\.webmanifest|styles\.css|atlas\.css|public-config\.js|build-report\.json)$/.test(path)
     || /^src\/[A-Za-z0-9_./-]+\.js$/.test(path)
     || /^assets\/[A-Za-z0-9_./-]+\.(css|svg|png|jpe?g|webp|avif|gif|ico|woff2|mp3|ogg|wav)$/.test(path)
     || /^data\/published\/[A-Za-z0-9_./-]+\.(json|mp3|ogg|wav)$/.test(path);
@@ -23,6 +24,7 @@ function validateManifest(manifest) {
   for (const entry of manifest.files) {
     if (!safePublicPath(entry.path) || seen.has(entry.path) || !/^[a-f0-9]{64}$/.test(entry.sha256)
         || !Number.isSafeInteger(entry.bytes) || entry.bytes < 0) throw new Error('Invalid offline file.');
+    if(entry.collections!==undefined&&(!Array.isArray(entry.collections)||!entry.collections.length||entry.collections.some(id=>!COLLECTIONS.includes(id))))throw new Error('Unknown offline collection.');
     seen.add(entry.path); bytes += entry.bytes;
   }
   if (!seen.has('index.html') || bytes > 50 * 1024 * 1024) throw new Error('Offline shell is missing or exceeds its cache budget.');
@@ -52,8 +54,16 @@ self.addEventListener('install', event => {
     const cache = await caches.open(CACHE_NAME);
     try {
       // Sequential downloads bound peak decoded-memory use on older devices.
+      const prior=(await caches.keys()).filter(name=>name.startsWith(CACHE_PREFIX)&&name!==CACHE_NAME).reverse();
       for (const entry of manifest.files) {
-        if (entry.path.startsWith('data/published/reference/') || entry.path.startsWith('assets/listening/')) continue;
+        if(entry.collections||entry.path.startsWith('data/published/reference/')||/^assets\/(listening|narration)\//.test(entry.path)){
+          const url=new URL(entry.path,SCOPE).href;
+          for(const name of prior){
+            const previous=await (await caches.open(name)).match(url);
+            if(previous&&await matchesResource(previous,entry)){await cache.put(url,previous);break;}
+          }
+          continue;
+        }
         const url = new URL(entry.path, SCOPE).href;
         const resource = await fetch(url, { cache: 'no-store', credentials: 'omit', redirect: 'error' });
         if (!await matchesResource(resource, entry)) throw new Error(`Offline file failed integrity check: ${entry.path}`);
@@ -75,6 +85,31 @@ self.addEventListener('activate', event => {
 self.addEventListener('message', event => {
   // The UI may send this only after saving and an explicit update action.
   if (event.data?.type === 'ACTIVATE_UPDATE') self.skipWaiting();
+  const type=event.data?.type,port=event.ports?.[0];
+  if(!port||!['COLLECTION_STATUS','DOWNLOAD_COLLECTION'].includes(type))return;
+  event.waitUntil((async()=>{
+    try{
+      const manifest=await cachedManifest(),cache=await caches.open(CACHE_NAME);
+      if(type==='DOWNLOAD_COLLECTION'){
+        const id=event.data.collection;if(!COLLECTIONS.includes(id))throw Error('Unknown collection.');
+        for(const file of manifest.files.filter(f=>f.collections?.includes(id))){
+          const url=new URL(file.path,SCOPE).href;
+          if(await cache.match(url))continue;
+          const response=await fetch(url,{cache:'no-store',credentials:'omit',redirect:'error'});
+          if(!await matchesResource(response,file))throw Error('Collection download interrupted.');
+          await cache.put(url,response);
+        }
+      }
+      const saved=new Set((await cache.keys()).map(r=>r.url));
+      const rows=COLLECTIONS.map(id=>{
+        const entries=manifest.files.filter(f=>f.collections?.includes(id));
+        const pending=entries.filter(f=>!saved.has(new URL(f.path,SCOPE).href));
+        return {id,total:entries.length,remaining:pending.reduce((n,f)=>n+f.bytes,0),ready:entries.length>0&&!pending.length};
+      });
+      port.postMessage({rows});
+    }catch{port.postMessage({error:true});}
+    finally{port.close();}
+  })());
 });
 
 async function cachedManifest() {
@@ -116,7 +151,7 @@ self.addEventListener('fetch', event => {
       if (!entry) return fetch(request);
       const cache = await caches.open(CACHE_NAME);
       const cached = await cache.match(new URL(path, SCOPE).href);
-      const range = path.startsWith('assets/listening/') && path.endsWith('.mp3') ? request.headers.get('range') : null;
+      const range = path.startsWith('assets/') && path.endsWith('.mp3') ? request.headers.get('range') : null;
       if (cached) return serveMedia(cached,range,entry.bytes);
       // A partial cache loss must never combine this release's shell with a
       // newer deployment's modules or content. Recover only the exact file.

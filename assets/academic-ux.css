@@ -65,3 +65,38 @@ button.context-help:focus-visible {outline:3px solid #86601e;outline-offset:1px}
 .academic-history button {margin-inline-start:.5rem}
 @media(max-width:740px){.academic-paper{grid-template-columns:1fr}.academic-heading{padding:.85rem}.academic-room .task-heading{margin-bottom:.8rem}.brief-actions{gap:.3rem}.brief-actions button{min-height:44px}}
 
+.academic-room .exam-next {display:grid;grid-template-columns:minmax(0,1.4fr) minmax(15rem,1fr);align-items:start;gap:clamp(1rem,3vw,2.5rem);padding:clamp(1rem,2.5vw,1.65rem);margin:1rem 0;border-radius:1.1rem;background:#e5eee1;color:#284538}
+.exam-next h2,.exam-gloss h2 {font-size:1rem;margin:0 0 .35rem}
+.exam-next h3 {font-size:clamp(1.2rem,2vw,1.55rem);line-height:1.25;margin:.3rem 0}
+.exam-next p,.exam-plan-editor label {margin:.35rem 0 .7rem;line-height:1.55}
+.exam-next .exam-schedule {color:#405e50;font-weight:650;overflow-wrap:anywhere}
+.exam-plan-editor summary,.exam-skill-summary summary,.exam-explanation summary {width:fit-content;cursor:pointer;font-weight:680;padding:.5rem 0;color:#315b49}
+.exam-plan-editor form {display:grid;gap:.2rem}
+.exam-plan-editor label {display:grid;gap:.3rem}
+.exam-plan-editor :is(input,select) {box-sizing:border-box;width:100%;min-height:44px;min-width:0}
+.exam-controls,.exam-plan-link,.exam-terms,.exam-jumps {display:flex;align-items:center;flex-wrap:wrap;gap:.4rem .7rem}
+.exam-plan-link {padding:.65rem 1rem;background:#f5ead0;border-radius:1rem}
+.exam-skill-summary {margin:.75rem 0 1.4rem}
+.exam-skill-summary ul {list-style:none;margin:0;padding:0}
+.exam-skill-summary li {display:flex;justify-content:space-between;gap:.4rem 1rem;flex-wrap:wrap;padding:.5rem 0;border-bottom:1px solid #ced8cb}
+.academic-sets article {min-width:0;display:flex;flex-direction:column;align-items:start;gap:.35rem}
+.academic-sets h3 {margin:0;font-size:1.12rem;line-height:1.36}
+.academic-sets p {margin:.1rem 0;line-height:1.5}
+.academic-sets .exam-controls {margin-top:auto;padding-top:.5rem}
+.exam-checks {max-width:48rem}
+.exam-checks article {background:#efe6d2}
+.exam-condition {max-width:72ch;color:#42594a}
+.exam-jumps {margin:0 0 1rem;gap:.8rem}
+.exam-jumps .text-button {display:inline-flex;align-items:center;min-height:44px;color:#315b49;text-decoration:underline;text-underline-offset:.22em;font-weight:650}
+#exam-source,#exam-questions {scroll-margin-top:5rem}
+.exam-gloss {padding:.85rem 0;margin:.65rem 0}
+.exam-gloss p {margin:.3rem 0 .65rem;line-height:1.5}
+.exam-terms button {min-height:44px;border:1px solid #b4c9b5;background:#f6f7ec;color:#2c503a;box-shadow:none}
+.exam-terms [aria-expanded=true] {background:#d7e6d5}
+.exam-definition {padding:.8rem 1rem;border-inline-start:3px solid #759879;margin:.65rem 0;background:#edf2e8}
+.exam-definition .exam-controls {margin-top:.6rem}
+.exam-save-state {display:block;margin-top:.5rem;color:#44604f;font-size:.95rem}
+.academic-history li>small {display:block}
+.exam-explanation summary {font-size:.97rem}
+@media(max-width:740px){.academic-room .exam-next {grid-template-columns:1fr;gap:.55rem}.exam-plan-editor {border-top:1px solid #c9d5c6;padding-top:.35rem}.academic-sets {grid-template-columns:repeat(auto-fit,minmax(min(100%,16rem),1fr))}.academic-tracks button {min-width:0}}
+

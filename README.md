@@ -1,24 +1,10 @@
 # The Unfolding Atlas
 
-A family English-learning game built around Nim’s little harbor: choose a toy,
-tap a place, and make a scene of your own. Kids begins with free construction;
-Balanced introduces English visitor requests through the same direct interaction.
-Serious opens focused study. Nine reviewed harbor requests supplement the existing
-120 A1–C2 activities in Study. Creations and study evidence stay separate.
-See [the gameplay redesign](docs/construction-redesign.md) for scope and limits.
+Learn English with Nim through picture play, stories, everyday lessons and English-first exam practice. Home offers a next step based on the learner’s goals and saved work. Study brings together reading, listening, conversations, grammar and vocabulary. Progress holds the mistake notebook, skill history and periodic check-ins.
 
-**The game is deployed:** [Play The Unfolding Atlas](https://phifin.github.io/fly-english-playground/).
-The production build, Auth/Firestore emulator checks, sandboxed browser suite,
-mobile/offline flows and deployed-file verification passed in
-[GitHub Actions](https://github.com/phifin/fly-english-playground/actions).
-The dedicated Firebase Spark project, Google provider and private Firestore rules
-are provisioned without billing. The Pages domain is authorized; first account
-enrollment is described in [production status](docs/production-status.md).
-The refined welcome includes a direct adventure/resume action and written English/
-Tiếng Việt guidance before registration. Secure family requests and owner approval
-are implemented; the owner reports the new rules and protected owner role activated.
-Live approved synchronization remains a separate verification step.
-Local play, saving and exports work independently of cloud.
+[Play The Unfolding Atlas](https://phifin.github.io/fly-english-playground/).
+
+Guest learning works on the device. The dedicated Firebase Spark project supports optional Google accounts, family approval and synchronization. A guardian can give a linked learner a task and read a weekly learning summary. See the [family guide](docs/family-guide.md) and [cloud setup and verification status](docs/production-status.md).
 
 ## Play locally
 
@@ -54,10 +40,11 @@ The preserved P0 light-and-mirror sandbox is at `/observatory.html`.
   selection is a convenience on a trusted browser, not a password boundary.
 - Six original illustrated vocabulary items for adult-assisted shared play,
   stored separately from assessed language evidence.
-- Ungraded synthesized listening/retelling studio; no recording or paid AI API.
+- Six original graded readers, eighteen grammar notes, six branching dialogues, recorded dictation, three narrated stories and personal vocabulary retrieval.
+- English-first practice for four exam tracks with contextual glosses, raw score history, preparation plans and four reserved checkpoints.
+- Optional downloadable collections and exportable calendar reminders.
 
-This is a finite foundation library, not an entire A1–C2 course. Listening,
-speaking and open writing do not contribute automatically scored proficiency.
+The [learning companion guide](docs/learning-companion.md) describes the library, assessment evidence, offline use and coverage limits.
 
 ## Verify and deploy
 

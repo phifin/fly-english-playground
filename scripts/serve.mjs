@@ -40,11 +40,26 @@ export async function startServer({ directory = process.argv.includes('--dist') 
       const actual = await realpath(target);
       if (!actual.startsWith(directory + sep) || !isPublicRelative(relative(directory, actual).split(sep).join('/'))
           || (await lstat(target)).isSymbolicLink() || !(await lstat(actual)).isFile()) throw new Error('Not a public file');
-      const body = await readFile(actual);
-      response.writeHead(200, {
-        'Content-Type': contentTypes[extname(target).toLowerCase()], 'Cache-Control': 'no-store',
+      const body = await readFile(actual), type = contentTypes[extname(target).toLowerCase()];
+      const headers = {
+        'Content-Type': type, 'Content-Length': body.length, 'Cache-Control': 'no-store',
         'X-Content-Type-Options': 'nosniff', 'Content-Security-Policy': policy,
-      });
+      };
+      if (type.startsWith('audio/')) {
+        headers['Accept-Ranges'] = 'bytes';
+        const match = request.method === 'GET' && /^bytes=(\d*)-(\d*)$/.exec(request.headers.range ?? '');
+        if (match && (match[1] || match[2])) {
+          const start = match[1] ? Number(match[1]) : Math.max(0, body.length - Number(match[2]));
+          const end = match[1] && match[2] ? Math.min(body.length - 1, Number(match[2])) : body.length - 1;
+          if (!Number.isSafeInteger(start) || start > end) {
+            response.writeHead(416, {...headers, 'Content-Range': 'bytes */' + body.length, 'Content-Length': 0});
+            response.end(); return;
+          }
+          response.writeHead(206, {...headers, 'Content-Range': `bytes ${start}-${end}/${body.length}`, 'Content-Length': end - start + 1});
+          response.end(body.subarray(start, end + 1)); return;
+        }
+      }
+      response.writeHead(200, headers);
       response.end(request.method === 'HEAD' ? undefined : body);
     } catch { response.writeHead(404); response.end('Not found'); }
   });

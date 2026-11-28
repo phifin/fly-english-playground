@@ -27,7 +27,9 @@ const sheet = {
   'school-editor-v1': 'BCABDBCA',
   'school-argument-v1': 'BDCADBCA',
   'canal-tiles-check-v1': ['B','A','C','B','B','D','C','D','stands','cable','grip','A','C','B'],
-  'school-journal-check-v1': ['B','C','A','D','B','justification','imperceptible','sequentially','relevance','unintended','not','in','far','be','not until Friday','with a view to','sooner had I','in lieu of']
+  'school-journal-check-v1': ['B','C','A','D','B','justification','imperceptible','sequentially','relevance','unintended','not','in','far','be','not until Friday','with a view to','sooner had I','in lieu of'],
+  'print-room-check-v1': 'BCADBCABDCAB',
+  'replica-check-v1': ['C','A','D','B','C','D','A','C','B','ate','are','orded']
 };
 const originalIds = ['roof-v1','labels-v1','courier-v1','training-v1','forms-v1','rewrites-v1'];
 const newSets = academicSets.filter(set=>!originalIds.includes(set.id));
@@ -106,7 +108,8 @@ test('letter-completion gaps match the connected passage, actual words and numbe
 test('reserved checkpoints have separate stimuli, an editorial time target and complete transformations',()=>{
   const checkpoints=academicSets.filter(s=>s.checkpoint);
   assert.deepEqual(checkpoints.map(s=>[s.id,s.items.length,s.targetMinutes]),[
-    ['canal-tiles-check-v1',14,20],['school-journal-check-v1',18,25]
+    ['canal-tiles-check-v1',14,20],['school-journal-check-v1',18,25],
+    ['print-room-check-v1',12,15],['replica-check-v1',12,15]
   ]);
   const practice=new Set(academicSets.filter(s=>!s.checkpoint).flatMap(s=>s.docs));
   const oldPrompts=new Set(academicSets.filter(s=>!s.checkpoint).flatMap(s=>s.items.map(i=>i.prompt)));
@@ -122,5 +125,12 @@ test('reserved checkpoints have separate stimuli, an editorial time target and c
     'No sooner had I closed the case than I heard a knock.',
     'The actor accepted two tickets in lieu of payment.'
   ]);
+  const gaps=checkpoints.find(s=>s.id==='replica-check-v1').docs.at(-1);
+  const words=[...gaps.matchAll(/\[(1[0-2])\] ([a-z]+)(_+)/g)].map(([,n,stem,blanks])=>{
+    const suffix=sheet['replica-check-v1'][Number(n)-1];
+    assert.equal(suffix.length,blanks.length);
+    return stem+suffix;
+  });
+  assert.deepEqual(words,['locate','compare','recorded']);
 });
 

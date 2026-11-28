@@ -106,6 +106,26 @@ test('preview serves reviewed content and returns 404 instead of HTML for absent
   assert.equal((await fetch(base + '/src/main.js', { method: 'POST' })).status, 404);
 });
 
+test('a preview player can seek within a recording and discover its length', async t => {
+  const directory = await scratch(t);
+  await writeFile(join(directory, 'assets', 'sample.mp3'), Buffer.from([1, 2, 3, 4, 5]));
+  const server = await startServer({directory, port: 0});
+  t.after(() => new Promise(done => server.close(done)));
+  const url = `http://127.0.0.1:${server.address().port}/assets/sample.mp3`;
+  const head = await fetch(url, {method: 'HEAD'});
+  assert.equal(head.headers.get('accept-ranges'), 'bytes');
+  assert.equal(head.headers.get('content-length'), '5');
+  for (const [range, bytes, wanted] of [['bytes=1-2', [2, 3], '1-2'], ['bytes=-2', [4, 5], '3-4'], ['bytes=2-', [3, 4, 5], '2-4']]) {
+    const response = await fetch(url, {headers: {Range: range}});
+    assert.equal(response.status, 206);
+    assert.equal(response.headers.get('content-range'), 'bytes ' + wanted + '/5');
+    assert.deepEqual([...new Uint8Array(await response.arrayBuffer())], bytes);
+  }
+  const outside = await fetch(url, {headers: {Range: 'bytes=7-8'}});
+  assert.equal(outside.status, 416);
+  assert.equal(outside.headers.get('content-range'), 'bytes */5');
+});
+
 test('Pages project preview mounts under its real prefix without exposing origin-root or private paths', async t => {
   const directory = await scratch(t);
   const basePath = '/fly-english-playground/';

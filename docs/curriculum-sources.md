@@ -10,5 +10,12 @@ Fourteen unchanged MP3s from two Tatoeba contributors supply short human-voice e
 
 Twelve additional original messages can be read by a device voice. Learners can replay them or open the transcript. An attempt with a transcript, or without completed playback of the requested recording or message, is logged as supported. Device voices vary. There is no fixed audio duration for these messages. Long-form exam Listening and accent-balanced multi-speaker recordings remain outstanding.
 
-The service worker retains the core text lessons for offline use. It fetches each audio or word-reference file when requested and verifies its release checksum before caching it. No learner answers are sent to a dictionary or speech server by Atlas.
+## Recorded stories and shadowing
+
+The Studio adds three human-narrated tracks. Together they contain about 143 seconds of audio and occupy 1.14 MB. Each has a timed transcript, a passage-replay control and two original open-book comprehension questions. Sentence dictation and pronunciation tips use the 14 previously credited Tatoeba recordings.
+
+- **The Crow and the Pitcher** and **The Lion and the Mouse** use the story portions of chapters 20 and 19 of LibriVox’s first Aesop collection. Kara Shallenberg reads the crow story and Robert Garrison reads the lion story. The text is V. S. Vernon Jones’s English translation. Atlas trimmed the introductory and closing material and re-encoded the recordings. LibriVox identifies its recordings as public domain in the United States. [LibriVox recording credits](https://librivox.org/aesops-fables-volume-1-fables-1-25/) · [English text](https://www.gutenberg.org/ebooks/11339)
+- **The North Wind and the Sun** uses P. Roach’s 2003 recording, credited to the International Phonetic Association. The MP3 re-encoding is distributed under CC BY-SA 3.0. Atlas grouped the British English captions into five passages with revised punctuation and timings. The resulting transcript is distributed under CC BY-SA 4.0. [Recording and attribution](https://commons.wikimedia.org/wiki/File:Recording_of_speaker_of_British_English_%28Received_Pronunciation%29.ogg) · [Caption source and contributors](https://commons.wikimedia.org/wiki/TimedText:Recording_of_speaker_of_British_English_%28Received_Pronunciation%29.ogg.en-gb.srt) · [Recording licence](https://creativecommons.org/licenses/by-sa/3.0/) · [Transcript licence](https://creativecommons.org/licenses/by-sa/4.0/)
+
+Credits are available beside each player. The offline library can download the narrated collection and the shorter listening clips independently. The service worker verifies release checksums before caching media or reference entries.
 

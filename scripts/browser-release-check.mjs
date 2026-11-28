@@ -1,3 +1,7 @@
+import {verifyCompanion} from './browser-companion.mjs';
+import {verifyLibraryRoom} from './browser-library-room.mjs';
+import {verifyStudioRoom} from './browser-studio-room.mjs';
+import {verifyExamPlan} from './browser-exam-plan.mjs';
 import {verifyCurriculum} from './browser-curriculum.mjs';
 import {verifyAcademicUX} from './browser-academic-ux.mjs';
 import {verifyLayout} from './browser-layout-check.mjs';
@@ -1447,6 +1451,11 @@ try {
   }
   assert.deepEqual(report.errors, [], 'No browser console errors or uncaught exceptions.');
   check(`${report.cloudSdk.configured ? 'Optional cloud requests stay within approved origins' : 'Default play makes no external requests'}; public files contain no credential markers and private paths stay inaccessible.`);
+  const companionTools={newContext,observe,ready,noError,axe,base,directory,check};
+  await verifyCompanion(companionTools);
+  await verifyLibraryRoom(companionTools);
+  await verifyStudioRoom(companionTools);
+  await verifyExamPlan(companionTools);
   await verifyCurriculum({newContext,observe,ready,noError,axe,base,directory,check,readImportState});
   await verifyAcademicUX({newContext,observe,ready,noError,axe,base,directory,check,readImportState});
   await verifyDesign({newContext,observe,ready,noError,axe,base,directory,check,readImportState,report});

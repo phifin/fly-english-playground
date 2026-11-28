@@ -7,23 +7,13 @@ published copies have separate browser storage because their origins differ.
 
 ## Your traveler
 
-**Play** opens Nim’s harbor in Kids and Balanced: choose a toy, then tap water,
-sand, the tree or the sky. Move it by selecting the same toy again and another
-place. Free building and each visitor request save separately. **My creations**
-keeps completed scenes; **Study** opens the existing A1–C2 learning library.
-Serious starts directly in Study. There is no required grid or route puzzle.
-For pre-readers, build together with a grown-up who can name the toys and help
-read requests. Completed scenes are practice, not proof of language proficiency.
+Choose **English** or **Tiếng Việt** in the header. A new guest can start with Nim or choose Everyday English, Read & listen, or Exam preparation on the welcome page. Choose a starting point when creating the learner. A returning learner can continue from Home. Learning goals, reading readiness and the starting level can be changed later.
 
-Choose **English** or **Tiếng Việt** in the header before you start. **Start my
-adventure** opens traveler creation and puts the cursor in the nickname field.
-Your new traveler keeps that guidance language. Existing travelers can resume
-directly, and each retains their own preferences and progress.
+**Home** suggests one next activity and shows the other places to learn. For a child who is starting with pictures, choose **Pictures & Sounds** or **Building with Nim**. In the harbor, choose a toy and then tap water, sand, the tree or the sky. Saved scenes and story discoveries appear in Progress.
 
-Your nickname is optional. Pick a play style and start; there is no second setup form. Each traveler has separate answers,
-practice recommendations, settings and discoveries. An independent profile can
-be chosen as the guardian of dependent profiles. Guardians can open those journals
-from Settings. No birthday, microphone recording or contact list is collected.
+**Study** opens guided lessons, reading, listening, conversations, language tools and English-first exam practice. **Progress** shows the learner’s history, notebook, check-ins and weekly goal. Each profile has its own answers, saved words and preferences.
+
+In **Account → Family learning**, a guardian can view their linked child’s recent learning and suggest an activity. Create a dependent learner with the guardian connection to link the two. The task appears on the child’s Home page. Pictures are available before independent reading. Other tasks become available after the child chooses a reading starting point.
 
 Local profiles share one browser installation. Anyone controlling that browser
 can select them, change settings, read work, or export all its travelers. Use a

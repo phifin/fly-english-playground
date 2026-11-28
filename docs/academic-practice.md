@@ -2,16 +2,20 @@
 
 ## Expanded catalogue
 
-Count one scored prompt once, regardless of the number of languages, answer alternatives, attempts or skill tags. A set can contain several documents or use one text for several questions. The catalogue contains 211 questions in 29 distinct sets. The six original editions remain available with all 29 of their original keys. The expansion contributes 150 ordinary questions and 32 reserved checkpoint questions.
+Count one scored prompt once, regardless of the number of languages, answer alternatives, attempts or skill tags. A set can contain several documents or use one text for several questions. The catalogue contains 235 questions in 31 distinct sets. The six original editions retain all 29 original keys. Later editions contribute 150 ordinary questions and 56 reserved checkpoint questions.
 
 | Goal | Baseline questions / sets | Ordinary questions / sets now | Additional checkpoint | Content added |
 | --- | ---: | ---: | ---: | --- |
 | IELTS Academic Reading | 10 / 2 | 46 / 6 | 14 / 1 | Four passages of approximately 330–355 words plus one approximately 655-word checkpoint passage. Information identification, writer's claims, paragraph/heading choices, one-word completion and multiple choice. |
-| TOEIC Reading | 9 / 2 | 43 / 8 | — | Sixteen Part 5 sentence items, two four-item Part 6 texts, a two-document visit and three-document translation order for Part 7. |
-| TOEFL iBT Reading | 0 | 32 / 5 | — | Six short everyday campus texts, two academic passages and one connected passage with eight missing-letter responses. The gap interface asks for the missing letters. |
+| TOEIC Reading | 9 / 2 | 43 / 8 | 12 / 1 | Sixteen Part 5 sentence items, two four-item Part 6 texts, a two-document visit and three-document translation order for Part 7. The print room checkpoint samples all three parts using new material. |
+| TOEFL iBT Reading | 0 | 32 / 5 | 12 / 1 | Six short everyday campus texts, two academic passages and one connected passage with eight missing-letter responses. The replica checkpoint includes a campus message, an academic passage and a separate text with three missing-letter responses. |
 | Vietnamese competitive-school English | 10 / 2 | 58 / 8 | 18 / 1 | Six eight-question sets on lexical precision, word formation, transformations, cloze, editing and an argument. The mixed checkpoint adds a different passage, a short cloze and separate language-use items. |
 
-The two checkpoints reserve their passages and questions for learners deliberately choosing a progress check. The suggested 20 and 25 minutes are local pacing guides. Repeating a checkpoint increases familiarity. Results are raw counts for the chosen exercises. Both checkpoints cover partial sections, without an official-score conversion, full mock examination, productive-skill score or adaptive algorithm.
+Each track reserves a set for a progress check. The suggested 15–25 minutes are local pacing guides. Timing measures elapsed time from opening, including time away. The app records when a learner first opens each edition, distinguishes later attempts and identifies resumed sessions. A first recorded opening describes this learner’s Atlas history. Results are raw counts on partial sections.
+
+Academic tracks, titles, passages, instructions and questions stay in English in either interface language. The 27 ordinary sets offer 54 authored contextual word or phrase notes, each with an English meaning and Vietnamese gloss. A learner opens a note explicitly and can save it with its source sentence. Using word help marks that practice as assisted, including after leaving and resuming the paper. Checkpoints run without a word-help panel. After submission, learners can review English explanations and individually reveal Vietnamese explanations. Historical attempts from before assistance and exposure tracking retain their old score and are labelled as having unrecorded conditions.
+
+An optional private plan records the chosen track, session length, target and date in the learner's existing event history. Suggestions resume unfinished papers, favour ordinary unseen sets that practise recent missed skills and consider session length and the approaching exam when suggesting a checkpoint. Skill totals count each question once using the latest result for its set.
 
 ### Format and rights
 
@@ -24,7 +28,7 @@ All new prompts, distractors, explanations, documents and passages are original 
 
 ### Editorial checks
 
-The author reviewed read-back evidence, completed sentences, viable alternatives, lexical meaning, English/Vietnamese explanations and format constraints. The reviewer narrowed ambiguous open cloze and word-formation prompts, added a missing linker to a transformation, and corrected a transcription in the separate solution sheet. The automated suite exercises all 182 new questions against that response sheet through the scoring engine. It checks accepted alternatives, source words, choice keys, letter counts and title/skill metadata, and reconstructs the four complete checkpoint transformations.
+The author reviewed read-back evidence, completed sentences, viable alternatives, lexical meaning, English/Vietnamese explanations and format constraints. The reviewer narrowed ambiguous open cloze and word-formation prompts, added a missing linker to a transformation, and corrected a transcription in the separate solution sheet. The automated suite exercises the 182 questions from the first expansion and the 24 further questions in the print room and replica checkpoints through the scoring engine. It checks accepted alternatives, source words, choice keys, letter counts and title/skill metadata, and reconstructs the four school checkpoint transformations.
 
 A second AI reviewer independently solved one question each from the tide-clock, service-desk, campus-notice and lexical-precision sets. All four responses matched. This sample provides an additional editorial check. Learner trials, human examiner review, empirical difficulty calibration and long-form examination audio remain outstanding.
 

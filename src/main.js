@@ -16,11 +16,12 @@ import {LEVELS,REGIONS,assess,solution,indexContent,availableMissions,nextMissio
 import {emblem,islandArt} from './world.js';
 import {applyQuality} from './quality.js';
 import {createCloud,cloudErrorMessage} from './cloud.js';
+import {offlineMessage,offlineView,calendarReminder,reminderForm} from './offline-learning.js';
 import {registerOffline} from './offline.js';
 import {createExpedition,replayExpedition,findRoute} from './expedition.js';
 import {explorationView,parseWorldPlan} from './exploration-view.js';
 import {journeyProgress} from './journey.js';
-import {studioView} from './studio-view.js';
+let studioModule, studioState;
 import {readGuidance,writeGuidance} from './guidance.js';
 import {cloudView} from './cloud-view.js';
 import {adventureView,adventureStep,canCollect} from './adventure-view.js';
@@ -36,6 +37,11 @@ import {applyPracticeEdition,practiceSupport} from './practice-edition.js';
 import {practiceSupportView} from './practice-support-view.js';
 import {practiceEditionFile} from './practice-release.js';
 import {placementItems} from './placement-content.js';
+import {learningEvidence, evidenceView, notebookView, fieldNotes} from './learning-notebook.js';
+import {guardianChildren, assignmentTask, familyAssignment, childAssignmentView, guardianView} from './guardian.js';
+import {studyDoors} from './learning-doors.js';
+import {dailySuggestion, goalPayload, goalsView, learningGoal} from './companion.js';
+import {studyTimeMeter} from './study-time.js';
 import {homeView} from './home-view.js';
 import {quickActivities,savedQuick} from './quick-practice.js';
 import {pictureWords as littleWords} from './picture-library.js';
@@ -44,11 +50,44 @@ import {installWorkshopInput} from './workshop-input.js';
 
 import {installContextHelp} from './context-help.js';
 let courseModule,courseState;
-let academicModule;
+let academicModule,checkModule;
+let timingOwner=null,timeWrite=Promise.resolve();
+const studyMeter=studyTimeMeter((owner,payload)=>{
+ timeWrite=timeWrite.then(()=>store.appendEvent(owner,newEvent('mission',payload))).catch(error=>{if(profile?.id===owner)reportError(error);});
+});
+function timeOnTask(){
+ if(!profile||timingOwner!==profile.id||document.hidden)return null;
+ const active=(ui.screen==='course'&&['reader','book-check','practice','word-practice','lesson','grammar-note'].includes(courseState?.page))
+  ||(ui.screen==='academic'&&academic.set&&!academic.record)||(ui.screen==='checks'&&checkSession)
+  ||(ui.screen==='studio'&&['story','dictation','dialogue','retell'].includes(studioState?.page))
+  ||(ui.screen==='quick'&&ui.quick?.index<5)||(ui.screen==='mission'&&['activity','clue'].includes(ui.stage));
+ return active?profile.id:null;
+}
+let offlineRows=null,installPrompt=null;
+window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();installPrompt=e;if(ui.screen==='offline')renderBackground();});
+window.addEventListener('appinstalled',()=>{installPrompt=null;if(ui.screen==='offline')renderBackground();});
+let checkSession=null,checkDraftValue='';
 const app=document.querySelector('#app');
 const mountHelp=installContextHelp(app);
 let academic={};
 function academicState(){if(academic.owner!==profile?.id)academic={owner:profile?.id};return academic;}
+let examDraftTimer;
+async function saveExamDraft(state=academic){
+ if(!state.set||!state.answers||state.owner!==profile?.id)return;
+ clearTimeout(examDraftTimer);
+ const data=academicModule.academicDraft(state),key=JSON.stringify(data);
+ if(key===state.savedKey)return;
+ const operation=draftSave.catch(()=>{}).then(async()=>{
+  if(state.savedKey===key)return;
+  await store.appendEvent(state.owner,newEvent('draft',data));
+  state.savedKey=key;
+ });
+ draftSave=operation;await operation;
+ if(state===academic&&profile?.id===state.owner){
+  const marker=app.querySelector('[data-academic-save]');
+  if(marker&&JSON.stringify(academicModule.academicDraft(state))===key)marker.textContent=t('Saved on this device','Đã lưu trên thiết bị');
+ }
+}
 installMotion(app);
 // Keep the native file chooser outside rebuilt views. Replacing/detaching it
 // between the browser's input/change events can otherwise drop an import.
@@ -76,6 +115,8 @@ async function chooseLearningStart(path,level=null){
  await saveDraft();
  await establishLearningStart({path,level,updateProfile:async change=>{profile=await store.updateProfile(profile.id,change);},append});
  ui.entryManual=false;ui.guideReplay=null;ui.guideCelebrate=null;ui.workshopSpace=null;
+ const discovery=ui.discovery;ui.discovery=null;
+ if(path==='reader'&&discovery){await action(discovery,{dataset:{}});return;}
  if(path==='supported-pictures'){ui.little=littleSaved();await navigate('little');}
  else await navigate('home');
 }
@@ -119,7 +160,10 @@ function renderGuidance(previousCoach){
  app.querySelector('main').insertAdjacentHTML('beforeend',guideView({topic,language:language(),help:ui.guideReplay===topic,variant:ui.screen==='little'?ui.little?.mode:null,step}));
  const bubble=app.querySelector('[data-guide-topic]');
  bubble.dataset.guideStep=step?.id??'start';
- const scrollKey=[profile.id,ui.screen,topic,ui.activity,selector].join(':');const revealTarget=ui.guideScrollKey!==scrollKey;ui.guideScrollKey=scrollKey;
+ const scrollKey=[profile.id,ui.screen,topic,ui.activity,selector].join(':');
+ // Keep the sentence under the learner's fingers while more words are being moved.
+ const arranging=topic==='order'&&step?.id==='check'&&ui.guideScrollKey!=null&&document.activeElement?.matches('[data-action="move"]');
+ const revealTarget=ui.guideScrollKey!==scrollKey&&!arranging;ui.guideScrollKey=scrollKey;
  coachCleanup=mountSpotlight({root:app,target,bubble,revealTarget,previous:previousCoach,onEscape:()=>run(()=>action('guide-skip',bubble.querySelector('button')))});
 }
 function refreshGuidance({preserveViewport=false}={}){
@@ -138,11 +182,11 @@ const currentPlacementPool=()=>placementPool(pack,ui.placementMethod??NEW_PLACEM
 const currentSavedPlacement=()=>savedPlacement(events,{pack,activities:content().activities,grade:assess});
 const placementResult=()=>startingPointResult(ui.placement,currentPlacementPool(),content().activities,assess,ui.placementMethod??NEW_PLACEMENT_METHOD);
 const identityStatus=()=>profileSaveStatus({...ui.cloudStatus,offline:navigator.onLine===false},profile,events);
-function accountScreen(){return accountView({status:identityStatus(),profile,profiles,language:language(),toolsHtml:(profile?`<nav class="account-tools" aria-label="${t('Account tools','Tùy chọn tài khoản')}">${btn(t('Preferences & backups','Cài đặt và sao lưu'),'settings')}${btn(t('My progress','Tiến bộ của tôi'),'journal')}</nav>`:`<section class="account-recovery"><h2>${t('Recover a learner','Khôi phục hồ sơ học')}</h2><p>${t('Have a backup file? Restore it here to bring back saved learners and their progress.','Nếu có tệp sao lưu, bạn có thể khôi phục hồ sơ học và tiến độ từ tệp đó.')}</p>${btn(t('Choose a backup file','Chọn tệp sao lưu'),'import')}</section>`)+(ui.cloudStatus.approved&&ui.cloudStatus.familyOwner?`<div class="account-family-link">${btn(t('Manage my family','Quản lý gia đình'),'family','','text-button')}</div>`:''),cloudHtml:cloudView({status:ui.cloudStatus,profile,language:language(),presentation:'inline'})})+(ui.linkConfirm&&profile?`<section class="panel link-confirm"><h2>${t('Save this learner to your account?','Lưu người học này vào tài khoản?')}</h2><p><strong>${esc(profile.name)}</strong> → <strong translate="no">${esc(ui.cloudStatus.email??ui.cloudStatus.displayName??'')}</strong></p><p>${t('Your guest progress is kept. This account will own the cloud copy. Nothing is linked until you confirm.','Tiến độ khách được giữ lại. Tài khoản này sở hữu bản đám mây. Chỉ liên kết khi bạn xác nhận.')}</p><div class="button-row">${btn(t('Save this learner','Lưu người học này'),'cloud-link-confirm','','primary')}${btn(t('Cancel','Hủy'),'cloud-link-cancel')}</div></section>`:'');}
+function accountScreen(){return accountView({status:identityStatus(),profile,profiles,language:language(),toolsHtml:(profile?`<nav class="account-tools" aria-label="${t('Account tools','Tùy chọn tài khoản')}">${btn(t('My learning goal','Mục tiêu của tôi'),'goals')}${profile.kind==='independent'?btn(t('Family learning','Cùng học trong gia đình'),'guardian'):''}${btn(t('Offline learning','Học ngoại tuyến'),'offline-learning')}${btn(t('Preferences & backups','Cài đặt và sao lưu'),'settings')}${btn(t('My progress','Tiến bộ của tôi'),'journal')}</nav>`:`<section class="account-recovery"><h2>${t('Recover a learner','Khôi phục hồ sơ học')}</h2><p>${t('Have a backup file? Restore it here to bring back saved learners and their progress.','Nếu có tệp sao lưu, bạn có thể khôi phục hồ sơ học và tiến độ từ tệp đó.')}</p>${btn(t('Choose a backup file','Chọn tệp sao lưu'),'import')}</section>`)+(ui.cloudStatus.approved&&ui.cloudStatus.familyOwner?`<div class="account-family-link">${btn(t('Manage my family','Quản lý gia đình'),'family','','text-button')}</div>`:''),cloudHtml:cloudView({status:ui.cloudStatus,profile,language:language(),presentation:'inline'})})+(ui.linkConfirm&&profile?`<section class="panel link-confirm"><h2>${t('Save this learner to your account?','Lưu người học này vào tài khoản?')}</h2><p><strong>${esc(profile.name)}</strong> → <strong translate="no">${esc(ui.cloudStatus.email??ui.cloudStatus.displayName??'')}</strong></p><p>${t('Your guest progress is kept. This account will own the cloud copy. Nothing is linked until you confirm.','Tiến độ khách được giữ lại. Tài khoản này sở hữu bản đám mây. Chỉ liên kết khi bạn xác nhận.')}</p><div class="button-row">${btn(t('Save this learner','Lưu người học này'),'cloud-link-confirm','','primary')}${btn(t('Cancel','Hủy'),'cloud-link-cancel')}</div></section>`:'');}
 async function cloudStatusChanged(s){
  const previous=ui.cloudStatus.uid;ui.cloudStatus=s;
  if(!store||!pack)return;
- if(profile?.cloudOwnerUid&&profile.cloudOwnerUid!==s.uid){++refreshGeneration;academic={};courseState=null;ui.briefStep=null;profile=null;events=[];progress=journeyProgress([],pack,boards);ui.screen='account';ui.linkConfirm=false;globalThis.speechSynthesis?.cancel();}
+ if(profile?.cloudOwnerUid&&profile.cloudOwnerUid!==s.uid){familyStudy=null;++refreshGeneration;academic={};courseState=null;ui.briefStep=null;profile=null;events=[];progress=journeyProgress([],pack,boards);ui.screen='account';ui.linkConfirm=false;globalThis.speechSynthesis?.cancel();}
  const next=await store.listProfiles();if(ui.cloudStatus!==s)return;
  profiles=accessibleProfiles(next,s);
  if(previous!==s.uid)ui.linkConfirm=false;
@@ -153,8 +197,54 @@ async function cloudStatusChanged(s){
  if(!ui.busy)renderBackground();
 }
 function currentActivity(){return content().activities.get(ui.activity);}
-function hasCourseHistory(){return events.some(e=>e.kind==='mission'&&e.payload?.experience==='course-session-v1');}
-function homeScreen(){return homeView({returnToCourse:hasCourseHistory(),language:language(),name:profile.name,mode:profile.settings.mode,level:profile.journey.region,due:progress.due.length,resume:(savedQuick(events,content().activities)?.index??5)<5,readerReady:learningStart().readerReady});}
+function homeScreen(){
+ const readerReady=learningStart().readerReady;
+ const suggestion=dailySuggestion({events,progress,readerReady,level:profile.journey.region,quick:savedQuick(events,content().activities),language:language(),course:courseModule});
+ const assignment=childAssignmentView(familyAssignment(profile,events,{words:littleWords,course:courseModule,studio:studioEvidenceModule}),language());
+ return homeView({language:language(),name:profile.name,readerReady,suggestion,assignment});
+}
+let familyStudy=null;
+function myChildren(){return guardianChildren(profile,profiles,ui.cloudStatus);}
+async function openGuardian(childId){
+ const owner=profile?.id;
+ if(!owner||profile.kind!=='independent')return;
+ const child=myChildren().find(p=>p.id===childId)??(!childId?myChildren()[0]:null);
+ if(childId&&!child)return;
+ familyStudy=null;
+ if(child){
+  const history=await store.getEvents(child.id);
+  const cutoff=new Date();cutoff.setHours(0,0,0,0);cutoff.setDate(cutoff.getDate()-6);
+  const week=history.filter(e=>Date.parse(e.at)>=cutoff.getTime());
+  const complete=await loadEvidenceModules(history);
+  if(profile?.id!==owner||!myChildren().some(p=>p.id===child.id))return;
+  const weekProgress=journeyProgress(week,pack,boards);
+  const start=initialLearningState(child,history,{pack,activities:content().activities,placementItems,assess});
+  const names=new Set();
+  for(const e of week){
+   if(e.kind!=='mission'||e.payload?.experience!=='little-play-v1')continue;
+   const round=restoreLittleSession(e.payload.session,littleWords);
+   for(const id of round?.found??[])names.add(littleWords.find(w=>w.id===id)?.word.en??id);
+  }
+  familyStudy={owner,selected:child.id,history,week,weekProgress,ready:start.readerReady,roundWords:[...names],complete};
+ }
+ await navigate('guardian');
+}
+function guardianScreen(){
+ const children=myChildren(),saved=familyStudy?.owner===profile?.id&&children.some(c=>c.id===familyStudy?.selected)?familyStudy:null;
+ const child=children.find(c=>c.id===saved?.selected);
+ const report=saved&&learningEvidence({events:saved.week,progress:saved.weekProgress,activities:content().activities,course:courseModule,academic:academicModule,checks:checkModule,studio:studioEvidenceModule,language:language()});
+ return (saved?.complete===false?offlineEvidenceNote():'')+guardianView({children,selected:child?.id,report,ready:saved?.ready,language:language(),roundWords:saved?.roundWords,
+  assignment:child&&familyAssignment(child,saved.history,{words:littleWords,course:courseModule,studio:studioEvidenceModule})});
+}
+async function setFamilyTask(task){
+ const saved=familyStudy,owner=profile?.id;
+ if(ui.screen!=='guardian'||!owner||saved?.owner!==owner)return;
+ const current=accessibleProfiles(await store.listProfiles(),ui.cloudStatus);
+ const guardian=current.find(p=>p.id===owner),child=guardianChildren(guardian,current,ui.cloudStatus).find(p=>p.id===saved.selected);
+ if(profile?.id!==owner||!child||task!=='clear'&&!assignmentTask(task,saved.ready))return;
+ await store.appendEvent(child.id,newEvent('mission',{experience:'family-assignment-v1',guardian:owner,task}));
+ if(owner===profile?.id)await openGuardian(child.id);
+}
 function familyScreen(){if(!ui.cloudStatus.approved||!ui.cloudStatus.familyOwner)return `<section class="panel"><h1>${t('Family access','Quyền gia đình')}</h1><p>${t('Sign in with the family owner’s account to manage invitations.','Đăng nhập tài khoản chủ gia đình để quản lý lời mời.')}</p>${btn(t('Back to account','Về tài khoản'),'account')}</section>`;return `<section class="family-page">${btn('← '+t('Account','Tài khoản'),'account','','back-link')}<h1>${t('Your family','Gia đình của bạn')}</h1>${cloudView({status:ui.cloudStatus,language:language(),presentation:'inline',section:'family'})}</section>`;}
 function quickScreen(){const q=ui.quick;if(!q)return homeScreen();if(q.index>=q.ids.length)return `<section class="quick-session quick-finish" data-quick-complete><span class="finish-star" aria-hidden="true">✦</span><h1>${t('A little practice, well spent.','Bạn đã luyện xong!')}</h1><p>${t('Five tasks finished. Your responses are saved.','Đã làm năm câu. Câu trả lời của bạn đã được lưu.')}</p><div class="button-row">${btn(t('Another five','Thêm năm câu'),'quick-start','','primary')}${btn(t('Choose something else','Chọn hoạt động khác'),'home')}${btn(t('Revisit mistakes','Ôn câu cần luyện'),'review')}</div></section>`;const a=currentActivity();return `<section class="quick-session" data-quick-activity="${a.id}"><div class="quick-heading">${btn('← '+t('Home','Trang chính'),'home','','back-link')}<span>${q.index+1} / ${q.ids.length} · ${a.level}</span></div><h1>${t('One small step.','Luyện từng câu nhé.')}</h1>${responseWorkspace(a,'serious')}</section>`;}
 async function openQuick(){if(!learningStart().readerReady){await navigate('entry');return;}await saveDraft();ui.quick=savedQuick(events,content().activities);if(!ui.quick||ui.quick.index>=5){ui.quick={sessionId:crypto.randomUUID(),ids:quickActivities(pack,progress,profile.journey.region),index:0};await append('mission',{experience:'quick-practice-v1',...ui.quick});}prepareQuick();ui.screen='quick';render(true);}
@@ -189,8 +279,17 @@ async function refresh(){
  if(generation!==refreshGeneration||(profile?.id??null)!==id||(nextProfile&&profile&&nextProfile.revision<profile.revision))return;
  const preferencesChanged=JSON.stringify(profile?.settings)!==JSON.stringify(nextProfile?.settings);
  profiles=nextProfiles;profile=nextProfile;events=nextEvents;progress=journeyProgress(events,pack,boards);if(id&&!profile)ui.screen='profiles';if(preferencesChanged)setPreferences();
+ timingOwner=profile&&learningGoal(events,true).trackTime?profile.id:null;
 }
-async function selectProfile(id){academic={};courseState=null;ui.littleTopic=0;ui.briefStep=null;ui.linkConfirm=false;ui.error='';ui.errorSource=null;ui.notice='';globalThis.speechSynthesis?.cancel();++refreshGeneration;const candidate=await store.getProfile(id);if(!candidate||!accessibleProfiles(await store.listProfiles(),ui.cloudStatus).some(p=>p.id===id))throw new Error(t('Sign in to the account that owns this learner.','Đăng nhập tài khoản sở hữu người học này.'));profile=candidate;setActive(id);ui.workshopProfile=null;ui.screen='home';ui.mission=null;ui.activity=null;ui.guideReplay=null;ui.guideCelebrate=null;ui.entryManual=false;await refresh();ui.screen=learningDestination('home',learningStart());setPreferences();}
+async function selectProfile(id){familyStudy=null;checkSession=null;checkDraftValue='';ui.noteId=null;ui.noteLimit=12;academic={};courseState=null;ui.littleTopic=0;ui.briefStep=null;ui.linkConfirm=false;ui.error='';ui.errorSource=null;ui.notice='';globalThis.speechSynthesis?.cancel();++refreshGeneration;const candidate=await store.getProfile(id);if(!candidate||!accessibleProfiles(await store.listProfiles(),ui.cloudStatus).some(p=>p.id===id))throw new Error(t('Sign in to the account that owns this learner.','Đăng nhập tài khoản sở hữu người học này.'));profile=candidate;setActive(id);ui.workshopProfile=null;ui.screen='home';ui.mission=null;ui.activity=null;ui.guideReplay=null;ui.guideCelebrate=null;ui.entryManual=false;await refresh();
+ if(profile?.id===id&&events.some(e=>typeof e.payload?.experience==='string'&&e.payload.experience.startsWith('course-'))){
+  try{courseModule??=await import('./course.js');}catch{} // The core is still usable offline.
+ }
+ if(profile?.id===id&&profile.kind==='dependent'&&events.some(e=>e.payload?.experience==='studio-dialogue-v1')){
+  try{studioEvidenceModule??=await import('./studio-practice.js');}catch{}
+ }
+ if(profile?.id!==id)return;
+ ui.screen=learningDestination('home',learningStart());setPreferences();}
 function setPreferences(){qualityCleanup();document.documentElement.lang=language();const skip=document.querySelector('.skip-link');if(skip)skip.textContent=t('Skip to content','Đến nội dung chính');if(profile)qualityCleanup=applyQuality(profile.settings);}
 async function changeGuidance(value){
  if(!['en','vi'].includes(value))return;
@@ -256,7 +355,44 @@ async function workshopAction(name,value){
  ui.workshopFeedback=operation==='place'?placementFeedback(brief,next,prop,value):'saved';ui.workshopSelected=null;if(operation==='place')await rememberGuide('workshop');render();
  if(operation==='remove')app.querySelector(`[data-action="workshop-place"][data-value="${value}"]`)?.focus({preventScroll:true});
 }
+function courseInteraction(s,origin){
+ const active=()=>courseState===s&&profile?.id===s.owner&&ui.screen===origin;
+ return {state:s,events,active,speak:speakText,save:async payload=>{
+  if(!active())return;
+  await store.appendEvent(s.owner,newEvent('mission',payload));await refresh();
+ }};
+}
+function renderCourseInteraction(result){
+ if(result?.render===false)return;
+ render(Boolean(result?.move));
+ if(result?.focus)app.querySelector(result.focus)?.focus({preventScroll:!result.scroll});
+}
+async function saveCourseDraft(){
+ const s=courseState,owner=profile?.id;
+ if(s?.owner!==owner||!owner)return;
+ const payload=courseModule?.courseDraftPayload(s);
+ if(!payload||!payload.answers.some(Boolean)&&!payload.supported)return;
+ const key=JSON.stringify(payload);
+ if(s.draftKey===key)return;
+ const event=newEvent('draft',payload);
+ const write=draftSave.catch(()=>{}).then(()=>store.appendEvent(owner,event));
+ draftSave=write;await write;
+ if(courseState===s&&profile?.id===owner){s.draftKey=key;ui.lastSaved=new Date();await refresh();}
+}
 async function saveDraft(){
+ if(ui.screen==='course')return saveCourseDraft();
+ if(ui.screen==='studio')return saveStudioDraft();
+ if(ui.screen==='academic')return saveExamDraft();
+ if(ui.screen==='checks'&&checkSession&&profile){
+  const form=app.querySelector('[data-form="personal-check"]');
+  if(!form)return;
+  const answers=[0,1,2].map(i=>String(new FormData(form).get('q'+i)??''));
+  const key=JSON.stringify([profile.id,checkSession,answers]);
+  const row=checkModule.checkHistory(events).sessions.get(checkSession);
+  if(!row||row.done||key===checkDraftValue||!answers.some(Boolean))return;
+  const payload={experience:'personal-check-draft-v1',activityId:'personal-check:'+checkSession,form:row.form.id,session:checkSession,answers};
+  await append('draft',payload);checkDraftValue=key;return;
+ }
  if(!['mission','quick'].includes(ui.screen)||ui.stage!=='activity'||!ui.activity||ui.feedback||ui.submitting||!profile)return;
  const a=currentActivity();if(!a)return;
  const value=JSON.stringify({answer:ui.answer,supported:ui.supported});if(value===ui.draftKey||(ui.answer===null&&!ui.supported))return;
@@ -266,7 +402,9 @@ async function saveDraft(){
 }
 function draftStatus(){const el=app.querySelector('.draft-status');if(!el||!['mission','quick'].includes(ui.screen)||ui.stage!=='activity')return;const saved=ui.feedback||JSON.stringify({answer:ui.answer,supported:ui.supported})===ui.draftKey;const message=saved?t('Saved on this device','Đã lưu trên thiết bị'):t('Draft not yet saved…','Bản nháp chưa lưu…');if(el.textContent!==message)el.textContent=message;}
 function queueDraft(){clearTimeout(draftTimer);draftStatus();draftTimer=setTimeout(()=>{if(!ui.busy&&!ui.submitting)saveDraft().then(draftStatus).catch(reportError);},1500);}
-async function navigate(screen){await saveDraft();globalThis.speechSynthesis?.cancel();ui.screen=learningDestination(screen==='atlas'?'workshop':screen,learningStart());ui.guideReplay=null;ui.guideCelebrate=null;ui.error='';ui.notice='';ui.feedback=null;ui.showModel=false;render(true);}
+async function navigate(screen){await saveDraft();
+ if(['journal','review'].includes(screen)){const owner=profile?.id;studyMeter.enter(null);if(timingOwner===owner){await timeWrite;await refresh();}const complete=await loadEvidenceModules(events);if(profile?.id!==owner)return;ui.evidenceIncomplete=!complete;ui.noteId=null;ui.noteLimit=12;}
+ globalThis.speechSynthesis?.cancel();ui.screen=learningDestination(screen==='atlas'?'workshop':screen,learningStart());ui.guideReplay=null;ui.guideCelebrate=null;ui.error='';ui.notice='';ui.feedback=null;ui.showModel=false;render(true);}
 function initActivity(a){
  globalThis.speechSynthesis?.cancel();
  ui.activity=a.id;ui.feedback=null;ui.guideCelebrate=null;ui.guideOrderFor=null;ui.showModel=false;ui.supported=false;ui.practiceHelp=false;ui.practiceTerm=null;ui.practiceHint=false;
@@ -295,8 +433,8 @@ async function saveWorld(commands){const board=currentBoard();replayExpedition(b
 async function runWorld(added){const board=currentBoard(),prior=progress.worlds.states[board.id]?.commands??[],commands=[...prior,...added];if(commands.length>400)throw new Error(t('This route is getting long. Reset the route to explore again; earned discoveries are kept.','Lộ trình đã dài. Làm lại để khám phá tiếp; khám phá đã nhận vẫn được giữ.'));await saveWorld(commands);}
 
 function header(){
- const navSection=['home','workshop','little','memory','pictures','adventures'].includes(ui.screen)||ui.screen==='mission'&&!ui.studySession?'home':['library','course','academic','mission','studio','quick'].includes(ui.screen)?'library':['journal','review'].includes(ui.screen)?'journal':null;
- const navigation=profile&&!['entry','onboard','little','memory','placement'].includes(ui.screen)?`<nav class="main-nav" aria-label="${t('Main navigation','Điều hướng chính')}">${[['home',t('Activities','Hoạt động')],['library',t('Study','Học tiếng Anh')],['journal',t('Progress','Tiến bộ')]].map(([route,label])=>`<button type="button" data-action="${route}" ${navSection===route?'aria-current="page"':''}>${label}${route==='review'&&progress.due.length?` <span class="badge">${progress.due.length}</span>`:''}</button>`).join('')}</nav>`:'';
+ const navSection=['home','workshop','little','memory','pictures','adventures'].includes(ui.screen)||ui.screen==='mission'&&!ui.studySession?'home':['library','course','academic','mission','studio','quick'].includes(ui.screen)?'library':['journal','review','checks'].includes(ui.screen)?'journal':null;
+ const navigation=profile&&!['entry','onboard','little','memory','placement'].includes(ui.screen)?`<nav class="main-nav" aria-label="${t('Main navigation','Điều hướng chính')}">${[['home',t('Home','Trang chính')],['library',t('Study','Học tiếng Anh')],['journal',t('Progress','Tiến bộ')]].map(([route,label])=>`<button type="button" data-action="${route}" ${navSection===route?'aria-current="page"':''}>${label}${route==='review'&&progress.due.length?` <span class="badge">${progress.due.length}</span>`:''}</button>`).join('')}</nav>`:'';
  return `<header class="masthead"><a class="wordmark" href="#" data-action="home"><img src="./assets/atlas-mark.svg" alt="" width="34" height="34"><span>The Unfolding <strong>Atlas</strong></span></a><span class="edition">${t('Play. Learn. Grow.','Chơi vui, học mỗi ngày.')}</span>${navigation}<div class="guidance-switch" role="group" aria-label="${t('Guidance language','Ngôn ngữ hướng dẫn')}"><button type="button" data-action="guidance-language" data-value="en" lang="en" aria-pressed="${language()==='en'}">English</button><button type="button" data-action="guidance-language" data-value="vi" lang="vi" aria-pressed="${language()==='vi'}">Tiếng Việt</button><span class="language-marker" aria-hidden="true"></span></div>${accountHeader({status:identityStatus(),profile,language:language()})}
  </header>`;
 }
@@ -307,7 +445,8 @@ function profilesScreen(){
  if(ui.entering)return entryScreen();
  let remembered;try{remembered=localStorage.getItem('atlas-active-profile');}catch{}
  const resume=profiles.find(p=>p.id===(profile?.id??remembered))??profiles[0];
- return `<section class="welcome"><div class="welcome-copy"><p class="eyebrow">${t('ENGLISH, WITH A LITTLE WONDER','HỌC TIẾNG ANH, KHÁM PHÁ ĐIỀU MỚI')}</p><h1>${t('English opens new worlds.','Khám phá tiếng Anh theo cách của bạn.')}</h1><p class="lede">${t('Play, discover and practise English at your pace.','Chơi, khám phá và học tiếng Anh theo nhịp của bạn.')}</p>${entryChoices({status:ui.cloudStatus,resume,language:language()})}</div><figure class="welcome-world">${welcomeArt()}<figcaption><span aria-hidden="true">✦</span><span>${t('Your first discovery is waiting.','Khám phá đầu tiên đang chờ bạn.')}<small>${t('Build, rearrange, and help a new friend.','Xây dựng, sắp xếp và giúp người bạn mới.')}</small></span></figcaption></figure></section>
+ return `<section class="welcome"><div class="welcome-copy"><p class="eyebrow">${t('ENGLISH, WITH A LITTLE WONDER','HỌC TIẾNG ANH, KHÁM PHÁ ĐIỀU MỚI')}</p><h1>${t('English opens new worlds.','Khám phá tiếng Anh theo cách của bạn.')}</h1><p class="lede">${t('Play with Nim, learn everyday English, or practise for IELTS, TOEIC, TOEFL and school exams.','Chơi cùng Nim, học tiếng Anh hằng ngày hoặc luyện thi IELTS, TOEIC, TOEFL và tiếng Anh thi chuyên.')}</p>${entryChoices({status:ui.cloudStatus,resume,language:language()})}</div><figure class="welcome-world">${welcomeArt()}<figcaption><span aria-hidden="true">✦</span><span>${t('Your first discovery is waiting.','Khám phá đầu tiên đang chờ bạn.')}<small>${t('Build, rearrange, and help a new friend.','Xây dựng, sắp xếp và giúp người bạn mới.')}</small></span></figcaption></figure></section>
+ <section class="arrival-doors"><h2>${t('Where would you like to start?','Bạn muốn bắt đầu từ đâu?')}</h2>${studyDoors(t,{arrival:true})}</section>
  <section class="returning-travelers">${profiles.length?`<h2>${t('Who’s playing today?','Hôm nay ai cùng chơi?')}</h2><div class="profile-grid">${profiles.map(p=>btn(`<span class="avatar" aria-hidden="true">${esc(p.name.slice(0,1))}</span><strong>${esc(p.name)}</strong><small>${t('Continue the journey','Tiếp tục hành trình')}</small>`,'choose-profile',`data-id="${p.id}"`,'traveler')).join('')}</div>`:''}</section>
 `;
 
@@ -364,19 +503,115 @@ function workshopCollection(){
  const state=workshopState();
  return `<section class="panel workshop-collection"><h2>${t('Made with Nim','Sáng tạo cùng Nim')}</h2><p>${t('Saved creations and reading practice are separate from your study results. A completed scene is not proof of proficiency.','Tác phẩm và luyện đọc được ghi riêng với kết quả học. Hoàn thành cảnh không chứng minh trình độ.')}</p><div class="workshop-postcards">${workshopBriefs.filter(b=>state.completed.has(b.id)).map(b=>{const record=state.completed.get(b.id);return `<article>${creationPreview(record.placement)}<h3>${esc(loc(b.title))}</h3><p>${record.independent?t('Matched without recorded hints or corrections','Khớp yêu cầu, không ghi nhận gợi ý hay sửa lỗi'):t('Made with practice or support','Hoàn thành qua luyện tập hoặc hỗ trợ')}</p>${btn(t('Build again','Tạo lại'),'workshop-revisit',`data-value="${b.id}"`)}</article>`;}).join('')||`<p>${t('Your first creation starts with a toy and a place.','Tác phẩm đầu tiên bắt đầu với đồ vật và nơi đặt.')}</p>`}</div>${btn(t('Return to Nim','Trở lại với Nim'),'atlas','','primary')}</section>`;
 }
+let evidenceCache,studioEvidenceModule;
+async function loadEvidenceModules(history){
+ const has=experience=>history.some(e=>e.kind==='mission'&&e.payload?.experience===experience);
+ const loaded=await Promise.allSettled([
+  !courseModule&&(has('course-session-v1')||has('reading-check-v1'))?import('./course.js').then(m=>{courseModule=m;}):null,
+  !academicModule&&has('academic-practice-v1')?import('./academic.js').then(m=>{academicModule=m;}):null,
+  !studioEvidenceModule&&history.some(e=>['studio-dialogue-v1','studio-dictation-v1','studio-story-v1'].includes(e.payload?.experience))?import('./studio-practice.js').then(m=>{studioEvidenceModule=m;}):null,
+  !checkModule&&has('personal-check-v1')?import('./check-ins.js').then(m=>{checkModule=m;}):null
+ ]);
+ evidenceCache=null;
+ return loaded.every(result=>result.status==='fulfilled');
+}
+function offlineEvidenceNote(){
+ return '<p role="status">'+t('Some learning records need their question collection to show the full summary. Reconnect or open Offline learning to download it.','Một số kết quả cần bộ câu hỏi để hiển thị đầy đủ. Hãy kết nối lại hoặc mở Học ngoại tuyến để tải bộ đó.')+' '+btn(t('Offline learning','Học ngoại tuyến'),'offline-learning','','text-button')+'</p>';
+}
+function myEvidence(){
+ const lang=language();
+ if(!evidenceCache||events!==evidenceCache.events||lang!==evidenceCache.language){
+  evidenceCache={events,language:lang,value:learningEvidence({events,progress,activities:content().activities,course:courseModule,academic:academicModule,checks:checkModule,studio:studioEvidenceModule,language:lang})};
+ }
+ return evidenceCache.value;
+}
 function journalScreen(){
  const records=Object.values(progress.records),graded=records.filter(r=>!r.retired&&content().activities.get(r.id).type!=='writing');
- const focuses=new Map();for(const r of graded){const f=focuses.get(r.focus)??{attempts:0,correct:0};f.attempts+=r.attempts;f.correct+=r.correct;focuses.set(r.focus,f);}
- return `<section class="page-heading"><p class="eyebrow">${t('YOUR PROGRESS','TIẾN BỘ CỦA BẠN')}</p><h1>${t('Your learning progress','Tiến bộ học tập')}</h1><p class="lede">${t('See your practice and choose what to review.','Xem kết quả luyện tập và chọn nội dung cần ôn.')}</p></section><div class="progress-next">${btn(t('Review what I learned','Ôn lại bài đã học'),'review','data-progress-review','primary')}${btn(t('Continue learning','Học tiếp'),'library')}</div>${hasCourseHistory()?`<div class="course-voice"><strong>${t('Everyday English','Tiếng Anh hằng ngày')}</strong> · ${events.filter(e=>e.kind==='mission'&&e.payload?.experience==='course-session-v1').length} ${t('saved practice sessions','lượt luyện đã lưu')} ${btn(t('See lessons and due questions','Xem bài học và câu đến hạn ôn'),'course','','text-button')}</div>`:''}<div class="stats-grid">${[[progress.attempts,t('Practice responses','Lượt luyện tập')],[progress.independent,t('Correct without help','Câu đúng không cần gợi ý')],[progress.retained,t('Recalled on 3+ days','Nhớ lại qua ít nhất 3 ngày')],[progress.due.length,t('Ready for review','Sẵn sàng ôn')]].map(([v,l])=>`<div class="stat"><strong>${v}</strong><span>${l}</span></div>`).join('')}</div><div class="journal-grid"><section class="panel"><h2>${t('Independent practice','Kết quả tự làm bài')}</h2>${LEVELS.map(level=>{const rr=graded.filter(r=>r.level===level),n=rr.filter(r=>r.independent>0).length,total=pack.missions.filter(m=>m.level===level).flatMap(m=>m.activities).filter(a=>a.type!=='writing').length;return `<div class="level-evidence"><strong>${level}</strong><progress max="${total||1}" value="${n}" aria-label="${level} ${t('independent items','mục độc lập')}"></progress><span>${n}/${total}</span></div>`;}).join('')}<p class="fineprint">${t('These counts describe this library, not percentage mastery of a CEFR band. Reading and language-use items are automatically checked; writing is self-reviewed. Listening and speaking proficiency are not scored.','Số liệu mô tả thư viện này, không phải phần trăm thành thạo một mức CEFR. Đọc và sử dụng ngôn ngữ được kiểm tra tự động; viết do bạn tự xem lại. Không chấm năng lực nghe và nói.')}</p><p>${t('Practice suggestion','Gợi ý luyện tập')}: <strong>${progress.recommendation?.level??profile.journey.region}</strong> <span class="chip">${t('provisional','tạm thời')}</span></p>${btn(t('Check my starting level again','Thử lại bài chọn mức học'),'start-placement','','text-button')}</section><section class="panel"><h2>${t('What to practise next','Nội dung nên luyện tiếp')}</h2><p>${progress.due.length?t('Start with the items ready for another try.','Bắt đầu với những câu đã đến lúc ôn lại.'):t('Continue a lesson to build a clearer picture of your strengths.','Học tiếp một bài để hiểu rõ hơn điểm mạnh của bạn.')}</p>${progress.due.length?btn(t('Open review','Mở bài ôn'),'review','','primary'):btn(t('Continue a lesson','Học tiếp một bài'),'library','','primary')}<p class="fineprint">${t('A correct answer is a useful step. Recall on different days gives stronger evidence.','Mỗi câu đúng là một bước tiến. Nhớ lại được qua nhiều ngày là dấu hiệu vững chắc hơn.')}</p></section></div><section class="panel"><h2>${t('Your writing practice','Bài luyện viết của bạn')}</h2>${progress.pictureFinds.size?`<p>${t('Picture-play collection','Bộ sưu tập tranh')}: ${progress.pictureFinds.size}/6 · ${t('Picture play is practice, not an English test.','Chơi với tranh để luyện tập, không dùng để đánh giá trình độ.')}</p>`:''}${records.filter(r=>r.last.result.correct===null).length?records.filter(r=>r.last.result.correct===null).slice(-8).reverse().map(r=>`<details data-disclosure="writing-${esc(r.id)}"><summary>${esc(loc(content().missions.get(r.missionId).title))} · ${new Date(r.last.at).toLocaleDateString(profile.settings.language)}</summary><p class="writing-entry" lang="en">${esc(r.last.answer.text)}</p><p class="fineprint">${t('Self-reviewed practice. Not automatically graded.','Luyện tập tự xem lại. Không chấm tự động.')}</p></details>`).join(''):`<p>${t('Notes you write on your journeys will appear here.','Ghi chép trên hành trình sẽ hiện ở đây.')}</p>`}</section><details class="creative-history"><summary>${t('Game discoveries & creations','Khám phá và tác phẩm trong trò chơi')}</summary><section class="panel"><h2>${t('Your discoveries','Các khám phá của bạn')}</h2>${progress.rewards.size?`<ul class="collection">${pack.missions.filter(m=>progress.rewards.has(m.id)).map(m=>`<li>${emblem(REGIONS.find(r=>r.level===m.level).icon)}<div><strong>${esc(loc(m.reward))}</strong><small>${m.level} · ${esc(loc(m.title))}</small></div>${btn('↗','begin',`data-id="${m.id}" aria-label="${esc(loc(m.title))}"`)}</li>`).join('')}</ul>`:`<div class="empty-state">${emblem('feather')}<p>${t('Your completed discoveries will appear here. Choose a story to begin.','Các khám phá đã hoàn thành sẽ hiện ở đây. Chọn một câu chuyện để bắt đầu nhé.')}</p>${btn(t('Choose a story','Chọn câu chuyện'),'adventures','','primary')}</div>`}</section>${workshopCollection()}</details>`;
+ return `<section class="page-heading"><p class="eyebrow">${t('YOUR PROGRESS','TIẾN BỘ CỦA BẠN')}</p><h1>${t('Your learning progress','Tiến bộ học tập')}</h1><p class="lede">${t('See your practice and choose what to review.','Xem kết quả luyện tập và chọn nội dung cần ôn.')}</p></section>${ui.evidenceIncomplete?offlineEvidenceNote():''}<div class="progress-next">${btn(t('Review what I learned','Ôn lại bài đã học'),'review','data-progress-review','primary')}${btn(t('Continue learning','Học tiếp'),'library')}</div><div class="stats-grid">${[[progress.attempts,t('Guided practice responses','Câu trả lời trong bài theo lộ trình')],[progress.independent,t('Correct without help','Câu đúng không cần gợi ý')],[progress.retained,t('Recalled on 3+ days','Nhớ lại qua ít nhất 3 ngày')],[progress.due.length,t('Ready for review','Sẵn sàng ôn')]].map(([v,l])=>`<div class="stat"><strong>${v}</strong><span>${l}</span></div>`).join('')}</div>${evidenceView(myEvidence(),{events,readerReady:learningStart().readerReady,language:language()})}<div class="journal-grid"><section class="panel"><h2>${t('Independent practice','Kết quả tự làm bài')}</h2>${LEVELS.map(level=>{const rr=graded.filter(r=>r.level===level),n=rr.filter(r=>r.independent>0).length,total=pack.missions.filter(m=>m.level===level).flatMap(m=>m.activities).filter(a=>a.type!=='writing').length;return `<div class="level-evidence"><strong>${level}</strong><progress max="${total||1}" value="${n}" aria-label="${level} ${t('independent items','mục độc lập')}"></progress><span>${n}/${total}</span></div>`;}).join('')}<p class="fineprint">${t('These counts describe this library, not percentage mastery of a CEFR band. Reading and language-use items are automatically checked; writing is self-reviewed. Listening and speaking proficiency are not scored.','Số liệu mô tả thư viện này, không phải phần trăm thành thạo một mức CEFR. Đọc và sử dụng ngôn ngữ được kiểm tra tự động; viết do bạn tự xem lại. Không chấm năng lực nghe và nói.')}</p><p>${t('Practice suggestion','Gợi ý luyện tập')}: <strong>${progress.recommendation?.level??profile.journey.region}</strong> <span class="chip">${t('provisional','tạm thời')}</span></p>${btn(t('Check my starting level again','Thử lại bài chọn mức học'),'start-placement','','text-button')}</section><section class="panel"><h2>${t('What to practise next','Nội dung nên luyện tiếp')}</h2><p>${progress.due.length?t('Start with the items ready for another try.','Bắt đầu với những câu đã đến lúc ôn lại.'):t('Continue a lesson to build a clearer picture of your strengths.','Học tiếp một bài để hiểu rõ hơn điểm mạnh của bạn.')}</p>${progress.due.length?btn(t('Open review','Mở bài ôn'),'review','','primary'):btn(t('Continue a lesson','Học tiếp một bài'),'library','','primary')}<p class="fineprint">${t('A correct answer is a useful step. Recall on different days gives stronger evidence.','Mỗi câu đúng là một bước tiến. Nhớ lại được qua nhiều ngày là dấu hiệu vững chắc hơn.')}</p></section></div><section class="panel"><h2>${t('Your writing practice','Bài luyện viết của bạn')}</h2>${progress.pictureFinds.size?`<p>${t('Picture-play collection','Bộ sưu tập tranh')}: ${progress.pictureFinds.size}/6 · ${t('Picture play is practice, not an English test.','Chơi với tranh để luyện tập, không dùng để đánh giá trình độ.')}</p>`:''}${records.filter(r=>r.last.result.correct===null).length?records.filter(r=>r.last.result.correct===null).slice(-8).reverse().map(r=>`<details data-disclosure="writing-${esc(r.id)}"><summary>${esc(loc(content().missions.get(r.missionId)?.title) || r.level)} · ${new Date(r.last.at).toLocaleDateString(profile.settings.language)}</summary><p class="writing-entry" lang="en">${esc(r.last.answer.text)}</p><p class="fineprint">${t('Self-reviewed practice. Not automatically graded.','Luyện tập tự xem lại. Không chấm tự động.')}</p></details>`).join(''):`<p>${t('Notes you write on your journeys will appear here.','Ghi chép trên hành trình sẽ hiện ở đây.')}</p>`}</section><details class="creative-history"><summary>${t('Game discoveries & creations','Khám phá và tác phẩm trong trò chơi')}</summary>${fieldNotes(myEvidence(),language())}<section class="panel"><h2>${t('Your discoveries','Các khám phá của bạn')}</h2>${progress.rewards.size?`<ul class="collection">${pack.missions.filter(m=>progress.rewards.has(m.id)).map(m=>`<li>${emblem(REGIONS.find(r=>r.level===m.level).icon)}<div><strong>${esc(loc(m.reward))}</strong><small>${m.level} · ${esc(loc(m.title))}</small></div>${btn('↗','begin',`data-id="${m.id}" aria-label="${esc(loc(m.title))}"`)}</li>`).join('')}</ul>`:`<div class="empty-state">${emblem('feather')}<p>${t('Your completed discoveries will appear here. Choose a story to begin.','Các khám phá đã hoàn thành sẽ hiện ở đây. Chọn một câu chuyện để bắt đầu nhé.')}</p>${btn(t('Choose a story','Chọn câu chuyện'),'adventures','','primary')}</div>`}</section>${workshopCollection()}</details>`;
 }
 
 function reviewScreen(){
  const due=progress.due,weak=Object.values(progress.records).filter(r=>!r.retired&&r.last.result.correct===false&&!due.some(d=>d.id===r.id));
  const recommended=[...due,...weak];
- return `<section class="page-heading"><p class="eyebrow">${t('THE RETURN JOURNEY','HÀNH TRÌNH TRỞ LẠI')}</p><h1>${t('Review and remember','Ôn lại để nhớ lâu')}</h1><p class="lede">${t('Practise recent mistakes and words ready to revisit.','Ôn lại những câu vừa sai và nội dung đã đến lúc luyện lại.')}</p></section><section class="panel"><div class="section-heading"><h2>${recommended.length?t('Ready to practise','Nội dung cần ôn'):t('All caught up','Bạn đã ôn xong rồi')}</h2><span>${recommended.length} ${t('suggestions','gợi ý')}</span></div>${recommended.length?`<div class="review-list">${recommended.slice(0,20).map(r=>{const a=content().activities.get(r.id);return `<article><span class="chip">${r.level}</span><div><h3>${esc(loc(content().missions.get(r.missionId).title))}</h3><p lang="en">${esc(a.focus.replace(/-/g,' '))}</p><small>${r.last.result.correct===false?t('A recent difficulty — try retrieving before opening the answer.','Điểm cần luyện — thử nhớ lại trước khi xem đáp án.'):t('Scheduled recall','Nhớ lại theo lịch')}</small></div>${btn(t('Practice →','Ôn tập →'),'review-item',`data-id="${a.id}"`,'primary')}</article>`;}).join('')}</div>`:`<div class="empty-state review-empty">${guideArt('beginner')}<p>${t('Nothing needs review yet. Try a short practice session.','Chưa có bài cần ôn. Bạn có thể luyện nhanh vài câu.')}</p>${btn(t('Start practice','Bắt đầu luyện tập'),'quick-start','','primary')}</div>`}${events.some(e=>e.payload?.experience==='course-session-v1')?btn(t('Review Everyday English','Ôn tiếng Anh hằng ngày'),'course'): ''}<template data-context-help="${t('About review','Cách ôn bài')}">${t('Recent mistakes return first. Remember an answer on another day and you’ll see it less often.','Câu bạn vừa làm sai sẽ xuất hiện lại sớm. Nếu bạn vẫn nhớ khi ôn vào hôm khác, khoảng cách giữa các lần ôn sẽ dài hơn.')}</template></section>`;
+ return `<section class="page-heading"><p class="eyebrow">${t('THE RETURN JOURNEY','HÀNH TRÌNH TRỞ LẠI')}</p><h1>${t('Review and remember','Ôn lại để nhớ lâu')}</h1><p class="lede">${t('Practise recent mistakes and words ready to revisit.','Ôn lại những câu vừa sai và nội dung đã đến lúc luyện lại.')}</p></section>${ui.evidenceIncomplete?offlineEvidenceNote():''}<section class="panel"><div class="section-heading"><h2>${recommended.length?t('Ready to practise','Nội dung cần ôn'):t('All caught up','Bạn đã ôn xong rồi')}</h2><span>${recommended.length} ${t('suggestions','gợi ý')}</span></div>${recommended.length?`<div class="review-list">${recommended.slice(0,20).map(r=>{const a=content().activities.get(r.id);return `<article><span class="chip">${r.level}</span><div><h3>${esc(loc(content().missions.get(r.missionId).title))}</h3><p lang="en">${esc(a.focus.replace(/-/g,' '))}</p><small>${r.last.result.correct===false?t('A recent difficulty — try retrieving before opening the answer.','Điểm cần luyện — thử nhớ lại trước khi xem đáp án.'):t('Scheduled recall','Nhớ lại theo lịch')}</small></div>${btn(t('Practice →','Ôn tập →'),'review-item',`data-id="${a.id}"`,'primary')}</article>`;}).join('')}</div>`:`<div class="empty-state review-empty">${guideArt('beginner')}<p>${t('Nothing needs review yet. Try a short practice session.','Chưa có bài cần ôn. Bạn có thể luyện nhanh vài câu.')}</p>${btn(t('Start practice','Bắt đầu luyện tập'),'quick-start','','primary')}</div>`}${events.some(e=>e.payload?.experience==='course-session-v1')?btn(t('Review Everyday English','Ôn tiếng Anh hằng ngày'),'course'): ''}${notebookView(myEvidence(),{language:language(),opened:ui.noteId,limit:ui.noteLimit??12})}<template data-context-help="${t('About review','Cách ôn bài')}">${t('Recent mistakes return first. Remember an answer on another day and you’ll see it less often.','Câu bạn vừa làm sai sẽ xuất hiện lại sớm. Nếu bạn vẫn nhớ khi ôn vào hôm khác, khoảng cách giữa các lần ôn sẽ dài hơn.')}</template></section>`;
 }
 
-function studioScreen(){return studioView({missions:pack.missions,level:profile.journey.region,language:profile.settings.language,activityId:ui.studioId});}
+function studioScreen(){return studioModule.roomView({state:studioState,missions:pack.missions,level:profile.journey.region,language:language(),activityId:ui.studioId,events});}
+async function saveStudioDraft(){
+ const s=studioState;
+ if(s?.owner!==profile?.id||s?.page!=='dictation')return;
+ const payload=studioModule.dictationDraft(s.dictation);
+ if(!payload)return;
+ const key=JSON.stringify(payload);
+ if(key===s.savedDraft)return;
+ const event=newEvent('draft',payload),owner=s.owner;
+ const operation=draftSave.catch(()=>{}).then(()=>store.appendEvent(owner,event));
+ draftSave=operation;await operation;
+ if(studioState===s&&profile?.id===owner){s.savedDraft=key;await refresh();}
+}
+async function openStudio(page){
+ if(!profile||!learningStart().readerReady){await navigate('entry');return;}
+ const owner=profile.id;
+ await saveDraft();
+ studioModule??=await import('./studio-room.js');
+ if(profile?.id!==owner)return;
+ const s={owner,page};
+ if(page==='dictation')s.dictation=studioModule.openDictation(events,profile.journey.region);
+ studioState=s;
+ await navigate('studio');
+}
+async function studioAction(name,value){
+ const s=studioState;
+ if(ui.screen!=='studio'||!s||s.owner!==profile?.id)return;
+ const current=()=>s===studioState&&s.owner===profile?.id&&ui.screen==='studio';
+ const d=s.dictation;
+ if(name==='studio-listen'){const a=currentStudioActivity();if(a)speakText(a.context);return;}
+ if(name==='studio-stop'){globalThis.speechSynthesis?.cancel();return;}
+ if(name==='studio-scenario'||name==='studio-replay'){
+  const next=studioModule.startDialogue(value,events,name==='studio-replay');
+  if(next){s.page='dialogue';s.dialogue=next;globalThis.speechSynthesis?.cancel();render(true);}
+  return;
+ }
+ if(name==='studio-say'&&s.page==='dialogue'){speakText(studioModule.dialogueLine(s.dialogue));return;}
+ if(name==='studio-reply'&&s.page==='dialogue'){
+  const next=studioModule.chooseReply(s.dialogue,Number(value));
+  if(!next||next.repair!==null&&next.repair===s.dialogue.repair)return;
+  await append('mission',next);
+  if(!current())return;
+  s.dialogue=next;globalThis.speechSynthesis?.cancel();render();
+  const turn=app.querySelector(next.repair==null?'[data-studio-turn]':'.studio-repair');
+  if(turn){turn.tabIndex=-1;turn.focus();}
+  return;
+ }
+ if(s.page==='dictation'){
+  if(name==='studio-dictation-next'||name==='studio-change-recording'){
+   await saveStudioDraft();if(!current())return;
+   s.dictation=studioModule.openDictation(events,profile.journey.region,value??d.clipId,name==='studio-dictation-next');s.savedDraft='';render(true);return;
+  }
+  if(name==='studio-show-text'){
+   const previous=d.transcriptUsed;d.transcriptUsed=true;
+   try{await saveStudioDraft();}catch(error){d.transcriptUsed=previous;throw error;}
+   if(current()){d.showText=true;render();app.querySelector('[data-action="studio-hide-text"]')?.focus();}
+   return;
+  }
+  if(name==='studio-hide-text'){d.showText=false;render();app.querySelector('[data-action="studio-show-text"]')?.focus();return;}
+ }
+ if(name==='studio-story'&&studioModule.storyFor(value)){s.story=value;s.page='story';render(true);return;}
+ if(s.page==='story'){
+  const story=studioModule.storyFor(s.story);
+  if(name==='studio-passage'){
+   const passage=story.passages[Number(value)],player=app.querySelector('[data-studio-narration]');
+   if(passage&&player){try{await studioModule.playPassage(player,passage);}catch{const note=app.querySelector('[data-studio-audio-error]');if(note)note.hidden=false;}}
+   return;
+  }
+  if(name==='studio-story-answer'){
+   const [index,choice]=String(value).split('-').map(Number);
+   if(!Number.isInteger(index)||!Number.isInteger(choice)||!story.questions[index]?.options[choice])return;
+   await append('mission',{experience:'studio-story-v1',storyId:story.id,index,choice});
+   if(current())render();
+  }
+ }
+}
 function currentStudioActivity(){const activities=[...content().activities.values()].filter(a=>!a.retired&&a.level===profile.journey.region&&a.skill==='reading');return activities.find(a=>a.id===ui.studioId)??activities[0];}
 function speakText(text,onEnd){if(!('speechSynthesis'in window))throw new Error(t('Read-aloud is unavailable. You can still read the transcript and rehearse aloud.','Không có giọng đọc. Bạn vẫn có thể đọc lời thoại và luyện nói.'));speechSynthesis.cancel();const voice=new SpeechSynthesisUtterance(text),profileId=profile.id;voice.lang='en-GB';voice.rate=profile.journey.region==='A1'?.85:1;voice.onerror=event=>{if(profile?.id===profileId&&ui.screen==='little'&&!['canceled','interrupted'].includes(event.error)){ui.littleVoiceFailed=true;render();return;}if(profile?.id===profileId&&!['canceled','interrupted'].includes(event.error))reportError(new Error(t('The browser voice could not play. Read the transcript and rehearse aloud, or try another device voice.','Giọng đọc không phát được. Hãy đọc lời thoại và luyện nói, hoặc thử giọng khác trên thiết bị.')));};if(onEnd)voice.onend=onEnd;speechSynthesis.speak(voice);}
 
@@ -407,7 +642,7 @@ function placementScreen(){
 function renderBackground(){
  // Background saving/status changes must not replace an active editor or move
  // its caret. Explicit navigation and account isolation still redraw immediately.
- if(profile&&(['mission','quick','placement','academic','course'].includes(ui.screen)||document.activeElement?.matches('input,textarea,select,[contenteditable=true]'))){
+ if(profile&&(['mission','quick','placement','academic','course','checks','studio','goals','guardian'].includes(ui.screen)||document.activeElement?.matches('input,textarea,select,[contenteditable=true]'))){
   // Connection feedback remains timely, but only its own small surface changes.
   const notice=app.querySelector('.alert.notice');
   if(ui.notice&&notice?.dataset.message!==ui.notice){notice?.remove();const node=document.createElement('div');node.className='alert notice';node.setAttribute('role','status');node.dataset.message=ui.notice;node.innerHTML=`${esc(ui.notice)} ${btn(t('Dismiss','Đóng'),'dismiss-notice','','text-button')}`;app.querySelector('main')?.append(node);animateVisual(node,[{opacity:0,transform:'translateY(6px)'},{opacity:1,transform:'none'}]);}
@@ -415,6 +650,50 @@ function renderBackground(){
  }
  render();
 }
+// Browser history holds destination names only. Replies and identities stay in the learner store.
+const historyRoutes=new Set(['home','library','journal','review','account','settings','goals','offline','guardian','adventures','workshop','course','academic','studio','checks','quick','little','mission']);
+let browserJourney=null,historyScreen=null,historyOwner=null,restoringHistory=false;
+function rememberDestination(){
+ if(!profile){historyOwner=null;browserJourney=null;historyScreen=null;return;}
+ if(!historyRoutes.has(ui.screen))return;
+ if(historyOwner!==profile.id){
+  historyOwner=profile.id;browserJourney=crypto.randomUUID();historyScreen=null;
+ }
+ if(restoringHistory||historyScreen===ui.screen)return;
+ const state={atlasJourney:browserJourney,screen:ui.screen};
+ try{if(!historyScreen)history.replaceState(state,'');else history.pushState(state,'');}catch{}
+ historyScreen=ui.screen;
+}
+window.addEventListener('popstate',event=>{
+ if(!profile||ui.busy)return;
+ run(async()=>{
+  restoringHistory=true;
+  try{
+   const destination=event.state?.atlasJourney===browserJourney&&historyRoutes.has(event.state.screen)?event.state.screen:'home';
+   await saveDraft();
+   if(destination==='offline')await action('offline-learning',{dataset:{}});
+   else if(destination==='guardian')await openGuardian();
+   else if(destination==='course'&&courseState?.owner===profile.id)await navigate('course');
+   else if(destination==='studio'&&studioState?.owner===profile.id)await navigate('studio');
+   else if(destination==='academic'&&academicModule){
+    const state=academicState(),paper=academicModule.examProgress(events).active.get(state.set);
+    if(paper){
+     if(!paper.resumed)await append('mission',{experience:'academic-resume-v1',setId:paper.set.id,sessionId:paper.sessionId});
+     if(profile?.id!==state.owner)return;
+     academic=academicModule.restorePaper(state.owner,paper,true);
+    }
+    await navigate('academic');
+   }
+   else if(destination==='checks'&&checkModule)await navigate('checks');
+   else if(destination==='quick'&&ui.quick)await openQuick();
+   else if(destination==='little')await handleLittle('little-open');
+   else if(destination==='mission'&&currentMission()){await navigate('mission');}
+   else if(['course','academic','studio'].includes(destination))await action(destination,{dataset:{}});
+   else await navigate(['checks','quick','mission'].includes(destination)?'library':destination);
+   historyScreen=ui.screen;
+  }finally{restoringHistory=false;}
+ });
+});
 function render(focusHeading=false){
  clearResponseValidation();
  const visual=captureVisual(app);
@@ -422,6 +701,8 @@ function render(focusHeading=false){
  const active=document.activeElement,focusKey=active?.dataset?.focusKey,selection=active&&'selectionStart'in active?[active.selectionStart,active.selectionEnd]:null;
  if(!profile&&!['profiles','account','family'].includes(ui.screen))ui.screen='profiles';
  if(profile)ui.screen=learningDestination(ui.screen,learningStart());
+ studyMeter.enter(timeOnTask());
+ rememberDestination();
  const context=`${ui.screen}:${profile?.id??''}`;
  const disclosureKey=detail=>detail.dataset.disclosure||detail.id||`${detail.className}:${detail.querySelector(':scope > summary')?.textContent??''}`;
  const disclosures=!focusHeading&&context===renderedContext?new Map([...app.querySelectorAll('details')].map(detail=>[disclosureKey(detail),detail.open])):new Map();
@@ -433,7 +714,7 @@ function render(focusHeading=false){
   disclosures:[...form.querySelectorAll('details')].map(detail=>detail.open),
   controls:[...form.elements].filter(el=>el.name&&el.type!=='file').map(el=>({name:el.name,type:el.type,value:el.value,checked:el.checked})),
  })):[];
- const screens={course:()=>courseModule.courseView({state:courseState,language:language(),events}),academic:()=>academicModule.academicView({language:language(),state:academicState(),events}),entry:()=>firstStepsView({language:language(),mode:profile.settings.mode,manual:Boolean(ui.entryManual),revisit:learningStart().established}),memory:()=>memoryView({session:ui.memory,words:littleWords,language:language()}),home:homeScreen,quick:quickScreen,little:littleScreen,family:familyScreen,account:accountScreen,starting:()=>startingView({language:language(),saved:currentSavedPlacement(),level:profile.journey.region}),profiles:profilesScreen,onboard:onboardScreen,atlas:atlasScreen,library:()=>learningHome({language:language(),level:profile.journey.region,missions:availableMissions(pack,profile.journey.region,progress),due:progress.due.length}),adventures:atlasScreen,workshop:workshopScreen,mission:missionScreen,journal:journalScreen,review:reviewScreen,settings:settingsScreen,placement:placementScreen,studio:studioScreen,pictures:()=>picturePlayView({language:language(),index:ui.pictureIndex,found:ui.pictureFound,feedback:ui.pictureFeedback})};
+ const screens={offline:()=>offlineView({language:language(),rows:offlineRows,installable:Boolean(installPrompt),installed:matchMedia('(display-mode: standalone)').matches}),guardian:guardianScreen,checks:()=>checkModule.checkView({events,level:profile.journey.region,language:language(),session:checkSession}),goals:()=>goalsView({events,readerReady:learningStart().readerReady,language:language(),level:profile.journey.region,reminder:reminderForm(t)}),course:()=>courseModule.courseView({state:courseState,language:language(),events}),academic:()=>academicModule.academicView({language:language(),state:academicState(),events}),entry:()=>firstStepsView({language:language(),mode:profile.settings.mode,manual:Boolean(ui.entryManual),revisit:learningStart().established}),memory:()=>memoryView({session:ui.memory,words:littleWords,language:language()}),home:homeScreen,quick:quickScreen,little:littleScreen,family:familyScreen,account:accountScreen,starting:()=>startingView({language:language(),saved:currentSavedPlacement(),level:profile.journey.region}),profiles:profilesScreen,onboard:onboardScreen,atlas:atlasScreen,library:()=>learningHome({language:language(),level:profile.journey.region,missions:availableMissions(pack,profile.journey.region,progress),due:progress.due.length}),adventures:atlasScreen,workshop:workshopScreen,mission:missionScreen,journal:journalScreen,review:reviewScreen,settings:settingsScreen,placement:placementScreen,studio:studioScreen,pictures:()=>picturePlayView({language:language(),index:ui.pictureIndex,found:ui.pictureFound,feedback:ui.pictureFeedback})};
  document.body.className=`mode-${profile?.settings.mode??'balanced'}`;
  app.innerHTML=`${header()}<main id="main" tabindex="-1">${ui.notice?`<div class="alert notice" role="status">${esc(ui.notice)} ${btn(t('Dismiss','Đóng'),'dismiss-notice','','text-button')}</div>`:''}${screens[ui.screen]()}</main><div class="busy-indicator" role="status">${t('One moment…','Chờ một chút…')}</div>${footer()}`;
 
@@ -507,41 +788,183 @@ async function continueTrail(){
 }
 
 async function action(name,el){
+ if(name==='discover-start'){
+  const destination=el.dataset.value;
+  if(!['course','course-readings','academic'].includes(destination))return;
+  if(profile&&learningStart().readerReady){await action(destination,el);return;}
+  ui.discovery=destination;
+  if(profile){await navigate('entry');return;}
+  ui.entering=true;ui.screen='profiles';render(true);app.querySelector('#traveler-name')?.focus({preventScroll:true});return;
+ }
+ if(name==='check-ins'){
+  if(!profile||!learningStart().readerReady){await navigate('entry');return;}
+  const owner=profile.id;
+  checkModule??=await import('./check-ins.js');
+  if(profile?.id!==owner)return;
+  checkSession=null;checkDraftValue='';await navigate('checks');return;
+ }
+ if(name==='check-start'&&ui.screen==='checks'){
+  const next=checkModule.nextCheck(checkModule.checkHistory(events),profile.journey.region);
+  if(next.active){checkSession=next.active.session;}
+  else{
+   const session=crypto.randomUUID();
+   await append('mission',{experience:'personal-check-v1',phase:'open',form:next.form.id,session});checkSession=session;
+  }
+  render(true);return;
+ }
+ if(name==='check-record'&&['checks','review'].includes(ui.screen)&&checkModule?.checkHistory(events).sessions.get(el.dataset.id)?.done){
+  checkSession=el.dataset.id;if(ui.screen==='review')await navigate('checks');else render(true);return;
+ }
+ if(name==='notebook-details'&&ui.screen==='review'){
+  const id=el.dataset.value,note=myEvidence().mistakes.find(m=>m.id===id);
+  if(!note)return;
+  if(ui.noteId===id){ui.noteId=null;render();return;}
+  if(note.kind==='guided')await append('support',{activityId:note.ref,reason:'notebook-review'});
+  if(note.kind==='course')await append('mission',{experience:'course-notebook-help-v1',unit:note.ref,index:note.index});
+  ui.noteId=id;render();return;
+ }
+ if(name==='notebook-more'&&ui.screen==='review'){ui.noteLimit=(ui.noteLimit??12)+12;render();return;}
+ if(name==='guardian'||name==='guardian-child'){await openGuardian(el.dataset.id);return;}
+ if(name==='guardian-clear'){await setFamilyTask('clear');return;}
+ if(name==='offline-learning'){
+  await navigate('offline');offlineRows=await offlineMessage();if(ui.screen==='offline')render();return;
+ }
+ if(name==='offline-download'&&ui.screen==='offline'){
+  offlineRows=await offlineMessage(el.dataset.value);render();return;
+ }
+ if(name==='install-atlas'&&installPrompt){
+  const prompt=installPrompt;installPrompt=null;await prompt.prompt();await prompt.userChoice;render();return;
+ }
+ if(name==='goals'){await navigate('goals');return;}
  if(profile&&readingActionBlocked(name,learningStart())){await navigate('entry');return;}
  if(name==='adventure-brief'){ui.briefStep=el.dataset.value;render();app.querySelector('[data-brief-focus]')?.focus({preventScroll:true});return;}
- if(name==='course'){
-  const learner=profile?.id;courseModule??=await import('./course.js');
-  if(!learner||learner!==profile?.id)return;
-  courseState=courseModule.newCourseState(learner,profile.journey.region);if(ui.screen==='home')await rememberGuide('home');else if(ui.screen==='library')await rememberGuide('learning');await navigate('course');return;
+ if(name==='course'||name.startsWith('course-')){
+  const entering=ui.screen!=='course'||courseState?.owner!==profile?.id;
+  const external=['course','course-readings','course-resume-reading','course-listening','course-words','course-vocabulary','course-grammar','course-unit','course-retry','course-last','course-resume'];
+  if(entering&&!external.includes(name))return;
+  if(!profile||!learningStart().readerReady){await navigate('entry');return;}
+  const owner=profile.id,origin=ui.screen;
+  if(entering){
+   courseModule??=await import('./course.js');
+   if(owner!==profile?.id||origin!==ui.screen)return;
+   courseState=courseModule.newCourseState(owner,profile.journey.region);
+   if(['home','library','journal','review','studio'].includes(origin))courseState.origin=origin;
+   if(origin==='home')await rememberGuide('home');else if(origin==='library')await rememberGuide('learning');
+  }
+  const s=courseState,value=el.dataset.value??'',unit=s.unit;
+  if(s.owner!==profile?.id||origin!==ui.screen)return;
+  if(s.page==='practice'&&!['course-message','course-speak','course-transcript','course-help','course-save-word'].includes(name))await saveCourseDraft();
+  const ctx=courseInteraction(s,origin);
+  if(!ctx.active())return;
+  let result=await courseModule.handleLibraryAction(name,value,ctx);
+  if(!ctx.active())return;
+  if(!result){
+   result={move:true};
+   switch(name){
+    case 'course':case 'course-home': s.page='home';break;
+    case 'course-band': if(LEVELS.includes(value)){s.level=value;s.page='home';}break;
+    case 'course-unit':courseModule.openUnit(s,value);break;
+    case 'course-practise':courseModule.startCoursePractice(s,events);break;
+    case 'course-retry':courseModule.openUnit(s,value);courseModule.startCoursePractice(s,events,true);break;
+    case 'course-note-practice':courseModule.openUnit(s,value);s.noteOrigin=value;courseModule.startCoursePractice(s,events);break;
+    case 'course-resume':if(!courseModule.resumeCourseDraft(s,events,value))s.page='home';break;
+    case 'course-last':{
+     courseModule.openUnit(s,value);
+     const last=courseModule.courseProgress(events).last.get(value);
+     if(last){
+      await ctx.save({experience:'course-solution-help-v1',unit:value,indices:last.indices});
+      s.page='results';
+     }
+     break;
+    }
+    case 'course-help':case 'course-transcript':{
+     if(s.page!=='practice')return;
+     if(!s.helpRecorded){
+      await ctx.save({experience:'course-solution-help-v1',unit:s.unit,indices:s.indices});
+      if(!ctx.active())return;
+      s.helpRecorded=true;
+     }
+     if(name==='course-help')s.help=!s.help;else s.transcript=!s.transcript;
+     s.supported=true;await saveCourseDraft();result={move:false};break;
+    }
+    case 'course-listening':s.page='listening';break;
+    case 'course-message':speakText(value,()=>{if(courseState===s&&ui.screen==='course'&&s.unit===unit)s.heard?.add('script');});return;
+    case 'course-speak':speakText(value);return;
+    case 'course-more':s.limit+=20;result={move:false};break;
+    default:return;
+   }
+  }
+  if(!ctx.active())return;
+  if(entering){s.entryPage=s.page;await navigate('course');}
+  else{if(result.move)globalThis.speechSynthesis?.cancel();renderCourseInteraction(result);}
+  return;
  }
- if(name.startsWith('course-')&&ui.screen==='course'&&courseState?.owner===profile?.id){
-  const s=courseState,value=el.dataset.value,unit=s.unit;
-  if(name==='course-home'){s.page='home';globalThis.speechSynthesis?.cancel();}
-  if(name==='course-band'&&['A1','A2','B1','B2','C1','C2'].includes(value)){s.level=value;s.page='home';}
-  if(name==='course-unit')courseModule.openUnit(s,value);
-  if(name==='course-practise')courseModule.startCoursePractice(s,events);
-  if(name==='course-retry'){courseModule.openUnit(s,value);courseModule.startCoursePractice(s,events,true);}
-  if(name==='course-last'){courseModule.openUnit(s,value);s.page='results';}
-  if(name==='course-help'){s.help=!s.help;s.supported=true;}
-  if(name==='course-listening'){s.page='listening';}
-  if(name==='course-transcript'){s.transcript=!s.transcript;s.supported=true;}
-  if(name==='course-message'){speakText(value,()=>{if(courseState===s&&ui.screen==='course'&&s.unit===unit)s.heard?.add('script')});return;}
-  if(name==='course-speak'){speakText(value);return;}
-  if(name==='course-words'){const ref=await courseModule.referenceRows(s.query);if(s!==courseState||profile?.id!==s.owner||ui.screen!=='course')return;s.reference=ref;s.page='words';}
-  if(name==='course-more')s.limit+=20;
-  render(name!=='course-help'&&name!=='course-transcript'&&name!=='course-more');return;
- }
- if(name==='academic'){
+ if(name==='academic'||(name==='academic-record'&&ui.screen!=='academic')){
   const learner=profile?.id;academicModule??=await import('./academic.js');
   if(!learner||profile?.id!==learner)return;
-  await rememberGuide('learning');await navigate('academic');return;
+  const record=name==='academic-record'?academicModule.academicHistory(events).find(row=>row.id===el.dataset.value):null;
+  const track=record?.result.set.track??el.dataset.value;
+  academic={owner:learner,...(academicModule.isAcademicTrack(track)?{track}:{}),...(record?{record:record.id}:{})};
+  if(ui.screen==='home')await rememberGuide('home');
+  if(ui.screen==='library')await rememberGuide('learning');
+  await navigate('academic');return;
  }
  if(name.startsWith('academic-')&&ui.screen==='academic'){
-  const value=el.dataset.value,state=academicState();
+  const value=el.dataset.value,state=academicState(),owner=state.owner;
+  const active=()=>state===academic&&profile?.id===owner&&ui.screen==='academic';
+  if(name==='academic-jump'&&state.set&&['exam-source','exam-questions'].includes(value)){
+   const region=document.getElementById(value);region?.focus({preventScroll:true});region?.scrollIntoView({block:'start'});
+   return;
+  }
+  if(name==='academic-gloss'||name==='academic-save-word'){
+   const set=academicModule.lookupSet(state.set),index=Number(value);
+   if(!set||set.checkpoint||!Number.isInteger(index))return;
+   const gloss=academicModule.academicGlosses(set)[index];if(!gloss)return;
+   if(name==='academic-save-word'){
+    if(state.gloss!==index||!state.supported)return;
+    await append('mission',{experience:'word-collection-v1',action:'save',...gloss});
+   }else{
+    if(!state.supported){
+     await append('mission',{experience:'academic-help-v1',setId:set.id,sessionId:state.sessionId});
+     if(!active())return;
+     state.supported=true;
+    }
+    state.gloss=state.gloss===index?null:index;
+   }
+   if(active()){
+    render();
+    if(name==='academic-save-word')app.querySelector(`.exam-terms [data-value="${index}"]`)?.focus({preventScroll:true});
+   }
+   return;
+  }
+  if(name==='academic-clear-plan'){
+   await append('mission',{experience:'academic-plan-v1',action:'clear'});
+   if(active())render(true);return;
+  }
+  await saveExamDraft(state);if(!active())return;
   if(name==='academic-home'){academic={owner:profile.id};}
   if(name==='academic-track'&&academicModule.isAcademicTrack(value)){academic={owner:profile.id,track:value};}
-  if(name==='academic-start'||name==='academic-timed'){const set=academicModule.lookupSet(value);if(!set||name==='academic-timed'&&!set.checkpoint)return;academic={owner:profile.id,track:set.track,set:value,startedAt:name==='academic-timed'?Date.now():null,answers:Array(set.items.length).fill('')};}
-  if(name==='academic-record'){state.record=value;state.set=null;}
+  if(name==='academic-start'||name==='academic-timed'){
+   const set=academicModule.lookupSet(value);if(!set||(name==='academic-timed'&&!set.checkpoint))return;
+   await refresh();if(!active())return;
+   let opening=academicModule.examProgress(events).active.get(value);
+   const resumed=Boolean(opening);
+   if(opening){
+    if(!opening.resumed)await append('mission',{experience:'academic-resume-v1',setId:value,sessionId:opening.sessionId});
+   }else{
+    const sessionId=crypto.randomUUID();
+    await append('mission',{experience:'academic-open-v1',setId:value,sessionId,timed:name==='academic-timed'});
+    if(!active())return;
+    opening=academicModule.examProgress(events).active.get(value);
+   }
+   if(!active()||!opening)return;
+   academic=academicModule.restorePaper(owner,opening,resumed);
+   academic.savedKey=JSON.stringify(academicModule.academicDraft(academic));
+  }
+  if(name==='academic-record'){
+   const record=academicModule.academicHistory(events).find(row=>row.id===value);if(!record)return;
+   academic={owner,track:record.result.set.track,record:value};
+  }
   render(true);return;
  }
  if(name==='entry-beginner'){await chooseLearningStart('reader','A1');return;}
@@ -570,8 +993,8 @@ async function action(name,el){
 
  if(name==='dismiss-error'){ui.error='';render();return;}if(name==='dismiss-notice'){ui.notice='';render();return;}
  if(name==='guidance-language'){await changeGuidance(el.dataset.value);return;}
- if(name==='start-traveler'){await saveDraft();ui.entering=true;ui.screen='profiles';render(true);app.querySelector('#traveler-name')?.focus({preventScroll:true});return;}
- if(name==='entry-back'){ui.entering=false;render(true);return;}
+ if(name==='start-traveler'){ui.discovery=null;await saveDraft();ui.entering=true;ui.screen='profiles';render(true);app.querySelector('#traveler-name')?.focus({preventScroll:true});return;}
+ if(name==='entry-back'){ui.discovery=null;ui.entering=false;render(true);return;}
  if(name==='collect-discovery'){if(!canCollect(currentMission(),progress))throw new Error(t('Finish the remaining connections first.','Hãy hoàn thành các kết nối còn lại.'));if(!progress.rewards.has(ui.mission))await append('mission',{missionId:ui.mission,experience:'story-v1'});ui.stage='world';render(true);return;}
  if(name==='route-game'){await saveDraft();ui.stage='route';render(true);return;}
  if(name==='picture-play'){await saveDraft();ui.pictureIndex=0;ui.pictureFound=[];ui.pictureFeedback=null;ui.screen='pictures';render(true);return;}
@@ -581,7 +1004,7 @@ async function action(name,el){
  if(name==='picture-restart'){ui.pictureIndex=0;ui.pictureFound=[];ui.pictureFeedback=null;render(true);return;}
  if(name==='profiles'){ui.entering=false;await navigate('profiles');return;}
  if(['home','family','atlas','library','adventures','journal','review','settings','account'].includes(name)){await navigate(name);if(name==='settings')cloud.prepare?.().catch(reportError);return;}
- if(name==='choose-profile'){await saveDraft();await selectProfile(el.dataset.id);render(true);return;}
+ if(name==='choose-profile'){ui.discovery=null;await saveDraft();await selectProfile(el.dataset.id);render(true);return;}
  if(name==='dependent'){await selectProfile(el.dataset.id);ui.screen='journal';render(true);return;}
  if(name==='mode'){await saveDraft();profile=await store.updateProfile(profile.id,{settings:{mode:el.dataset.value}});setPreferences();render();return;}
  if(name==='region'){await saveDraft();profile=await store.updateProfile(profile.id,{journey:{region:el.dataset.value}});render(true);return;}
@@ -600,9 +1023,10 @@ async function action(name,el){
  if(name==='ready'){ui.stage='activity';render(true);return;}
  if(name==='board'||name==='world'){await saveDraft();globalThis.speechSynthesis?.cancel();ui.stage='world';ui.feedback=null;render(true);return;}
  if(name==='trail-next'){await continueTrail();return;}
- if(name==='studio'){await navigate('studio');return;}
- if(name==='studio-listen'){speakText(currentStudioActivity().context);return;}
- if(name==='studio-stop'){globalThis.speechSynthesis?.cancel();return;}
+ if(['studio','studio-conversations','studio-dictation','studio-stories'].includes(name)){
+  await openStudio(name==='studio'?'retell':name.slice(7));return;
+ }
+ if(name.startsWith('studio-')){await studioAction(name,el.dataset.value);return;}
  if(name==='world-inspect'){ui.worldInspected=[Number(el.dataset.x),Number(el.dataset.y)];render();return;}
  if(name==='world-move'){const command=el.dataset.value;if(profile.settings.mode==='kids')await runWorld([command]);else if(profile.settings.mode==='serious'){const plan=parseWorldPlan(ui.worldPlan??'');if(plan.length>=40)throw new Error(t('Run or clear this route before adding more.','Thử hoặc xóa lộ trình trước khi thêm.'));ui.worldPlan=[...plan,command].join(' ');render();}else{ui.worldQueue??=[];if(ui.worldQueue.length>=40)throw new Error(t('Try your plan before adding more steps.','Thử kế hoạch trước khi thêm bước.'));ui.worldQueue.push(command);render();}return;}
  if(name==='world-run'){const commands=profile.settings.mode==='serious'?parseWorldPlan(ui.worldPlan??''):ui.worldQueue??[];if(!commands.length)throw new Error(t('Add a few route commands first.','Thêm lệnh đi trước nhé.'));await runWorld(commands);ui.worldQueue=[];ui.worldPlan='';render();return;}
@@ -645,7 +1069,7 @@ async function action(name,el){
  if(name==='next'){await advance();return;}
  if(name==='start-placement'){await saveDraft();startPlacement();return;}
  if(name==='placement-begin'){beginPlacement();return;}
- if(name==='placement-exit'){await navigate(learningStart().established?'home':'entry');return;}
+ if(name==='placement-exit'){ui.discovery=null;await navigate(learningStart().established?'home':'entry');return;}
  if(name==='placement-manual'){
   if(!LEVELS.includes(el.dataset.value))return;await chooseLearningStart('reader',el.dataset.value);return;
  }
@@ -661,6 +1085,8 @@ async function action(name,el){
   if(ui.placementActivity)return;const recommendation=placementResult();
   if(recommendation.count<4)return;profile=await store.updateProfile(profile.id,{journey:{region:recommendation.level,onboarded:true}});
   await append('placement',{...recommendation,sessionId:ui.placementSession,stage:'accepted'});ui.workshopSpace=null;
+  const discovery=ui.discovery;ui.discovery=null;
+  if(discovery){await action(discovery,{dataset:{}});return;}
   await navigate('home');return;
  }
  if(name==='speak'){speakText(currentActivity().context);return;}
@@ -712,11 +1138,36 @@ async function run(task,initiator=document.activeElement){
 }
 app.addEventListener('click',e=>{const el=e.target.closest('[data-action]');if(!el)return;e.preventDefault();if(el.disabled)return;run(()=>action(el.dataset.action,el),el);});
 app.addEventListener('ended',e=>{if(ui.screen==='course'&&e.target.matches?.('audio[data-course-clip]'))courseState?.heard?.add(e.target.dataset.courseClip);},true);
+app.addEventListener('ended',e=>{
+ const d=studioState?.dictation,player=e.target;
+ if(ui.screen==='studio'&&studioState?.owner===profile?.id&&studioState?.page==='dictation'&&player.dataset?.dictationAudio===d?.clipId&&d&&!d.feedback){
+  // A seek to the end does not constitute hearing the entire sentence.
+  let played=0;for(let i=0;i<player.played.length;i++)played+=player.played.end(i)-player.played.start(i);
+  if(played>=player.duration-.2){d.heard=true;queueDraft();}
+ }
+},true);
+app.addEventListener('error',e=>{
+ if(ui.screen==='studio'&&e.target.matches?.('audio[data-dictation-audio],audio[data-studio-narration]')){
+  const note=app.querySelector('[data-studio-audio-error]');if(note)note.hidden=false;
+ }
+},true);
 app.addEventListener('input',e=>{
+ if(e.target.hasAttribute('data-dictation-answer')&&ui.screen==='studio'&&studioState?.page==='dictation'&&studioState.owner===profile?.id){
+  studioState.dictation.answer=e.target.value;studioState.dictation.dirty=true;queueDraft();return;
+ }
  const el=e.target;if(ui.submitting)return;
+ if(ui.screen==='checks'&&el.closest('[data-form="personal-check"]')){queueDraft();return;}
  if(el.hasAttribute('data-little-topic')){ui.littleTopic=Number(el.value);return;}
- if(ui.screen==='course'&&el.hasAttribute('data-course-index')&&courseState?.answers){courseState.answers[Number(el.dataset.courseIndex)]=el.value;return;}
- if(ui.screen==='academic'&&el.hasAttribute('data-academic-index')){const state=academicState();if(state.answers)state.answers[Number(el.dataset.academicIndex)]=el.value;return;}
+ if(ui.screen==='course'&&el.hasAttribute('data-course-index')&&courseState?.answers){courseState.answers[Number(el.dataset.courseIndex)]=el.value;queueDraft();return;}
+ if(ui.screen==='academic'&&el.hasAttribute('data-academic-index')){
+  const state=academicState();if(!state.answers)return;
+  state.answers[Number(el.dataset.academicIndex)]=el.value;
+  const marker=app.querySelector('[data-academic-save]');if(marker)marker.textContent=t('Saving answers…','Đang lưu câu trả lời…');
+  clearTimeout(examDraftTimer);
+  if(el.type==='radio')saveExamDraft(state).catch(reportError);
+  else examDraftTimer=setTimeout(()=>saveExamDraft(state).catch(reportError),300);
+  return;
+ }
  if(el.dataset.answer==='gap')ui.answer=el.value;
  if(el.dataset.answer==='writing')ui.answer={...ui.answer,text:el.value};
  if(el.hasAttribute('data-world-plan'))ui.worldPlan=el.value;
@@ -731,6 +1182,7 @@ const handleChange=e=>run(async()=>{
  const el=e.target;
  if(el.hasAttribute('data-little-topic')){ui.littleTopic=Number(el.value);return;}
  if(el.hasAttribute('data-studio-item')){ui.studioId=el.value;globalThis.speechSynthesis?.cancel();render();}
+ if(el.hasAttribute('data-dictation-picker')){await studioAction('studio-change-recording',el.value);return;}
  if(el.dataset.setting==='language')await changeGuidance(el.value);
  else if(el.dataset.setting){await saveDraft();profile=await store.updateProfile(profile.id,{settings:{[el.dataset.setting]:el.dataset.setting==='sound'?el.value==='true':el.value}});setPreferences();render();}
  if(el.dataset.journey){profile=await store.updateProfile(profile.id,{journey:{[el.dataset.journey]:el.value}});render();}
@@ -741,22 +1193,75 @@ const handleChange=e=>run(async()=>{
 app.addEventListener('change',handleChange);
 importInput.addEventListener('change',handleChange);
 app.addEventListener('submit',e=>{e.preventDefault();const form=e.target,data=new FormData(form,e.submitter);run(async()=>{
+ if(form.dataset.form==='studio-dictation'&&ui.screen==='studio'&&studioState?.page==='dictation'&&studioState.owner===profile?.id){
+  const s=studioState,d=s.dictation;d.answer=String(data.get('dictation')??'');
+  const result=studioModule.dictationResult(d);
+  if(!result)throw Error(!d.heard&&!d.transcriptUsed?t('Play the whole sentence or open its transcript before comparing.','Nghe trọn câu hoặc mở lời thoại trước khi đối chiếu.'):t('Write some English words to compare.','Hãy viết vài từ tiếng Anh để đối chiếu.'));
+  await append('mission',result.payload);
+  if(s===studioState&&s.owner===profile?.id&&ui.screen==='studio'){d.feedback=result.result;render();app.querySelector('[data-studio-feedback]')?.focus();}
+  return;
+ }
+ if(form.dataset.form==='personal-check'&&ui.screen==='checks'){
+  const row=checkModule.checkHistory(events).sessions.get(checkSession);if(!row||row.done)return;
+  const answers=row.form.items.map((_,i)=>String(data.get('q'+i)??'').trim());
+  if(!answers.every(Boolean))throw Error(t('Complete the three answers first.','Hãy trả lời cả ba câu.'));
+  await append('mission',{experience:'personal-check-v1',phase:'finish',form:row.form.id,session:checkSession,answers});
+  render(true);return;
+ }
+ if(form.dataset.form==='study-reminder'&&ui.screen==='goals'){
+  const stamp=new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(profile.id)));
+  const uid=Array.from(stamp.slice(0,12),b=>b.toString(16).padStart(2,'0')).join('');
+  const text=calendarReminder(data.get('time'),data.get('frequency'),language(),uid,new Date(),learningGoal(events,learningStart().readerReady).minutes);
+  const url=URL.createObjectURL(new Blob([text],{type:'text/calendar;charset=utf-8'}));
+  const link=document.createElement('a');link.href=url;link.download='atlas-study.ics';link.click();setTimeout(()=>URL.revokeObjectURL(url),1500);return;
+ }
+ if(form.dataset.form==='family-assignment'){await setFamilyTask(data.get('task'));return;}
+ if(form.dataset.form==='learning-goal'&&ui.screen==='goals'&&profile){
+  const payload=goalPayload(data.get('direction'),Number(data.get('minutes')),Number(data.get('weekly')),data.has('trackTime'));
+  if(!payload)return;
+  await append('mission',payload);
+  if(payload.direction!=='play'&&!learningStart().readerReady){
+   ui.discovery=({exam:'academic',reading:'course-readings',conversation:'studio-conversations',listening:'studio-dictation',everyday:'course'})[payload.direction];
+   await navigate('entry');return;
+  }
+  await navigate('home');return;
+ }
+ if(ui.screen==='course'&&['reading-check','word-recall','reader-lookup'].includes(form.dataset.form)){
+  const ctx=courseInteraction(courseState,'course');
+  const result=await courseModule.handleLibraryForm(form.dataset.form,data,ctx);
+  if(result&&ctx.active())renderCourseInteraction(result);
+  return;
+ }
  if(form.dataset.form==='word-search'&&ui.screen==='course'){
   const s=courseState,query=String(data.get('query')??'').trim().slice(0,60),ref=await courseModule.referenceRows(query);
   if(s!==courseState||s.owner!==profile?.id||ui.screen!=='course')return;Object.assign(s,{query,reference:ref,limit:20});render();return;
  }
  if(form.dataset.form==='course-paper'&&ui.screen==='course'){
-  const s=courseState,payload=courseModule.courseSubmission(s,data);if(!payload)throw Error(t('Finish each answer first.','Bạn hãy trả lời đủ các câu.'));
+  const s=courseState,payload=courseModule.courseSubmission(s,data,events);if(!payload)throw Error(t('Finish each answer first.','Bạn hãy trả lời đủ các câu.'));
   await append('mission',payload);if(s!==courseState||s.owner!==profile?.id||ui.screen!=='course')return;s.page='results';render(true);return;
+ }
+ if(form.dataset.form==='academic-plan'&&ui.screen==='academic'){
+  const state=academicState(),plan=academicModule.examPlan(state.track,Number(data.get('minutes')),data.get('examDate'),data.get('target'));
+  if(!plan)throw new Error(t('Check your plan details.','Hãy kiểm tra lại kế hoạch.'));
+  await append('mission',{experience:'academic-plan-v1',...plan});
+  if(profile?.id===state.owner&&academic===state&&ui.screen==='academic')render(true);
+  return;
  }
  if(form.dataset.form==='academic-paper'&&ui.screen==='academic'){
   const state=academicState(),set=academicModule.lookupSet(state.set);if(!set)return;
-  const payload={experience:'academic-practice-v1',setId:set.id,...(state.startedAt?{elapsedMs:Math.max(0,Date.now()-state.startedAt)}:{}),answers:set.items.map((_,i)=>String(data.get('q'+i)??'').trim())};
+  const payload={experience:'academic-practice-v1',setId:set.id,conditionsVersion:1,sessionId:state.sessionId,supported:state.supported,resumed:state.resumed,
+   ...(state.startedAt?{elapsedMs:Math.max(0,Date.now()-state.startedAt)}:{}),answers:set.items.map((_,i)=>String(data.get('q'+i)??'').trim())};
   if(!academicModule.academicResult(payload))throw new Error(t('Please answer every question.','Bạn hãy trả lời tất cả các câu.'));
-  const owner=profile.id,event=newEvent('mission',payload);
-  await store.appendEvent(owner,event);await refresh();
+  const owner=profile.id;await saveExamDraft(state);
+  if(owner!==profile?.id||state!==academic)return;
+  const event={...newEvent('mission',payload),id:'exam-result:'+state.sessionId};
+  try{await store.appendEvent(owner,event);}
+  catch(error){if(error?.code!=='EVENT_CONFLICT')throw error;}
+  await refresh();
   if(profile?.id!==owner||state!==academic||ui.screen!=='academic')return;
-  state.record=event.id;state.set=null;render(true);return;
+  const saved=academicModule.academicHistory(events).find(row=>row.id===event.id&&row.sessionId===state.sessionId);
+  if(!saved)throw new Error(t('The exam result could not be read back.','Chưa đọc lại được kết quả bài luyện.'));
+  academic={owner,track:set.track,record:saved.id};render(true);return;
  }
  if(form.dataset.form==='create-profile'){const kind=data.get('kind')??'independent';if(kind==='dependent'&&!data.get('guardianId'))throw new Error(t('Choose a guardian first, or create a personal traveler.','Hãy chọn người giám hộ hoặc đổi sang hồ sơ cá nhân.'));const mode=['kids','balanced','serious'].includes(data.get('mode'))?data.get('mode'):'balanced';const accountUid=ui.cloudStatus.uid,saveToAccount=data.get('cloudSave')==='on'&&ui.cloudStatus.approved;const p=await store.createProfile({name:String(data.get('name')??'').trim()||t('Explorer','Nhà khám phá'),kind,guardianId:kind==='dependent'?data.get('guardianId'):null,settings:{language:language(),mode}});await selectProfile(p.id);profile=await store.updateProfile(p.id,{journey:{onboarded:true}});ui.entering=false;if(saveToAccount){
   if(ui.cloudStatus.uid!==accountUid)ui.notice=t('Your learner is saved here. Choose the account to save it to from Account & learners.','Người học đã lưu ở đây. Chọn tài khoản để lưu trong Tài khoản và người học.');
@@ -768,6 +1273,13 @@ app.addEventListener('submit',e=>{e.preventDefault();const form=e.target,data=ne
  if(form.dataset.form==='delete'){if(data.get('confirm')!==profile.name)throw new Error(t('The name does not match.','Tên chưa khớp.'));await store.deleteProfile(profile.id);profile=null;setActive('');setPreferences();await refresh();ui.screen='profiles';render(true);}
 });});
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&profile)saveDraft().catch(reportError);if(!document.hidden&&profile)refresh().then(()=>{if(!ui.entering)renderBackground();}).catch(reportError);});
+for(const type of ['pointerdown','keydown','scroll','timeupdate'])document.addEventListener(type,event=>{
+ if(!timingOwner||document.hidden||!event.isTrusted)return;
+ if(type==='timeupdate'&&(event.target.tagName!=='AUDIO'||event.target.paused))return;
+ studyMeter.interact();
+},{capture:true,passive:true});
+document.addEventListener('visibilitychange',()=>studyMeter.enter(timeOnTask()));
+window.addEventListener('pagehide',()=>studyMeter.enter(null));
 window.addEventListener('atlas:store-change',()=>{if(!ui.busy&&profile)refresh().then(()=>{if(!ui.entering)renderBackground();}).catch(reportError);});
 window.addEventListener('offline',()=>{ui.notice=ui.offlineReady?t('You’re offline. Downloaded journeys and local saving are available. Synchronize when you reconnect.','Bạn đang ngoại tuyến. Hành trình đã tải và lưu trên thiết bị vẫn dùng được. Hãy đồng bộ khi kết nối lại.'):t('You’re offline. Keep this tab open to continue. Local saving works; reopening may need a connection until the offline library is ready.','Bạn đang ngoại tuyến. Giữ thẻ này để tiếp tục. Vẫn lưu trên thiết bị; mở lại có thể cần kết nối nếu thư viện ngoại tuyến chưa sẵn sàng.');renderBackground();});
 window.addEventListener('online',()=>{ui.notice=t('You’re back online.','Đã có kết nối mạng.');renderBackground();});

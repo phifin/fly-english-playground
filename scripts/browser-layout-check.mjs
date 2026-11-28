@@ -133,6 +133,9 @@ export async function verifyLayout({newContext,observe,ready,noError,axe,base,di
      const id=a.answer[index];let position=await page.locator('.order-list li').evaluateAll((rows,id)=>rows.findIndex(row=>row.querySelector('[data-action="move"]').dataset.id===id),id);
      while(position>index){await page.locator(`[data-action="move"][data-id="${id}"][data-dir="-1"]`).click();await ready(page);position--;}
     }
+    // On a short phone the learner can keep arranging words above Check.
+    // Bring the real control into view before testing its attached coach.
+    await control('submit').scrollIntoViewIfNeeded();
    }else if(a.type==='writing'){
     await guided('write');
     const editor=page.locator('[data-answer="writing"]');await editor.click();await page.keyboard.type(a.example,{delay:10});
