@@ -73,6 +73,14 @@ export async function verifyDesign({newContext,observe,ready,noError,axe,base,di
   assert.equal(await page.locator('[data-guide-target]').getAttribute('class'),'memory-board','The guide opens all remaining choices rather than repeating the flipped card');
   await page.reload();await ready(page);await play('little-open');await play('memory-open');
   assert.equal(await page.locator('.coach-popover').getAttribute('data-guide-step'),'second-card','Reload resumes the actual next interaction');
+  for(const width of [390,320]){
+   await page.setViewportSize({width,height:844});
+   const clear=await page.locator('.memory-board').evaluate(board=>{
+    const coach=board.previousElementSibling;
+    return coach?.matches('.memory-coach')&&coach.getBoundingClientRect().bottom<=board.getBoundingClientRect().top;
+   });
+   assert.ok(clear,'The guide keeps its own space above every memory card after resizing');
+  }
   assert.equal(await page.locator('.memory-card:not(.is-open):not(:disabled)').evaluateAll(cards=>cards.every(card=>{const r=card.getBoundingClientRect();return card.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2));})),true,'All remaining cards can receive pointer input');
   assert.equal(await page.locator('.memory-card.is-open').count(),1,'Reopening restores the selected card');
   let s=await savedMemory();

@@ -13,6 +13,10 @@ export function mountSpotlight({root,target,bubble,onEscape,revealTarget=true,pr
  const win=root.ownerDocument.defaultView;
  const shade=root.ownerDocument.createElement('div');shade.className='coach-shade';shade.setAttribute('aria-hidden','true');
  root.append(shade);bubble.classList.add('coach-popover');bubble.setAttribute('role','region');
+ // This game asks the learner to choose between several cards. Reserve space
+ // for Nim above the whole board, including while a web font is settling.
+ const memoryBoard=bubble.dataset.guideTopic==='memory'?target.closest('.memory-board'):null;
+ if(memoryBoard){memoryBoard.before(bubble);bubble.classList.add('memory-coach');}
  bubble.id='active-coach';const priorDescription=target.getAttribute('aria-describedby');
  target.setAttribute('aria-describedby',[priorDescription,'active-coach'].filter(Boolean).join(' '));
  root.dataset.coaching='true';let frame=0,closed=false,manipulating=false,lastWidth=null;
@@ -20,20 +24,19 @@ export function mountSpotlight({root,target,bubble,onEscape,revealTarget=true,pr
   const r=target.getBoundingClientRect(),v=win.visualViewport,viewport={width:v?.width??win.innerWidth,height:v?.height??win.innerHeight,left:v?.offsetLeft??0,top:v?.offsetTop??0};
   // Hide an offscreen highlight rather than presenting a misleading detached hole.
   const visible=!manipulating&&r.bottom>viewport.top&&r.top<viewport.top+viewport.height&&r.right>viewport.left&&r.left<viewport.left+viewport.width&&r.width>0;
-  shade.hidden=!visible;bubble.hidden=!visible;
+  shade.hidden=!visible;bubble.hidden=!memoryBoard&&!visible;
   if(!visible)return;
   const width=Math.min(320,viewport.width-24);
   // Width changes need one layout pass; routine scroll updates read all geometry
   // before writing it. Do not force a read/write/read cycle on every frame.
-  if(width!==lastWidth){lastWidth=width;bubble.style.width=width+'px';schedule();}
+  if(!memoryBoard&&width!==lastWidth){lastWidth=width;bubble.style.width=width+'px';schedule();}
   const coachBox=bubble.getBoundingClientRect(),radius=parseFloat(win.getComputedStyle(target).borderTopLeftRadius)||8;
   const x=Math.max(viewport.left,r.left-5),y=Math.max(viewport.top,r.top-5),right=Math.min(viewport.left+viewport.width,r.right+5),bottom=Math.min(viewport.top+viewport.height,r.bottom+5);
   // Navigation choices follow these primary actions. Keep coaching in the
   // heading area above them when possible instead of covering the next row.
   const preferAbove=['home','learning','progress','adventure','workshop','review','memory','gap','writing','match','choice','order'].includes(bubble.dataset.guideTopic);
-  const p=positionCoach(r,coachBox,viewport,{preferAbove});
   Object.assign(shade.style,{left:x+'px',top:y+'px',width:(right-x)+'px',height:(bottom-y)+'px',borderRadius:Math.min(radius+5,(bottom-y)/2)+'px'});
-  Object.assign(bubble.style,{left:p.left+'px',top:p.top+'px'});
+  if(!memoryBoard){const p=positionCoach(r,coachBox,viewport,{preferAbove});Object.assign(bubble.style,{left:p.left+'px',top:p.top+'px'});}
  }
  function schedule(){if(!frame)frame=win.requestAnimationFrame(place);}
  function key(event){if(event.key==='Escape'&&!event.defaultPrevented){event.preventDefault();onEscape?.();}}

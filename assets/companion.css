@@ -58,3 +58,5 @@ button.play-door{display:grid;align-items:center;grid-template-columns:clamp(52p
 @media(forced-colors:active){.coach-shade{box-shadow:none;border:2px solid Highlight}}
 .companion-form label.time-consent{display:flex;gap:.65rem;align-items:center;min-height:44px}
 .time-consent input[type=checkbox]{min-height:0;width:1.2rem;height:1.2rem;flex:none}
+#app .memory-play .memory-coach{position:static;width:100%;max-width:32rem;max-height:none;margin:.7rem 0;box-shadow:none;background:#e7efdf}
+.memory-play .memory-coach+.memory-board{margin-top:.7rem}
