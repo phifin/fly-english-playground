@@ -31,6 +31,28 @@ async function inventory(directory, prefix = '') {
   return result;
 }
 
+// Consecutive component styles share the assets directory, so relative font and
+// image URLs keep their base. Preserve the authored cascade in source and preview.
+function bundleInterfaceStyles(files) {
+  const entry = files.get('index.html').toString('utf8');
+  const group = /(?:[ \t]*<link rel="stylesheet" href="\.\/assets\/[a-z0-9-]+\.css" \/>\r?\n){2,}/g;
+  const otherPages = [...files].filter(([name]) => name.endsWith('.html') && name !== 'index.html');
+  const bundled = entry.replace(group, links => {
+    const paths = [...links.matchAll(/href="\.\/(assets\/[^"]+)"/g)].map(match => match[1]);
+    const css = paths.map(path => {
+      if (!files.has(path)) throw new Error('Missing linked stylesheet ' + path);
+      return files.get(path).toString('utf8');
+    }).join('\n');
+    const bundle = 'assets/interface-' + hash(css).slice(0, 12) + '.css';
+    files.set(bundle, Buffer.from(css));
+    for (const path of paths) {
+      if (!otherPages.some(([, html]) => html.toString('utf8').includes('./' + path))) files.delete(path);
+    }
+    return '    <link rel="stylesheet" href="./' + bundle + '" />\n';
+  });
+  files.set('index.html', Buffer.from(bundled));
+}
+
 export async function build({ sourceRoot = defaultRoot, config = null } = {}) {
   sourceRoot = resolve(sourceRoot);
   if(sourceRoot===resolve(defaultRoot)){
@@ -77,6 +99,7 @@ export async function build({ sourceRoot = defaultRoot, config = null } = {}) {
     if (path.endsWith('.json')) JSON.parse(body.toString('utf8'));
     files.set(path, body);
   }
+  bundleInterfaceStyles(files);
   const releaseId = hash([...files].map(([path, body]) => `${path}:${hash(body)}`).join('\n')).slice(0, 20);
   for (const path of ['index.html', '404.html', 'observatory.html'].filter(path => files.has(path))) {
     let html = files.get(path).toString('utf8');

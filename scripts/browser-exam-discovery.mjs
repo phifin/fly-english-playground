@@ -1,0 +1,90 @@
+import assert from 'node:assert/strict';
+import {fileURLToPath} from 'node:url';
+
+export async function verifyExamDiscovery({newContext,observe,ready,noError,axe,base,directory,check}) {
+  const context = await newContext({viewport:{width:1440,height:900},hasTouch:true,reducedMotion:'reduce'});
+  const page = await context.newPage();
+  observe(page);
+  const control = (name,value) => page.locator('[data-action="'+name+'"]'+(value===undefined?'':'[data-value="'+value+'"]')+':visible').first();
+  const go = async(name,value) => {await control(name,value).click();await ready(page);await noError(page);};
+  const shoot = name => page.screenshot({path:fileURLToPath(new URL('release-exam-discovery-'+name+'.png',directory))});
+  const skip = async() => {if(await control('guide-skip').isVisible())await go('guide-skip');};
+  const results = page.locator('#exam-results');
+  const filter = page.locator('[data-form="academic-filter"]');
+  const submitFilter = async() => {await filter.locator('[type=submit]').click();await ready(page);};
+  const withinViewport = () => page.evaluate(()=>document.documentElement.scrollWidth <= innerWidth+1);
+  try {
+    await page.goto(base.href);await ready(page);await go('account');await go('start-traveler');
+    await page.locator('#traveler-name').fill('Atlas exam reader');
+    await page.locator('[data-form="create-profile"] button[type="submit"]').first().click();await ready(page);await go('entry-beginner');await skip();
+    await go('library');await skip();await go('academic-track','ielts');
+    assert.equal(await page.locator('main h1').innerText(),'IELTS Academic Reading');
+    await go('academic-home');await page.locator('.exam-entrance-heading img').evaluate(img=>img.decode());
+    await shoot('entrance');await axe('Illustrated exam entrance',page);
+    await go('academic-track','ielts');
+    assert.equal(await results.locator('.exam-shelf li').count(),4);
+    await shoot('track');await go('academic-page','1');assert.match(await results.innerText(),/5–6/);
+    await go('academic-type','headings');assert.equal(await results.locator('li').count(),1);
+    assert.match(await results.innerText(),/main idea of a paragraph/);
+    await go('academic-start','repair-index-v1');assert.match(await page.locator('main h1').innerText(),/repair ledger/);
+    assert.equal(await page.locator('.exam-reading-task').count(),1);
+    await shoot('reading');await go('academic-track','ielts');
+    assert.equal(await control('academic-type','headings').getAttribute('aria-pressed'),'true');
+    await filter.locator('[name=query]').fill('garden');await submitFilter();assert.match(await results.innerText(),/No sets match/);
+    await go('academic-filter-clear');await filter.locator('[name=query]').fill('garden');await submitFilter();
+    assert.equal(await results.locator('.exam-shelf li').count(),1);
+    await go('academic-start','roof-v1');await go('guidance-language','vi');
+    const source = page.locator('#exam-source');
+    await source.focus();
+    const point = await source.evaluate(el=>{
+      const tree=document.createTreeWalker(el,NodeFilter.SHOW_TEXT);
+      while(tree.nextNode()){
+        const text=tree.currentNode, index=text.data.indexOf('damp');
+        if(index<0)continue;
+        const r=document.createRange();r.setStart(text,index);r.setEnd(text,index+4);
+        const rect=r.getBoundingClientRect();return {x:rect.x+rect.width/2,y:rect.y+rect.height/2};
+      }
+    });
+    assert.ok(point);await page.mouse.dblclick(point.x,point.y);
+    const lookup=page.locator('[data-from-selection]');
+    await lookup.waitFor({state:'visible'});assert.equal(await page.locator('.exam-word-dialog[open]').count(),0);
+    await lookup.click();const dialog=page.locator('.exam-word-dialog[open]');
+    assert.match(await dialog.innerText(),/hơi ẩm/);await go('academic-save-word','0');
+    await page.keyboard.press('Escape');assert.equal(await page.locator('.exam-word-dialog[open]').count(),0);
+    await page.setViewportSize({width:360,height:640});
+    await go('academic-jump','exam-questions');
+    await page.locator('#exam-question-3 input').fill('gravel');
+    await go('academic-source-at','3');assert.equal(await page.evaluate(()=>document.activeElement.id),'exam-source');
+    await go('academic-return-question');
+    assert.equal(await page.evaluate(()=>document.activeElement.id),'exam-question-3');
+    assert.equal(await page.locator('#exam-question-3 input').inputValue(),'gravel');
+    assert.equal(await withinViewport(),true);
+    await shoot('source-return');await axe('Mobile academic question and source navigation',page);
+    const paper=page.locator('[data-form="academic-paper"]');
+    for(const [index,choice] of ['TRUE','FALSE','TRUE'].entries()){
+      await paper.locator('[name="q'+index+'"][value="'+choice+'"]').check();
+    }
+    await paper.locator('[name=q4]').fill('meter');
+    await paper.locator('[type=submit]').click();await ready(page);await noError(page);
+    assert.match(await page.locator('.academic-heading').innerText(),/3 \/ 5/);
+    await go('review');
+    await page.locator('#mistake-notebook [data-action="academic-record"][data-id="1"]').click();await ready(page);
+    const linked=page.locator('.correction-list [data-question="2"]');
+    await linked.locator('.correction-detail[open]').waitFor();
+    assert.equal(await linked.locator('summary').first().evaluate(el=>el===document.activeElement),true);
+    assert.equal(await page.locator('.correction-list [data-question="1"] .correction-detail[open]').count(),0);
+    await go('library');await skip();
+    await go('academic-track','school');await go('academic-type','transforms');await go('academic-start','rewrites-v1');
+    assert.equal(await page.locator('.exam-language-task').count(),1);
+    assert.equal(await page.locator('#exam-source').count(),0);assert.equal(await control('academic-source-at').count(),0);
+    const input=page.locator('[name=q0]');await input.fill('not until');await input.press('End');await input.press('Backspace');await input.press('l');
+    assert.equal(await input.inputValue(),'not until');
+    await go('academic-track','school');await go('academic-start','rewrites-v1');assert.equal(await input.inputValue(),'not until');
+    await page.setViewportSize({width:1024,height:650});
+    await shoot('language');await axe('Single-column sentence transformations',page);
+    await page.setViewportSize({width:320,height:560});
+    await page.evaluate(()=>{document.documentElement.style.fontSize='125%';});
+    assert.ok(await withinViewport());await go('academic-track','school');assert.ok(await withinViewport());
+    check('Fresh Study opened IELTS directly. Question type, title search, empty recovery, pagination and notebook links to a specific erroneous answer worked. A native double-click offered a voluntary Vietnamese gloss, mobile passage navigation returned to the edited question, and a saved sentence transformation resumed in its single-column layout.');
+  } finally {await context.close();}
+}

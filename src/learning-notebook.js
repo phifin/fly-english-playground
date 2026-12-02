@@ -64,7 +64,7 @@ export function learningEvidence({events,progress,activities,course,academic,che
  for(const row of [...examRecords].reverse()){
   dates.push(row.at);
   const {set,answers,correct}=row.result;
-  set.items.forEach((q,i)=>addMiss(misses,'exam:'+set.id+':'+i,{kind:'exam',ref:row.id,at:row.at,name:set.title[0],prompt:q.prompt,answer:answers[i],key:q.keys[0],why:q.why?.[0]??'',supported:row.evidence==='supported'},correct[i]));
+  set.items.forEach((q,i)=>addMiss(misses,'exam:'+set.id+':'+i,{kind:'exam',ref:row.id,index:i,at:row.at,name:set.title[0],prompt:q.prompt,answer:answers[i],key:q.keys[0],why:q.why?.[0]??'',supported:row.evidence==='supported'},correct[i]));
  }
  const conversations=studio?[...studio.completedDialogues(events)]:[];
  const dictations=studio?[...studio.dictationHistory(events).last.values()]:[];
@@ -126,20 +126,24 @@ export function evidenceView(report,{events,readerReady,language}){
  (readerReady?'<div class="companion-actions">'+button('review',t('Mistake notebook','Sổ tay ôn tập'))+button('check-ins',t('Reading & language check-in','Kiểm tra đọc và dùng tiếng Anh'))+'</div>':'')+
  (checksDone.length?'<p>'+t('Completed check-ins','Bài kiểm tra đã hoàn thành')+' · '+checksDone.length+'</p>':'')+'</section>';
 }
-export function notebookView(report,{language,opened,limit=12}){
+export function notebookView(report,{language,opened,limit=12,filter='all'}){
  const t=translate(language),m=report.mistakes;
- const heading='<section class="progress-section"><h2>'+t('My mistake notebook','Sổ tay ôn tập của tôi')+'</h2>';
+ const heading='<section class="progress-section notebook-section" id="mistake-notebook"><h2>'+t('My mistake notebook','Sổ tay ôn tập của tôi')+'</h2>';
  if(!m.length)return heading+'<p>'+t('Missed questions from guided lessons, Everyday English and exam practice will appear here with their explanations.','Các câu từng sai trong bài học theo lộ trình, tiếng Anh hằng ngày và luyện thi sẽ hiện ở đây cùng lời giải.')+'</p></section>';
- return heading+'<ol class="evidence-list">'+m.slice(0,limit).map(r=>{
+ const visible=m.filter(r=>filter==='all'||(filter==='resolved'?r.resolved:!r.resolved));
+ const choices=[['all',t('All entries','Tất cả')],['open',t('To revisit','Cần ôn')],['resolved',t('Later answered correctly','Đã trả lời đúng')]];
+ const filters='<div class="notebook-tabs" role="group" aria-label="'+t('Filter notebook','Lọc sổ tay')+'">'+choices.map(([value,label])=>'<button type="button" data-action="notebook-filter" data-value="'+value+'" aria-pressed="'+(value===filter)+'">'+label+'</button>').join('')+'</div>';
+ if(!visible.length)return heading+filters+'<p>'+t('No entries in this view yet.','Chưa có mục nào ở phần này.')+'</p></section>';
+ return heading+filters+'<ol class="evidence-list">'+visible.slice(0,limit).map(r=>{
   const open=r.id===opened;
   return '<li><strong>'+esc(r.name)+'</strong><small>'+t('Missed','Số lần sai')+' · '+r.misses+' · '+(r.resolved?(r.lastSupported?t('Later correct with support','Đã làm đúng với hỗ trợ'):t('Later answered correctly','Lần sau đã trả lời đúng')):t('Needs another try','Cần luyện lại'))+'</small><p lang="en">'+esc(r.prompt)+'</p><div class="companion-actions">'+button('notebook-details',open?t('Close explanation','Đóng lời giải'):t('My answer & explanation','Câu trả lời và lời giải'),r.id)+
   (r.kind==='guided'&&!r.activity.retired?button('review-item',t('Try again','Thử lại'),'',r.ref):'')+
   (r.kind==='course'?button('course-unit',t('Revisit lesson','Xem lại bài'),r.ref):'')+
-  (r.kind==='exam'?button('academic-record',t('Review paper','Xem lại bài thi'),r.ref):'')+
+  (r.kind==='exam'?button('academic-record',t('Read the correction','Đọc lại phần chữa bài'),r.ref,String(r.index)):'')+
   (r.kind==='check'?button('check-record',t('Review check-in','Xem lại bài kiểm tra'),'',r.ref):'')+
   (r.alternative?button('review-item',t('Try a different example','Thử ví dụ khác'),'',r.alternative):'')+'</div>'+
   (open?'<div class="journal-summary"><p>'+t('Your earlier answer','Câu trả lời trước đây')+' · <span lang="en">'+esc(r.answer)+'</span></p><p>'+t('One accepted answer','Một đáp án được chấp nhận')+' · <span lang="en">'+esc(r.key)+'</span></p><p>'+esc(r.why)+'</p></div>':'')+'</li>';
- }).join('')+'</ol>'+(m.length>limit?button('notebook-more',t('Show more entries','Xem thêm mục')):'')+'</section>';
+ }).join('')+'</ol>'+(visible.length>limit?button('notebook-more',t('Show more entries','Xem thêm mục')):'')+'</section>';
 }
 
 export function fieldNotes(report,language){

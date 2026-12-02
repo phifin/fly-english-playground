@@ -1,0 +1,14 @@
+// Original cover illustrations for the six Atlas readers. Each symbol depicts an object in that book.
+const covers = {
+  'red-box-v1':['#e8b092','#a95242',`<path d="M12 82h70m-64 5h53"/><path fill="#b45446" d="m18 53 26-9 29 7-2 24-26 10-24-9z"/><path fill="#dc8a70" d="m18 53 25 8 30-10-29-7z"/><path d="m43 61 2 24m-10-38 28 8v9"/><g fill="#422e2c" stroke="none"><circle cx="27" cy="65" r="2"/><circle cx="34" cy="68" r="2"/><circle cx="29" cy="72" r="2"/></g><path fill="#f8dcad" d="m47 48 3-9 5 5 6-4 4 8-9 3z"/>`],
+  'last-bus-v1':['#a7c4af','#47715e',`<path d="M9 84q30-7 75-4m-61 9 43-2"/><path fill="#508477" d="M15 53q1-7 10-8l35-2q7-1 10 7l6 17v8l-60 3z"/><path fill="#e8dba9" d="m20 51 10-1v12l-10 1zm15-1 11-1v12l-11 1zm16-1 10-1 5 12-15 1z"/><path d="m20 68 45-3"/><circle cx="29" cy="77" r="5" fill="#4b5350"/><circle cx="63" cy="75" r="5" fill="#4b5350"/><path d="m77 32 2 42m-7-41 12-1v7l-12 1z" fill="#e7c67e"/>`],
+  'borrowed-window-v1':['#9bbdc3','#457982',`<path fill="#dca67b" d="M21 34h49v48H21z"/><path fill="#d4e1d2" d="M26 39h39v36H26z"/><path d="M44 39v36M26 55h39m-48 27h58"/><path fill="#bb7c53" d="m29 69 11-1-2 11h-7z"/><path fill="#698b64" d="M33 68q-12-7-9-14 10 2 9 14zm1 1q0-16 11-18 0 13-11 18z"/><path fill="#e4d9c1" d="m49 74 15-3 5 5-16 3z"/>`],
+  'quiet-map-v1':['#d0ce9f','#697747',`<path d="m13 48 23-9 18 7 19-8 4 38-21 8-18-7-24 8z" fill="#e9ddb9"/><path d="m36 40 2 37m16-30 2 37"/><path d="M17 66q11 4 20-10t19 4 16-2" stroke="#609390" stroke-width="3"/><path d="m21 72 15-4 9 5 13-17 9-3" stroke="#a45d46" stroke-dasharray="3 3"/><circle cx="67" cy="53" r="3" fill="#a45d46"/>`],
+  'tideline-v1':['#b4c9c1','#4f746e',`<path fill="#d6b489" d="M17 44h52v38H17z"/><path fill="#a77658" d="m13 45 27-15 33 13-1 4z"/><path fill="#b9d1ca" d="M23 51h12v12H23zm28 0h12v12H51z"/><path fill="#866a51" d="M39 60h9v20h-9z"/><path d="M16 69h52" stroke="#a25d41" stroke-width="3"/><path d="M9 85q8-5 16-1t16 0 14 0 18 0" stroke="#5a8c8a"/><circle cx="44" cy="48" r="4" fill="#f7e3b0"/>`],
+  'weight-of-a-minute-v1':['#c4afbc','#765c71',`<path d="M47 38q-5-10 8-12 13-1 13 7 0 7-13 9" fill="none"/><path d="m42 36 10 2-1 7-9-2z" fill="#c0935c"/><circle cx="44" cy="63" r="21" fill="#ca9d63"/><circle cx="44" cy="63" r="16" fill="#f7e6c3"/><path d="M44 49v3m13 10h-3m-10 11v4m-12-14h3m9-11v11l9 4"/><path d="M20 86h52m-47 4h39"/>`],
+};
+export function bookCover(id){
+  const cover=covers[id];if(!cover)return '';
+  const [paper,ink,picture]=cover;
+  return `<svg class="reader-cover" width="90" height="112" viewBox="0 0 90 112" focusable="false" aria-hidden="true"><rect x="1" y="1" width="87" height="109" rx="4" fill="${paper}"/><path fill="${ink}" d="M3 1h5v109H3q-2 0-2-3V4q0-3 2-3z"/><path d="M12 13h64m-64 85h64" opacity=".6" stroke="${ink}"/><path d="M17 17h23m12 0h19" opacity=".5" stroke="${ink}"/><g stroke="#405950" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round">${picture}</g></svg>`;
+}

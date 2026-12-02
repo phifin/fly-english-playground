@@ -188,7 +188,11 @@ test('every actual built asset is accepted by the offline worker manifest gate',
  const context={URL,self:{registration:{scope:'https://example.test/family/'},addEventListener(){}}};
  vm.runInNewContext((await readFile(new URL('sw.js',root),'utf8')).replaceAll('__ATLAS_RELEASE_ID__',report.releaseId),context);
  assert.doesNotThrow(()=>context.validateManifest(manifest));
- assert.ok(manifest.files.some(f=>f.path==='assets/workshop.css'));
+ const bundle=manifest.files.find(file=>/^assets\/interface-[a-f0-9]{12}\.css$/.test(file.path));
+ assert.ok(bundle,'The first screen loads a bundled interface stylesheet');
+ const css=await readFile(new URL('dist/'+bundle.path,root),'utf8');
+ for(const name of ['workshop','layout','field-guide'])assert.ok(css.includes(await readFile(new URL('assets/'+name+'.css',root),'utf8')),name+' survives bundling');
+ assert.ok(manifest.files.some(f=>f.path==='assets/academic-ux.css'),'The standalone observatory still has its own linked stylesheet');
  assert.equal(context.safePublicPath('assets/private.html'),false);
  assert.equal(context.safePublicPath('data/staging/workshop-briefs-v1.json'),false);
  assert.ok(manifest.files.some(f=>f.path==='404.html'));

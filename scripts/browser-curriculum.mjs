@@ -72,10 +72,13 @@ export async function verifyCurriculum({newContext,observe,ready,noError,axe,bas
    if(u.kind==='expressions'){
     assert.ok(u.items.some(q=>q.options)&&u.items.some(q=>!q.options),'Expression review includes both selecting and producing language');
    }
-   await go('course-band',u.level);await go('course-unit',id);assert.match(await p.locator('.course-examples').innerText(),/\S/);
+   await go('course-focus',u.kind);await go('course-band',u.level);await go('course-unit',id);assert.match(await p.locator('.course-examples').innerText(),/\S/);
    await go('course-practise');const retry=u.level==='A1';if(retry)await go('course-help');
    await fill(courseForm,u.items,'course-',retry);await submit(courseForm,u.items.length);
    if(retry){
+    await go('course-result-filter','misses');
+    assert.equal(await p.locator('.course-review-list>li').count(),1);
+    assert.match(await p.locator('.course-source blockquote').innerText(),/I am Tom/);
     assert.equal((await submission('course-session-v1','unit',id)).payload.supported,true);
     await go('course-retry',id);assert.equal(await courseForm.locator('fieldset').count(),1);
     await fill(courseForm,[u.items[0]],'course-');await submit(courseForm,1);

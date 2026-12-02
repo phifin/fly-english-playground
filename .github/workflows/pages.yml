@@ -105,10 +105,10 @@ jobs:
           if [[ "$preview_ready" != true ]]; then cat artifacts/atlas-preview.log; exit 1; fi
           node scripts/verify-deployment.mjs
           node scripts/browser-release-check.mjs
-      - name: Check out the fixed performance baseline
+      - name: Check out the pre-redesign production release
         uses: actions/checkout@v7
         with:
-          ref: b1137ace72b1b093bb4b6e4122cff622a51498a3
+          ref: 33993ac211d5b5290c2de27a91805e64c3feb744
           path: .performance-baseline
           persist-credentials: false
       - name: Compare interaction performance
@@ -125,6 +125,7 @@ jobs:
           PORT=4174 node .performance-baseline/scripts/serve.mjs --dist > artifacts/performance-baseline-server.log 2>&1 &
           baseline_pid=$!
           trap 'kill "$candidate_pid" "$baseline_pid"' EXIT
+          node scripts/browser-redesign-upgrade.mjs
           node scripts/browser-performance.mjs
       - name: Preserve browser verification evidence
         if: always()
@@ -136,6 +137,7 @@ jobs:
             artifacts/release-*.png
             artifacts/deployment-report.json
             artifacts/atlas-preview.log
+            artifacts/redesign-upgrade.json
             artifacts/performance-*.json
             artifacts/performance-*.cpuprofile
             artifacts/performance-*.png

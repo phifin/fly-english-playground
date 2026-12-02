@@ -1,3 +1,4 @@
+import {checkPaintedSpotlight} from './browser-spotlight-pixels.mjs';
 import assert from 'node:assert/strict';
 import {fileURLToPath} from 'node:url';
 import {applyPracticeEdition} from '../src/practice-edition.js';
@@ -11,7 +12,19 @@ export async function verifyLayout({newContext,observe,ready,noError,axe,base,di
  const shots=[],bounds=[];
  const shot=async(name)=>{await page.screenshot({path:fileURLToPath(new URL(`release-layout-${name}.png`,directory))});shots.push(name);};
  const fits=async()=>assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),true,'No horizontal document overflow');
- const visibleAction=async(selector,label)=>{const b=await page.locator(selector).first().boundingBox(),v=page.viewportSize();assert.ok(b&&b.y>=0&&b.y+b.height<=v.height,`${label} must fit the initial viewport: ${JSON.stringify(b)}`);bounds.push({label,viewport:v,bounds:b});};
+ const visibleAction=async(selector,label)=>{
+  // Account restoration can replace a screen between a locator lookup and its
+  // geometry read. Sample the connected control and its rectangle together.
+  const handle=await page.waitForFunction(selector=>{
+   const el=document.querySelector(selector);
+   if(!el?.isConnected||!el.getClientRects().length)return false;
+   const r=el.getBoundingClientRect();
+   return r.width&&r.height?r.toJSON():false;
+  },selector);
+  const b=await handle.jsonValue(),v=page.viewportSize();await handle.dispose();
+  assert.ok(b.y>=0&&b.bottom<=v.height,`${label} must fit the initial viewport: ${JSON.stringify(b)}`);
+  bounds.push({label,viewport:v,bounds:b});
+ };
  const dismissGuide=async()=>{const b=page.locator('.coach-popover [data-action="guide-skip"]');if(await b.count()){await b.click();await ready(page);}};
  try{
   await page.goto(base.href);await ready(page);await play('guidance-language','vi');await shot('landing-vi-mobile');
@@ -37,7 +50,7 @@ export async function verifyLayout({newContext,observe,ready,noError,axe,base,di
    assert.equal(pointerEvents,'none');
    assert.ok(Math.abs(s.x-Math.max(0,t.x-5))<2&&Math.abs(s.y-Math.max(0,t.y-5))<2&&Math.abs(s.right-Math.min(v.width,t.right+5))<2&&Math.abs(s.bottom-Math.min(v.height,t.bottom+5))<2,'Spotlight matches the current rendered target');
   }
-  await coachContract();await shot('home-coach-vi-mobile');
+  await coachContract();report.paintedSpotlight=await checkPaintedSpotlight(page);await shot('home-coach-vi-mobile');
   await page.evaluate(()=>scrollTo(0,document.documentElement.scrollHeight));
   const scrolled=await page.evaluate(()=>scrollY);assert.ok(scrolled>0);
   await page.evaluate(()=>window.dispatchEvent(new Event('online')));await ready(page);

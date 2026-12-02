@@ -24,6 +24,8 @@ export async function verifyLibraryRoom({newContext, observe, ready, noError, ax
       assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
     }
     await shot('shelf-desktop');
+    await act('course-shelf-band','advanced');assert.equal(await page.locator('.reading-shelf article').count(),2);
+    await act('course-shelf-band','all');
     await page.setViewportSize({width:390,height:844});
     await act('course-book','red-box-v1');await act('course-read-gloss','box');await act('course-save-word','gloss');
     assert.equal(await button('course-save-word','gloss').isDisabled(),true);
@@ -38,12 +40,18 @@ export async function verifyLibraryRoom({newContext, observe, ready, noError, ax
     assert.equal(await page.locator('h1').innerText(),'A little nose');
     await act('course-read-turn','2');await act('course-read-finish');await act('course-read-check');
     const paper=page.locator('[data-form="reading-check"]');
-    await paper.locator('[name="check-0"]').first().check();
+    await paper.locator('[name="check-0"]').nth(1).check();
     await paper.locator('[name="check-1"]').nth(1).check();await submit('reading-check');
-    assert.equal(await page.locator('.academic-review li strong').allTextContents().then(labels=>labels.filter(x=>x==='Đúng').length),2);
+    assert.equal(await page.locator('.academic-review li strong').allTextContents().then(labels=>labels.filter(x=>x==='Đúng').length),1);
+    await act('course-book-corrections','misses');
+    const missed=page.locator('.academic-review li');assert.equal(await missed.count(),1);
+    assert.match(await missed.locator('blockquote').innerText(),/black nose comes out of a hole/);
+    assert.match(await missed.locator('dl').innerText(),/A red scarf[\s\S]*A black nose/);
+    await missed.locator('summary').click();assert.match(await missed.locator('details[open]').innerText(),/Mai comes to the door/);
+    await shot('reading-evidence-vi');
     await act('home');await page.reload();await ready(page);await act('course-readings');
     await act('course-read-result','red-box-v1');
-    assert.equal(await page.locator('.academic-review li strong').allTextContents().then(labels=>labels.filter(x=>x==='Đúng').length),2);
+    assert.equal(await page.locator('.academic-review li strong').allTextContents().then(labels=>labels.filter(x=>x==='Đúng').length),1);
     await act('library');await skip();await act('course-words');
     await page.locator('[data-form="word-search"] [name="query"]').fill('rabbit');await submit('word-search');
     await act('course-save-word','reference:0');await act('course-vocabulary');

@@ -95,10 +95,24 @@ function dictationView(d, language) {
     ${recordingCredits(clip,t)}
   </section>`;
 }
+const storyEvidence={
+  'crow-and-pitcher':[0,2], 'lion-and-mouse':[2,3], 'north-wind':[1,2],
+};
+const fableArt={
+  'crow-and-pitcher':'<path fill="#c28f65" d="M21 24h22l-3 7q17 24-7 24Q12 54 24 32z"/><path d="M42 30q16-2 9 12-3 4-8 1"/><path d="M24 44q7-4 14 0" stroke="#789f9c"/><path d="M15 52h4m26 2h6"/>',
+  'lion-and-mouse':'<path d="m12 17 30 29m-23-36 30 29m-4-25L18 42m32-19L23 50" stroke="#b58b5c"/><path fill="#b6bab0" d="M23 48q7-12 20-4l10 7-13 3q-14 4-17-6z"/><circle cx="40" cy="42" r="4" fill="#d2ae9c"/><path d="M24 49Q8 59 10 45"/><circle cx="46" cy="48" r="1"/>',
+  'north-wind':'<circle cx="42" cy="22" r="9" fill="#e4b15d"/><path d="M42 7v4m0 22v4m12-14h5m-27 0h-4M15 31q17-4 13 4-2 3-4 1m-13 4h15"/><path fill="#bd8164" d="m28 40 7-5 8 5 6 15-11-2-10 3-6-4z"/>',
+};
+function fableIllustration(id){return `<svg class="fable-art" viewBox="0 0 66 66" width="66" height="66" aria-hidden="true" focusable="false"><rect x="1" y="1" rx="12" width="64" height="64" fill="#e9e9d7"/><g fill="none" stroke="#516557" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${fableArt[id]??''}</g></svg>`;}
+function storyCorrection(story,i,choice,t){
+  if(choice===undefined)return '';
+  const q=story.questions[i],segment=storyEvidence[story.id]?.[i],part=story.passages[segment];
+  return `<div class="studio-story-answer"><p role="status"><strong>${choice===q.key?t('Correct.','Đúng rồi.'):t('Listen again.','Hãy nghe lại.')}</strong> ${english(q.why)}</p>${choice!==q.key?`<p>${t('Correct answer','Đáp án đúng')} · ${english(q.options[q.key])}</p>`:''}${part?`<figure><figcaption>${t('From the recording','Trích bản ghi')} · ${Math.floor(part[0])}–${Math.ceil(part[1])} ${t('seconds','giây')}</figcaption><blockquote lang="en" translate="no">${esc(part[2])}</blockquote>${button('studio-passage',t('Hear this passage','Nghe chính đoạn này'),segment,'text-button')}</figure>`:''}</div>`;
+}
 function storyMenu(language, events) {
   const t = tFor(language), loc = textFor(language);
   return roomHeading(t('Listen to a story','Nghe một câu chuyện'), t('Listen to a whole fable, replay a passage, or try two questions about the story.', 'Nghe trọn một truyện ngụ ngôn, nghe lại từng đoạn hoặc thử trả lời hai câu hỏi về câu chuyện.'),'listening') +
-    `<div class="studio-catalog">${narrations.map(s => `<article class="studio-card"><div><p class="studio-meta">${s.seconds} ${t('seconds','giây')} · ${t('Narration','Giọng đọc thật')}</p><h2 lang="en">${s.title}</h2><p>${loc(s.goal)}</p>${button('studio-story',storyAnswers(events,s).size?t('Revisit story','Nghe lại truyện'):t('Open story','Mở truyện'),s.id,'text-button')}</div></article>`).join('')}</div>`;
+    `<div class="studio-catalog fable-catalog">${narrations.map(s => `<article class="studio-card">${fableIllustration(s.id)}<div><p class="studio-meta">${s.seconds} ${t('seconds','giây')} · ${t('Narration','Giọng đọc thật')}</p><h2 lang="en">${s.title}</h2><p>${loc(s.goal)}</p>${button('studio-story',storyAnswers(events,s).size?t('Revisit story','Nghe lại truyện'):t('Open story','Mở truyện'),s.id,'text-button')}</div></article>`).join('')}</div>`;
 }
 function storyView(state, language, events) {
   const t = tFor(language), loc = textFor(language), story = storyFor(state.story), answers = storyAnswers(events,story);
@@ -107,7 +121,7 @@ function storyView(state, language, events) {
   <details data-disclosure="narration-${story.id}"><summary>${t('Read along & repeat a passage','Đọc theo và nhắc lại từng đoạn')}</summary>
     <ol class="studio-passages">${story.passages.map(([, ,line], i) => `<li><p lang="en" translate="no">${esc(line)}</p>${button('studio-passage',t('Play passage','Nghe đoạn')+' '+(i+1),i,'text-button')}</li>`).join('')}</ol></details>
   <details data-disclosure="story-questions-${story.id}"><summary>${t('Try the story questions','Thử câu hỏi về truyện')} (${answers.size}/${story.questions.length})</summary>
-    ${story.questions.map((q,i) => {const choice=answers.get(i);return `<fieldset class="studio-questions"><legend lang="en">${i+1}. ${esc(q.prompt)}</legend><div class="studio-replies">${q.options.map((o,j) => `<button type="button" data-action="studio-story-answer" data-value="${i}-${j}" aria-pressed="${choice===j}">${english(o)}</button>`).join('')}</div>${choice===undefined?'':`<p role="status" class="studio-story-answer">${choice===q.key?t('Yes.','Đúng rồi.'):t('Listen again.','Hãy nghe lại.')} ${english(q.why)}</p>`}</fieldset>`;}).join('')}</details>
+    ${story.questions.map((q,i) => {const choice=answers.get(i);return `<fieldset class="studio-questions"><legend lang="en">${i+1}. ${esc(q.prompt)}</legend><div class="studio-replies">${q.options.map((o,j) => `<button type="button" data-action="studio-story-answer" data-value="${i}-${j}" aria-pressed="${choice===j}">${english(o)}</button>`).join('')}</div>${storyCorrection(story,i,choice,t)}</fieldset>`;}).join('')}</details>
   <details class="studio-credits"><summary>${t('Recording and text credits','Nguồn bản ghi và văn bản')}</summary><p>${esc(story.narrator)}. ${esc(story.credit)} <a href="${esc(story.source)}">${t('Recording source','Nguồn ghi âm')}</a> · <a href="${esc(story.textSource)}">${t('Text source','Nguồn văn bản')}</a>${story.license?` · <a href="${story.license}">CC BY-SA 3.0</a> · <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>`:''}</p></details></section>`;
 }
 export function roomView({state, language, events, missions, level, activityId}) {

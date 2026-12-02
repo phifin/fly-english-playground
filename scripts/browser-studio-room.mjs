@@ -54,6 +54,10 @@ export async function verifyStudioRoom({newContext,observe,ready,noError,axe,bas
     await page.waitForFunction(()=>{const a=document.querySelector('audio[data-studio-narration]');return a.paused&&a.currentTime>=31.5&&a.currentTime<33;});
     await page.locator('[data-disclosure="story-questions-north-wind"] summary').click();await act('studio-story-answer','0-0');
     assert.match(await page.locator('.studio-story-answer').first().innerText(),/Hãy nghe lại/);
+    const correction=page.locator('.studio-story-answer').first();
+    assert.match(await correction.locator('blockquote').innerText(),/making the traveller take his cloak off/);
+    await correction.locator('[data-action="studio-passage"]').click();
+    await page.waitForFunction(()=>{const a=document.querySelector('audio[data-studio-narration]');return !a.paused&&a.currentTime>=7.4&&a.currentTime<14.25;});
     await act('studio-story-answer','0-1');await act('studio-story-answer','1-2');
     assert.equal(await page.locator('.studio-story-answer').count(),2);
     await screenshot('narration-desktop');await axe('Narrated story and questions on desktop',page);

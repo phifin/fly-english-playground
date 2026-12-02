@@ -1,7 +1,9 @@
+import {verifyExamCorrections} from './browser-exam-corrections.mjs';
 import {verifyCompanion} from './browser-companion.mjs';
 import {verifyLibraryRoom} from './browser-library-room.mjs';
 import {verifyStudioRoom} from './browser-studio-room.mjs';
 import {verifyExamPlan} from './browser-exam-plan.mjs';
+import {verifyExamDiscovery} from './browser-exam-discovery.mjs';
 import {verifyCurriculum} from './browser-curriculum.mjs';
 import {verifyAcademicUX} from './browser-academic-ux.mjs';
 import {verifyLayout} from './browser-layout-check.mjs';
@@ -1456,6 +1458,8 @@ try {
   await verifyLibraryRoom(companionTools);
   await verifyStudioRoom(companionTools);
   await verifyExamPlan(companionTools);
+  await verifyExamDiscovery(companionTools);
+  await verifyExamCorrections(companionTools);
   await verifyCurriculum({newContext,observe,ready,noError,axe,base,directory,check,readImportState});
   await verifyAcademicUX({newContext,observe,ready,noError,axe,base,directory,check,readImportState});
   await verifyDesign({newContext,observe,ready,noError,axe,base,directory,check,readImportState,report});

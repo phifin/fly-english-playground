@@ -11,7 +11,7 @@
 
 ## Player language and structure
 
-Global destinations answer three questions: what can I do (Activities), what can I study (Study), and how am I doing (Progress). Account is the place for learners, saving, settings, backups and authorized family management. Activities remain independently available across experience modes. Never label a local learner as a signed-in Google account.
+Global destinations answer three questions: what can I do (Home), what can I study (Study), and how am I doing (Progress). Account is the place for learners, saving, settings, backups and authorized family management. Activities remain independently available across experience modes. Never label a local learner as a signed-in Google account.
 
 Vietnamese copy names the action and outcome before adding personality. Use “hồ sơ” for a learner record, “tài khoản” for Google identity, “tiến độ” for saved learning, and “người quản lý gia đình” for the authorized owner. Avoid adventure metaphors in authentication, permissions, recovery or assessments. “Đã lưu” needs a confirmed write; signing in does not prove cloud synchronization. Keep English learning prompts intact when translating guidance. Do not edit validated educational data as incidental copy cleanup.
 
@@ -21,7 +21,7 @@ Nunito is the display/brand face; ordinary lesson text and controls retain a rea
 
 ### Layout and guidance gate (November 2026)
 
-Learning contains direct lessons, short practice, review and listening. Story adventures belong to Activities. Progress leads with current independent evidence, retention and due review; collections remain secondary. Preserve these responsibilities when adding routes. A focused lesson must not change the stored experience mode.
+Learning contains direct lessons, short practice, review and listening. Story adventures are available from Home. Progress leads with current independent evidence, retention and due review; collections remain secondary. Preserve these responsibilities when adding routes. A focused lesson must not change the stored experience mode.
 
 Use screen-specific composition, not a global reduction in text size. Check the actual first viewport at 320×740, 390×844, 768×1024, 1280×800 and 1920×1080 in both languages. The primary action must be visible; Progress must show its metrics. Long lesson text may scroll. Check 200% text scaling separately and describe it accurately rather than claiming browser zoom or mobile-device certification.
 

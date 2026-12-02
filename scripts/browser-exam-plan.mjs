@@ -16,7 +16,7 @@ export async function verifyExamPlan({newContext,observe,ready,noError,axe,base,
     await send('create-profile');await go('entry-beginner');await control('academic-track','ielts').waitFor();
     await go('guidance-language','vi');await go('academic-track','ielts');
     const plan=p.locator('[data-form="academic-plan"]');
-    await p.locator('.exam-plan-editor>summary').click();
+    await go('academic-plan-edit');
     await plan.locator('[name="minutes"]').selectOption('20');
     await plan.locator('[name="examDate"]').fill('2029-05-12');
     await plan.locator('[name="target"]').fill('Find evidence in unfamiliar passages');
@@ -30,9 +30,9 @@ export async function verifyExamPlan({newContext,observe,ready,noError,axe,base,
     await go('academic-jump','exam-questions');
     assert.equal(await p.evaluate(()=>document.activeElement.id),'exam-questions');
     await paper.locator('input[name="q0"][value="TRUE"]').check();
-    await go('academic-gloss','0');await p.getByText('hơi ẩm',{exact:true}).waitFor();
+    await go('academic-word-menu');await go('academic-gloss','0');await p.getByText('hơi ẩm',{exact:true}).waitFor();
     await go('academic-save-word','0');await p.getByText('Đã lưu vào Từ vựng của tôi',{exact:true}).waitFor();
-    await go('academic-gloss','0');assert.equal(await p.getByText('hơi ẩm',{exact:true}).isVisible(),false);
+    await go('academic-gloss','0');assert.equal(await p.getByText('hơi ẩm',{exact:true}).isVisible(),false);await go('academic-close-help');
     await go('home');await p.reload();await ready(p);await skip();
     await openTrack('ielts');
     assert.match(await p.locator('.exam-next').innerText(),/2029-05-12/);
@@ -46,14 +46,14 @@ export async function verifyExamPlan({newContext,observe,ready,noError,axe,base,
     const explanation=p.locator('.exam-explanation').first();
     assert.equal(await explanation.locator('p').isVisible(),false);
     await explanation.locator('summary').click();assert.match(await explanation.locator('p').innerText(),/Tuần đầu/);
-    await go('academic-track','ielts');assert.match(await p.locator('.academic-note').innerText(),/Checking claims/);
+    await go('academic-track','ielts');assert.match(await p.locator('.exam-recommendation').innerText(),/Checking claims/);
     assert.notEqual(await p.locator('.exam-next [data-action="academic-start"]').getAttribute('data-value'),'roof-v1');
     await go('library');await skip();await go('course-vocabulary');
     const word=p.locator('.vocabulary-list li').filter({hasText:'damp'});
     assert.match(await word.innerText(),/A garden above the library/);assert.match(await word.locator('blockquote').innerText(),/stayed damp/);
     await openTrack('toefl');await go('academic-timed','replica-check-v1');
     assert.equal(await p.locator('main h1').innerText(),'Reading a replica');
-    assert.equal(await p.locator('.exam-gloss,.exam-explanation,[data-action="academic-save-word"]').count(),0);
+    assert.equal(await p.locator('.exam-word-dialog,.exam-selected-word,[data-action="academic-word-menu"],.exam-explanation,[data-action="academic-save-word"]').count(),0);
     assert.match(await p.locator('.exam-condition').innerText(),/First recorded opening/);
     assert.ok(await p.locator('practice-clock').isVisible());
     await p.setViewportSize({width:1280,height:760});

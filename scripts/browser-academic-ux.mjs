@@ -32,7 +32,7 @@ export async function verifyAcademicUX({newContext,observe,ready,noError,axe,bas
   await form.locator('button[type="submit"]').click();await ready(p);await p.locator('.academic-review li').first().waitFor();
   assert.equal(await p.locator('.academic-review li').count(),5);assert.match(await p.locator('.academic-heading').innerText(),/4 \/ 5/);
   const records=(await state()).events.filter(e=>e.payload?.experience==='academic-practice-v1');assert.equal(records.length,1);
-  await click('academic-track','ielts');await p.locator('.academic-note').waitFor();
+  await click('academic-track','ielts');assert.match(await p.locator('.exam-recommendation').innerText(),/Checking claims/);
   await p.reload();await ready(p);await click('library');await click('academic');await click('academic-track','ielts');await click('academic-record',records[0].id);
   assert.match(await p.locator('.academic-review').innerText(),/old routine/);
   await p.setViewportSize({width:1280,height:800});await shot('answers-desktop');await axe('Saved academic answer review',p);

@@ -55,3 +55,9 @@
  .studio-card { padding:1rem; }
  .studio-room .button-row button { white-space:normal; }
 }
+.fable-catalog {grid-template-columns:repeat(auto-fit,minmax(min(100%,15.5rem),1fr))}
+.fable-catalog .studio-card {display:grid;grid-template-columns:3.3rem 1fr;align-items:start;gap:.8rem;min-width:0}
+.fable-art {width:100%;height:auto;display:block}.studio-story-answer figure {margin:.75rem 0 .2rem;padding:.65rem .8rem;background:#f1efde;border-radius:.5rem}
+.studio-story-answer figcaption {font-size:.84rem;font-weight:750;color:#465948}.studio-story-answer p {margin:.3rem 0}.studio-story-answer blockquote {margin:.35rem 0;max-width:65ch;font-size:1.04rem;line-height:1.6}
+.studio-questions .studio-story-answer {background:none;border:0;padding:.35rem 0}
+.studio-story-answer figure blockquote {background:none;border:0;padding:0;box-shadow:none}

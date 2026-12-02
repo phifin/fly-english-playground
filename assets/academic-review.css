@@ -1,0 +1,155 @@
+.correction-room {
+  max-width: 65rem;
+  color: #203f36;
+}
+.correction-room .correction-heading {
+  justify-content: space-between;
+  gap: 1rem;
+  padding: clamp(1.15rem, 2.8vw, 2.25rem);
+  background: #f2e8cf;
+  border-radius: 1.25rem;
+}
+.correction-result-title {min-width: 0}
+.correction-result-title > p:first-child, .correction-conditions {
+  color: #485d50;
+  line-height: 1.5;
+}
+.correction-result-title h1 {margin: .3rem 0 .65rem; text-wrap: balance}
+.correction-result-title > strong {font-weight: 730}
+.correction-heading .correction-conditions {margin: .3rem 0 0}
+.correction-heading .guide-art {width: clamp(5rem, 16vw, 12rem); margin: 0}
+.correction-tools, .correction-footer {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .65rem 1rem;
+  justify-content: space-between;
+  align-items: center;
+}
+.correction-tools {margin: 1.5rem 0 .75rem}
+.correction-tools h2 {margin: 0}
+.correction-filters {display: inline-flex; flex-wrap: wrap; gap: .25rem}
+.correction-filters button {
+  min-height: 2.75rem;
+  padding: .35rem .9rem;
+  color: #395749;
+  background: transparent;
+  border: 0;
+  border-radius: 1.5rem;
+}
+.correction-filters button[aria-pressed=true] {color: #fff; background: #28513e}
+.correction-room .correction-list {margin: 0; padding: 0; list-style: none; max-width: none}
+.correction-list > li {
+  margin: 0;
+  padding: 0;
+  border-radius: 0;
+  background: transparent;
+  border-bottom: 1px solid #d9ddcf;
+}
+.correction-list > li:has(.correction-detail[open]) {
+  margin: .5rem 0;
+  border-radius: 1rem;
+  border-bottom-color: transparent;
+  background: #fffcf5;
+  box-shadow: 0 2px 7px #273e2b0d;
+}
+.correction-detail {border: 0; margin: 0; padding: 0}
+.correction-detail > summary {
+  display: flex;
+  align-items: baseline;
+  gap: clamp(.6rem, 1.6vw, 1.1rem);
+  padding: 1rem;
+  cursor: pointer;
+  list-style: none;
+  border-radius: inherit;
+}
+.correction-detail > summary::-webkit-details-marker {display: none}
+.correction-detail > summary:hover .correction-prompt {text-decoration: underline; text-underline-offset: .15em}
+.correction-number {
+  display: inline-grid;
+  place-items: center;
+  flex: 0 0 2rem;
+  width: 2rem;
+  min-height: 2rem;
+  border-radius: 50%;
+  background: #e1eadf;
+  color: #28513e;
+  font-size: .94em;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+[data-correction=missed] .correction-number {background: #f5e0cf; color: #754524}
+.correction-title {flex: 1; display: grid; gap: .28rem; min-width: 0}
+.correction-meta {font-size: .86em; line-height: 1.4; color: #4c6254; font-weight: 500}
+.correction-status {color: #29563e}
+[data-correction=missed] .correction-status {color: #83481f}
+.correction-prompt {font-size: 1.06em; font-weight: 650; line-height: 1.45}
+.correction-toggle {
+  flex: none;
+  align-self: center;
+  display: grid;
+  place-items: center;
+  width: 1.6rem;
+  height: 1.6rem;
+  color: #42634c;
+  font-size: 1.3rem;
+  line-height: 1;
+}
+.correction-detail[open] .correction-toggle {transform: rotate(180deg)}
+.correction-body {
+  display: grid;
+  grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr);
+  grid-template-areas: "answer material" "why material";
+  grid-template-rows: auto 1fr;
+  gap: .8rem clamp(1rem, 3vw, 2.5rem);
+  align-items: start;
+  padding: 0 clamp(1rem, 3vw, 2rem) clamp(1rem, 3vw, 1.7rem) clamp(1rem, 6vw, 4rem);
+}
+.correction-answer {grid-area: answer; display: grid; gap: .4rem; margin: 0}
+.correction-why {grid-area: why}
+.correction-answer > div {display: grid; gap: .08rem}
+.correction-answer dt, .correction-material figcaption, .correction-earlier {
+  color: #4f6054; font-size: .88em; font-weight: 550;
+}
+.correction-answer dd {margin: 0; font-weight: 675; line-height: 1.45}
+.correction-why h3, .correction-material h3 {margin: 0 0 .35rem; font-size: 1em}
+.correction-material {grid-area: material; display: grid; gap: 1rem}
+.correction-material > div {
+  padding: .9rem clamp(.85rem, 2vw, 1.2rem);
+  border-inline-start: .23rem solid #93ac8c;
+  background: #edf2e6;
+  border-radius: 0 .65rem .65rem 0;
+}
+.correction-material > .correction-model {background: #f8eddb; border-color: #cfb383}
+.correction-material figure {padding: 0; margin: .7rem 0 0}
+.correction-material figcaption {margin-bottom: .2rem}
+.correction-material blockquote, .correction-model p {
+  margin: 0; padding: 0; border: none; background: transparent;
+  white-space: pre-line; line-height: 1.6; max-width: 67ch;
+}
+.correction-material mark {
+  background: #debd77; color: #283b2f; font-weight: 750;
+  border-radius: .15em; padding: 0 .08em;
+}
+.correction-why .exam-explanation {margin: .55rem 0 0; border: 0}
+.correction-why .exam-explanation summary {min-height: 2.75rem; align-content: center}
+.correction-room .correction-reference {border: 0; margin: 1rem 0}
+.correction-reference > summary {min-height: 2.75rem; align-content: center}
+.correction-reference .academic-reading {max-width: 76ch}
+.correction-footer {justify-content: flex-start; margin-top: 1rem}
+.correction-footer p {margin: 0 0 .3rem}
+@media(max-width: 44rem) {
+  .correction-body {
+    grid-template-columns: 1fr; grid-template-rows: auto;
+    grid-template-areas: "answer" "material" "why";
+    padding: 0 1rem 1rem; gap: .65rem;
+  }
+  .correction-detail > summary {padding: .85rem .65rem}
+  .correction-room .correction-heading {align-items: flex-start}
+  .correction-heading .guide-art {width: 3.4rem}
+  .correction-tools {align-items: flex-start}
+  .correction-answer {grid-template-columns: repeat(2, minmax(0, 1fr))}
+}
+@media(max-width: 24rem) {
+  .correction-heading .guide-art {width: 2.5rem}
+  .correction-room .correction-heading {gap: .35rem}
+}

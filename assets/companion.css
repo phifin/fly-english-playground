@@ -54,9 +54,7 @@ button.play-door{display:grid;align-items:center;grid-template-columns:clamp(52p
 @media(max-width:370px){.home-recommendation.daily-hero{grid-template-columns:1fr}.home-recommendation.daily-hero>.guide-art{display:none}}
 .learning-home .learning-actions .primary small{color:#f2f5ec}
 .stamp-shelf{display:flex;flex-wrap:wrap;gap:1rem}.stamp-shelf article{max-width:225px;background:#fff9e8;border-radius:16px;padding:1rem}.stamp-shelf .guide-art{display:block;width:86px;height:auto}.stamp-shelf strong{display:block}.stamp-shelf p{font-size:.9rem}
-.coach-shade{box-shadow:0 0 0 3px #986e2e,0 0 0 7px #fffaf0b8}
-@media(forced-colors:active){.coach-shade{box-shadow:none;border:2px solid Highlight}}
 .companion-form label.time-consent{display:flex;gap:.65rem;align-items:center;min-height:44px}
 .time-consent input[type=checkbox]{min-height:0;width:1.2rem;height:1.2rem;flex:none}
-#app .memory-play .memory-coach{position:static;width:100%;max-width:32rem;max-height:none;margin:.7rem 0;box-shadow:none;background:#e7efdf}
+#app .memory-play .memory-coach{position:relative;width:100%;max-width:32rem;max-height:none;margin:.7rem 0;box-shadow:none;background:#e7efdf}
 .memory-play .memory-coach+.memory-board{margin-top:.7rem}
