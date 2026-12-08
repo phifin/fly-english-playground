@@ -31,6 +31,7 @@ export function wordEntry(entry, source, origin, context = '') {
 
 function visibleEntries(query, units) {
   const needle = wordKey(query), seen = new Set(), entries = [];
+  if (!needle) return entries;
   for (const [source, origin, words] of [
     ...units.map(unit => ['lesson',unit.title[0],unit.lexicon]),
     ...readingBooks.map(book => ['reader',book.title,book.words]),
@@ -79,10 +80,11 @@ function contextFor(page, term) {
   return '';
 }
 
-function readerParagraph(text, selected) {
-  let html = '', cursor = 0;
+function readerParagraph(text, selected, paragraph) {
+  let html = '', cursor = 0, occurrence = 0;
   for (const match of text.matchAll(marker)) {
-    html += escape(text.slice(cursor,match.index)) + button(match[1],'course-read-gloss',match[1],'reading-word','aria-expanded="'+(selected===match[1])+'"');
+    const anchor = paragraph + '-' + occurrence++;
+    html += escape(text.slice(cursor,match.index)) + button(match[1],'course-read-gloss',match[1],'reading-word','data-reader-word="'+anchor+'" aria-expanded="'+(selected===anchor)+'"');
     cursor = match.index + match[0].length;
   }
   return html + escape(text.slice(cursor));
@@ -106,7 +108,7 @@ const newPage = {move:true};
 export async function libraryAction(name, value, ctx) {
   const {state, events, units, unit, save, lookup, active} = ctx;
   if (name === 'course-words') {
-    const reference = await lookup(state.query);
+    const reference = state.query ? await lookup(state.query) : null;
     if (active()) Object.assign(state, {page:'words', reference, limit:20});
     return newPage;
   }
@@ -127,7 +129,7 @@ export async function libraryAction(name, value, ctx) {
     const index = name === 'course-book' ? (previous?.currentDone ? 0 : previous?.section ?? 0) : Number(value);
     if (!book.pages[index]) return inPlace;
     if (!previous || previous.currentDone || previous.section !== index || history.unfinished[0]?.book !== book.id) await save({experience:'reading-place-v1',book:book.id,section:index,finished:false});
-    if (active()) Object.assign(state,{page:'reader',book:book.id,section:index,gloss:null,glossTrigger:null,lookupQuery:'',lookupMissing:false});
+    if (active()) Object.assign(state,{page:'reader',book:book.id,section:index,gloss:null,glossTrigger:null,glossAnchor:null,glossTop:null,lookupQuery:'',lookupMissing:false});
     return newPage;
   }
   const book = books.get(state.book), page = book?.pages[state.section];
@@ -139,7 +141,7 @@ export async function libraryAction(name, value, ctx) {
   if (name === 'course-gloss-close') {
     state.gloss = null;
     const trigger = state.glossTrigger;
-    return {move:false,focus:trigger ? `[data-action="course-read-gloss"][data-value="${CSS.escape(trigger)}"]` : '[data-form="reader-lookup"] input',scroll:true};
+    return {move:false,focus:trigger && state.glossAnchor ? `[data-reader-word="${state.glossAnchor}"]` : trigger ? `[data-action="course-read-gloss"][data-value="${CSS.escape(trigger)}"]` : '[data-form="reader-lookup"] input',scroll:true,returnTop:trigger ? state.glossTop : null};
   }
   if (name === 'course-read-voice' && page) { ctx.speak(page.paragraphs.map(plain).join(' ')); return {render:false}; }
   if (name === 'course-read-stop') { globalThis.speechSynthesis?.cancel(); return {render:false}; }
@@ -157,7 +159,7 @@ export async function libraryAction(name, value, ctx) {
   if (name === 'course-save-word') {
     const entry = referenceEntry(state,value,units,unit);
     if (entry && !vocabularyProgress(events).cards.get(wordKey(entry.term))?.saved) await save({experience:'word-collection-v1',action:'save',...entry});
-    return inPlace;
+    return state.page === 'reader' && value === 'gloss' ? {move:false,focus:'[data-action="course-gloss-close"]'} : inPlace;
   }
   if (name === 'course-vocabulary') {state.page = 'vocabulary';return newPage;}
   if (name === 'course-word-remove' && state.page === 'vocabulary') {
@@ -254,7 +256,7 @@ export function libraryView({state,language,events,units,unit}) {
     return section(`${back}${title('placement',t('Word finder','Tra từ'),t('Look up an English word or the beginning of an expression.','Tra một từ tiếng Anh hoặc phần đầu của một cụm từ.'))}
       <div class="reference-search"><form data-form="word-search"><label>${t('English word','Từ tiếng Anh')}<input name="query" maxlength="60" required value="${escape(state.query)}" lang="en" autocapitalize="none"></label><button class="primary">${t('Find words','Tra từ')}</button></form>${myWords}</div>
       ${matches.length ? `<h2>${t('From lessons and stories','Từ bài học và truyện đọc')}</h2><dl class="course-words">${matches.slice(0,15).map((entry,i)=>entryDefinition(entry,'authored:'+i,vocabulary,t,vi)).join('')}</dl>` : ''}
-      <h2>${t('English reading reference','Tra nghĩa bằng tiếng Anh')}</h2><p>${reference?.unavailable ? t('This letter is unavailable offline. Reconnect to search the full word list.','Chữ cái này chưa có khi ngoại tuyến. Hãy kết nối để tra toàn bộ danh sách từ.') : `${reference?.rows.length ?? 0} ${t('entries','mục từ')}`}</p>
+      ${reference ? `<h2>${t('English reading reference','Tra nghĩa bằng tiếng Anh')}</h2><p>${reference.unavailable ? t('This letter is unavailable offline. Reconnect to search the full word list.','Chữ cái này chưa có khi ngoại tuyến. Hãy kết nối để tra toàn bộ danh sách từ.') : `${reference.rows.length} ${t('entries','mục từ')}`}</p>` : ''}
       <dl class="course-words">${(reference?.rows ?? []).slice(0,state.limit).map((row,i)=>entryDefinition(wordEntry(row,'wordnet','Princeton WordNet 3.0'),'reference:'+i,vocabulary,t,vi)).join('')}</dl>
       ${reference?.rows.length > state.limit ? button(t('Show more words','Xem thêm từ'),'course-more') : ''}
       ${reference?.license ? `<details><summary>WordNet 3.0 · Princeton University</summary><pre class="reference-license">${escape(reference.license)}</pre></details>` : ''}`);
@@ -276,9 +278,12 @@ export function libraryView({state,language,events,units,unit}) {
   const book = books.get(state.book), page = book?.pages[state.section];
   if (state.page === 'reader' && page) {
     const gloss = state.gloss;
+    const definition = gloss ? `<aside class="reading-gloss" tabindex="-1" aria-label="${t('Word help','Giải nghĩa từ')}"><h2 lang="en" translate="no">${escape(gloss.term)}</h2><p lang="${vi && gloss.vi ? 'vi' : 'en'}">${escape(vi && gloss.vi ? gloss.vi : gloss.meaning)}</p>${gloss.example ? `<p lang="en" translate="no">${escape(gloss.example)}</p>` : ''}${gloss.source === 'wordnet' ? '<small>Princeton WordNet 3.0</small>' : ''}<div class="word-tools">${wordControl(gloss,'gloss',vocabulary,t)}${button(t('Hear word','Nghe từ'),'course-speak',gloss.term,'text-button')}${button(t('Close','Đóng'),'course-gloss-close','','text-button')}</div></aside>` : '';
+    const anchor = gloss && state.glossTrigger ? state.glossAnchor : null;
     return section(`${shelf}<article class="reader-sheet"><header class="reader-chapter"><div class="reader-chapter-title"><p class="book-meta">${book.level} · ${en(book.title)} · ${t('Page','Trang')} ${state.section+1}/${book.pages.length}</p><h1 lang="en" translate="no">${escape(page.title)}</h1></div>${bookCover(book.id)}</header>
-      <div class="reader-prose" lang="en" translate="no">${page.paragraphs.map(text=>`<p>${readerParagraph(text,gloss?.term)}</p>`).join('')}</div>
-      ${gloss ? `<aside class="reading-gloss" tabindex="-1" aria-label="${t('Word help','Giải nghĩa từ')}"><h2 lang="en" translate="no">${escape(gloss.term)}</h2><p lang="${vi && gloss.vi ? 'vi' : 'en'}">${escape(vi && gloss.vi ? gloss.vi : gloss.meaning)}</p>${gloss.example ? `<p lang="en" translate="no">${escape(gloss.example)}</p>` : ''}${gloss.source === 'wordnet' ? '<small>Princeton WordNet 3.0</small>' : ''}<div class="word-tools">${wordControl(gloss,'gloss',vocabulary,t)}${button(t('Hear word','Nghe từ'),'course-speak',gloss.term,'text-button')}${button(t('Close','Đóng'),'course-gloss-close','','text-button')}</div></aside>` : ''}
+      <div class="reader-prose">${page.paragraphs.map((text,i)=>`<p lang="en" translate="no">${readerParagraph(text,anchor,i)}</p>${anchor?.startsWith(i+'-') ? definition : ''}`).join('')}</div>
+      ${anchor ? '' : definition}
+
       ${state.lookupMissing ? `<p class="reading-lookup-status" tabindex="-1">${state.lookupUnavailable ? t('This dictionary letter is unavailable offline.','Chữ cái này chưa tải về để tra ngoại tuyến.') : t('No exact entry here. Try the base form, such as “walk” for “walking”.','Chưa tìm được mục từ chính xác. Thử dạng gốc, chẳng hạn “walk” cho “walking”.')}</p>` : ''}
       <details class="reader-tools"><summary>${t('Look up another word','Tra từ khác')}</summary><form data-form="reader-lookup"><label>${t('Word or expression','Từ hoặc cụm từ')}<input lang="en" name="term" maxlength="60" required value="${escape(state.lookupQuery)}" autocapitalize="none"></label><button>${t('Look up','Tra từ')}</button></form></details>
       <div class="reader-navigation">${state.section > 0 ? button('← '+t('Previous','Trang trước'),'course-read-turn',state.section-1) : ''}${state.section+1 < book.pages.length ? button(t('Next page','Trang tiếp')+' →','course-read-turn',state.section+1,'primary') : button(t('Finish reading','Đọc xong'),'course-read-finish','','primary')}</div>

@@ -1,3 +1,4 @@
+import {revealStudyAction} from './browser-study-path.mjs';
 import {checkPaintedSpotlight} from './browser-spotlight-pixels.mjs';
 import assert from 'node:assert/strict';
 import {fileURLToPath} from 'node:url';
@@ -7,7 +8,7 @@ import {practiceEditionFile} from '../src/practice-release.js';
 export async function verifyLayout({newContext,observe,ready,noError,axe,base,directory,check,readImportState,report}){
  const context=await newContext({viewport:{width:390,height:844},hasTouch:true}),page=await context.newPage();observe(page);
  const control=(name,value)=>page.locator(`[data-action="${name}"]${value?`[data-value="${value}"]`:''}:visible`).first();
- const play=async(name,value)=>{await control(name,value).click();await ready(page);await noError(page);};
+ const play=async(name,value)=>{await revealStudyAction(page,name,value);await control(name,value).click();await ready(page);await noError(page);};
  const snapshot=async()=>(await page.evaluate(readImportState)).snapshot;
  const shots=[],bounds=[];
  const shot=async(name)=>{await page.screenshot({path:fileURLToPath(new URL(`release-layout-${name}.png`,directory))});shots.push(name);};

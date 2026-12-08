@@ -1,3 +1,4 @@
+import {revealStudyAction} from './browser-study-path.mjs';
 import assert from 'node:assert/strict';
 import {fileURLToPath} from 'node:url';
 import {readFile} from 'node:fs/promises';
@@ -6,7 +7,7 @@ import {practiceEditionFile} from '../src/practice-release.js';
 export async function verifyFirstSteps({newContext,observe,ready,noError,axe,base,directory,check,readImportState,report}){
  const context=await newContext({viewport:{width:390,height:844},hasTouch:true}),page=await context.newPage();observe(page);
  const button=(name,value)=>page.locator(`[data-action="${name}"]${value===undefined?'':`[data-value="${value}"]`}:visible`).first();
- const play=async(name,value)=>{await button(name,value).click();await ready(page);await noError(page);};
+ const play=async(name,value)=>{await revealStudyAction(page,name,value);await button(name,value).click();await ready(page);await noError(page);};
  const snapshot=async()=>(await page.evaluate(readImportState)).snapshot;
  try{
   await page.goto(base.href);await ready(page);await play('guidance-language','vi');await play('start-traveler');
@@ -19,6 +20,27 @@ export async function verifyFirstSteps({newContext,observe,ready,noError,axe,bas
   const homeGuide=page.locator('[data-guide-topic="home"]');await homeGuide.waitFor();
   await play('guide-skip','home');await page.reload();await ready(page);
   assert.equal(await page.locator('[data-guide-topic="home"]').count(),0,'Skipped home guidance remains skipped after reload');
+  // A product tour must be completable using only its own controls.
+  const beforeTour=(await snapshot()).events, title=await page.locator('main h1').innerText();
+  await play('guide-replay','home');
+  assert.equal(await homeGuide.getAttribute('data-guide-step'),'today');
+  await button('guide-next','home').tap();await ready(page);
+  assert.equal(await homeGuide.getAttribute('data-guide-step'),'paths');
+  await button('guide-back','home').focus();await page.keyboard.press('Enter');await ready(page);
+  assert.equal(await homeGuide.getAttribute('data-guide-step'),'today');
+  for(const step of ['paths','play','progress']){
+   await button('guide-next','home').tap();await ready(page);
+   assert.equal(await homeGuide.getAttribute('data-guide-step'),step);
+   assert.equal(await page.locator('main h1').innerText(),title);
+   assert.equal(await page.locator('[data-guide-target]').count(),1);
+  }
+  await play('guide-complete','home');
+  assert.equal(await page.locator('.coach-popover,.coach-shade').count(),0);
+  assert.equal(await page.locator('main h1').innerText(),title);
+  const idsBeyondTour=events=>events.filter(e=>e.payload?.experience!=='guide-v1').map(e=>e.id);
+  assert.deepEqual(idsBeyondTour((await snapshot()).events),idsBeyondTour(beforeTour),'Looking around never creates a practice, exposure, draft or score');
+  assert.equal(await button('guide-replay','home').evaluate(el=>el===document.activeElement),true,'Finishing returns focus to this page');
+  check('Vietnamese touch and keyboard tour completed forwards and backwards without starting a learning session; dismissal survives reload.');
   await page.locator('[data-home-recommended]').click();await ready(page);await noError(page);
   await page.locator('.activity-panel').waitFor();
   const activityId=await page.locator('[data-quick-activity]').getAttribute('data-quick-activity');

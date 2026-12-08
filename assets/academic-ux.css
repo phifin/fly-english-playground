@@ -221,6 +221,37 @@ button.exam-selected-word[hidden] {display:none}
 }
 .exam-document-title {display:block;font-weight:800;letter-spacing:.012em;margin-bottom:.32em}
 .exam-paragraph-letter {color:#416151}
+.exam-source-help,.exam-type-picker {display:none}
+.exam-refine {margin:.3rem 0 .65rem}
+.exam-refine>summary {width:fit-content;min-height:44px;align-content:center;padding:.4rem .6rem;font-weight:650;cursor:pointer;border-radius:.55rem}
+button.exam-path {padding-inline:clamp(.75rem,1.5vw,1.1rem);border-radius:.7rem}
+.exam-path:focus-visible,.exam-path:active,.exam-refine>summary:hover {background:#eaf0e1}
+.exam-source-sheet {border:0;background:#fffaf1;color:#294a3e;padding:0;border-radius:1rem;box-shadow:0 .8rem 2.6rem #17352640}
+.exam-source-sheet::backdrop {background:#18382ec2}
+body:has(.exam-source-sheet[open]) {overflow:hidden}
+@media (prefers-reduced-motion:no-preference) {
+  .exam-source-sheet[open] {animation:exam-source-appear .18s ease-out}
+  @keyframes exam-source-appear {from{opacity:0;transform:translateY(.6rem)}to{opacity:1;transform:none}}
+}
 @media (max-width:740px) {
-  .exam-source-heading {position:sticky;top:0;z-index:2;background:#fffaf1;margin-block-start:0;padding:.2rem 0;border-bottom:1px solid #e1e4d6}
+  .exam-reading-task>.exam-source-pane {display:none}
+  .exam-tools .exam-jumps {display:flex;gap:.5rem;align-items:center}
+  .exam-jumps [data-value=exam-source] {background:#e2eddf;color:#224d38;padding:.4rem .7rem;text-decoration:none;border-radius:.65rem}
+  .exam-tools>span {margin-inline-start:0}
+  .exam-source-link,.exam-help-launch {min-height:44px}
+  .exam-source-sheet {width:min(38rem,calc(100% - 1rem));max-width:calc(100% - 1rem);max-height:calc(100dvh - 1rem - env(safe-area-inset-top) - env(safe-area-inset-bottom));box-sizing:border-box}
+  .exam-source-sheet .exam-source-pane {display:flex;flex-direction:column;height:auto;max-height:inherit;overflow:hidden;position:static;box-sizing:border-box;padding:0;scrollbar-gutter:auto}
+  .exam-source-heading {position:static;flex:none;background:#fffaf1;margin:0;padding:.3rem .9rem;border-bottom:1px solid #daddce}
+  .exam-source-heading .text-button {margin:0;padding:.42rem .65rem;text-align:end}
+  .exam-source-sheet .academic-reading {overflow:auto;overscroll-behavior:contain;padding:.9rem 1.05rem;scrollbar-gutter:stable;align-self:stretch}
+  .exam-source-sheet .exam-source-help {display:flex;justify-content:flex-end;padding:.25rem .8rem;border-top:1px solid #daddce}
+  .exam-source-sheet .exam-help-launch {min-height:44px}
+  .exam-type-index {display:none}
+  .exam-type-picker {display:grid;font-weight:700;gap:.3rem}
+  .exam-type-picker select {width:100%;min-width:0;font:inherit;min-height:44px}
+  .exam-next .exam-plan-editor:not(:has(form)) h3,.exam-next .exam-plan-editor:not(:has(form)):not([data-personal-plan]) p {display:none}
+  .exam-next .exam-plan-editor:not(:has(form)) {display:flex;align-items:center;flex-wrap:wrap;gap:.4rem;border:0;padding:0}
+  .exam-next .exam-plan-editor .exam-plan-trigger {min-height:44px;margin:0;background:transparent;border:0;box-shadow:none;text-decoration:underline;text-underline-offset:.2em;padding:.35rem .55rem}
+  .academic-room.exam-workbench .exam-next {gap:.4rem;margin-bottom:1rem}
+  .exam-entrance-heading>div {padding-inline:1rem}
 }

@@ -1,3 +1,4 @@
+import {revealStudyAction} from './browser-study-path.mjs';
 import assert from 'node:assert/strict';
 import {fileURLToPath} from 'node:url';
 import {courseUnits} from '../src/course-bank.js';
@@ -9,7 +10,7 @@ export async function verifyCurriculum({newContext,observe,ready,noError,axe,bas
  async function traveler(name,entry,viewport){
   const ctx=await newContext({viewport,hasTouch:true}),p=await ctx.newPage();observe(p);
   const button=(action,value)=>p.locator('[data-action="'+action+'"]'+(value===undefined?'':'[data-value="'+value+'"]')+':visible').first();
-  const go=async(action,value)=>{await button(action,value).click();await ready(p);await noError(p);};
+  const go=async(action,value)=>{await revealStudyAction(p,action,value);await button(action,value).click();await ready(p);await noError(p);};
   const skip=async()=>{if(await button('guide-skip').isVisible())await go('guide-skip');};
   const shot=name=>p.screenshot({path:fileURLToPath(new URL('release-curriculum-'+name+'.png',directory))});
   const snapshot=async()=>(await p.evaluate(readImportState)).snapshot;

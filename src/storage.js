@@ -1,3 +1,4 @@
+import { accessibleProfiles } from './identity-policy.js';
 // Browser persistence. Memory storage is an explicit test adapter, never a fallback.
 export const STORE_LIMITS = Object.freeze({ profiles: 64, events: 100000,
   eventBytes: 32768, dataBytes: 36 * 1024 * 1024, importBytes: 40 * 1024 * 1024,
@@ -222,7 +223,11 @@ export function mergeExports(current, incoming) {
     const newer = profile.revision > previous.revision ? profile : previous;
     const older = newer === profile ? previous : profile;
     if (newer.updatedAt < older.updatedAt) fail('IMPORT_CONFLICT', 'Profile revision and modification dates disagree. No data was imported.');
-    if (newer === profile) { profiles.set(profile.id, clone(profile)); report.profilesUpdated++; }
+    // A backup made before account linking may contain newer offline work.
+    // Merge that work while retaining the known owner on either copy.
+    const ownerUid = previous.cloudOwnerUid || profile.cloudOwnerUid;
+    const next = ownerUid && !newer.cloudOwnerUid ? { ...newer, cloudOwnerUid: ownerUid } : newer;
+    if (!equal(previous, next)) { profiles.set(profile.id, clone(next)); report.profilesUpdated++; }
     else report.profilesUnchanged++;
   }
   for (const event of incoming.events) {
@@ -433,11 +438,23 @@ function api(backend, notices, clock = () => new Date().toISOString()) {
       const data = await snapshot(query);
       return validateExport({ ...data, events: compactDrafts(data.events) });
     }); },
-    async importAll(payload) {
+    async importAll(payload, { accountUid } = {}) {
       const incoming = clone(validateSnapshot(payload));
       const result = await transact(TABLES, 'readwrite', async query => {
         const current = await snapshot(query);
+        // File restores supply the active account (null for a guest). Cloud sync
+        // validates its owner before calling this method and before remote writes.
+        const subjects = new Set([...incoming.profiles.map(p => p.id), ...incoming.events.map(e => e.profileId)]);
+        const checkAccess = profiles => {
+          if (accountUid === undefined) return;
+          const allowed = new Set(accessibleProfiles(profiles, { uid: accountUid }).map(p => p.id));
+          if (profiles.some(p => subjects.has(p.id) && !allowed.has(p.id))) {
+            fail('BACKUP_ACCOUNT', 'Sign in with the account that owns the learners in this backup, then restore again.');
+          }
+        };
+        checkAccess(current.profiles);
         const merged = mergeExports(current, incoming);
+        checkAccess(merged.data.profiles);
         const retainedIds = new Set(merged.data.events.map(event => event.id));
         const removed = current.events.filter(event => !retainedIds.has(event.id));
         // All validation precedes every write; one transaction covers history and snapshots.

@@ -17,6 +17,7 @@ export function guideStep({topic,answer,activity,stage,feedback,moved=false,work
  }
  if(topic==='workshop')return workshopSelected?step('place','.workshop-scene','Now tap a place in the scene. You can move your toy again later.','Giờ chạm vào một chỗ trong cảnh để đặt đồ chơi. Bạn có thể chuyển chỗ sau.'):step('pick','.workshop-tray button','Choose a toy to put in the scene.','Chọn một đồ chơi để đặt vào cảnh.');
  if(topic==='memory')return memory?.open?.length===1?step('second-card','.memory-board','Now turn over another card. Look for the same picture.','Giờ lật thêm một thẻ. Thử tìm hình giống nhau nhé.'):step('first-card','.memory-board button:not(:disabled)','Turn over one card to see its picture.','Lật một thẻ để xem hình.');
+ if(topic==='picture-match')return step('compare','.little-round','Look at the sample, then tap its twin. You can try another picture if you like.','Nhìn tranh mẫu rồi chạm vào hình giống nó. Bé có thể thử lại với hình khác.');
  if(topic==='picture-find')return little?.heard?step('picture','.little-choices','Now choose the picture for the word you heard.','Giờ chọn hình ứng với từ vừa nghe.'):step('listen','.little-hear','Tap the speaker. Listen for the word.','Chạm vào loa để nghe từ.');
  if(topic==='picture-explore'&&little?.heard)return step('next-picture','[data-action="little-next"]','Say the word together, then see the next picture.','Cùng đọc từ rồi xem bức tranh tiếp theo.');
  return null;

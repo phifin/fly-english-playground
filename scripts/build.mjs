@@ -4,6 +4,7 @@ import { createHash } from 'node:crypto';
 import { resolve, join, dirname, relative, sep } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { isPublicRelative, contentSecurityPolicy } from './public-files.mjs';
+import { assertNoCredentials } from './check-credentials.mjs';
 import {acceptedContent} from './publish-content.mjs';
 import {acceptedBoards} from './boards.mjs';
 import {contentHash} from './content.mjs';
@@ -96,6 +97,7 @@ export async function build({ sourceRoot = defaultRoot, config = null } = {}) {
   for (const path of paths.sort()) {
     if (!isPublicRelative(path)) throw new Error(`Unexpected file in a public input directory: ${path}`);
     const body = await readFile(join(sourceRoot, path));
+    assertNoCredentials(path, body);
     if (path.endsWith('.json')) JSON.parse(body.toString('utf8'));
     files.set(path, body);
   }

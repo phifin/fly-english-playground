@@ -58,3 +58,24 @@ button:active:not(:disabled){transform:translateY(1px)}.primary:active:not(:disa
 @media(prefers-reduced-motion:reduce){.atlas-dialog,.atlas-dialog::backdrop,#app *,#app *::before,#app *::after{animation:none!important;transition:none!important}button:active:not(:disabled),.primary:active:not(:disabled),.experience-card:hover{transform:none!important}}
 html[data-motion=reduced] .atlas-dialog,html[data-quality=eco] .atlas-dialog{transition:none!important}html[data-motion=reduced] button:active,html[data-quality=eco] button:active{transform:none!important}
 @media(forced-colors:active){.guide-card,.choice,.experience-card,.stat,.language-marker,.coach-shade{border:1px solid ButtonText}.language-marker{background:Highlight}[data-guide-target=true]:not(:focus-visible){outline:2px solid Highlight}.coach-popover{border:1px solid CanvasText!important}}
+
+/* Screen tours explain a destination with their own controls. Activity
+   coaches keep the playful, compact instruction and its single dismissal. */
+#app .screen-tour.coach-popover {
+ display:grid; grid-template-columns:minmax(0,1fr) 44px; gap:.25rem .45rem;
+ padding:.75rem; max-height:min(65dvh,26rem); text-align:start;
+}
+.tour-heading { display:flex; align-items:center; gap:.65rem; min-width:0; }
+.tour-heading>.guide-art { flex:0 0 2.25rem; width:2.25rem; }
+.screen-tour .guide-step-count { margin:0; font-size:.78rem; line-height:1.4; }
+#app .screen-tour .tour-close { width:44px; padding:0; align-self:start; font-size:1.45rem; background:transparent; color:#395449; }
+#app .screen-tour .tour-close:hover { background:#e9eede; }
+#app .screen-tour p { grid-column:1/-1; margin:.2rem 0; font-size:.94rem; }
+.tour-actions { grid-column:1/-1; display:flex; justify-content:flex-end; gap:.5rem; }
+#app .tour-actions button { min-height:44px; padding:.45rem .8rem; }
+#app .tour-actions [data-guide-forward] { background:#315e4b; color:#fff; }
+#app .tour-actions [data-guide-forward]:hover { background:#244a3b; }
+@media (max-height:440px) {
+ #app .screen-tour.coach-popover { padding:.5rem .7rem; gap:0 .35rem; }
+ .screen-tour .tour-heading>.guide-art { width:1.75rem; flex-basis:1.75rem; }
+}

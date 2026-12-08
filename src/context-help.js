@@ -15,13 +15,17 @@ export function installContextHelp(root) {
   function position() {
     if (!trigger?.isConnected) return close();
     const r = trigger.getBoundingClientRect();
-    const width = document.documentElement.clientWidth, height = window.innerHeight;
-    if (r.bottom <= 0 || r.top >= height) return close();
-    const b = popup.getBoundingClientRect();
-    const above = r.top - 6 - b.height;
-    const top = r.bottom + 6 + b.height <= height - 8 || above < 8 ? r.bottom + 6 : above;
-    popup.style.left = Math.max(8, Math.min(width-b.width-8, r.left + r.width/2 - b.width/2))+'px';
-    popup.style.top = Math.max(8, Math.min(height-b.height-8,top))+'px';
+    const view=window.visualViewport;
+    const left=view?.offsetLeft??0, top=view?.offsetTop??0;
+    const width=view?.width??document.documentElement.clientWidth, height=view?.height??window.innerHeight;
+    if (r.bottom<=top || r.top>=top+height) return close();
+    const below=top+height-r.bottom-14, above=r.top-top-14;
+    popup.style.maxWidth=`min(34ch, ${Math.max(44,width-16)}px)`;
+    popup.style.maxHeight=Math.max(44,Math.max(above,below))+'px';
+    const b=popup.getBoundingClientRect();
+    const y=below>=b.height||below>=above ? r.bottom+6 : r.top-6-b.height;
+    popup.style.left=Math.max(left+8,Math.min(left+width-b.width-8,r.left+r.width/2-b.width/2))+'px';
+    popup.style.top=Math.max(top+8,Math.min(top+height-b.height-8,y))+'px';
   }
   function schedule() {if (popup) {cancelAnimationFrame(frame); frame=requestAnimationFrame(position);}}
   function open(button) {
@@ -54,6 +58,7 @@ export function installContextHelp(root) {
   });
   document.addEventListener('keydown',e=>{if(e.key==='Escape'&&popup){e.preventDefault();e.stopPropagation();close();}},true);
   window.visualViewport?.addEventListener('resize',schedule);
+  window.visualViewport?.addEventListener('scroll',schedule);
   window.addEventListener('resize',schedule);
   window.addEventListener('scroll',schedule,{capture:true,passive:true});
   return function mount() {

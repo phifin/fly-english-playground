@@ -61,6 +61,8 @@ then merges the entire backup in one transaction, returning counts for profiles
 added/updated/unchanged and events added/unchanged. Immutable learning history
 merges by set union. Transient drafts compact with the same rules as append;
 exports contain the retained snapshots, never superseded partial writing.
+File restore checks the current account and guardian ownership inside the same transaction as the merge. A newer offline backup keeps an existing cloud-owner binding. A guest can restore local learners. Sign into the owning account to restore its linked learners.
+
 Older backups cannot resurrect drafts cleared by newer or equal-time submissions
 because those immutable attempts remain in the merge. Ignored incoming draft
 snapshots count as `eventsUnchanged`; `eventsAdded` counts only retained new IDs,

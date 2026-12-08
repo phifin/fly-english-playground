@@ -1,10 +1,12 @@
+import {verifyOfflineResume} from './browser-offline-resume.mjs';
+import {revealStudyAction} from './browser-study-path.mjs';
 import assert from 'node:assert/strict';
 import {fileURLToPath} from 'node:url';
 
 export async function verifyCompanion({newContext,observe,ready,noError,axe,base,directory,check}){
  const context=await newContext({viewport:{width:390,height:844},hasTouch:true}),page=await context.newPage();observe(page);
  const control=(action,value)=>page.locator('[data-action="'+action+'"]'+(value===undefined?'':'[data-value="'+value+'"]')+':visible').first();
- const act=async(a,v)=>{await control(a,v).click();await ready(page);await noError(page);};
+ const act=async(a,v)=>{await revealStudyAction(page,a,v);await control(a,v).click();await ready(page);await noError(page);};
  const skip=async()=>{if(await page.locator('.coach-popover').count())await act('guide-skip');};
  const send=async(name)=>{await page.locator('form[data-form="'+name+'"] button:not([type="button"])').first().click();await ready(page);await noError(page);};
  try{
@@ -63,13 +65,7 @@ export async function verifyCompanion({newContext,observe,ready,noError,axe,base
   await page.evaluate(()=>Promise.all(document.getAnimations().filter(a=>a.id==='atlas-view').map(a=>a.finished.catch(()=>{}))));
   await axe('Assigned picture activity on child Home',page);
   if(await page.locator('meta[name="atlas-release"]').count()){
-   await page.waitForFunction(()=>Boolean(navigator.serviceWorker.controller),{},{timeout:120000});
-   await act('account');await act('offline-learning');await control('offline-download','stories').waitFor();
-   await act('offline-download','stories');assert.equal(await control('offline-download','stories').count(),0);
-   await context.setOffline(true);
-   const media=await page.evaluate(async()=>{const r=await fetch('./assets/narration/north-wind.mp3',{headers:{Range:'bytes=2-17'}});return [r.status,(await r.arrayBuffer()).byteLength];});
-   assert.deepEqual(media,[206,16]);await context.setOffline(false);
-   check('A selected narrated collection downloaded and returned the requested audio bytes without a network connection.');
+   await verifyOfflineResume({context,page,base,directory,ready,act,check});
   }
   check('A new guest entered Exam from the welcome page, changed daily goals, resumed an interrupted check-in, reviewed a mistake and received a guardian assignment. Phone, tablet, short and tall desktop layouts passed.');
  }finally{await context.close();}

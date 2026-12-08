@@ -1,3 +1,4 @@
+import {revealStudyAction} from './browser-study-path.mjs';
 import assert from 'node:assert/strict';
 import {writeFile} from 'node:fs/promises';
 import {pathToFileURL} from 'node:url';
@@ -12,7 +13,7 @@ const page=await context.newPage();
 page.setDefaultTimeout(12000);
 const ready=()=>page.waitForFunction(()=>document.querySelector('#app')?.getAttribute('aria-busy')==='false');
 const control=(action,value)=>page.locator('[data-action="'+action+'"]'+(value===undefined?'':'[data-value="'+value+'"]')+':visible').first();
-const act=async(action,value)=>{await control(action,value).click();await ready();};
+const act=async(action,value)=>{await revealStudyAction(page,action,value);await control(action,value).click();await ready();};
 const skip=async()=>{if(await control('guide-skip').count())await act('guide-skip');};
 const version=()=>page.locator('meta[name="atlas-release"]').getAttribute('content');
 const snapshot=()=>page.evaluate(async()=>{
@@ -37,7 +38,9 @@ try {
  await page.locator('#traveler-name').fill('Release continuity learner');
  await page.locator('[data-form="create-profile"] button[value="play"]').click();await ready();
  await act('entry-beginner');await skip();await act('academic-track','ielts');await act('academic-start','roof-v1');
+ if(await control('academic-word-menu').isVisible())await act('academic-word-menu');
  await act('academic-gloss','0');await act('academic-save-word','0');
+ if(await control('academic-close-help').isVisible())await act('academic-close-help');
  const paper=lookupSet('roof-v1'),answers=paper.items.map((item,i)=>i===0?'TRUE':item.keys[0]);
  for(const [i,value] of answers.entries()){
   const response=page.locator('[data-form="academic-paper"] [name="q'+i+'"]');

@@ -1,3 +1,4 @@
+import {revealStudyAction} from './browser-study-path.mjs';
 import assert from 'node:assert/strict';
 import {fileURLToPath} from 'node:url';
 import {courseUnit} from '../src/course.js';
@@ -7,7 +8,7 @@ export async function verifyLibraryRoom({newContext, observe, ready, noError, ax
   const page = await context.newPage();
   observe(page);
   const button = (name,value) => page.locator('[data-action="'+name+'"]'+(value === undefined ? '' : '[data-value="'+value+'"]')+':visible').first();
-  const act = async (name,value) => {await button(name,value).click();await ready(page);await noError(page);};
+  const act = async (name,value) => {await revealStudyAction(page,name,value);await button(name,value).click();await ready(page);await noError(page);};
   const submit = async name => {await page.locator('[data-form="'+name+'"] button:not([type="button"])').first().click();await ready(page);await noError(page);};
   const skip = async () => {if(await button('guide-skip').isVisible())await act('guide-skip');};
   const shot = name => page.screenshot({path:fileURLToPath(new URL('release-library-'+name+'.png',directory))});
@@ -27,10 +28,16 @@ export async function verifyLibraryRoom({newContext, observe, ready, noError, ax
     await act('course-shelf-band','advanced');assert.equal(await page.locator('.reading-shelf article').count(),2);
     await act('course-shelf-band','all');
     await page.setViewportSize({width:390,height:844});
-    await act('course-book','red-box-v1');await act('course-read-gloss','box');await act('course-save-word','gloss');
+    await act('course-book','red-box-v1');
+    const word=button('course-read-gloss','box');
+    await word.scrollIntoViewIfNeeded();
+    const wordTop=await word.evaluate(el=>el.getBoundingClientRect().top);
+    await act('course-read-gloss','box');await act('course-save-word','gloss');
+    assert.equal(await page.locator('.reading-gloss').evaluate(el=>el.previousElementSibling?.querySelector('.reading-word[aria-expanded="true"]')?.textContent),'box');
     assert.equal(await button('course-save-word','gloss').isDisabled(),true);
     await act('course-gloss-close');
     assert.equal(await button('course-read-gloss','box').evaluate(el=>el===document.activeElement),true);
+    assert.ok(Math.abs(await word.evaluate(el=>el.getBoundingClientRect().top)-wordTop)<3,'Closing the definition restores the original reading line');
     await act('course-read-turn','1');
     await act('guidance-language','vi');
     assert.match(await page.locator('.reader-prose').innerText(),/black nose/);

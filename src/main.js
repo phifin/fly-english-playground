@@ -4,18 +4,20 @@ import {learningHome} from './learning-home.js';
 import {mountSpotlight} from './spotlight.js';
 import {captureVisual,finishVisual,installMotion,animateVisual} from './motion.js';
 import {guideStep} from './guide-step.js';
+import {hasScreenTour,tourStep} from './screen-tour.js';
 let coachCleanup=()=>{};
 import {initialLearningState,guideStatus} from './entry-policy.js';
 import {learningDestination,readingActionBlocked,establishLearningStart} from './entry-navigation.js';
 import {firstStepsView,guideView} from './first-steps-view.js';
 import {showDialog} from './dialog.js';
+import {foregroundWait} from './foreground-wait.js';
 import {createMemory,restoreMemory,flipMemory,memoryView} from './memory-play.js';
 import {openStore,STORE_LIMITS} from './storage.js';
 import {LEVELS,REGIONS,assess,solution,indexContent,availableMissions,nextMission,nextActivity,newEvent,placementRecommendation,suggestPractice} from './learning.js';
 import {emblem,islandArt} from './world.js';
 import {applyQuality} from './quality.js';
 import {createCloud,cloudErrorMessage} from './cloud.js';
-import {offlineMessage,offlineView,calendarReminder,reminderForm} from './offline-learning.js';
+import {offlineMessage,offlineProgressText,offlineView,calendarReminder,reminderForm} from './offline-learning.js';
 import {registerOffline} from './offline.js';
 import {createExpedition,replayExpedition,findRoute} from './expedition.js';
 import {explorationView,parseWorldPlan} from './exploration-view.js';
@@ -62,7 +64,7 @@ function timeOnTask(){
   ||(ui.screen==='quick'&&ui.quick?.index<5)||(ui.screen==='mission'&&['activity','clue'].includes(ui.stage));
  return active?profile.id:null;
 }
-let offlineRows=null,installPrompt=null;
+let offlineRows=null,offlineJob=null,installPrompt=null;
 window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();installPrompt=e;if(ui.screen==='offline')renderBackground();});
 window.addEventListener('appinstalled',()=>{installPrompt=null;if(ui.screen==='offline')renderBackground();});
 let checkSession=null,checkDraftValue='';
@@ -119,19 +121,20 @@ async function chooseLearningStart(path,level=null){
  if(path==='supported-pictures'){ui.little=littleSaved();await navigate('little');}
  else await navigate('home');
 }
-// Longer reading and reference sessions open coaching only on request.
-const toolGuides={
- 'reader-word':['course','[data-action="course-read-gloss"]','Choose a marked expression in the text to see its meaning and save it for later.','Chọn cụm từ được đánh dấu để xem nghĩa và lưu lại.'],
- 'reader-shelf':['course','[data-action="course-book"]','Open a book at your level. Your place is saved as you move between sections.','Chọn bài đọc vừa sức. Vị trí đọc được lưu khi bạn chuyển phần.'],
- 'dictionary-search':['course','[data-form="word-search"] input','Type an English word or expression, then search to read its meanings.','Nhập từ hoặc cụm từ tiếng Anh rồi tìm để xem nghĩa.'],
- 'saved-recall':['course','[data-form="word-recall"] input','Try to recall the English word before you reveal it.','Thử nhớ và viết từ tiếng Anh trước khi xem đáp án.'],
- 'studio-audio':['studio','audio[controls]','Listen once for the main idea. Use the player to hear a difficult part again.','Nghe một lần để nắm ý chính. Dùng trình phát để nghe lại phần khó.'],
- 'exam-track':['academic','[data-action="academic-track"]','Choose the exam you are preparing for to see its question types and your next practice.','Chọn kỳ thi để xem các dạng câu hỏi và bài luyện tiếp theo.']
+// Only the Home introduction starts automatically. Other screen tours are
+// offered on request. Task guidance follows the actual actions of the learner.
+let tourPosition = 0, tourOrigin = null;
+const toolGuides = {
+ course: [['reader-word','.reader-sheet [data-action="course-read-gloss"]'],['reader-shelf','.reading-shelf'],['dictionary-search','[data-form="word-search"]'],['saved-recall','[data-form="word-recall"]'],['grammar-reference','.grammar-list']],
+ studio: [['studio-audio','audio[controls]']],
+ academic: [['exam-library','.exam-workbench'],['exam-track','.exam-entrance']]
 };
 function guideTopic(){
  if(!profile)return null;
  if((ui.screen==='quick'&&ui.quick?.index<ui.quick?.ids.length)||(ui.screen==='mission'&&['activity','clue'].includes(ui.stage)))return currentActivity()?.type??null;
  if(ui.screen==='home')return 'home';
+ if(ui.screen==='adventures')return 'adventure-library';
+ if(ui.screen==='little'&&!ui.little)return 'picture-menu';
  if(ui.screen==='library')return 'learning';
  if(ui.screen==='journal')return 'progress';
  if(ui.screen==='mission'&&['intro','world'].includes(ui.stage))return 'adventure';
@@ -141,33 +144,38 @@ function guideTopic(){
  if(ui.screen==='workshop')return 'workshop';
  if(ui.screen==='review')return 'review';
  if(ui.screen==='academic'&&(academic.set||academic.record))return null;
- return Object.keys(toolGuides).find(key=>toolGuides[key][0]===ui.screen&&app.querySelector(toolGuides[key][1])?.getClientRects().length)??null;
+ return toolGuides[ui.screen]?.find(([,selector])=>app.querySelector(selector))?.[0]??null;
 }
 async function rememberGuide(topic,state='completed'){
- if(!topic||!profile||toolGuides[topic])return;
+ if(!topic||!profile||(hasScreenTour(topic)&&topic!=='home'))return;
  if(guideStatus(events,topic)==='new')await append('mission',{experience:'guide-v1',version:1,topic,state});
  ui.guideReplay=null;
 }
 function currentGuideStep(topic){
- if(toolGuides[topic]){const [,selector,en,vi]=toolGuides[topic];return {id:'use',selector,copy:[en,vi]};}
+ if(hasScreenTour(topic))return tourStep(topic,tourPosition,app);
  return guideStep({topic,answer:ui.answer,activity:currentActivity(),stage:ui.screen==='mission'?ui.stage:null,feedback:['mission','quick'].includes(ui.screen)?ui.feedback:null,moved:ui.guideOrderFor===ui.activity,workshopSelected:ui.workshopSelected,little:ui.little,memory:ui.memory});
 }
 function renderGuidance(previousCoach){
  const topic=guideTopic();if(!topic||ui.responseValidation||errorDialog)return;
- const defaultSelector={home:learningStart().readerReady?'[data-home-recommended]':'[data-action="little-open"]',learning:'.learning-actions [data-action="quick-start"]',progress:'[data-progress-review]',adventure:ui.screen==='mission'?'.story-next .primary':'.adventure-primary',choice:ui.answer?'.activity-actions .primary':'.choice-grid',gap:'.answer-label input',match:'.match-grid select',order:'.order-workspace button:not(:disabled)',writing:'.answer-label textarea',memory:'.memory-board button:not(:disabled)',pictures:'.picture-options button:not(:disabled)','picture-explore':'.little-flashcard button','picture-find':'.little-hear','picture-match':'.little-choices button',workshop:ui.workshopSelected?'.workshop-scene [data-action="workshop-place"]':'.workshop-tray button',review:'.review-list button, .review-word-row button, .notebook-section [data-action="notebook-details"], .review-empty button'}[topic];
- const step=currentGuideStep(topic);
- const selector=step?.selector??defaultSelector;
- const target=selector?app.querySelector(selector):null,heading=app.querySelector('.activity-top')??app.querySelector('main h1');
+ if(tourOrigin&&(tourOrigin.topic!==topic||tourOrigin.owner!==profile.id)){tourPosition=0;tourOrigin=null;}
+ const step=currentGuideStep(topic),tour=hasScreenTour(topic);
+ const fallback={
+  pictures:'.picture-options:has(button:not(:disabled))',
+  'picture-explore':'.little-flashcard button'
+ };
+ const selector=step?.selector??fallback[topic];
+ const target=step?.target??(selector?app.querySelector(selector):null),heading=app.querySelector('.activity-top')??app.querySelector('main h1');
  if(!heading||!target||target.disabled)return;
- const shown=ui.guideReplay===topic||ui.guideCelebrate===topic||(!toolGuides[topic]&&guideStatus(events,topic)==='new');
+ const shown=ui.guideReplay===topic||ui.guideCelebrate===topic||((!hasScreenTour(topic)||topic==='home')&&guideStatus(events,topic)==='new');
  const hasExplanation=Boolean(heading.parentElement.querySelector('.context-help'));
- const helpLabel=hasExplanation?t('Show me','Chỉ cách làm'):t('Help','Hướng dẫn');
- const helpButton=btn(hasExplanation?helpLabel:'<span aria-hidden="true">?</span>','guide-replay','data-value="'+topic+'" aria-label="'+helpLabel+'" title="'+helpLabel+'"',hasExplanation?'help-launcher text-button':'help-launcher guide-question');
+ const helpLabel=tour?t('Page tour','Giới thiệu trang'):hasExplanation?t('Show me','Chỉ cách làm'):t('Help','Hướng dẫn');
+ const helpButton=btn(tour||hasExplanation?helpLabel:'<span aria-hidden="true">?</span>','guide-replay','data-value="'+topic+'" aria-label="'+helpLabel+'" title="'+helpLabel+'"',tour||hasExplanation?'help-launcher text-button':'help-launcher guide-question');
  if(!app.querySelector('.help-launcher')){
   if(heading.classList.contains('activity-top'))heading.insertAdjacentHTML('beforeend',helpButton);
   else {const line=heading.parentElement.classList.contains('heading-line')?heading.parentElement:document.createElement('div');if(!line.classList.contains('heading-line')){line.className='heading-line';heading.before(line);line.append(heading);}line.insertAdjacentHTML('beforeend',helpButton);}
  }
  if(!shown)return;
+ if(tour&&!tourOrigin)tourOrigin={owner:profile.id,topic,y:scrollY};
  target.dataset.guideTarget='true';
  app.querySelector('main').insertAdjacentHTML('beforeend',guideView({topic,language:language(),help:ui.guideReplay===topic,variant:ui.screen==='little'?ui.little?.mode:null,step}));
  const bubble=app.querySelector('[data-guide-topic]');
@@ -275,6 +283,7 @@ async function handleLittle(name,value){
 function currentMission(){return content().missions.get(ui.mission);}
 function setActive(id){try{localStorage.setItem('atlas-active-profile',id??'');}catch{/* IDB is authoritative; this shortcut is optional. */}}
 function errorMessage(error){
+ if(error?.code==='BACKUP_ACCOUNT')return t('Sign in with the account that owns the learners in this backup, then restore the file again. Your saved work is safe.','Hãy đăng nhập tài khoản sở hữu các hồ sơ trong bản sao này, rồi khôi phục lại tệp. Tiến độ đã lưu vẫn an toàn.');
  if(error?.code?.startsWith('cloud/')||error?.code?.startsWith('auth/')||['permission-denied','unavailable','unauthenticated','deadline-exceeded','resource-exhausted','failed-precondition'].includes(error?.code?.replace(/^firestore\//,'')))return cloudErrorMessage(error,language());
  const messages={STORAGE_QUOTA:['This device is out of storage. Your saved progress is safe. Export a backup and free some space before trying again.','Thiết bị đã hết dung lượng. Tiến độ đã lưu vẫn an toàn. Hãy xuất bản sao và dọn dung lượng trước khi thử lại.'],STORAGE_UNAVAILABLE:['This browser cannot save your journey. Check its storage or private-browsing settings, then try again.','Trình duyệt chưa thể lưu hành trình. Kiểm tra cài đặt lưu trữ hoặc chế độ riêng tư rồi thử lại.'],STORAGE_FAILED:['Your progress could not be saved. Keep this page open and try again; export a backup if possible.','Chưa lưu được tiến độ. Giữ trang này mở và thử lại; xuất bản sao nếu có thể.']};
  if(messages[error?.code])return t(...messages[error.code]);
@@ -377,7 +386,17 @@ function courseInteraction(s,origin){
 function renderCourseInteraction(result){
  if(result?.render===false)return;
  render(Boolean(result?.move));
- if(result?.focus)app.querySelector(result.focus)?.focus({preventScroll:!result.scroll});
+ if(!result?.focus)return;
+ const target=app.querySelector(result.focus);
+ if(!target)return;
+ if(Number.isFinite(result.returnTop)){
+  target.focus({preventScroll:true});
+  const top=Math.max(0,Math.min(result.returnTop,innerHeight-target.offsetHeight));
+  window.scrollBy({top:target.getBoundingClientRect().top-top,behavior:'instant'});
+ }else if(target.matches('.reading-gloss')){
+  target.focus({preventScroll:true});
+  target.scrollIntoView({block:'nearest',behavior:'instant'});
+ }else target.focus({preventScroll:!result.scroll});
 }
 async function saveCourseDraft(){
  const s=courseState,owner=profile?.id;
@@ -446,7 +465,7 @@ async function runWorld(added){const board=currentBoard(),prior=progress.worlds.
 
 function header(){
  const navigation=profile&&!['entry','onboard','little','memory','placement'].includes(ui.screen)?`<nav class="main-nav" aria-label="${t('Main navigation','Điều hướng chính')}">${[['home',t('Home','Trang chính')],['library',t('Study','Học tiếng Anh')],['journal',t('Progress','Tiến bộ')]].map(([route,label])=>`<button type="button" data-action="${route}">${label}${route==='review'&&progress.due.length?` <span class="badge">${progress.due.length}</span>`:''}</button>`).join('')}</nav>`:'';
- return `<header class="masthead"><a class="wordmark" href="#" data-action="home"><img src="./assets/atlas-mark.svg" alt="" width="34" height="34"><span>The Unfolding <strong>Atlas</strong></span></a><span class="edition">${t('Play. Learn. Grow.','Chơi vui, học mỗi ngày.')}</span>${navigation}<div class="guidance-switch" role="group" aria-label="${t('Guidance language','Ngôn ngữ hướng dẫn')}"><button type="button" data-action="guidance-language" data-value="en" lang="en" aria-pressed="${language()==='en'}">English</button><button type="button" data-action="guidance-language" data-value="vi" lang="vi" aria-pressed="${language()==='vi'}">Tiếng Việt</button><span class="language-marker" aria-hidden="true"></span></div>${accountHeader({status:identityStatus(),profile,language:language()})}
+ return `<header class="masthead"><a class="wordmark" href="#" aria-label="The Unfolding Atlas" data-action="home"><img src="./assets/atlas-mark.svg" alt="" width="34" height="34"><span><span class="wordmark-prefix">The Unfolding </span><strong>Atlas</strong></span></a><span class="edition">${t('Play. Learn. Grow.','Chơi vui, học mỗi ngày.')}</span>${navigation}<div class="guidance-switch" role="group" aria-label="${t('Guidance language','Ngôn ngữ hướng dẫn')}"><button type="button" data-action="guidance-language" data-value="en" lang="en" aria-label="EN · English" aria-pressed="${language()==='en'}"><span class="language-long">English</span><span class="language-short" aria-hidden="true">EN</span></button><button type="button" data-action="guidance-language" data-value="vi" lang="vi" aria-label="VI · Tiếng Việt" aria-pressed="${language()==='vi'}"><span class="language-long">Tiếng Việt</span><span class="language-short" aria-hidden="true">VI</span></button><span class="language-marker" aria-hidden="true"></span></div>${accountHeader({status:identityStatus(),profile,language:language()})}
  </header>`;
 }
 
@@ -454,7 +473,7 @@ let shellHeader, shellMain;
 function mountScreen(markup){
  const nextHeader=header();
  if(!shellMain?.isConnected){
-  app.innerHTML=nextHeader+'<main id="main" tabindex="-1"></main><div class="busy-indicator" role="status"></div>'+footer();
+  app.innerHTML=nextHeader+'<main id="main" tabindex="-1"></main>'+footer();
   shellMain=app.querySelector('main');
  }else if(nextHeader!==shellHeader){
   app.querySelector('.masthead').outerHTML=nextHeader;
@@ -465,8 +484,6 @@ function mountScreen(markup){
   if(link.dataset.action===navSection)link.setAttribute('aria-current','page');
   else link.removeAttribute('aria-current');
  }
- const busy=app.querySelector('.busy-indicator'),message=t('One moment…','Chờ một chút…');
- if(busy.textContent!==message)busy.textContent=message;
  shellMain.innerHTML=markup;
 }
 function footer(){return `<footer class="site-footer"><span>✦ The Unfolding Atlas</span></footer>`;}
@@ -618,6 +635,17 @@ async function studioAction(name,value){
   return;
  }
  if(s.page==='dictation'){
+  if(name==='studio-repeat-clip'){
+   const player=app.querySelector('[data-dictation-audio]');
+   if(!player)return;
+   if(player.error)player.load();
+   player.currentTime=0;
+   player.play().catch(()=>{
+    const note=current()&&app.querySelector('[data-studio-audio-error]');
+    if(note)note.hidden=false;
+   });
+   return;
+  }
   if(name==='studio-dictation-next'||name==='studio-change-recording'){
    await saveStudioDraft();if(!current())return;
    s.dictation=studioModule.openDictation(events,profile.journey.region,value??d.clipId,name==='studio-dictation-next');s.savedDraft='';render(true);return;
@@ -684,50 +712,101 @@ function renderBackground(){
  }
  render();
 }
-// Browser history holds destination names only. Replies and identities stay in the learner store.
-const historyRoutes=new Set(['home','library','journal','review','account','settings','goals','offline','guardian','adventures','workshop','course','academic','studio','checks','quick','little','mission']);
-let browserJourney=null,historyScreen=null,historyOwner=null,restoringHistory=false;
-function rememberDestination(){
- if(!profile){historyOwner=null;browserJourney=null;historyScreen=null;return;}
- if(!historyRoutes.has(ui.screen))return;
- if(historyOwner!==profile.id){
-  historyOwner=profile.id;browserJourney=crypto.randomUUID();historyScreen=null;
+// Native history contains only a destination and opaque IDs. View bookmarks live
+// in this tab for the current learner. Scores and answers come from the store.
+const historyRoutes=new Set(['home','library','journal','review','account','settings','goals','offline','guardian','adventures','workshop','course','academic','studio','checks','quick','little','memory','mission']);
+const places=new Map();
+let browserJourney=null,historyOwner=null,place=null,restoringHistory=false,pendingHistory;
+history.scrollRestoration='manual';
+function viewBookmark(){
+ if(ui.screen==='academic'){
+  const {track,set,record,sessionId,catalog}=academicState();
+  return {key:[track,set,record,sessionId].join('/'),track,set,record,sessionId,catalog:{...catalog}};
  }
- if(restoringHistory||historyScreen===ui.screen)return;
- const state={atlasJourney:browserJourney,screen:ui.screen};
- try{if(!historyScreen)history.replaceState(state,'');else history.pushState(state,'');}catch{}
- historyScreen=ui.screen;
+ if(ui.screen==='course'&&courseState){
+  const s=courseState;
+  const fields=['page','unit','level','book','section','origin','noteOrigin','grammarNote','grammarBand','shelfBand','shelfPage','lessonPage','audioPage','voiceMode','filter','query','limit','reference','session','bookFilter','resultFilter'];
+  return {key:[s.page,s.unit,s.book,s.grammarNote].join('/'),course:Object.fromEntries(fields.filter(k=>s[k]!==undefined).map(k=>[k,s[k]]))};
+ }
+ if(ui.screen==='studio'&&studioState){
+  const {page,story,passage,dialogue}=studioState;
+  return {key:[page,story,dialogue?.scenarioId].join('/'),page,story,passage,scenario:dialogue?.scenarioId};
+ }
+ return {key:''};
 }
-window.addEventListener('popstate',event=>{
- if(!profile||ui.busy)return;
- run(async()=>{
+function keepReadingPlace(){
+ if(!place)return;
+ place.top=window.scrollY;
+ place.openStudy=app.querySelector('.study-area[open] summary')?.dataset.studyCategory;
+}
+function rememberDestination(){
+ if(!profile||historyOwner!==profile.id){
+  places.clear();place=null;historyOwner=profile?.id;browserJourney=profile?crypto.randomUUID():null;
+ }
+ if(!profile||restoringHistory||!historyRoutes.has(ui.screen))return;
+ const bookmark=viewBookmark();
+ if(place?.screen===ui.screen&&place.bookmark.key===bookmark.key){place.bookmark=bookmark;return;}
+ keepReadingPlace();
+ const first=!place;
+ place={id:crypto.randomUUID(),screen:ui.screen,bookmark,top:0};
+ places.set(place.id,place);
+ if(places.size>80)places.delete(places.keys().next().value);
+ const state={atlasJourney:browserJourney,screen:ui.screen,place:place.id};
+ try{if(first)history.replaceState(state,'');else history.pushState(state,'');}catch{}
+}
+async function visitHistory(state){
+ if(!profile)return;
+ if(ui.busy){pendingHistory={state};return;}
+ await run(async()=>{
   restoringHistory=true;
   try{
-   const destination=event.state?.atlasJourney===browserJourney&&historyRoutes.has(event.state.screen)?event.state.screen:'home';
-   await saveDraft();
+   const owner=profile.id;
+   const saved=state?.atlasJourney===browserJourney?places.get(state.place):null;
+   const destination=saved?.screen??'home',book=saved?.bookmark??{};
+   keepReadingPlace();
+   await saveDraft();if(profile?.id!==owner)return;
    if(destination==='offline')await action('offline-learning',{dataset:{}});
    else if(destination==='guardian')await openGuardian();
-   else if(destination==='course'&&courseState?.owner===profile.id)await navigate('course');
-   else if(destination==='studio'&&studioState?.owner===profile.id)await navigate('studio');
-   else if(destination==='academic'&&academicModule){
-    const state=academicState(),paper=academicModule.examProgress(events).active.get(state.set);
-    if(paper){
-     if(!paper.resumed)await append('mission',{experience:'academic-resume-v1',setId:paper.set.id,sessionId:paper.sessionId});
-     if(profile?.id!==state.owner)return;
-     academic=academicModule.restorePaper(state.owner,paper,true);
+   else if(destination==='course'&&courseModule&&book.course){
+    const s=Object.assign(courseModule.newCourseState(owner,profile.journey.region),book.course);
+    if(s.page==='practice'){
+     const finished=events.some(e=>e.payload?.experience==='course-session-v1'&&e.payload.session===s.session);
+     if(finished)s.page='results';else if(!courseModule.resumeCourseDraft(s,events,s.unit))s.page='lesson';
     }
+    if(s.page==='book-check')s.checkAnswers=courseModule.readingChecks(events).filter(r=>r.book.id===s.book).at(-1)?.answers;
+    if(['word-end','word-practice'].includes(s.page))s.page='vocabulary';
+    courseState=s;await navigate('course');
+   }
+   else if(destination==='studio'&&studioModule){
+    const s={owner,page:book.page,story:book.story,passage:book.passage};
+    if(s.page==='dictation')s.dictation=studioModule.openDictation(events,profile.journey.region);
+    if(s.page==='dialogue')s.dialogue=studioModule.startDialogue(book.scenario,events);
+    studioState=s;await navigate('studio');
+   }
+   else if(destination==='academic'&&academicModule){
+    const progress=academicModule.examProgress(events),paper=progress.active.get(book.set);
+    academic={owner,track:book.track,catalog:book.catalog,record:book.record};
+    if(paper&&paper.sessionId===book.sessionId){
+     if(!paper.resumed)await append('mission',{experience:'academic-resume-v1',setId:book.set,sessionId:paper.sessionId});
+     if(profile?.id!==owner)return;
+     academic={...academicModule.restorePaper(owner,paper,true),catalog:book.catalog};
+    }else if(book.sessionId){academic.record=progress.history.find(r=>r.sessionId===book.sessionId)?.id;}
     await navigate('academic');
    }
-   else if(destination==='checks'&&checkModule)await navigate('checks');
    else if(destination==='quick'&&ui.quick)await openQuick();
    else if(destination==='little')await handleLittle('little-open');
-   else if(destination==='mission'&&currentMission()){await navigate('mission');}
-   else if(['course','academic','studio'].includes(destination))await action(destination,{dataset:{}});
-   else await navigate(['checks','quick','mission'].includes(destination)?'library':destination);
-   historyScreen=ui.screen;
+   else if(destination==='mission'&&!currentMission()||destination==='checks'&&!checkModule||destination==='memory'&&!ui.memory)await navigate('home');
+   else await navigate(destination);
+   if(profile?.id!==owner)return;
+   place=saved??null;
+   if(saved){
+    if(saved.openStudy){const summary=app.querySelector('[data-study-category="'+CSS.escape(saved.openStudy)+'"]');if(summary)summary.parentElement.open=true;}
+    scrollTo({top:saved.top,behavior:'instant'});
+   }
   }finally{restoringHistory=false;}
- });
-});
+ },null);
+}
+window.addEventListener('popstate',event=>visitHistory(event.state));
 function render(focusHeading=false){
  clearResponseValidation();
  const visual=captureVisual(app);
@@ -748,7 +827,7 @@ function render(focusHeading=false){
   disclosures:[...form.querySelectorAll('details')].map(detail=>detail.open),
   controls:[...form.elements].filter(el=>el.name&&el.type!=='file').map(el=>({name:el.name,type:el.type,value:el.value,checked:el.checked})),
  })):[];
- const screens={offline:()=>offlineView({language:language(),rows:offlineRows,installable:Boolean(installPrompt),installed:matchMedia('(display-mode: standalone)').matches}),guardian:guardianScreen,checks:()=>checkModule.checkView({events,level:profile.journey.region,language:language(),session:checkSession}),goals:()=>goalsView({events,readerReady:learningStart().readerReady,language:language(),level:profile.journey.region,reminder:reminderForm(t)}),course:()=>courseModule.courseView({state:courseState,language:language(),events}),academic:()=>academicModule.academicView({language:language(),state:academicState(),events}),entry:()=>firstStepsView({language:language(),mode:profile.settings.mode,manual:Boolean(ui.entryManual),revisit:learningStart().established}),memory:()=>memoryView({session:ui.memory,words:littleWords,language:language()}),home:homeScreen,quick:quickScreen,little:littleScreen,family:familyScreen,account:accountScreen,starting:()=>startingView({language:language(),saved:currentSavedPlacement(),level:profile.journey.region}),profiles:profilesScreen,onboard:onboardScreen,atlas:atlasScreen,library:()=>learningHome({language:language(),level:profile.journey.region,missions:availableMissions(pack,profile.journey.region,progress),due:progress.due.length}),adventures:atlasScreen,workshop:workshopScreen,mission:missionScreen,journal:journalScreen,review:reviewScreen,settings:settingsScreen,placement:placementScreen,studio:studioScreen,pictures:()=>picturePlayView({language:language(),index:ui.pictureIndex,found:ui.pictureFound,feedback:ui.pictureFeedback})};
+ const screens={offline:()=>offlineView({language:language(),rows:offlineRows,job:offlineJob,installable:Boolean(installPrompt),installed:matchMedia('(display-mode: standalone)').matches}),guardian:guardianScreen,checks:()=>checkModule.checkView({events,level:profile.journey.region,language:language(),session:checkSession}),goals:()=>goalsView({events,readerReady:learningStart().readerReady,language:language(),level:profile.journey.region,reminder:reminderForm(t)}),course:()=>courseModule.courseView({state:courseState,language:language(),events}),academic:()=>academicModule.academicView({language:language(),state:academicState(),events}),entry:()=>firstStepsView({language:language(),mode:profile.settings.mode,manual:Boolean(ui.entryManual),revisit:learningStart().established}),memory:()=>memoryView({session:ui.memory,words:littleWords,language:language()}),home:homeScreen,quick:quickScreen,little:littleScreen,family:familyScreen,account:accountScreen,starting:()=>startingView({language:language(),saved:currentSavedPlacement(),level:profile.journey.region}),profiles:profilesScreen,onboard:onboardScreen,atlas:atlasScreen,library:()=>learningHome({language:language(),level:profile.journey.region,missions:availableMissions(pack,profile.journey.region,progress),due:progress.due.length}),adventures:atlasScreen,workshop:workshopScreen,mission:missionScreen,journal:journalScreen,review:reviewScreen,settings:settingsScreen,placement:placementScreen,studio:studioScreen,pictures:()=>picturePlayView({language:language(),index:ui.pictureIndex,found:ui.pictureFound,feedback:ui.pictureFeedback})};
  document.body.className=`mode-${profile?.settings.mode??'balanced'}`;
  mountScreen(`${ui.notice?`<div class="alert notice" role="status">${esc(ui.notice)} ${btn(t('Dismiss','Đóng'),'dismiss-notice','','text-button')}</div>`:''}${screens[ui.screen]()}`);
 
@@ -779,7 +858,8 @@ function render(focusHeading=false){
   replacement?.focus({preventScroll:true});
  }
  app.setAttribute('aria-busy',String(ui.busy));
- finishVisual(app,visual,[context,ui.entering,ui.stage,ui.activity,ui.quick?.index,ui.placement.length].join(':'));
+ const taskPage=ui.screen==='academic'?(academic.record?'correction':academic.set?'paper':academic.track):ui.screen==='course'?courseState?.page:ui.screen==='studio'?studioState?.page:'';
+ finishVisual(app,visual,[context,taskPage,ui.entering,ui.stage,ui.activity,ui.quick?.index,ui.placement.length].join(':'),restoringHistory);
 }
 
 async function submit(){
@@ -822,8 +902,11 @@ async function continueTrail(){
 }
 
 async function action(name,el){
- if(ui.guideReplay&&toolGuides[ui.guideReplay]&&el?.matches?.('[data-guide-target]')&&!name.startsWith('guide-')){
-  ui.guideReplay=null;coachCleanup();coachCleanup=()=>{};app.querySelector('.coach-popover')?.remove();
+ const openTour=app.querySelector('[data-guide-mode="tour"]');
+ if(openTour&&!name.startsWith('guide-')&&name!=='guidance-language'){
+  await rememberGuide(openTour.dataset.guideTopic,'skipped');
+  ui.guideReplay=null;tourOrigin=null;tourPosition=0;
+  coachCleanup();coachCleanup=()=>{};openTour.remove();
  }
  if(name==='discover-start'){
   const destination=el.dataset.value;
@@ -870,7 +953,18 @@ async function action(name,el){
   await navigate('offline');offlineRows=await offlineMessage();if(ui.screen==='offline')render();return;
  }
  if(name==='offline-download'&&ui.screen==='offline'){
-  offlineRows=await offlineMessage(el.dataset.value);render();return;
+  if(offlineJob&&!offlineJob.failed)return;
+  const job={id:el.dataset.value,saved:0,total:0,failed:false};
+  offlineJob=job;render();
+  offlineMessage(job.id,progress=>{
+   Object.assign(job,progress);
+   const status=app.querySelector('[data-download-progress]');
+   if(status&&ui.screen==='offline')status.textContent=offlineProgressText(job,t);
+  }).then(rows=>{
+   if(rows){offlineRows=rows;offlineJob=null;}else job.failed=true;
+  }).catch(async()=>{job.failed=true;try{offlineRows=await offlineMessage()??offlineRows;}catch{}})
+   .finally(()=>{if(ui.screen==='offline')renderBackground();});
+  return;
  }
  if(name==='install-atlas'&&installPrompt){
   const prompt=installPrompt;installPrompt=null;await prompt.prompt();await prompt.userChoice;render();return;
@@ -889,10 +983,12 @@ async function action(name,el){
    if(owner!==profile?.id||origin!==ui.screen)return;
    courseState=courseModule.newCourseState(owner,profile.journey.region);
    if(['home','library','journal','review','studio'].includes(origin))courseState.origin=origin;
-   if(origin==='home')await rememberGuide('home');else if(origin==='library')await rememberGuide('learning');
   }
   const s=courseState,value=el.dataset.value??'',unit=s.unit;
   if(s.owner!==profile?.id||origin!==ui.screen)return;
+  if(name==='course-read-gloss'&&el.dataset.readerWord){
+   s.glossAnchor=el.dataset.readerWord;s.glossTop=el.getBoundingClientRect().top;
+  }
   if(s.page==='practice'&&!['course-message','course-speak','course-transcript','course-help','course-save-word'].includes(name))await saveCourseDraft();
   const ctx=courseInteraction(s,origin);
   if(!ctx.active())return;
@@ -947,8 +1043,6 @@ async function action(name,el){
   const index=/^\d+$/u.test(el.dataset.id??'')?Number(el.dataset.id):null;
   const reviewQuestion=record&&Number.isInteger(index)&&index>=0&&index<record.result.set.items.length?index:null;
   academic={owner:learner,...(academicModule.isAcademicTrack(track)?{track}:{}),...(record?{record:record.id,reviewQuestion}:{})};
-  if(ui.screen==='home')await rememberGuide('home');
-  if(ui.screen==='library')await rememberGuide('learning');
   await navigate('academic');
   if(reviewQuestion!==null&&academic.record===record.id&&profile?.id===learner&&ui.screen==='academic'){
    const entry=app.querySelector('[data-question="'+(reviewQuestion+1)+'"] summary');
@@ -978,23 +1072,30 @@ async function action(name,el){
     }
     if(name==='academic-history-more')state.historyLimit=Number(value);
     render();
-    if(name==='academic-type')app.querySelector('.exam-type-index [aria-pressed="true"]')?.focus({preventScroll:true});
+    if(name==='academic-type'){
+     const picker=app.querySelector('[data-exam-type-picker]');
+     (picker?.getClientRects().length?picker:app.querySelector('.exam-type-index [aria-pressed="true"]'))?.focus({preventScroll:true});
+    }
     else if(name==='academic-history-more')app.querySelector('.academic-history li:nth-child('+Math.max(1,state.historyLimit-4)+') button')?.focus();
     else document.getElementById('exam-results')?.focus();
     return;
    }
   }
   if(name==='academic-jump'&&state.set&&['exam-source','exam-questions'].includes(value)){
+   if(value==='exam-source'&&app.querySelector('exam-workspace')?.openSource('[data-action="academic-jump"][data-value="exam-source"]'))return;
    const region=document.getElementById(value);region?.focus({preventScroll:true});region?.scrollIntoView({block:'start'});
    return;
   }
   if(state.set&&['academic-source-at','academic-return-question'].includes(name)){
    const index=Number(value),set=academicModule.lookupSet(state.set);
    if(name==='academic-source-at'&&Number.isInteger(index)&&set?.items[index])state.sourceFrom=index;
-   const id=name==='academic-source-at'?'exam-source':Number.isInteger(state.sourceFrom)?'exam-question-'+state.sourceFrom:'exam-questions';
-   const region=document.getElementById(id);region?.focus({preventScroll:true});region?.scrollIntoView({block:'start'});
+   const workspace=app.querySelector('exam-workspace');
+   if(name==='academic-return-question'&&workspace?.closeSource())return;
    const back=app.querySelector('[data-action="academic-return-question"]');
    if(back&&Number.isInteger(state.sourceFrom))back.textContent=t('Back to question','Về câu')+' '+(state.sourceFrom+1);
+   if(name==='academic-source-at'&&workspace?.openSource('#exam-question-'+index))return;
+   const id=name==='academic-source-at'?'exam-source':Number.isInteger(state.sourceFrom)?'exam-question-'+state.sourceFrom:'exam-questions';
+   const region=document.getElementById(id);region?.focus({preventScroll:true});region?.scrollIntoView({block:'start'});
    return;
   }
   if(['academic-word-menu','academic-close-help','academic-gloss','academic-save-word'].includes(name)){
@@ -1020,7 +1121,7 @@ async function action(name,el){
    if(active()&&dialog.isConnected){
     if(fromSelection){
      el.hidden=true;document.getSelection()?.removeAllRanges();
-     app.querySelector('[data-action="academic-word-menu"]')?.focus({preventScroll:true});
+     (app.querySelector('.exam-source-sheet[open] [data-action="academic-word-menu"]')??app.querySelector('[data-action="academic-word-menu"]'))?.focus({preventScroll:true});
     }
     body.innerHTML=academicModule.glossBody(set,state,events,t);open();
     dialog.querySelector(`.exam-terms [data-value="${index}"]`)?.focus({preventScroll:true});
@@ -1062,12 +1163,33 @@ async function action(name,el){
  if(name==='entry-beginner'){await chooseLearningStart('reader','A1');return;}
  if(name==='entry-pictures'||name==='placement-assisted'){await chooseLearningStart('supported-pictures');return;}
  if(name==='entry-manual'||name==='entry-options'){ui.entryManual=name==='entry-manual';ui.screen='entry';render(true);return;}
- if(name==='guide-replay'){ui.guideScrollKey=null;ui.guideReplay=guideTopic();ui.guideCelebrate=null;render();app.querySelector('[data-guide-topic] button')?.focus({preventScroll:true});return;}
- if(name==='guide-skip'||name==='guide-complete'){const topic=guideTopic(),target=app.querySelector('[data-guide-target]');await rememberGuide(topic,name==='guide-skip'?'skipped':'completed');ui.guideReplay=null;ui.guideCelebrate=null;coachCleanup();coachCleanup=()=>{};app.querySelector('.coach-popover')?.remove();(target?.matches('button,input,textarea,select')?target:app.querySelector('.help-launcher'))?.focus({preventScroll:true});return;}
- if(ui.screen==='home'&&['quick-start','little-open','atlas','adventures','library','memory-open'].includes(name))await rememberGuide('home');
- if(ui.screen==='review'&&name==='review-item')await rememberGuide('review');
- if(ui.screen==='library'&&['studio','review'].includes(name))await rememberGuide('learning');
- if(ui.screen==='journal'&&name==='review')await rememberGuide('progress');
+ if(name==='guide-replay'){
+  // A requested demonstration also provides the recovery path after an
+  // incomplete check. Retire the local validation without replacing its input.
+  clearResponseValidation();
+  tourPosition=0;tourOrigin=null;ui.guideScrollKey=null;ui.guideReplay=guideTopic();ui.guideCelebrate=null;
+  // Replaying an explanation must leave forms, open disclosures and audio intact.
+  const old=app.querySelector('.coach-popover');
+  coachCleanup();coachCleanup=()=>{};old?.remove();renderGuidance();
+  app.querySelector('[data-guide-forward], [data-guide-topic] .guide-actions button')?.focus({preventScroll:true});return;
+ }
+ if(name==='guide-next'||name==='guide-back'){
+  const topic=guideTopic(),step=currentGuideStep(topic);
+  if(!step?.tour||el.dataset.value!==topic||!app.querySelector('[data-guide-mode="tour"]'))return;
+  tourPosition=Math.max(0,Math.min(step.total-1,step.index+(name==='guide-next'?1:-1)));
+  refreshGuidance();
+  const next=app.querySelector(name==='guide-back'?'[data-action="guide-back"]':'[data-guide-forward]');
+  (next??app.querySelector('[data-guide-forward]'))?.focus({preventScroll:true});return;
+ }
+ if(name==='guide-skip'||name==='guide-complete'){
+  const topic=guideTopic(),target=app.querySelector('[data-guide-target]'),origin=tourOrigin;
+  await rememberGuide(topic,name==='guide-skip'?'skipped':'completed');ui.guideReplay=null;ui.guideCelebrate=null;
+  coachCleanup();coachCleanup=()=>{};app.querySelector('.coach-popover')?.remove();
+  if(origin&&origin.topic===topic&&origin.owner===profile.id){
+   app.querySelector('.help-launcher')?.focus({preventScroll:true});window.scrollTo({top:origin.y,behavior:'instant'});
+  }else(target?.matches('button,input,textarea,select')?target:app.querySelector('.help-launcher'))?.focus({preventScroll:true});
+  tourPosition=0;tourOrigin=null;return;
+ }
  if(name==='memory-open'||name==='memory-again'){
   await saveDraft();const saved=[...events].reverse().find(e=>e.kind==='mission'&&e.payload?.experience==='memory-pairs-v1'&&restoreMemory(e.payload.session,littleWords));
   const topic=ui.screen==='little'?(ui.littleTopic??0):0;
@@ -1080,7 +1202,7 @@ async function action(name,el){
  }
 
  if(name.startsWith('little-')){await handleLittle(name,el.dataset.value);return;}
- if(name==='quick-start'){if(ui.screen==='library')await rememberGuide('learning');await openQuick();return;}
+ if(name==='quick-start'){await openQuick();return;}
  if(name.startsWith('workshop-')){await workshopAction(name,el.dataset.value);return;}
 
  if(name==='dismiss-error'){ui.error='';render();return;}if(name==='dismiss-notice'){ui.notice='';render();return;}
@@ -1091,7 +1213,7 @@ async function action(name,el){
  if(name==='route-game'){await saveDraft();ui.stage='route';render(true);return;}
  if(name==='picture-play'){await saveDraft();ui.pictureIndex=0;ui.pictureFound=[];ui.pictureFeedback=null;ui.screen='pictures';render(true);return;}
  if(name==='picture-listen'){speakText(pictureItems[ui.pictureIndex].adultCue.en);return;}
- if(name==='picture-pick'){const item=pictureItems[ui.pictureIndex];if(!item||ui.pictureFeedback==='found')return;ui.pictureFeedback=el.dataset.value===item.answerId?'found':'again';if(ui.pictureFeedback==='found'&&!ui.pictureFound.includes(item.id)){if(!progress.pictureFinds.has(item.id))await append('mission',{experience:'picture-play-v1',itemId:item.id});ui.pictureFound.push(item.id);}render();app.querySelector('.picture-feedback')?.scrollIntoView({block:'nearest',behavior:'instant'});return;}
+ if(name==='picture-pick'){const item=pictureItems[ui.pictureIndex];if(!item||ui.pictureFeedback==='found')return;await rememberGuide('pictures');ui.pictureFeedback=el.dataset.value===item.answerId?'found':'again';if(ui.pictureFeedback==='found'&&!ui.pictureFound.includes(item.id)){if(!progress.pictureFinds.has(item.id))await append('mission',{experience:'picture-play-v1',itemId:item.id});ui.pictureFound.push(item.id);}render();app.querySelector('.picture-feedback')?.scrollIntoView({block:'nearest',behavior:'instant'});return;}
  if(name==='picture-next'){if(ui.pictureFeedback!=='found')return;ui.pictureIndex++;ui.pictureFeedback=null;render(true);return;}
  if(name==='picture-restart'){ui.pictureIndex=0;ui.pictureFound=[];ui.pictureFeedback=null;render(true);return;}
  if(name==='profiles'){ui.entering=false;await navigate('profiles');return;}
@@ -1101,10 +1223,7 @@ async function action(name,el){
  if(name==='mode'){await saveDraft();profile=await store.updateProfile(profile.id,{settings:{mode:el.dataset.value}});setPreferences();render();return;}
  if(name==='region'){await saveDraft();profile=await store.updateProfile(profile.id,{journey:{region:el.dataset.value}});render(true);return;}
  if(name==='finish-onboard'){await navigate('entry');return;}
- if(name==='study-begin'){await rememberGuide('learning');await beginMission(el.dataset.id,null,true);return;}
- if(ui.screen==='library'&&['quick-start','studio','review'].includes(name))await rememberGuide('learning');
- if(ui.screen==='journal'&&name==='review')await rememberGuide('progress');
- if(name==='begin'||name==='investigate'||name==='activity')await rememberGuide('adventure');
+ if(name==='study-begin'){await beginMission(el.dataset.id,null,true);return;}
  if(name==='begin'){
   if(ui.screen==='adventures'&&!events.some(e=>e.kind==='mission'&&e.payload?.experience==='adventure-map-intro-v1'))await append('mission',{experience:'adventure-map-intro-v1'});
   ui.briefStep=null;await beginMission(el.dataset.id);return;
@@ -1225,17 +1344,34 @@ function reportError(error,returnFocus=document.activeElement){
 async function run(task,initiator=document.activeElement){
  if(ui.busy)return;
  ui.busy=true;app.setAttribute('aria-busy','true');
- try{await task();}catch(error){reportError(error,initiator);}
- finally{ui.busy=false;app.setAttribute('aria-busy','false');}
+ const finishWait=foregroundWait(initiator,t);
+ try{await task();}catch(error){finishWait();reportError(error,initiator);}
+ finally{
+  ui.busy=false;app.setAttribute('aria-busy','false');finishWait();
+  if(pendingHistory){const {state}=pendingHistory;pendingHistory=undefined;queueMicrotask(()=>visitHistory(state));}
+ }
 }
 app.addEventListener('click',e=>{const el=e.target.closest('[data-action]');if(!el)return;e.preventDefault();if(el.disabled)return;run(()=>action(el.dataset.action,el),el);});
+// Keep the editor active through the compatibility mouse event. Cancelling a
+// touch pointerdown can also suppress the activation click in WebKit.
+app.addEventListener('mousedown',e=>{
+ if(e.target.closest?.('[data-action="studio-repeat-clip"]')&&document.activeElement?.hasAttribute('data-dictation-answer'))e.preventDefault();
+});
+app.addEventListener('playing',e=>{
+ if(e.target.matches?.('audio[data-dictation-audio],audio[data-studio-narration]')){
+  const note=app.querySelector('[data-studio-audio-error]');if(note)note.hidden=true;
+ }
+},true);
 app.addEventListener('ended',e=>{if(ui.screen==='course'&&e.target.matches?.('audio[data-course-clip]'))courseState?.heard?.add(e.target.dataset.courseClip);},true);
 app.addEventListener('ended',e=>{
  const d=studioState?.dictation,player=e.target;
  if(ui.screen==='studio'&&studioState?.owner===profile?.id&&studioState?.page==='dictation'&&player.dataset?.dictationAudio===d?.clipId&&d&&!d.feedback){
   // A seek to the end does not constitute hearing the entire sentence.
   let played=0;for(let i=0;i<player.played.length;i++)played+=player.played.end(i)-player.played.start(i);
-  if(played>=player.duration-.2){d.heard=true;queueDraft();}
+  if(played>=player.duration-.2){
+   d.heard=true;queueDraft();
+   const status=app.querySelector('#dictation-check[data-need="audio"]');if(status)status.hidden=true;
+  }
  }
 },true);
 app.addEventListener('error',e=>{
@@ -1272,6 +1408,7 @@ app.addEventListener('keydown',e=>{const direction={ArrowUp:'N',ArrowRight:'E',A
 app.addEventListener('toggle',e=>{if(e.target.classList?.contains('cloud-panel')&&app.contains(e.target)){const opening=e.target.open&&!ui.showCloud;ui.showCloud=e.target.open;if(opening)cloud?.prepare().catch(reportError);}},true);
 const handleChange=e=>run(async()=>{
  const el=e.target;
+ if(el.hasAttribute('data-exam-type-picker')){await action('academic-type',{dataset:{value:el.value}});return;}
  if(el.hasAttribute('data-little-topic')){ui.littleTopic=Number(el.value);return;}
  if(el.hasAttribute('data-studio-item')){ui.studioId=el.value;globalThis.speechSynthesis?.cancel();render();}
  if(el.hasAttribute('data-dictation-picker')){await studioAction('studio-change-recording',el.value);return;}
@@ -1280,7 +1417,7 @@ const handleChange=e=>run(async()=>{
  if(el.dataset.journey){profile=await store.updateProfile(profile.id,{journey:{[el.dataset.journey]:el.value}});render();}
  if(el.dataset.match){clearResponseValidation();ui.answer={...ui.answer,[el.dataset.match]:el.value};queueDraft();refreshGuidance();}
  if(el.dataset.check!==undefined){clearResponseValidation();const set=new Set(ui.answer.checks);el.checked?set.add(Number(el.dataset.check)):set.delete(Number(el.dataset.check));ui.answer={...ui.answer,checks:[...set]};queueDraft();refreshGuidance();}
- if(el.id==='import-file'&&el.files[0]){const file=el.files[0];el.value='';if(file.size>STORE_LIMITS.importBytes)throw new Error(t('Backup is too large.','Bản sao quá lớn.'));const data=JSON.parse(await file.text());await store.importAll(data);await refresh();ui.notice=t('Backup validated and merged. Existing history was preserved.','Bản sao đã kiểm tra và gộp. Lịch sử hiện có được giữ lại.');render();}
+ if(el.id==='import-file'&&el.files[0]){const file=el.files[0];el.value='';if(file.size>STORE_LIMITS.importBytes)throw new Error(t('Backup is too large.','Bản sao quá lớn.'));const data=JSON.parse(await file.text());await store.importAll(data,{accountUid:ui.cloudStatus.uid??null});await refresh();ui.notice=t('Backup validated and merged. Existing history was preserved.','Bản sao đã kiểm tra và gộp. Lịch sử hiện có được giữ lại.');render();}
 });
 app.addEventListener('change',handleChange);
 importInput.addEventListener('change',handleChange);
@@ -1288,7 +1425,12 @@ app.addEventListener('submit',e=>{e.preventDefault();const form=e.target,data=ne
  if(form.dataset.form==='studio-dictation'&&ui.screen==='studio'&&studioState?.page==='dictation'&&studioState.owner===profile?.id){
   const s=studioState,d=s.dictation;d.answer=String(data.get('dictation')??'');
   const result=studioModule.dictationResult(d);
-  if(!result)throw Error(!d.heard&&!d.transcriptUsed?t('Play the whole sentence or open its transcript before comparing.','Nghe trọn câu hoặc mở lời thoại trước khi đối chiếu.'):t('Write some English words to compare.','Hãy viết vài từ tiếng Anh để đối chiếu.'));
+  if(!result){
+   const needAudio=!d.heard&&!d.transcriptUsed,notice=form.querySelector('#dictation-check');
+   notice.textContent=needAudio?t('Listen to the whole sentence or open the transcript, then compare again.','Nghe trọn câu hoặc mở lời thoại rồi đối chiếu lại.'):t('Write some English words to compare.','Hãy viết vài từ tiếng Anh để đối chiếu.');
+   notice.dataset.need=needAudio?'audio':'words';notice.hidden=false;
+   notice.focus({preventScroll:true});notice.scrollIntoView({block:'nearest'});return;
+  }
   await append('mission',result.payload);
   if(s===studioState&&s.owner===profile?.id&&ui.screen==='studio'){d.feedback=result.result;render();app.querySelector('[data-studio-feedback]')?.focus();}
   return;

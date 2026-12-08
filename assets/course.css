@@ -192,3 +192,9 @@
 .course-lesson-name::after,.illustrated-shelf .reader-open::after {content:"";position:absolute;inset:0;border-radius:.35rem}
 .course-catalog .course-last,.illustrated-shelf .text-button {position:relative;z-index:1}
 @media(hover:hover){.course-catalog li:has(.course-lesson-name:hover),.illustrated-shelf article:has(.reader-open:hover) {background-color:#eef1e7}}
+.course-catalog li,.reading-shelf.illustrated-shelf article {padding-inline:clamp(.65rem,1.7vw,1rem);border-radius:.55rem}
+.course-tool {padding-inline:.7rem;align-items:center;gap:.65rem}
+.course-catalog li:focus-within,.illustrated-shelf article:focus-within,.course-tool:active {background:#e8eee0}
+.course-lesson-name:hover,.reader-open:hover {background:transparent;text-decoration:underline;text-underline-offset:.2em}
+.reader-prose .reading-gloss {font-size:1rem;line-height:1.5}
+.reader-prose .reading-gloss p {margin:.4rem 0}

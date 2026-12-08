@@ -1,0 +1,114 @@
+// A tour points out real places on the current screen. Its buttons change
+// the explanation only. Practice, scoring and navigation belong to the learner.
+const stop = (id, selector, title, copy) => ({id, selector, title, copy});
+
+const tours = {
+  home: [
+    stop('today', '[data-home-recommended]', ['For you today', 'Gợi ý hôm nay'],
+      ['This is your next suggestion. You can change your learning goal beside it.', 'Đây là gợi ý cho buổi học tới. Bạn có thể đổi mục tiêu ngay bên cạnh.']),
+    stop('paths', '.home-study .shelf-heading, .home-study h2', ['Choose a learning path', 'Chọn hướng học'],
+      ['Everyday English, reading and listening, and exam preparation each have their own entrance.', 'Bạn có thể vào học tiếng Anh hằng ngày, đọc và nghe, hoặc ôn thi từ đây.']),
+    stop('play', '.play-choices h2, .home-play h2', ['Play with Nim', 'Chơi cùng Nim'],
+      ['Picture games work well with a grown-up. Building and story adventures start here too.', 'Bé có thể chơi với tranh cùng người lớn. Ở đây cũng có trò xây dựng và khám phá câu chuyện.']),
+    stop('progress', '.home-next [data-action="journal"], .main-nav [data-action="journal"]', ['Your progress', 'Tiến bộ của bạn'],
+      ['Your progress and review are here whenever you want to revisit something.', 'Bạn có thể quay lại đây để xem tiến bộ và ôn những điều đã học.'])
+  ],
+  learning: [
+    stop('short', '.learning-actions .primary', ['A short session', 'Một buổi luyện ngắn'],
+      ['Five questions give you a place to start when you have a few minutes.', 'Khi có ít thời gian, bạn có thể bắt đầu với năm câu luyện nhanh.']),
+    stop('browse', '[data-study-index] summary, .skill-shelf h3', ['Find your subject', 'Tìm nội dung muốn học'],
+      ['Browse by what you want to do, from learning words to reading a story or preparing for an exam.', 'Chọn theo việc bạn muốn làm, từ học từ mới, đọc truyện đến ôn thi.']),
+    stop('review', '.learning-actions [data-action="review"], [data-action="study-begin"]:not(:disabled)', ['Return to practice', 'Quay lại luyện tập'],
+      ['Review gives you another try at earlier difficulties. Guided lessons follow your level.', 'Phần ôn tập giúp bạn thử lại câu từng gặp khó. Bài học theo lộ trình phù hợp với mức học đã chọn.'])
+  ],
+  progress: [
+    stop('review', '[data-progress-review]', ['Review your learning', 'Ôn nội dung đã học'],
+      ['Your notebook brings together mistakes and words that are due for another try.', 'Sổ tay tập hợp những câu từng sai và những từ đã đến lúc ôn lại.']),
+    stop('evidence', '.metric-heading, .stats-grid .stat', ['What the numbers mean', 'Ý nghĩa các con số'],
+      ['A completed practice, an answer without help, and recall on different days show different kinds of progress.', 'Hoàn thành bài tập, trả lời không cần gợi ý và nhớ lại qua nhiều ngày là những dấu hiệu tiến bộ khác nhau.']),
+    stop('world', '.creative-history > summary', ['Your discoveries', 'Khám phá của bạn'],
+      ['Story rewards and things you build have their own place here.', 'Những khám phá trong truyện và tác phẩm bạn xây được lưu ở đây.'])
+  ],
+  review: [
+    stop('again', '.review-list button, .review-word-row button, .review-empty button, .notebook-tabs button', ['What to revisit', 'Nội dung cần ôn'],
+      ['This area suggests earlier material you can practise again.', 'Ở đây có gợi ý về những nội dung bạn có thể luyện lại.']),
+    stop('notes', '.notebook-section h2, .notebook-tabs button', ['Look inside a mistake', 'Xem lại một câu sai'],
+      ['Your notebook keeps the question and explanation together when they are available.', 'Trong sổ tay, bạn có thể xem câu hỏi cùng lời giải khi bài học có giải thích.'])
+  ],
+  adventure: [
+    stop('next-stop', '.story-next .primary', ['Your next stop', 'Chặng tiếp theo'],
+      ['Each stop has an English clue or task. You can return to your map between stops.', 'Mỗi chặng có một manh mối hoặc thử thách tiếng Anh. Bạn có thể quay về bản đồ giữa các chặng.']),
+    stop('map', '.scene-stops', ['Five discoveries', 'Năm chặng khám phá'],
+      ['The map shows which stops you have visited. Finish the five tasks to collect the story’s discovery.', 'Bản đồ ghi lại những chặng đã qua. Hoàn thành năm thử thách để nhận khám phá của câu chuyện.'])
+  ],
+  'adventure-library': [
+    stop('story', '.adventure-primary', ['Travel with Nim', 'Đồng hành cùng Nim'],
+      ['A story follows five stops. At each one you will use English to help uncover part of the map.', 'Mỗi câu chuyện có năm chặng. Ở mỗi chặng, bạn dùng tiếng Anh để khám phá một phần bản đồ.']),
+    stop('levels', '.region-strip', ['Find a story that fits', 'Chọn truyện vừa sức'],
+      ['These are reading levels. The pictures area is also open to children who want to play before they can read.', 'Đây là các mức đọc. Bé chưa biết đọc vẫn có thể chơi ở phần Tranh và âm thanh.'])
+  ],
+  'picture-menu': [
+    stop('topic', '[data-little-topic]', ['A familiar theme', 'Một chủ đề quen thuộc'],
+      ['Choose a group of pictures to explore with a child.', 'Chọn một nhóm tranh để cùng bé khám phá.']),
+    stop('games', '[data-action="little-start"]', ['Ways to play', 'Những cách chơi'],
+      ['Explore pictures, listen for a word, match a picture, or turn cards to find pairs.', 'Cùng xem tranh, nghe và tìm từ, ghép hình giống nhau hoặc lật thẻ tìm đôi.'])
+  ],
+  'exam-track': [
+    stop('exam', '.exam-paths [data-action="academic-track"]', ['Start with your exam', 'Chọn kỳ thi'],
+      ['Each entrance lists the sections and question types you can practise for that exam.', 'Mỗi mục cho biết những phần thi và dạng câu hỏi bạn có thể luyện.'])
+  ],
+  'exam-library': [
+    stop('type', '[data-exam-type-picker], [data-action="academic-type"]', ['Target one question type', 'Luyện một dạng câu hỏi'],
+      ['Use a question type to narrow the practice sets. Reading passages and questions stay in English.', 'Chọn dạng câu hỏi để thu gọn danh sách bài luyện. Bài đọc và câu hỏi luôn bằng tiếng Anh.']),
+    stop('plan', '[data-action="academic-plan-edit"]', ['Plan a session', 'Lên kế hoạch học'],
+      ['Your exam plan keeps your study time and focus together.', 'Kế hoạch ôn thi giúp bạn sắp xếp thời gian và nội dung cần luyện.']),
+    stop('checkpoint', '.exam-checks h2', ['Check progress', 'Kiểm tra tiến bộ'],
+      ['A checkpoint records a separate attempt. Word help is closed while you take it.', 'Bài kiểm tra ghi nhận một lần làm riêng. Bạn không thể tra từ khi đang làm bài.'])
+  ],
+  'reader-shelf': [
+    stop('band', '[data-action="course-shelf-band"]', ['Choose a reading level', 'Chọn mức đọc'],
+      ['Narrow the shelf to the reading level you want.', 'Chọn mức đọc để tìm sách vừa sức.']),
+    stop('book', '[data-action="course-book"]', ['Your place is kept', 'Giữ lại trang đang đọc'],
+      ['Open a book to read at your own pace. You can return to your saved page.', 'Mở sách và đọc theo nhịp của bạn. Bạn có thể quay lại trang đang đọc dở.'])
+  ],
+  'reader-word': [
+    stop('word', '[data-action="course-read-gloss"]', ['A word on this page', 'Từ trên trang này'],
+      ['A marked expression opens its meaning here. You can save it for later practice.', 'Chạm vào cụm từ được đánh dấu để xem nghĩa ngay tại đây và lưu lại để ôn.']),
+    stop('page', '[data-action="course-read-turn"], [data-action="course-read-finish"]', ['Keep reading', 'Tiếp tục đọc'],
+      ['Turning a page saves your place in the book.', 'Khi bạn chuyển trang, vị trí đọc được lưu lại.'])
+  ],
+  'dictionary-search': [
+    stop('lookup', '[data-form="word-search"] input', ['Look up an expression', 'Tra một từ hoặc cụm từ'],
+      ['Search in English. Available meanings and examples appear below the search field.', 'Nhập từ tiếng Anh để tra. Nghĩa và ví dụ có sẵn sẽ xuất hiện bên dưới.']),
+    stop('collection', '[data-action="course-vocabulary"]', ['Take words with you', 'Lưu từ để học tiếp'],
+      ['Words you save from a definition or a story meet here for recall practice.', 'Từ bạn lưu khi tra cứu hoặc đọc truyện sẽ tập trung ở đây để luyện nhớ.'])
+  ],
+  'saved-recall': [
+    stop('recall', '[data-form="word-recall"] input', ['Recall a saved word', 'Nhớ lại từ đã lưu'],
+      ['When you are ready, try the English word from memory before revealing it.', 'Khi sẵn sàng, hãy thử tự nhớ từ tiếng Anh trước khi xem đáp án.'])
+  ],
+  'grammar-reference': [
+    stop('level', '[data-action="course-grammar-band"]', ['Grammar at your level', 'Ngữ pháp theo mức học'],
+      ['Choose a level to find structures and worked examples.', 'Chọn một mức học để tìm cấu trúc và ví dụ minh họa.']),
+    stop('note', '[data-action="course-note"]', ['From rule to practice', 'Từ quy tắc đến luyện tập'],
+      ['Each note explains a pattern and points to a related lesson.', 'Mỗi mục giải thích một cấu trúc và dẫn tới bài học liên quan.'])
+  ],
+  'studio-audio': [
+    stop('audio', 'audio[controls]', ['Listen at your pace', 'Nghe theo nhịp của bạn'],
+      ['The player lets you pause or hear a difficult part again.', 'Bạn có thể tạm dừng hoặc nghe lại đoạn khó bằng trình phát.'])
+  ]
+};
+
+export function hasScreenTour(topic) {
+  return Object.hasOwn(tours, topic);
+}
+
+export function tourStep(topic, position, root) {
+  const available = (tours[topic] ?? []).map(stop => {
+    const target = [...root.querySelectorAll(stop.selector)].find(element => element.getClientRects().length && !element.disabled);
+    return target && {...stop, target};
+  }).filter(Boolean);
+  if (!available.length) return null;
+  const index = Math.min(Math.max(0, position), available.length - 1);
+  return {...available[index], index, total: available.length, tour: true};
+}

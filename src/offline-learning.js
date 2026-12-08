@@ -5,21 +5,44 @@ const collections={
  audio:['Listening lessons & recorded sentences','Bài luyện nghe và câu ghi âm'],stories:['Narrated stories & conversations','Truyện kể có thu âm và hội thoại'],
  dictionary:['English dictionary & vocabulary tools','Từ điển tiếng Anh và công cụ học từ']
 };
-export function offlineMessage(collection){
+export function offlineMessage(collection,onProgress){
  const worker=navigator.serviceWorker?.controller;
  if(!worker)return Promise.resolve(null);
  return new Promise((resolve,reject)=>{
   const channel=new MessageChannel();
-  const timeout=setTimeout(()=>{channel.port1.close();reject(Error('Download timed out. / Đã hết thời gian tải.'));},120000);
-  channel.port1.onmessage=e=>{clearTimeout(timeout);channel.port1.close();e.data?.error?reject(Error('Download interrupted. Reconnect and try again. / Tải bị gián đoạn. Hãy kết nối mạng rồi thử lại.')):resolve(e.data.rows);};
+  let timeout;
+  const resetTimeout=()=>{clearTimeout(timeout);timeout=setTimeout(()=>{channel.port1.close();reject(Error('Download timed out.'));},120000);};
+  resetTimeout();
+  channel.port1.onmessage=e=>{
+   if (e.data?.progress) {resetTimeout();onProgress?.(e.data.progress);return;}
+   clearTimeout(timeout);channel.port1.close();
+   if(e.data?.error)reject(Error('Download interrupted.'));else resolve(e.data.rows);
+  };
   worker.postMessage(collection?{type:'DOWNLOAD_COLLECTION',collection}:{type:'COLLECTION_STATUS'},[channel.port2]);
  });
 }
-export function offlineView({language,rows,installable,installed}){
+export function offlineProgressText(job,t){
+ return job.total?t(`Saved ${job.saved} of ${job.total} files`,`Đã lưu ${job.saved}/${job.total} tệp`):t('Preparing download…','Đang chuẩn bị tải…');
+}
+function collectionRow(row,t,job){
+ let action;
+ if(row.ready)action='<span class="offline-ready">✓ '+t('Ready offline','Đã sẵn sàng ngoại tuyến')+'</span>';
+ else if(job?.id===row.id&&!job.failed)action='<span data-download-progress role="status">'+offlineProgressText(job,t)+'</span>';
+ else {
+  const failed=job?.id===row.id&&job.failed;
+  const partial=row.saved>0&&row.saved<row.total;
+  const status=failed?t('Download paused. Files already saved are kept.','Tải bị gián đoạn. Các tệp đã lưu vẫn còn.'):
+   partial?offlineProgressText(row,t):'';
+  action=(status?'<span role="status">'+status+'</span>':'')+
+   '<button data-action="offline-download" data-value="'+row.id+'"'+(job&&!job.failed?' disabled':'')+'>'+ (failed||partial?t('Resume download','Tải tiếp'):t('Download','Tải về'))+' · '+Math.ceil(row.remaining/1024)+' KB</button>';
+ }
+ return '<li data-offline-collection="'+row.id+'"><strong>'+t(...collections[row.id])+'</strong><div>'+action+'</div></li>';
+}
+export function offlineView({language,rows,job,installable,installed}){
  const t=translate(language);
  return '<section class="companion-page"><button class="back-link" data-action="account">← '+t('Account','Tài khoản')+'</button><h1>'+t('Offline learning','Học ngoại tuyến')+'</h1>'+
   '<p>'+t('Keep the collections you want on this device. Lessons and words you open online are also saved as space allows.','Chọn bộ học liệu muốn lưu trên thiết bị. Bài học và từ bạn đã mở khi có mạng cũng được lưu khi còn dung lượng.')+'</p>'+
-  (rows?'<ul class="evidence-list">'+rows.filter(row=>row.total&&collections[row.id]).map(row=>'<li><strong>'+t(...collections[row.id])+'</strong>'+(row.ready?'✓ '+t('Ready offline','Đã sẵn sàng ngoại tuyến'):'<button data-action="offline-download" data-value="'+row.id+'">'+t('Download','Tải về')+' · '+Math.ceil(row.remaining/1024)+' KB</button>')+'</li>').join('')+'</ul>':'<p>'+t('Keep the published app open online while its offline library is installed.','Hãy mở ứng dụng chính thức khi có mạng để cài thư viện ngoại tuyến.')+'</p><button data-action="offline-learning">'+t('Check availability','Kiểm tra lại')+'</button>')+
+  (rows?'<ul class="evidence-list offline-collections">'+rows.filter(row=>row.total&&collections[row.id]).map(row=>collectionRow(row,t,job)).join('')+'</ul>':'<p>'+t('Keep the published app open online while its offline library is installed.','Hãy mở ứng dụng chính thức khi có mạng để cài thư viện ngoại tuyến.')+'</p><button data-action="offline-learning">'+t('Check availability','Kiểm tra lại')+'</button>')+
   '<h2>'+t('On your home screen','Trên màn hình chính')+'</h2>'+(installed?'<p>'+t('Running as an installed app.','Bạn đang dùng ứng dụng đã cài.')+'</p>':installable?'<button data-action="install-atlas">'+t('Install The Unfolding Atlas','Cài The Unfolding Atlas')+'</button>':'<p>'+t('Use Install app or Add to Home Screen in your browser menu when available.','Trong trình duyệt hỗ trợ, mở trình đơn rồi chọn Cài đặt ứng dụng hoặc Thêm vào màn hình chính.')+'</p>')+'</section>';
 }
 const two=n=>String(n).padStart(2,'0');

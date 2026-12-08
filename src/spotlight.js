@@ -20,23 +20,30 @@ export function mountSpotlight({root,target,bubble,onEscape,revealTarget=true,pr
  bubble.id='active-coach';const priorDescription=target.getAttribute('aria-describedby');
  target.setAttribute('aria-describedby',[priorDescription,'active-coach'].filter(Boolean).join(' '));
  root.dataset.coaching='true';let frame=0,closed=false,manipulating=false,lastWidth=null;
+ function view(){
+  const v=win.visualViewport;
+  return {width:v?.width??win.innerWidth,height:v?.height??win.innerHeight,left:v?.offsetLeft??0,top:v?.offsetTop??0};
+ }
  function place(){frame=0;if(closed||!target.isConnected)return;
-  const r=target.getBoundingClientRect(),v=win.visualViewport,viewport={width:v?.width??win.innerWidth,height:v?.height??win.innerHeight,left:v?.offsetLeft??0,top:v?.offsetTop??0};
-  // Hide an offscreen highlight rather than presenting a misleading detached hole.
+  const viewport=view(),r=target.getBoundingClientRect();
   const visible=!manipulating&&r.bottom>viewport.top&&r.top<viewport.top+viewport.height&&r.right>viewport.left&&r.left<viewport.left+viewport.width&&r.width>0;
   shade.hidden=!visible;bubble.hidden=!memoryBoard&&!visible;
   if(!visible)return;
   const width=Math.min(320,viewport.width-24);
-  // Width changes need one layout pass; routine scroll updates read all geometry
-  // before writing it. Do not force a read/write/read cycle on every frame.
-  if(!memoryBoard&&width!==lastWidth){lastWidth=width;bubble.style.width=width+'px';schedule();}
-  const coachBox=bubble.getBoundingClientRect(),radius=parseFloat(win.getComputedStyle(target).borderTopLeftRadius)||8;
+  if(!memoryBoard&&width!==lastWidth){lastWidth=width;bubble.style.width=width+'px';}
+  const radius=parseFloat(win.getComputedStyle(target).borderTopLeftRadius)||8;
   const x=Math.max(viewport.left,r.left-5),y=Math.max(viewport.top,r.top-5),right=Math.min(viewport.left+viewport.width,r.right+5),bottom=Math.min(viewport.top+viewport.height,r.bottom+5);
-  // Navigation choices follow these primary actions. Keep coaching in the
-  // heading area above them when possible instead of covering the next row.
-  const preferAbove=['home','learning','progress','adventure','workshop','review','memory','gap','writing','match','choice','order'].includes(bubble.dataset.guideTopic);
   Object.assign(shade.style,{left:x+'px',top:y+'px',width:(right-x)+'px',height:(bottom-y)+'px',borderRadius:Math.min(radius+5,(bottom-y)/2)+'px'});
-  if(!memoryBoard){const p=positionCoach(r,coachBox,viewport,{preferAbove});Object.assign(bubble.style,{left:p.left+'px',top:p.top+'px'});}
+  if(memoryBoard)return;
+  const preferAbove=['home','learning','progress','adventure','workshop','review','memory','gap','writing','match','choice','order'].includes(bubble.dataset.guideTopic);
+  const above=r.top-viewport.top-24,below=viewport.top+viewport.height-r.bottom-24;
+  // In landscape or beside a keyboard, the space on the clear side of
+  // the target may be shorter than an ordinary coach. Keep its controls
+  // scrollable rather than overlapping the answer or drawing off-screen.
+  const available=Math.max(above,below),cap=Math.min(viewport.height-24,Math.max(56,available));
+  const limit=Math.max(56,Math.floor(cap))+'px';if(bubble.style.maxHeight!==limit)bubble.style.maxHeight=limit;
+  const p=positionCoach(r,{height:bubble.offsetHeight},viewport,{preferAbove});
+  Object.assign(bubble.style,{left:p.left+'px',top:p.top+'px'});
  }
  function schedule(){if(!frame)frame=win.requestAnimationFrame(place);}
  function key(event){if(event.key==='Escape'&&!event.defaultPrevented){event.preventDefault();onEscape?.();}}
@@ -44,15 +51,32 @@ export function mountSpotlight({root,target,bubble,onEscape,revealTarget=true,pr
  // intercept hit-testing at a toy's destination while it is being dragged.
  function pointerDown(event){if(event.target.closest?.('[data-action="workshop-select"]')){manipulating=true;place();}}
  function pointerEnd(){if(manipulating){manipulating=false;schedule();}}
- // Only scroll to a target once; resize/scroll observers never fight player input.
- const r=target.getBoundingClientRect();if(revealTarget&&(r.top<12||r.bottom>win.innerHeight-140))target.scrollIntoView({block:'center',behavior:'instant'});
+ function reveal(){
+  const viewport=view(),r=target.getBoundingClientRect();
+  if(r.top<viewport.top+12||r.bottom>viewport.top+viewport.height-12){
+   const available=viewport.height-24;
+   const desired=r.height<available?viewport.top+(viewport.height-r.height)/2:viewport.top+12;
+   win.scrollBy({top:r.top-desired,behavior:'instant'});
+  }
+ }
+ // Manual reading and routine browser-chrome height changes must not pull
+ // the learner back. Rotation is a new layout; an editor also needs its
+ // entire field to remain reachable when the visible viewport shrinks.
+ let viewWidth=view().width,viewHeight=view().height;
+ function resized(){
+  const next=view(),turned=Math.abs(next.width-viewWidth)>40;
+  const typing=target===root.ownerDocument.activeElement&&target.matches('input, textarea');
+  if(!manipulating&&(turned||typing&&next.height<viewHeight-50))reveal();
+  viewWidth=next.width;viewHeight=next.height;schedule();
+ }
+ if(revealTarget)reveal();
  place();
  // Redraws preserve the existing veil. Only a genuinely new guide fades in.
  // The spotlight itself always follows the actual control without spatial lag.
  if(!previous){animateVisual(shade,[{opacity:0},{opacity:1}],motionTiming.guide);animateVisual(bubble,[{opacity:0,transform:'translateY(6px)'},{opacity:1,transform:'none'}],motionTiming.guide);}
  else if(previous.box){const current=bubble.getBoundingClientRect(),dx=Math.max(-8,Math.min(8,previous.box.x-current.x)),dy=Math.max(-8,Math.min(8,previous.box.y-current.y));if(Math.abs(dx)+Math.abs(dy)>1)animateVisual(bubble,[{opacity:.8,transform:`translate(${dx}px,${dy}px)`},{opacity:1,transform:'none'}],motionTiming.guide);}
  const observer=new ResizeObserver(schedule);observer.observe(target);observer.observe(bubble);
- win.addEventListener('resize',schedule);win.addEventListener('scroll',schedule,true);win.visualViewport?.addEventListener('resize',schedule);win.visualViewport?.addEventListener('scroll',schedule);root.addEventListener('keydown',key);
+ win.addEventListener('resize',resized);win.addEventListener('scroll',schedule,true);win.visualViewport?.addEventListener('resize',resized);win.visualViewport?.addEventListener('scroll',schedule);root.addEventListener('keydown',key);
  root.addEventListener('pointerdown',pointerDown);win.addEventListener('pointerup',pointerEnd);win.addEventListener('pointercancel',pointerEnd);
- return ()=>{closed=true;if(frame)win.cancelAnimationFrame(frame);observer.disconnect();win.removeEventListener('resize',schedule);win.removeEventListener('scroll',schedule,true);win.visualViewport?.removeEventListener('resize',schedule);win.visualViewport?.removeEventListener('scroll',schedule);root.removeEventListener('keydown',key);root.removeEventListener('pointerdown',pointerDown);win.removeEventListener('pointerup',pointerEnd);win.removeEventListener('pointercancel',pointerEnd);shade.remove();delete root.dataset.coaching;delete target.dataset.guideTarget;if(priorDescription===null)target.removeAttribute('aria-describedby');else target.setAttribute('aria-describedby',priorDescription);};
+ return ()=>{closed=true;if(frame)win.cancelAnimationFrame(frame);observer.disconnect();win.removeEventListener('resize',resized);win.removeEventListener('scroll',schedule,true);win.visualViewport?.removeEventListener('resize',resized);win.visualViewport?.removeEventListener('scroll',schedule);root.removeEventListener('keydown',key);root.removeEventListener('pointerdown',pointerDown);win.removeEventListener('pointerup',pointerEnd);win.removeEventListener('pointercancel',pointerEnd);shade.remove();delete root.dataset.coaching;delete target.dataset.guideTarget;if(priorDescription===null)target.removeAttribute('aria-describedby');else target.setAttribute('aria-describedby',priorDescription);};
 }

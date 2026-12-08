@@ -1,11 +1,12 @@
+import {revealStudyAction} from './browser-study-path.mjs';
 import assert from 'node:assert/strict';
 import {fileURLToPath} from 'node:url';
 
 export async function verifyStudioRoom({newContext,observe,ready,noError,axe,base,directory,check}){
-  const context=await newContext({viewport:{width:390,height:844}}),page=await context.newPage();
+  const context=await newContext({viewport:{width:390,height:844},hasTouch:true}),page=await context.newPage();
   observe(page);
   const control=(name,value)=>page.locator('[data-action="'+name+'"]'+(value===undefined?'':'[data-value="'+value+'"]')+':visible').first();
-  const act=async(name,value)=>{await control(name,value).click();await ready(page);await noError(page);};
+  const act=async(name,value)=>{await revealStudyAction(page,name,value);await control(name,value).click();await ready(page);await noError(page);};
   const skip=async()=>{if(await control('guide-skip').isVisible())await act('guide-skip');};
   const study=async()=>{await act('library');await skip();};
   const submit=async()=>{await page.locator('form[data-form="studio-dictation"] button:not([type="button"])').click();await ready(page);await noError(page);};
@@ -38,8 +39,13 @@ export async function verifyStudioRoom({newContext,observe,ready,noError,axe,bas
     assert.equal(await input.inputValue(),'There is a cat');
     const clip=page.locator('[data-dictation-audio]');
     assert.equal(await clip.getAttribute('data-dictation-audio'),'545865');
-    await clip.evaluate(a=>{a.muted=true;a.playbackRate=1.5;return a.play();});
+    await submit();await page.locator('#dictation-check[data-need="audio"]').waitFor();
+    assert.equal(await input.inputValue(),'There is a cat');
+    await clip.evaluate(a=>{a.muted=true;a.playbackRate=1.5;});
+    await input.focus();await control('studio-repeat-clip').tap();
+    assert.equal(await input.evaluate(el=>el===document.activeElement),true,'Replay keeps the answer editor active');
     await page.waitForFunction(()=>document.querySelector('[data-dictation-audio]').ended);
+    assert.equal(await page.locator('#dictation-check').isVisible(),false);
     await input.fill('Look there is a dog in the kitchen');await submit();
     assert.match(await page.locator('.studio-diff').innerText(),/cat/);
     assert.match(await page.locator('.studio-diff').innerText(),/dog/);

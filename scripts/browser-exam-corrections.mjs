@@ -1,3 +1,5 @@
+import {chooseExamType} from './browser-exam-discovery.mjs';
+import {revealStudyAction} from './browser-study-path.mjs';
 import assert from 'node:assert/strict';
 import {fileURLToPath} from 'node:url';
 
@@ -7,7 +9,7 @@ export async function verifyExamCorrections({newContext,observe,ready,noError,ax
   observe(page);
   const control = (name,value) => page.locator('[data-action="'+name+'"]' +
     (value === undefined ? '' : '[data-value="'+value+'"]') + ':visible').first();
-  const go = async(name,value) => {await control(name,value).click();await ready(page);await noError(page);};
+  const go = async(name,value) => {await revealStudyAction(page,name,value);await control(name,value).click();await ready(page);await noError(page);};
   const form = page.locator('[data-form="academic-paper"]');
   const submit = () => form.locator('button[type=submit]').click();
   const question = index => page.locator('.correction-list [data-question="'+index+'"]');
@@ -74,14 +76,14 @@ export async function verifyExamCorrections({newContext,observe,ready,noError,ax
     await page.addStyleTag({content:'html {font-size:125% !important}'});
     assert.ok(await noOverflow());await axe('Vietnamese controls with English correction at narrow enlarged size',page);
     await page.setViewportSize({width:900,height:680});
-    await goToRoom('toeic');await go('academic-type','linked');await go('academic-start','translation-order-v1');
+    await goToRoom('toeic');await chooseExamType(page,'linked');await go('academic-start','translation-order-v1');
     const choices = ['Friday 13 March at noon','The correction arrived before work started','A delivery email address','£240','The theatre'];
     for (const [i,a] of choices.entries()) await answer(i,a);
     await submit();await question(1).waitFor();
     assert.equal(await question(1).locator('figcaption').count(),3);
     assert.match(await question(1).innerText(),/Marsh|ORDER FORM/);
     assert.match(await question(1).innerText(),/4 p\.m\./);
-    await goToRoom('school');await go('academic-type','transforms');await go('academic-start','rewrites-v1');
+    await goToRoom('school');await chooseExamType(page,'transforms');await go('academic-start','rewrites-v1');
     const forms = ['until','had the meeting','despite being','sooner had the','no account'];
     for (const [i,a] of forms.entries()) await answer(i,a);
     await submit();await question(1).waitFor();

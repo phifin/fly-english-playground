@@ -1,8 +1,9 @@
+import {revealStudyAction} from './browser-study-path.mjs';
 import assert from 'node:assert/strict';import {fileURLToPath} from 'node:url';
 export async function verifyDesign({newContext,observe,ready,noError,axe,base,directory,check,readImportState,report}){
  const context=await newContext({viewport:{width:390,height:844},hasTouch:true}),page=await context.newPage();observe(page);
  const button=(name,value)=>page.locator(`[data-action="${name}"]${value===undefined?'':`[data-value="${value}"]`}:visible`).first();
- const play=async(name,value)=>{await button(name,value).click();await ready(page);await noError(page);};
+ const play=async(name,value)=>{await revealStudyAction(page,name,value);await button(name,value).click();await ready(page);await noError(page);};
  const snapshot=async()=>(await page.evaluate(readImportState)).snapshot;
  // IndexedDB getAll follows primary-key order, not the chronological event order used by the app.
  const savedMemory=async()=>(await snapshot()).events.filter(e=>e.kind==='mission'&&e.payload?.experience==='memory-pairs-v1')

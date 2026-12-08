@@ -29,3 +29,8 @@ export function guideArt(kind='help',{compact=false}={}){
  const safe=GUIDE_ART_KINDS.includes(kind)?kind:'help';
  return `<svg class="guide-art guide-art--${safe}${compact?' guide-art--compact':''}" viewBox="0 0 320 200" width="320" height="200" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg">${artwork[safe]()}</svg>`;
 }
+
+/** A readable Nim at coach size, using the same original character drawing. */
+export function guidePortrait(celebrate=false){
+ return `<svg class="guide-art guide-portrait" aria-hidden="true" focusable="false" viewBox="-52 -64 112 126" width="40" height="45">${nim(0,0,1,celebrate?'celebrate':'point')}</svg>`;
+}

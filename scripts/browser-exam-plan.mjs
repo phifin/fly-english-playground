@@ -1,3 +1,4 @@
+import {revealStudyAction} from './browser-study-path.mjs';
 import assert from 'node:assert/strict';
 import {fileURLToPath} from 'node:url';
 
@@ -5,7 +6,7 @@ export async function verifyExamPlan({newContext,observe,ready,noError,axe,base,
   const ctx=await newContext({viewport:{width:390,height:844},reducedMotion:'reduce'}),p=await ctx.newPage();
   observe(p);
   const control=(name,value)=>p.locator('[data-action="'+name+'"]'+(value===undefined?'':'[data-value="'+value+'"]')+':visible').first();
-  const go=async(name,value)=>{await control(name,value).click();await ready(p);await noError(p);};
+  const go=async(name,value)=>{await revealStudyAction(p,name,value);await control(name,value).click();await ready(p);await noError(p);};
   const skip=async()=>{if(await control('guide-skip').isVisible())await go('guide-skip');};
   const send=async(name)=>{await p.locator('form[data-form="'+name+'"] button[type="submit"]').first().click();await ready(p);await noError(p);};
   const paper=p.locator('[data-form="academic-paper"]');
@@ -54,6 +55,9 @@ export async function verifyExamPlan({newContext,observe,ready,noError,axe,base,
     await openTrack('toefl');await go('academic-timed','replica-check-v1');
     assert.equal(await p.locator('main h1').innerText(),'Reading a replica');
     assert.equal(await p.locator('.exam-word-dialog,.exam-selected-word,[data-action="academic-word-menu"],.exam-explanation,[data-action="academic-save-word"]').count(),0);
+    await go('academic-jump','exam-source');await p.locator('.exam-source-sheet[open] .academic-reading').waitFor();
+    assert.equal(await p.locator('.exam-source-sheet[open] [data-action="academic-word-menu"]').count(),0);
+    await go('academic-return-question');
     assert.match(await p.locator('.exam-condition').innerText(),/First recorded opening/);
     assert.ok(await p.locator('practice-clock').isVisible());
     await p.setViewportSize({width:1280,height:760});

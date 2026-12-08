@@ -34,6 +34,16 @@ The British Council describes what a learner at a level will read, using example
 
 IELTS describes matching headings as identifying the main idea and distinguishes contradictory information from information the passage never supplies. That distinction governs question-type discovery and source-linked corrections in Atlas. The focus, hover and dismissal behavior for supplementary help follows W3C's interaction guidance. [IELTS Academic Reading](https://ielts.org/take-a-test/test-types/ielts-academic-test/ielts-academic-format-reading/) · [W3C guidance for content on hover or focus](https://www.w3.org/WAI/WCAG22/Understanding/content-on-hover-or-focus.html)
 
+## Designing the phone journey
+
+Show the recommended action and the names of other paths on entry. Study opens one illustrated subject at a time. Keep each path recognizable before it expands, including the exam names, and return to the same shelf and position after a detour. This applies progressive disclosure to the number of choices a learner actually sees. The public welcome and Home keep their shared Atlas artwork. [Progressive disclosure](https://www.nngroup.com/articles/progressive-disclosure/) · [Duolingo on uncertainty at the start of a study session](https://blog.duolingo.com/new-duolingo-home-screen-design/) · [Libby reader navigation](https://help.libbyapp.com/en-us/6063.htm)
+
+A row that paints a background owns the spacing around its label, image and trailing control. Use the shared row inset for comparable controls. Inspect the painted edge with a hover, press, focus and wrapped label. Keep long-form reading quiet. In a paper, switching to the source should preserve both the response and the point last read. Practice assistance and answer evidence belong to their respective conditions.
+
+Show a screen tour with its own navigation. Finishing a product tour returns control on the same screen. Teach an action in context after the learner chooses a game or a task. Keep the selected target, necessary alternatives and spotlight visible while the usable viewport changes. A short press or selection can acknowledge an action immediately. A successful return can move gently in the opposite direction. Fast operations complete immediately. Give a slow foreground operation a centered, named state with a way to recover. [Apple on purposeful motion](https://developer.apple.com/design/human-interface-guidelines/motion) · [Chrome on keyboard viewport changes](https://developer.chrome.com/blog/viewport-resize-behavior)
+
+The phone release journey opens Study by touch, chooses an exam under an intentionally slowed load, returns with browser Back and reopens a reader. It checks the actual painted row inset, short header, enlarged labels and scroll restoration in Chromium and WebKit. Review the rendered states as well as the assertions. Record the engine, viewport and input method. A shortened viewport can expose a layout defect, while the physical keyboard, browser chrome, notches, system audio and OS interruption behavior still need a device trial.
+
 ## How a change reaches learners
 
 1. Open the existing feature as the intended learner. Inspect the actual entry, intermediate and correction states. Identify the behavior worth preserving. Send the same scope, relevant standards and a neighboring journey to any delegated contributor.

@@ -74,6 +74,27 @@ function helpDialog(set, state, events, t) {
 if (globalThis.customElements && !customElements.get('exam-workspace')) {
   customElements.define('exam-workspace', class extends HTMLElement {
     connectedCallback() {
+      const sheet = this.querySelector('.exam-source-sheet');
+      if (sheet) {
+        this.phone = matchMedia('(max-width: 740px)');
+        this.resizePaper = () => {
+          if (this.phone.matches || !sheet.open) return;
+          this.returnId = '#exam-source';
+          this.closeSource();
+          this.reader.scrollTop = this.sourceTop;
+        };
+        this.phone.addEventListener('change',this.resizePaper);
+        sheet.addEventListener('cancel', () => { this.sourceTop = this.reader.querySelector('.academic-reading').scrollTop; });
+        this.returnFromSource = () => {
+          if (!this.isConnected || sheet.open || this.reader?.parentNode !== sheet) return;
+          this.reader.querySelector('.academic-reading').removeAttribute('tabindex');
+          this.querySelector('.academic-paper').prepend(this.reader);
+          if (this.wordButton) this.querySelector('.exam-word-dialog')?.before(this.wordButton);
+          const target = this.querySelector(this.returnId);
+          target?.focus({preventScroll:true});
+        };
+        sheet.addEventListener('close',this.returnFromSource);
+      }
       const control = this.querySelector('[data-from-selection]');
       if (!control) return;
       const notes = academicGlosses(lookupSet(this.dataset.edition));
@@ -84,16 +105,20 @@ if (globalThis.customElements && !customElements.get('exam-workspace')) {
         const origin = location?.nodeType === 1 ? location : location?.parentElement;
         const withinPaper = origin?.closest('.academic-reading,.academic-paper fieldset,.exam-instructions') && this.contains(origin);
         const index = withinPaper ? glossForSelection(selection.toString(),notes) : -1;
-        if (index < 0 || this.querySelector('dialog[open]')) { control.hidden = true; return; }
+        if (index < 0 || this.querySelector('.exam-word-dialog[open]')) { control.hidden = true; return; }
         const bounds = range.getBoundingClientRect();
-        if (bounds.bottom <= 0 || bounds.top >= innerHeight) {control.hidden = true;return;}
+        const view = window.visualViewport;
+        const topEdge = view?.offsetTop ?? 0, bottomEdge = topEdge + (view?.height ?? innerHeight);
+        const leftEdge = view?.offsetLeft ?? 0, rightEdge = leftEdge + (view?.width ?? innerWidth);
+        const clip = sheet?.open ? this.querySelector('.academic-reading').getBoundingClientRect() : null;
+        if (bounds.bottom <= Math.max(topEdge,clip?.top ?? topEdge) || bounds.top >= Math.min(bottomEdge,clip?.bottom ?? bottomEdge)) {control.hidden = true;return;}
         control.textContent = control.dataset.label + ' “' + notes[index].term + '”';
         control.dataset.value = String(index);
         control.hidden = false;
         const rect = control.getBoundingClientRect();
-        control.style.left = Math.max(8,Math.min(innerWidth - rect.width - 8,bounds.left)) + 'px';
-        const top = bounds.bottom + 6 + rect.height < innerHeight ? bounds.bottom + 6 : bounds.top - rect.height - 6;
-        control.style.top = Math.max(8,top) + 'px';
+        control.style.left = Math.max(leftEdge+8,Math.min(rightEdge-rect.width-8,bounds.left)) + 'px';
+        const top = bounds.bottom + 6 + rect.height < bottomEdge ? bounds.bottom + 6 : bounds.top - rect.height - 6;
+        control.style.top = Math.max(topEdge+8,top) + 'px';
       };
       this.queueSelection = () => {cancelAnimationFrame(this.frame);this.frame = requestAnimationFrame(this.updateSelection);};
       // The browser can clear its selection on pointer-down, before the look-up
@@ -103,14 +128,44 @@ if (globalThis.customElements && !customElements.get('exam-workspace')) {
       document.addEventListener('selectionchange',this.queueSelection);
       document.addEventListener('scroll',this.queueSelection,true);
       window.addEventListener('resize',this.queueSelection);
+      window.visualViewport?.addEventListener('resize',this.queueSelection);
+      window.visualViewport?.addEventListener('scroll',this.queueSelection);
       this.addEventListener('keydown',this.hideSelection);
     }
+    // Use the original pinned source on wide screens. A phone gets one readable
+    // surface over its current question, with both reading positions intact.
+    openSource(returnId) {
+      const sheet = this.querySelector('.exam-source-sheet');
+      if (!sheet || !this.phone?.matches) return false;
+      this.reader = this.querySelector('#exam-source');
+      this.reader.querySelector('.academic-reading').tabIndex = 0;
+      this.returnId = returnId;
+      if (returnId.startsWith('[data-action')) this.reader.querySelector('[data-action="academic-return-question"]').textContent = this.dataset.closeSource;
+      this.wordButton = this.querySelector('[data-from-selection]');
+      sheet.prepend(this.reader);
+      if (this.wordButton) sheet.append(this.wordButton);
+      sheet.showModal();
+      this.reader.focus({preventScroll:true});
+      this.reader.querySelector('.academic-reading').scrollTop = this.sourceTop ?? 0;
+      return true;
+    }
+    closeSource() {
+      const sheet = this.querySelector('.exam-source-sheet[open]');
+      if (!sheet) return false;
+      this.sourceTop = this.reader.querySelector('.academic-reading').scrollTop;
+      sheet.close();
+      this.returnFromSource();
+      return true;
+    }
     disconnectedCallback() {
+      this.phone?.removeEventListener('change',this.resizePaper);
       if (!this.queueSelection) return;
       cancelAnimationFrame(this.frame);
       document.removeEventListener('selectionchange',this.queueSelection);
       document.removeEventListener('scroll',this.queueSelection,true);
       window.removeEventListener('resize',this.queueSelection);
+      window.visualViewport?.removeEventListener('resize',this.queueSelection);
+      window.visualViewport?.removeEventListener('scroll',this.queueSelection);
       this.removeEventListener('keydown',this.hideSelection);
     }
   });
@@ -125,25 +180,25 @@ function paperView(set, state, events, t) {
     return `<fieldset id="exam-question-${index}" tabindex="-1"><legend><span class="exam-question-number">${index + 1}.</span> ${escape(item.prompt)}</legend>
       ${reading ? button('Read source','academic-source-at',index,'exam-source-link text-button') : ''}${input}</fieldset>`;
   }).join('');
-  const sourceNav = reading ? `<nav class="exam-jumps" aria-label="${t('On this paper','Trong bài này')}">${button(t('Source text','Văn bản'),'academic-jump','exam-source','text-button')}${button(t('Questions','Câu hỏi'),'academic-jump','exam-questions','text-button')}</nav>` : '';
-  const wordHelp = set.checkpoint ? '' : button(t('Word help','Trợ giúp từ vựng'),'academic-word-menu','','exam-help-launch');
+  const sourceNav = reading ? `<nav class="exam-jumps" aria-label="${t('On this paper','Trong bài này')}">${button(t('Read source text','Đọc văn bản'),'academic-jump','exam-source','text-button')}${button(t('Questions','Câu hỏi'),'academic-jump','exam-questions','text-button')}</nav>` : '';
+  const wordHelp = set.checkpoint || !academicGlosses(set).length ? '' : button(t('Word help','Tra từ'),'academic-word-menu','','exam-help-launch');
   return `<section class="academic-room exam-sheet">${button('← ' + t('Practice sets','Danh sách bài luyện'),'academic-track',set.track,'back-link')}
     <header class="exam-sheet-heading" lang="en" translate="no"><p>${escape(academicTracks[set.track][0])} · ${set.checkpoint ? 'Progress checkpoint' : 'Targeted practice'}</p>
     <h1>${escape(set.title[0])}</h1><p class="exam-sheet-aim">${escape(guide.objective)}</p></header>
-    <exam-workspace data-edition="${escape(set.id)}">
+    <exam-workspace data-edition="${escape(set.id)}" data-close-source="${t('Back to paper','Về bài làm')}">
     <div class="exam-tools">${sourceNav}${wordHelp}<span lang="en" translate="no">${set.items.length} questions</span></div>
     ${set.checkpoint ? `<p class="exam-condition" lang="en" translate="no">${state.familiar ? 'Previously opened checkpoint.' : 'First recorded opening of this checkpoint.'} Word help is closed. Explanations open after submission.${state.resumed ? ' Your answers were restored.' : ''}</p>` : ''}
     ${state.startedAt ? `<p class="practice-clock" lang="en" translate="no">Elapsed since opening <practice-clock data-start="${state.startedAt}"></practice-clock> · Suggested ${set.targetMinutes} min</p>` : ''}
     <div class="academic-paper ${reading ? 'exam-reading-task' : 'exam-language-task'}">
       ${reading ? `<section class="exam-source-pane" id="exam-source" tabindex="0" aria-labelledby="paper-source-label"><div class="exam-source-heading"><h2 id="paper-source-label" lang="en">Source text</h2>
-      ${button(t('Back to questions','Về phần câu hỏi'),'academic-return-question','','exam-source-link text-button')}</div>${source(set)}</section>` : `<div class="exam-instructions" lang="en" translate="no">${set.docs.map(p => '<p>' + escape(p) + '</p>').join('')}</div>`}
+      ${button(t('Back to questions','Về phần câu hỏi'),'academic-return-question','','exam-source-link text-button')}</div>${source(set)}${wordHelp ? '<div class="exam-source-help">'+wordHelp+'</div>' : ''}</section>` : `<div class="exam-instructions" lang="en" translate="no">${set.docs.map(p => '<p>' + escape(p) + '</p>').join('')}</div>`}
       <form id="exam-questions" tabindex="-1" data-form="academic-paper" lang="en" translate="no"><h2>Questions</h2>${fields}
       <div class="exam-submit"><button type="submit" class="primary">Check my answers</button><span class="exam-save-state" role="status" lang="${t('en','vi')}" data-academic-save>${t('Saved on this device','Đã lưu trên thiết bị')}</span></div></form>
-    </div>${helpDialog(set,state,events,t)}</exam-workspace></section>`;
+    </div>${reading ? '<dialog class="exam-source-sheet" aria-labelledby="paper-source-label"></dialog>' : ''}${helpDialog(set,state,events,t)}</exam-workspace></section>`;
 }
 function planEditor(track, saved, editing, t) {
   const plan = saved?.track === track ? saved : null;
-  return `<aside class="exam-plan-editor"><h3>${t('My exam plan','Kế hoạch ôn thi của tôi')}</h3>
+  return `<aside class="exam-plan-editor"${plan ? ' data-personal-plan' : ''}><h3>${t('My exam plan','Kế hoạch ôn thi của tôi')}</h3>
     ${plan ? `<p class="exam-schedule">${plan.minutes} min${plan.examDate ? ' · ' + escape(plan.examDate) : ''}${plan.target ? ' · ' + escape(plan.target) : ''}</p>` :
       `<p>${t('Choose a session length and a target for this track.','Đặt thời lượng mỗi buổi và mục tiêu cho kỳ thi này.')}</p>`}
     ${editing ? `<form data-form="academic-plan"><label>${t('Minutes per study session','Số phút mỗi buổi học')}<select name="minutes">${sessionMinutes.map(n =>
@@ -191,20 +246,25 @@ function setRow(set, progress, records, t) {
     ${button(statusLabel + ' →','academic-start',set.id,'exam-row-start')}</li>`;
 }
 
-function practiceLibrary(track, progress, state, records, t) {
+function practiceLibrary(track, progress, state, records, t, suggestion = '') {
   const filters = state.catalog ?? {}, path = examPaths[track], results = explorePapers(track,filters,progress);
-  const select = (value,label,current) => `<option value="${escape(value)}"${value === current ? ' selected' : ''}>${escape(label)}</option>`;
+  const select = (value,label,current,english = false) => `<option value="${escape(value)}"${value === current ? ' selected' : ''}${english ? ' lang="en" translate="no"' : ''}>${escape(label)}</option>`;
+  const types = [['',t('All types','Tất cả')],...Object.entries(path.types)];
   return `<section class="exam-library" aria-labelledby="exam-library-heading"><div class="exam-library-title"><h2 id="exam-library-heading">${t('Find targeted practice','Chọn dạng bài để luyện')}</h2>
     <span>${t('Word help available','Có hỗ trợ tra từ')}</span></div>
     <div class="exam-type-index" role="group" aria-label="${t('Question type','Dạng câu hỏi')}">
-      ${[['',t('All types','Tất cả')],...Object.entries(path.types)].map(([id,name]) => `<button type="button" data-action="academic-type" data-value="${id}" aria-pressed="${results.type === id}" ${id ? 'lang="en" translate="no"' : ''}>${escape(name)}</button>`).join('')}</div>
+      ${types.map(([id,name]) => `<button type="button" data-action="academic-type" data-value="${id}" aria-pressed="${results.type === id}" ${id ? 'lang="en" translate="no"' : ''}>${escape(name)}</button>`).join('')}</div>
+    <label class="exam-type-picker">${t('Question type','Dạng câu hỏi')}<select data-exam-type-picker>${types.map(([id,label])=>select(id,label,results.type,Boolean(id))).join('')}</select></label>
+    <details class="exam-refine" data-disclosure="exam-refine-${track}"${filters.query || filters.status ? ' open' : ''}><summary>${t('Search by topic or progress','Tìm theo chủ đề hoặc tiến độ')}</summary>
     <form class="exam-filters" data-form="academic-filter"><label>${t('Find a topic or skill','Tìm chủ đề hoặc kỹ năng')}<input name="query" type="search" maxlength="90" value="${escape(filters.query)}"></label>
     <label>${t('Progress','Tiến độ')}<select name="status">${select('',t('Any progress','Mọi trạng thái'),filters.status ?? '')}${select('fresh',t('Unopened','Chưa mở'),filters.status)}${select('resume',t('In progress','Đang làm'),filters.status)}</select></label>
-    <button type="submit">${t('Find sets','Tìm bài luyện')}</button></form>
+    <button type="submit">${t('Find sets','Tìm bài luyện')}</button></form></details>
+    ${results.type || filters.query || filters.status ? '' : suggestion}
     <div class="exam-results" tabindex="-1" id="exam-results"><p role="status">${results.total ? `${results.page * examPageSize + 1}–${Math.min((results.page+1)*examPageSize,results.total)} / ${results.total} ${t('sets','bộ luyện')}` : t('No sets match this search.','Chưa có bộ luyện phù hợp.')}${results.type ? ' · ' + english(path.types[results.type]) : ''}</p>
       ${results.total ? `<ul class="exam-shelf">${results.items.map(set => setRow(set,progress,records,t)).join('')}</ul>` : ''}
       <div class="exam-controls">${results.page ? button('← ' + t('Previous','Trước'),'academic-page',results.page-1) : ''}${results.page+1 < results.pages ? button(t('Next sets','Các bộ tiếp') + ' →','academic-page',results.page+1) : ''}
-      ${filters.query || results.type || filters.status ? button(t('Clear filters','Xóa bộ lọc'),'academic-filter-clear','','text-button') : ''}</div></div></section>`;
+      ${filters.query || results.type || filters.status ? button(t('Clear filters','Xóa bộ lọc'),'academic-filter-clear','','text-button') : ''}</div></div>
+    ${results.type || filters.query || filters.status ? suggestion : ''}</section>`;
 }
 
 function checkpointView(set, progress, records, t) {
@@ -229,9 +289,11 @@ function trackView(track, progress, state, t, language) {
   const records = progress.history.filter(e => e.result.set.track === track);
   const checkpoint = academicSets.find(s => s.track === track && s.checkpoint);
   const historyLimit = Math.min(records.length,Math.max(5,Number(state.historyLimit) || 5));
+  const continuing = progress.plan?.track === track || [...progress.active.values()].some(p => p.set.track === track);
+  const suggestion = studySuggestion(track,progress,state,t);
   return `<section class="academic-room exam-workbench exam-${track}">${button('← ' + t('Exam practice','Luyện thi'),'academic-home','','back-link')}
     <header class="exam-track-heading"><span class="exam-track-emblem">${trackIcon(track)}</span><div lang="en" translate="no"><h1>${escape(academicTracks[track][0])}</h1><p>${escape(academicTracks[track][2])}</p></div></header>
-    ${studySuggestion(track,progress,state,t)}${practiceLibrary(track,progress,state,records,t)}
+    ${continuing ? suggestion : ''}${practiceLibrary(track,progress,state,records,t,continuing ? '' : suggestion)}
     ${checkpoint ? checkpointView(checkpoint,progress,records,t) : ''}${skillSummary(records,t)}
     <section class="exam-records"><h2>${t('Your practice history','Lịch sử luyện tập')}</h2>${records.length ? `<ol class="academic-history">${records.slice(0,historyLimit).map(e =>
       `<li><div>${new Date(e.at).toLocaleDateString(language === 'vi' ? 'vi-VN' : 'en-GB')} · ${english(e.result.set.title[0])} · ${scoreText(e)}<small>${conditions(e,t)}</small></div>${button(t('Review answers','Xem bài làm'),'academic-record',e.id,'text-button')}</li>`).join('')}</ol>

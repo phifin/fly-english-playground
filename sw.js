@@ -92,19 +92,23 @@ self.addEventListener('message', event => {
       const manifest=await cachedManifest(),cache=await caches.open(CACHE_NAME);
       if(type==='DOWNLOAD_COLLECTION'){
         const id=event.data.collection;if(!COLLECTIONS.includes(id))throw Error('Unknown collection.');
-        for(const file of manifest.files.filter(f=>f.collections?.includes(id))){
+        const files=manifest.files.filter(f=>f.collections?.includes(id));
+        let saved=0;
+        for(const file of files){
           const url=new URL(file.path,SCOPE).href;
-          if(await cache.match(url))continue;
-          const response=await fetch(url,{cache:'no-store',credentials:'omit',redirect:'error'});
-          if(!await matchesResource(response,file))throw Error('Collection download interrupted.');
-          await cache.put(url,response);
+          if(!await cache.match(url)){
+            const response=await fetch(url,{cache:'no-store',credentials:'omit',redirect:'error'});
+            if(!await matchesResource(response,file))throw Error('Collection download interrupted.');
+            await cache.put(url,response);
+          }
+          port.postMessage({progress:{saved:++saved,total:files.length}});
         }
       }
       const saved=new Set((await cache.keys()).map(r=>r.url));
       const rows=COLLECTIONS.map(id=>{
         const entries=manifest.files.filter(f=>f.collections?.includes(id));
         const pending=entries.filter(f=>!saved.has(new URL(f.path,SCOPE).href));
-        return {id,total:entries.length,remaining:pending.reduce((n,f)=>n+f.bytes,0),ready:entries.length>0&&!pending.length};
+        return {id,total:entries.length,saved:entries.length-pending.length,remaining:pending.reduce((n,f)=>n+f.bytes,0),ready:entries.length>0&&!pending.length};
       });
       port.postMessage({rows});
     }catch{port.postMessage({error:true});}

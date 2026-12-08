@@ -1,9 +1,10 @@
+import {revealStudyAction} from './browser-study-path.mjs';
 import assert from 'node:assert/strict';
 import {fileURLToPath} from 'node:url';
 export async function verifyAcademicUX({newContext,observe,ready,noError,axe,base,directory,check,readImportState}){
  const ctx=await newContext({viewport:{width:1280,height:800},hasTouch:true}),p=await ctx.newPage();observe(p);
  const button=(action,value)=>p.locator(`[data-action="${action}"]${value===undefined?'':`[data-value="${value}"]`}:visible`).first();
- const click=async(a,v)=>{await button(a,v).click();await ready(p);await noError(p);};
+ const click=async(a,v)=>{await revealStudyAction(p,a,v);await button(a,v).click();await ready(p);await noError(p);};
  const shot=async name=>p.screenshot({path:fileURLToPath(new URL('release-academic-'+name+'.png',directory))});
  const skip=async()=>{if(await button('guide-skip').count())await click('guide-skip');};
  const state=async()=>(await p.evaluate(readImportState)).snapshot;

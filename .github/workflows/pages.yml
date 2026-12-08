@@ -22,19 +22,23 @@ jobs:
       ATLAS_REQUIRE_FIRESTORE_EMULATOR: 'true'
       ATLAS_REQUIRE_CLOUD_EMULATORS: 'true'
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           persist-credentials: false
-      - uses: actions/setup-node@v7
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
         with:
           node-version: '24'
           package-manager-cache: false
-      - uses: actions/setup-java@v6.1.0
+      - uses: actions/setup-java@b843ebf9b913146b38da2eaa7aeddf76074ae1ad # v6.1.0
         with:
           distribution: temurin
           java-version: '21'
       - name: Install isolated Firebase verification tooling
-        run: npm install --prefix "$RUNNER_TEMP/atlas-firebase" --no-save --package-lock=false --ignore-scripts firebase-tools@15.34.0
+        run: |
+          mkdir -p "$RUNNER_TEMP/atlas-firebase"
+          cp scripts/emulator-tools.json "$RUNNER_TEMP/atlas-firebase/package.json"
+          npm install --prefix "$RUNNER_TEMP/atlas-firebase" --ignore-scripts --no-fund --no-audit
+          npm audit --prefix "$RUNNER_TEMP/atlas-firebase" --omit=dev --audit-level=high
       - name: Test actual Auth, Firestore rules and family synchronization
         run: >-
           node "$RUNNER_TEMP/atlas-firebase/node_modules/firebase-tools/lib/bin/firebase.js"
@@ -51,13 +55,15 @@ jobs:
       contents: read
       pages: read
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           persist-credentials: false
-      - uses: actions/setup-node@v7
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
         with:
           node-version: '24'
           package-manager-cache: false
+      - name: Check tracked files for confidential credentials
+        run: node scripts/check-credentials.mjs
       - name: Domain, data, storage and release tests
         run: node --test --test-isolation=none tests/*.test.mjs
       - name: Build public static release
@@ -78,6 +84,7 @@ jobs:
       - name: Install isolated browser verification tooling
         run: |
           npm install --prefix "$RUNNER_TEMP/atlas-browser" --no-save --package-lock=false --ignore-scripts @playwright/test@1.64.1 axe-core@4.14.0
+          node "$RUNNER_TEMP/atlas-browser/node_modules/playwright/cli.js" install --with-deps webkit
           # Stable Chrome is preinstalled and covered by Ubuntu's AppArmor profile.
           # Keep its sandbox; downloaded Chromium lacks that profile on this image.
           google-chrome --version
@@ -105,10 +112,11 @@ jobs:
           if [[ "$preview_ready" != true ]]; then cat artifacts/atlas-preview.log; exit 1; fi
           node scripts/verify-deployment.mjs
           node scripts/browser-release-check.mjs
-      - name: Check out the pre-redesign production release
-        uses: actions/checkout@v7
+          node scripts/browser-mobile-journeys.mjs
+      - name: Check out the pre-mobile production release
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
-          ref: 33993ac211d5b5290c2de27a91805e64c3feb744
+          ref: ac7b895b37c451ef9df7fba7bd49d515d75102b3
           path: .performance-baseline
           persist-credentials: false
       - name: Compare interaction performance
@@ -129,7 +137,7 @@ jobs:
           node scripts/browser-performance.mjs
       - name: Preserve browser verification evidence
         if: always()
-        uses: actions/upload-artifact@v7.0.2
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: atlas-browser-evidence
           path: |
@@ -137,15 +145,18 @@ jobs:
             artifacts/release-*.png
             artifacts/deployment-report.json
             artifacts/atlas-preview.log
+            artifacts/mobile-audit/*-journeys.json
+            artifacts/mobile-audit/chromium-*.png
+            artifacts/mobile-audit/webkit-*.png
             artifacts/redesign-upgrade.json
             artifacts/performance-*.json
             artifacts/performance-*.cpuprofile
             artifacts/performance-*.png
           if-no-files-found: warn
           retention-days: 7
-      - uses: actions/configure-pages@v5
+      - uses: actions/configure-pages@983d7736d9b0ae728b81ab479565c72886d7745b # v5
         if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
-      - uses: actions/upload-pages-artifact@v4
+      - uses: actions/upload-pages-artifact@7b1f4a764d45c48632c6b24a0339c27f5614fb0b # v4
         if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
         with:
           path: dist
@@ -165,7 +176,7 @@ jobs:
     steps:
       - name: Deploy validated artifact
         id: deployment
-        uses: actions/deploy-pages@v4
+        uses: actions/deploy-pages@d6db90164ac5ed86f2b6aed7e0febac5b3c0c03e # v4
 
   verify-production:
     if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
@@ -179,10 +190,10 @@ jobs:
       ATLAS_EXPECTED_RELEASE: ${{ needs.build.outputs.release_id }}
       CI: 'true'
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           persist-credentials: false
-      - uses: actions/setup-node@v7
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
         with:
           node-version: '24'
           package-manager-cache: false
@@ -202,14 +213,19 @@ jobs:
           ATLAS_PLAYWRIGHT_MODULE: ${{ runner.temp }}/atlas-browser/node_modules/@playwright/test/index.mjs
           ATLAS_AXE_PATH: ${{ runner.temp }}/atlas-browser/node_modules/axe-core/axe.min.js
           ATLAS_BROWSER_CHANNEL: chrome
-        run: node scripts/browser-release-check.mjs
+          ATLAS_MOBILE_ENGINES: chromium
+        run: |
+          node scripts/browser-release-check.mjs
+          node scripts/browser-mobile-journeys.mjs
       - name: Preserve production verification evidence
         if: always()
-        uses: actions/upload-artifact@v7.0.2
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: atlas-production-evidence
           path: |
             artifacts/deployment-report.json
+            artifacts/mobile-audit/chromium-journeys.json
+            artifacts/mobile-audit/chromium-*.png
             artifacts/release-browser-report.json
             artifacts/release-*.png
           if-no-files-found: warn

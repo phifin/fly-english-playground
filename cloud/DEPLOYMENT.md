@@ -42,7 +42,7 @@ directory; application runtime dependencies remain zero. Pull requests cannot
 deploy. A push to `main` or manual workflow run deploys the tested artifact using
 the Pages environment. Configure branch/environment protection as appropriate.
 Actual CI and deployment results must be inspected; writing this workflow is not a
-successful deployment. Action major tags should be reviewed with dependency updates.
+successful deployment. The workflow pins external actions to reviewed commit SHAs. Update the SHA and its version comment together. See the [cloud security checks](SECURITY.md) when reviewing credentials, dependencies or enrollment.
 [GitHub's Pages workflow documentation](https://docs.github.com/en/pages/getting-started-with-github-pages/using-custom-workflows-with-github-pages)
 
 ## Offline behavior and updates
@@ -134,8 +134,7 @@ in the cloud panel can avoid loading delays before the popup gesture. Popup
 restrictions and actual Safari/mobile behavior must be checked on family devices.
 
 The pinned SDK version 13.0.0 follows the current official browser-module setup.
-Auth uses memory persistence and Firestore Lite uses network requests without an
-additional persistent Firestore cache. The app requests Google identity only, not
+Auth persists the signed-in session using the Firebase SDK’s IndexedDB or local-storage mechanism. A shared-device user can sign out from Account. Firestore Lite uses network requests without a persistent Firestore document cache. The app requests Google identity only, not
 Drive, email or contacts scopes. SDK/CDN/proxy restrictions can still prevent
 sign-in. No credential or private API response enters the service-worker cache.
 The release browser harness now includes a credential-free check of real pinned

@@ -12,3 +12,15 @@ html[data-motion=reduced] .little-choice:hover,html[data-motion=reduced] .little
 .little-example span[lang=vi]{color:#456151;font-size:.92rem}
 .little-example button{display:inline-flex;align-items:center;gap:.35rem;min-height:44px}
 .little-example button svg{width:1.2em;height:1.2em}
+
+@media (max-width:600px) {
+ .little-games { grid-template-columns:repeat(2,minmax(0,1fr)); gap:.65rem; }
+ .little-games .little-game {
+  display:grid; grid-template-columns:minmax(0,1fr); grid-template-rows:3.25rem auto 1fr;
+  gap:.25rem; padding:.8rem; align-content:start; text-align:start; align-items:start;
+ }
+ .little-games .little-game svg { width:3.25rem; height:3.25rem; grid-row:auto; }
+ .little-games .little-game strong { line-height:1.25; align-self:start; }
+ .little-games .little-game>span { line-height:1.4; }
+ .little-round { display:flow-root; }
+}

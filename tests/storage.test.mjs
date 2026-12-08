@@ -223,3 +223,36 @@ test('validation rejects unknown event kinds and invalid identity fields', () =>
   assert.throws(() => validateEvent(event('bad event id')), code('INVALID_DATA'));
   assert.throws(() => validateEvent(event('event', { kind: 'arbitrary-executable-event' })), code('INVALID_DATA'));
 });
+
+test('file recovery respects active ownership, including dependent learners and history-only backups', async () => {
+  const db = await store();
+  const guardian = await profile(db);
+  await db.updateProfile(guardian.id, { cloudOwnerUid: 'family-owner' });
+  const child = await db.createProfile({ name: 'Child', kind: 'dependent', guardianId: guardian.id });
+  await db.appendEvent(child.id, event('original'));
+  const before = await db.exportAll();
+  const incoming = structuredClone(before);
+  incoming.events.push({ ...event('restored'), profileId: child.id });
+  for (const uid of [null, 'other-account']) {
+    await assert.rejects(db.importAll(incoming, { accountUid: uid }), code('BACKUP_ACCOUNT'));
+    await assert.rejects(db.importAll({ ...incoming, profiles: [] }, { accountUid: uid }), code('BACKUP_ACCOUNT'));
+    assert.deepEqual((await db.exportAll()).events, before.events);
+  }
+  const empty = await store();
+  await assert.rejects(empty.importAll(incoming, { accountUid: null }), code('BACKUP_ACCOUNT'));
+  assert.deepEqual(await empty.listProfiles(), []);
+  assert.equal((await db.importAll(incoming, { accountUid: 'family-owner' })).eventsAdded, 1);
+  assert.equal((await empty.importAll(incoming, { accountUid: 'family-owner' })).profilesAdded, 2);
+});
+
+test('a newer offline snapshot keeps the existing account binding when its owner restores progress', async () => {
+  const db = await store();
+  const learner = await profile(db);
+  await db.updateProfile(learner.id, { cloudOwnerUid: 'family-owner' });
+  const offline = await db.exportAll();
+  Object.assign(offline.profiles[0], { cloudOwnerUid: null, revision: offline.profiles[0].revision + 1, updatedAt: LATER, name: 'Edited offline' });
+  await db.importAll(offline, { accountUid: 'family-owner' });
+  const restored = await db.getProfile(learner.id);
+  assert.equal(restored.name, 'Edited offline');
+  assert.equal(restored.cloudOwnerUid, 'family-owner');
+});

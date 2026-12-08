@@ -39,7 +39,7 @@ export async function referenceRows(query){
   const data=await response.json();if(data.edition!=='atlas-wn30-1'||!Array.isArray(data.entries))throw Error('Invalid word list.');shards.set(first,data);}
  const data=shards.get(first);return {rows:data.entries.filter(r=>r.term.startsWith(query.trim().toLowerCase()||'a')),license:data.license};
 }
-export const newCourseState=(owner,level)=>({owner,level,page:'home',query:'a',limit:20});
+export const newCourseState=(owner,level)=>({owner,level,page:'home',query:'',limit:20});
 export async function handleLibraryAction(name,value,ctx){
  const s=ctx.state;
  if(name==='course-focus'){selectCourseFocus(s,value,courseUnits);return {move:false,focus:'[data-action="course-focus"][aria-pressed="true"]'};}

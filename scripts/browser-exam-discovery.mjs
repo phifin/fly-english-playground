@@ -1,12 +1,19 @@
+import {revealStudyAction} from './browser-study-path.mjs';
 import assert from 'node:assert/strict';
 import {fileURLToPath} from 'node:url';
+
+export async function chooseExamType(page,value) {
+  const picker = page.locator('[data-exam-type-picker]');
+  if (await picker.isVisible()) await picker.selectOption(value);
+  else await page.locator(`[data-action="academic-type"][data-value="${value}"]`).click();
+}
 
 export async function verifyExamDiscovery({newContext,observe,ready,noError,axe,base,directory,check}) {
   const context = await newContext({viewport:{width:1440,height:900},hasTouch:true,reducedMotion:'reduce'});
   const page = await context.newPage();
   observe(page);
   const control = (name,value) => page.locator('[data-action="'+name+'"]'+(value===undefined?'':'[data-value="'+value+'"]')+':visible').first();
-  const go = async(name,value) => {await control(name,value).click();await ready(page);await noError(page);};
+  const go = async(name,value) => {await revealStudyAction(page,name,value);await control(name,value).click();await ready(page);await noError(page);};
   const shoot = name => page.screenshot({path:fileURLToPath(new URL('release-exam-discovery-'+name+'.png',directory))});
   const skip = async() => {if(await control('guide-skip').isVisible())await go('guide-skip');};
   const results = page.locator('#exam-results');
@@ -24,12 +31,13 @@ export async function verifyExamDiscovery({newContext,observe,ready,noError,axe,
     await go('academic-track','ielts');
     assert.equal(await results.locator('.exam-shelf li').count(),4);
     await shoot('track');await go('academic-page','1');assert.match(await results.innerText(),/5–6/);
-    await go('academic-type','headings');assert.equal(await results.locator('li').count(),1);
+    await chooseExamType(page,'headings');assert.equal(await results.locator('li').count(),1);
     assert.match(await results.innerText(),/main idea of a paragraph/);
     await go('academic-start','repair-index-v1');assert.match(await page.locator('main h1').innerText(),/repair ledger/);
     assert.equal(await page.locator('.exam-reading-task').count(),1);
     await shoot('reading');await go('academic-track','ielts');
     assert.equal(await control('academic-type','headings').getAttribute('aria-pressed'),'true');
+    await page.locator('.exam-refine > summary').click();
     await filter.locator('[name=query]').fill('garden');await submitFilter();assert.match(await results.innerText(),/No sets match/);
     await go('academic-filter-clear');await filter.locator('[name=query]').fill('garden');await submitFilter();
     assert.equal(await results.locator('.exam-shelf li').count(),1);
@@ -54,9 +62,24 @@ export async function verifyExamDiscovery({newContext,observe,ready,noError,axe,
     await page.setViewportSize({width:360,height:640});
     await go('academic-jump','exam-questions');
     await page.locator('#exam-question-3 input').fill('gravel');
+    const question = page.locator('#exam-question-3');
+    await question.scrollIntoViewIfNeeded();
+    const questionTop=await question.evaluate(el=>el.getBoundingClientRect().top);
     await go('academic-source-at','3');assert.equal(await page.evaluate(()=>document.activeElement.id),'exam-source');
-    await go('academic-return-question');
-    assert.equal(await page.evaluate(()=>document.activeElement.id),'exam-question-3');
+    const sheet=page.locator('.exam-source-sheet[open]'),prose=sheet.locator('.academic-reading');
+    await sheet.waitFor();
+    const scroll=await prose.evaluate(el=>{el.scrollTop=el.scrollHeight;return el.scrollTop;});
+    assert.ok(scroll>80,'The passage scrolls inside its reading sheet');
+    await go('academic-return-question');await page.waitForFunction(()=>document.activeElement.id==='exam-question-3');
+    assert.ok(Math.abs(await question.evaluate(el=>el.getBoundingClientRect().top)-questionTop)<3,'The written question stays in place');
+    await go('academic-source-at','3');
+    assert.ok(Math.abs(await prose.evaluate(el=>el.scrollTop)-scroll)<3,'The same paragraph is ready to reread');
+    await sheet.locator('[data-action="academic-word-menu"]').tap();
+    await page.locator('.exam-word-dialog[open] [data-action="academic-gloss"]').first().tap();
+    await page.locator('.exam-word-dialog[open] .exam-definition').waitFor();
+    await page.keyboard.press('Escape');
+    assert.equal(await sheet.isVisible(),true,'Closing a definition leaves its passage in view');
+    await page.keyboard.press('Escape');await sheet.waitFor({state:'detached'});
     assert.equal(await page.locator('#exam-question-3 input').inputValue(),'gravel');
     assert.equal(await withinViewport(),true);
     await shoot('source-return');await axe('Mobile academic question and source navigation',page);
@@ -74,7 +97,7 @@ export async function verifyExamDiscovery({newContext,observe,ready,noError,axe,
     assert.equal(await linked.locator('summary').first().evaluate(el=>el===document.activeElement),true);
     assert.equal(await page.locator('.correction-list [data-question="1"] .correction-detail[open]').count(),0);
     await go('library');await skip();
-    await go('academic-track','school');await go('academic-type','transforms');await go('academic-start','rewrites-v1');
+    await go('academic-track','school');await chooseExamType(page,'transforms');await go('academic-start','rewrites-v1');
     assert.equal(await page.locator('.exam-language-task').count(),1);
     assert.equal(await page.locator('#exam-source').count(),0);assert.equal(await control('academic-source-at').count(),0);
     const input=page.locator('[name=q0]');await input.fill('not until');await input.press('End');await input.press('Backspace');await input.press('l');

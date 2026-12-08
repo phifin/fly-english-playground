@@ -1,3 +1,4 @@
+import {revealStudyAction} from './browser-study-path.mjs';
 import {verifyExamCorrections} from './browser-exam-corrections.mjs';
 import {verifyCompanion} from './browser-companion.mjs';
 import {verifyLibraryRoom} from './browser-library-room.mjs';
@@ -170,8 +171,9 @@ try {
     if (await target.locator('.startup-error h1').count()) throw new Error(await target.locator('.startup-error').innerText());
   }
   async function routeToControl(target,name) {
+    await revealStudyAction(target,name);
     if(!['settings','atlas','adventures','review','studio','start-placement'].includes(name)||await target.locator('[data-action="'+name+'"]:visible').count())return;
-    await target.locator('[data-action="'+(name==='settings'?'account':['review','studio','start-placement'].includes(name)?'library':'home')+'"]:visible').first().click();await ready(target);
+    await target.locator('[data-action="'+(name==='settings'?'account':['review','studio','start-placement'].includes(name)?'library':'home')+'"]:visible').first().click();await ready(target);await revealStudyAction(target,name);
   }
   async function noError(target = page) { assert.equal(await target.locator('.atlas-dialog.error[open]').count(), 0, await target.locator('.atlas-dialog.error[open]').allTextContents()); }
   async function revealDetails(locator, target = page) {
@@ -987,6 +989,8 @@ try {
     assert.equal(await control('little-start', 'match').count(), 1, 'An audio-led round provides a direct visual alternative without requiring browser speech.');
     await play('little-start', 'match');
     let target = await experience.locator('.little-play').getAttribute('data-little-word');
+    assert.equal(await experience.locator('[data-guide-target] .little-model').count(),1,'A child can compare the sample while the guide is open');
+    assert.equal(await experience.locator('[data-guide-target] [data-action="little-pick"]').count(),3,'Guidance lights every answer equally');
     const wrong = experience.locator(`[data-action="little-pick"]:not([data-value="${target}"])`).first();
     await wrong.tap(); await ready(experience);
     assert.equal(await control('little-next').count(), 0, 'Wrong pictures allow a retry without advancing.');
