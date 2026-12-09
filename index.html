@@ -4,8 +4,6 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta name="theme-color" content="#f7f5ee" />
-    <link rel="preload" as="fetch" href="./data/published/atlas.json" crossorigin="anonymous" />
-    <link rel="preload" as="fetch" href="./data/published/boards.json" crossorigin="anonymous" />
     <link rel="manifest" href="./atlas.webmanifest" />
     <link rel="apple-touch-icon" href="./assets/atlas-192.png" />
     <!-- Authored bilingual guidance keeps English learning prompts intact. -->
@@ -35,6 +33,7 @@
     <a class="skip-link" href="#main">Skip to content</a>
     <div id="app"><main id="main" class="atlas-boot" role="status" aria-live="polite"><div class="boot-map" aria-hidden="true"><span></span><span></span><span></span></div><h1>The Unfolding Atlas</h1><p lang="en">Opening your world of English…</p><p lang="vi">Đang mở thế giới tiếng Anh của bạn…</p><div class="boot-dots" aria-hidden="true"><i></i><i></i><i></i></div></main></div>
     <noscript>The atlas needs JavaScript and browser storage. Your learning progress stays on your device unless you connect a family account.</noscript>
+    <script type="module" src="./src/warm-library.js"></script>
     <script type="module" src="./src/main.js"></script>
   </body>
 </html>

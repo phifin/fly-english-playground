@@ -36,7 +36,7 @@ import {startingView,placementResultView,rangeNames} from './starting-view.js';
 import {nextPlacementItem,startingPointResult,savedPlacement,placementPool,NEW_PLACEMENT_METHOD} from './placement.js';
 import {applyPracticeEdition,practiceSupport} from './practice-edition.js';
 import {practiceSupportView} from './practice-support-view.js';
-import {practiceEditionFile} from './practice-release.js';
+import {loadLearningLibrary} from './warm-library.js';
 import {placementItems} from './placement-content.js';
 import {learningEvidence, evidenceView, notebookView, fieldNotes} from './learning-notebook.js';
 import {guardianChildren, assignmentTask, familyAssignment, childAssignmentView, guardianView} from './guardian.js';
@@ -1532,13 +1532,13 @@ async function boot(){
    if(!response.ok)throw new Error(t('The learning library could not load. Try again when connected.','Chưa tải được thư viện học. Hãy thử lại khi có mạng.'));
    return response.json();
   }
-  const [base,worlds,edition]=await Promise.all([loadCollection('atlas.json'),loadCollection('boards.json'),practiceEditionFile?loadCollection(practiceEditionFile):null]);
+  const [base,worlds,edition]=await loadLearningLibrary(loadCollection);
   pack=edition?applyPracticeEdition(base,edition):base;boards=worlds.boards;
   if(pack.schemaVersion!==1||!pack.missions?.length||!Array.isArray(boards)||pack.missions.some(m=>!boards.some(b=>b.missionId===m.id)))throw new Error('The atlas library is incomplete.');
   store=await openStore();profiles=accessibleProfiles(await store.listProfiles(),{});cloud=createCloud({store,onStatus:s=>{cloudStatusChanged(s).catch(reportError);}});ui.cloudStatus=cloud.status();
   let active;try{active=localStorage.getItem('atlas-active-profile');}catch{}
   if(active&&profiles.some(p=>p.id===active))await selectProfile(active);else ui.screen='profiles';
-  setPreferences();render(true);if(ui.cloudStatus.configured)cloud.restoreSession().catch(()=>{});registerOffline({onReady:()=>{ui.offlineReady=true;if(!ui.entering&&!['mission','placement'].includes(ui.screen))renderBackground();},onUpdate:()=>{ui.notice=t('An atlas update is ready. It will activate after all atlas tabs close; your progress stays saved.','Có bản cập nhật. Bản mới dùng sau khi đóng mọi thẻ bản đồ; tiến độ được giữ.');render();}}).catch(()=>{});
+  setPreferences();render(true);if(ui.cloudStatus.configured)cloud.restoreSession().catch(()=>{});registerOffline({onReady:()=>{ui.offlineReady=true;if(ui.screen==='settings'||ui.screen==='offline')renderBackground();},onUpdate:()=>{ui.notice=t('An atlas update is ready. It will activate after all atlas tabs close; your progress stays saved.','Có bản cập nhật. Bản mới dùng sau khi đóng mọi thẻ bản đồ; tiến độ được giữ.');render();}}).catch(()=>{});
  }catch(error){app.innerHTML=`<main class="startup-error panel"><img src="./assets/atlas-mark.svg" alt="" width="50"><h1>${t('The atlas needs a moment.','Bản đồ cần thêm một chút thời gian.')}</h1><p>${esc(errorMessage(error))}</p><p>${t('Your saved journey has not been reset. Check your connection and allow browser storage for this site.','Hành trình đã lưu không bị xóa. Hãy kiểm tra kết nối và cho phép lưu trữ của trang này.')}</p><button type="button" id="reload">${t('Try again','Thử lại')}</button></main>`;document.querySelector('#reload').onclick=()=>location.reload();}
 }
 installWorkshopInput(app,{onPlace:(prop,slot)=>run(async()=>{if(ui.screen!=='workshop')return;ui.workshopSelected=prop;await workshopAction('workshop-place',slot);})});

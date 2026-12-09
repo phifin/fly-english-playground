@@ -36,7 +36,7 @@ export async function verifyOfflineResume({context,page,base,directory,ready,act
   await page.reload();await ready(page);
   assert.equal(await page.evaluate(()=>localStorage.getItem('atlas-active-profile')),profile);
   await openDownloads();
-  await stories.getByRole('button',{name:/Resume download|Tải tiếp/}).waitFor();
+  await stories.getByRole('button',{name:/Download remaining files|Tải phần còn lại/}).waitFor();
   assert.match(await stories.innerText(),/\d+\s*(?:of|\/)\s*\d+/,'The partial cache is recognized after an offline reload');
   const kept=await page.evaluate(async()=>{
    const cache=await caches.open((await caches.keys()).find(k=>k.startsWith('atlas-static:')));

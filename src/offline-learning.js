@@ -33,8 +33,9 @@ function collectionRow(row,t,job){
   const partial=row.saved>0&&row.saved<row.total;
   const status=failed?t('Download paused. Files already saved are kept.','Tải bị gián đoạn. Các tệp đã lưu vẫn còn.'):
    partial?offlineProgressText(row,t):'';
+  const label=failed?t('Resume download','Tải tiếp'):partial?t('Download remaining files','Tải phần còn lại'):t('Download','Tải về');
   action=(status?'<span role="status">'+status+'</span>':'')+
-   '<button data-action="offline-download" data-value="'+row.id+'"'+(job&&!job.failed?' disabled':'')+'>'+ (failed||partial?t('Resume download','Tải tiếp'):t('Download','Tải về'))+' · '+Math.ceil(row.remaining/1024)+' KB</button>';
+   '<button data-action="offline-download" data-value="'+row.id+'"'+(job&&!job.failed?' disabled':'')+'>'+label+' · '+Math.ceil(row.remaining/1024)+' KB</button>';
  }
  return '<li data-offline-collection="'+row.id+'"><strong>'+t(...collections[row.id])+'</strong><div>'+action+'</div></li>';
 }
