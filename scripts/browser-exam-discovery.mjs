@@ -118,7 +118,13 @@ export async function verifyExamDiscovery({newContext,observe,ready,noError,axe,
     await full.tap();
     await page.locator('#full-source[open] [data-related]').first().waitFor();
     assert.match(await page.locator('#full-source').innerText(),/West Lane Library/);
-    await shoot('full-source');await page.keyboard.press('Escape');
+    await shoot('full-source');
+    await page.setViewportSize({width:1280,height:800});
+    const edges=await page.locator('#full-source [data-source-block]').evaluateAll(blocks=>blocks.map(b=>b.getBoundingClientRect().left));
+    assert.ok(edges.length>1&&Math.max(...edges)-Math.min(...edges)<1,'Source paragraphs share a reading edge, including the last');
+    await shoot('full-source-wide');
+    await page.setViewportSize({width:360,height:640});
+    await page.keyboard.press('Escape');
     await page.waitForFunction(()=>document.activeElement?.hasAttribute('data-read-source'));
     await go('review');
     await page.locator('#mistake-notebook [data-action="academic-record"][data-id="1"]').click();await ready(page);

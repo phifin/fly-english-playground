@@ -160,7 +160,8 @@ main .companion-actions button { text-wrap:pretty; }
 .collection-search {display:grid;align-items:center;gap:.45rem .65rem;grid-template-columns:minmax(0,1fr) auto;margin:1rem 0 .55rem;max-width:40rem}
 .collection-search :is(input,button) {min-height:44px;margin:0;min-width:0}
 .collection-search input {width:100%;font:inherit}
-.collection-summary {grid-column:1/-1;display:flex;gap:.6rem;justify-content:space-between;align-items:center;color:#466456;font-size:.94rem;line-height:1.45}
+.collection-summary {grid-column:1/-1;padding:.2rem .35rem .2rem .8rem;border-radius:.9rem;display:flex;gap:.6rem;justify-content:space-between;align-items:center;color:#466456;font-size:.94rem;line-height:1.45}
+.collection-summary:focus-visible {outline:2px solid #35705b;outline-offset:2px;background:#f1f4eb}
 .collection-summary button {padding:.6rem .8rem;flex:none;border-radius:.8rem}
 .collection-summary button:hover {background:#e5ebdc}
 @media(max-width:380px){.collection-summary{flex-wrap:wrap}}

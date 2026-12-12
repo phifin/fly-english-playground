@@ -29,7 +29,7 @@ button.context-help:focus-visible {outline:3px solid #86601e;outline-offset:1px}
 .academic-room h2 {font-size:1.25rem}
 .academic-reading {align-self:start;white-space:pre-line;background:#fffaf0;border-radius:16px;padding:1rem 1.2rem}
 .academic-reading p {max-width:68ch;margin:0 0 .9rem;line-height:1.65}
-.academic-reading p:last-child {margin:0}
+.academic-reading p:last-child {margin-block-end:0}
 .academic-paper {display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(1rem,3vw,2rem)}
 .academic-paper fieldset {min-width:0;border:0;padding:.2rem 0 1rem;margin:0 0 1.05rem}
 .academic-paper legend {font-weight:650;line-height:1.5;margin-bottom:.45rem}
