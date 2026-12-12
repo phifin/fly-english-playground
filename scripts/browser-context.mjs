@@ -26,7 +26,7 @@ export async function verifyContextJourney({newContext,observe,ready,noError,axe
   await act('atlas-next');await page.keyboard.press('Escape');await ready(page);
   await page.reload();await ready(page);await act('atlas-tour');
   const stop=page.locator('.product-tour');
-  for(const id of ['goal','play','build','adventure','path','words','collection','sound','exams','week','review','account']){
+  for(const id of ['goal','play','build','adventure','to-study','path','open-words','words','collection','sound','open-exams','exams','to-progress','week','review','to-help','help','to-account','account']){
    await stop.waitFor();
    assert.equal(await stop.getAttribute('data-guide-step'),id);
    await page.waitForFunction(()=>{
@@ -35,8 +35,15 @@ export async function verifyContextJourney({newContext,observe,ready,noError,axe
     return box&&target&&box.width>0&&box.y>=0&&box.bottom<=innerHeight+1&&target.bottom>0&&target.y<innerHeight
      &&(target.bottom<=box.top||box.bottom<=target.top);
    },null,{timeout:4000});
-   if(id==='words'||id==='account')await shot('tour-'+id);
-   await act(id==='account'?'atlas-finish':'atlas-next');
+   const highlight=page.locator('[data-guide-target]');
+   if(['play','build','adventure'].includes(id)){
+    assert.equal(await highlight.locator('.game-preview').count(),1);
+    assert.equal(await highlight.locator('p').count(),1);
+   }
+   if(['words','account','adventure','to-study','to-help','help'].includes(id))await shot('tour-'+id);
+   if(id.startsWith('to-')||id.startsWith('open-')){
+    await highlight.tap();await ready(page);await noError(page);
+   }else await act(id==='account'?'atlas-finish':'atlas-next');
   }
   await act('atlas-tour');await stop.locator('select').selectOption('exams');await ready(page);
   assert.equal(await stop.getAttribute('data-guide-step'),'exams');

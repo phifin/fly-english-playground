@@ -2,59 +2,76 @@ import {guidePortrait} from './guide-art.js';
 import {translate} from './learning-doors.js';
 
 // Each stop visits a real destination. A tour never dispatches a lesson action.
+// A navigation stop still belongs to the page the learner is leaving.
+// Only these safe transitions may be completed by activating the real target.
+const step=(id,route,target,title,copy,extra={})=>({id,route,target,title,copy,...extra});
+const tab=(id,route,action,title,copy,reader=false)=>step(id,route,
+ action==='account'?'.masthead .account-pill':'.main-nav [data-action="'+action+'"]',title,copy,{action,reader});
+const game=action=>'.game-choice:has([data-action="'+action+'"])';
 const stops = [
-  {id:'today', route:'home', target:'[data-home-recommended]',
-    title:['Pick up where you left off','Học tiếp từ lần trước'],
-    copy:['Home suggests a next step from your goal and saved work. You can always choose another activity.',
-      'Atlas gợi ý bài tiếp theo dựa vào mục tiêu và bài đang học. Bạn vẫn có thể tự chọn bài khác.']},
-  {id:'goal', route:'home', target:'.daily-actions [data-action="goals"]',
-    title:['Set your own pace','Chọn nhịp học'],
-    copy:['Choose a focus, session length and study days. You can also add a reminder to your calendar.',
-      'Chọn nội dung, thời lượng mỗi buổi và số ngày học. Bạn cũng có thể đặt lịch nhắc học.']},
-  {id:'play', route:'home', target:'.game-link[data-action="little-open"]',
-    title:['Play together','Chơi cùng Nim'],
-    copy:['Listen and find a picture, or turn over matching pairs. Both work before a child can read.',
-      'Bé có thể nghe và chọn tranh hoặc lật thẻ tìm đôi, kể cả khi chưa biết đọc.']},
-  {id:'build',route:'home',target:'.game-link[data-action="atlas"]',
-    title:['Make a little world','Tự tay xây bến cảng'],
-    copy:['Place toys in the harbor. Follow Nim’s requests when you feel ready to read.',
-      'Đặt đồ chơi quanh bến cảng. Khi đã biết đọc, bé có thể thử làm theo lời nhờ của Nim.']},
-  {id:'adventure',route:'home',target:'.game-link[data-action="adventures"]',reader:true,
-    title:['Follow a story','Theo chân Nim'],
-    copy:['Read clues and solve five English tasks on each journey. You can revisit your discoveries in Progress.',
-      'Đọc manh mối và vượt qua năm thử thách tiếng Anh. Xem lại những gì bạn tìm được ở mục Tiến bộ.']},
-  {id:'path',route:'library',target:'#study-path-heading',reader:true,
-    title:['Study at your level','Học theo lộ trình'],
-    copy:['Follow the lessons in order or go straight to the skill you need. For a short session, try five quick questions.',
-      'Học lần lượt hoặc chọn ngay kỹ năng bạn cần. Khi ít thời gian, thử luyện nhanh năm câu.']},
-  {id:'words',route:'library',area:'everyday',target:'[data-action="course-focus"][data-value="expressions"]',reader:true,
-    title:['Learn words and grammar','Học từ và ngữ pháp'],
-    copy:['Lessons include examples and practice. Use the handbook for a rule or the dictionary for a meaning.',
-      'Bài học có ví dụ và bài tập. Mở sổ tay để xem ngữ pháp, dùng từ điển để tra nghĩa.']},
-  {id:'collection',route:'library',area:'everyday',target:'[data-action="course-vocabulary"]',reader:true,
-    title:['Keep words for later','Ôn từ đã lưu'],
-    copy:['Save expressions while reading or looking up a word. Come here to recall them from memory.',
-      'Lưu từ, cụm từ khi đọc hoặc tra cứu. Quay lại đây để thử nhớ trước khi xem đáp án.']},
-  {id:'sound',route:'library',area:'reading',target:'[data-action="course-readings"]',reader:true,
-    title:['Read, listen and reply','Đọc, nghe và đáp lời'],
-    copy:['Readers remember your page. In this same section, listen to stories, take dictation or practise a conversation.',
-      'Thư viện ghi nhớ trang đang đọc. Cũng tại đây, bạn có thể nghe kể chuyện, nghe chép hoặc luyện hội thoại.']},
-  {id:'exams',route:'library',area:'exam',target:'[data-action="academic"]',reader:true,
-    title:['Prepare for your exam','Ôn đúng dạng đề'],
-    copy:['Choose an exam, plan your study and practise a question type. Separate checkpoints let you try fresh questions without hints.',
-      'Chọn kỳ thi, lập kế hoạch và luyện từng dạng câu hỏi. Bài kiểm tra riêng có câu hỏi mới và không có gợi ý.']},
-  {id:'week',route:'journal',target:'.journal-summary h2',
-    title:['Follow your week','Nhìn lại tuần học'],
-    copy:['See which days you practised and compare them with your goal. Your creations are here too.',
-      'Xem những ngày đã học, đối chiếu với mục tiêu tuần và tìm lại các tác phẩm của bạn.']},
-  {id:'review',route:'journal',target:'[data-progress-review]',reader:true,
-    title:['Learn from a mistake','Học từ câu sai'],
-    copy:['Revisit an answer with its explanation, then try again. A separate check-in helps you see what you remember.',
-      'Xem lời giải cho câu sai rồi thử lại. Dùng bài kiểm tra ngắn để xem bạn còn nhớ gì.']},
-  {id:'account',route:'account',target:'.account-tools [data-action="settings"]',
-    title:['Make Atlas yours','Cài đặt theo ý bạn'],
-    copy:['Account holds your learners, preferences, offline downloads and backups. You can replay this tour from Home.',
-      'Trong Tài khoản, bạn có thể đổi hồ sơ, chỉnh cài đặt, tải bài học và sao lưu. Mở lại chuyến tham quan từ Trang chính.']}
+ step('today','home','.daily-actions',['Start on Home','Bắt đầu ở Trang chủ'],
+  ['Your next activity is here. Come back to Home to resume saved work, or choose another activity below.',
+   'Trang chủ gợi ý bài phù hợp. Bạn có thể học tiếp bài đang làm hoặc tự chọn bài bên dưới.']),
+ step('goal','home','.daily-actions [data-action="goals"]',['Set your pace','Học theo lịch của bạn'],
+  ['Choose what to practise, how long to study and when to see a reminder on Home.',
+   'Chọn nội dung, thời lượng mỗi buổi và giờ nhắc học trên Trang chủ.']),
+ step('play','home',game('little-open'),['Meet Nim','Làm quen với Nim'],
+  ['Nim is your guide to the harbor. Listen and pick a picture, or turn over two matching cards. No reading needed.',
+   'Nim là bạn dẫn đường ở bến cảng. Bé có thể nghe rồi chỉ tranh hoặc lật thẻ tìm đôi khi chưa biết đọc.']),
+ step('build','home',game('atlas'),['Build at the harbor','Xây bến cảng'],
+  ['Place toys wherever you like. Readers can also follow short instructions in English.',
+   'Tự chọn chỗ đặt đồ chơi. Khi biết đọc, bé có thể thử làm theo gợi ý bằng tiếng Anh.']),
+ step('adventure','home',game('adventures'),['Read and explore','Đọc và khám phá'],
+  ['Follow clues through five challenges. Find the things you collect in Progress.',
+   'Đọc gợi ý để vượt qua năm thử thách. Xem lại bộ sưu tập ở mục Tiến bộ.'],{reader:true}),
+ tab('to-study','home','library',['Home → Study','Trang chủ → Học'],
+  ['Select Study above to find a lesson by skill. You can also use Next for any step.',
+   'Chọn Học trên thanh menu để tìm bài theo kỹ năng. Bạn cũng có thể bấm Tiếp ở bất kỳ bước nào.'],true),
+ step('path','library','.guided-lessons .path-lesson',['Your path in Study','Lộ trình trong mục Học'],
+  ['Each lesson names the skill you will practise. Follow the path or choose a subject instead.',
+   'Mỗi bài đều ghi rõ kỹ năng sẽ luyện. Bạn có thể học lần lượt hoặc chọn chủ đề riêng.'],{reader:true}),
+ step('open-words','library','[data-study-category="everyday"]',['Open Words & grammar','Mở Từ vựng và ngữ pháp'],
+  ['Select this row to see its lessons and tools. Opening a subject does not start a lesson.',
+   'Chạm vào hàng này để xem các bài học và công cụ tra cứu. Bạn chưa cần bắt đầu làm bài.'],{reader:true,expand:'everyday'}),
+ step('words','library','[data-action="course-focus"][data-value="expressions"]',['Words and grammar','Học từ và ngữ pháp'],
+  ['Lessons include examples and practice. The handbook explains rules and the dictionary gives meanings.',
+   'Bài học có ví dụ và bài tập. Mở sổ tay để xem ngữ pháp, dùng từ điển để tra nghĩa.'],{reader:true,area:'everyday'}),
+ step('collection','library','[data-action="course-vocabulary"]',['Review saved words','Ôn từ đã lưu'],
+  ['Save words as you read. Return here to try recalling them before you see the answer.',
+   'Lưu từ khi đọc. Quay lại đây để thử nhớ từ trước khi xem đáp án.'],{reader:true,area:'everyday'}),
+ step('sound','library','[data-study-category="reading"]',['Read, listen & speak','Đọc, nghe và nói'],
+  ['Open this subject in Study for books, recordings, dictation and conversations.',
+   'Trong mục Học, mở nhóm này để đọc truyện, nghe chép hoặc luyện hội thoại.'],{reader:true}),
+ step('open-exams','library','[data-study-category="exam"]',['Find exam practice','Tìm bài luyện thi'],
+  ['Select Exam preparation to see the four exams and your planning tools.',
+   'Chọn Luyện thi để xem bốn kỳ thi và cách lập kế hoạch ôn tập.'],{reader:true,expand:'exam'}),
+ step('exams','library','[data-action="academic"]',['Choose a question type','Luyện từng dạng bài'],
+  ['Open the overview here or choose an exam above. Search for a skill or try a separate check without hints.',
+   'Mở danh sách kỳ thi ở đây hoặc chọn một kỳ thi bên trên. Tìm dạng bài cần luyện hoặc tự kiểm tra mà không dùng gợi ý.'],{reader:true,area:'exam'}),
+ tab('to-progress','library','journal',['Study → Progress','Học → Tiến bộ'],
+  ['Choose Progress on this bar to see your week and revisit mistakes.',
+   'Chọn Tiến bộ trên thanh menu để xem tuần học và ôn câu sai.'],true),
+ tab('play-progress','home','journal',['Home → Progress','Trang chủ → Tiến bộ'],
+  ['Select Progress to see your week and your creations. Next works too.',
+   'Chọn Tiến bộ để xem tuần học và tác phẩm của bé. Bạn cũng có thể bấm Tiếp.'],false),
+ step('week','journal','.journal-summary:has(.week-strip)',['Your last seven days','Bảy ngày qua'],
+  ['Compare your practice days with your goal. The counts for independent answers are separate.',
+   'Xem số ngày đã học so với mục tiêu. Các câu tự làm đúng được tính riêng.']),
+ step('review','journal','[data-progress-review]',['Revisit an answer','Xem lại câu sai'],
+  ['From Progress, open Review for explanations and a chance to try again.',
+   'Trong mục Tiến bộ, mở phần ôn tập để xem lời giải và thử lại.'],{reader:true}),
+ tab('to-help','journal','help',['Progress → Help','Tiến bộ → Hướng dẫn'],
+  ['Select Help for instructions on just one task, without repeating the tour.',
+   'Chọn Hướng dẫn để tra cách làm một việc mà không cần xem lại cả chuyến tham quan.']),
+ step('help','help','.help-search',['Find a quick answer','Tra cứu nhanh'],
+  ['Try typing “dictation” or “backup”. Open an article for an example or a shortcut to that feature.',
+   'Thử gõ “nghe chép” hoặc “sao lưu”. Mở một mục để xem cách làm và đường dẫn đến tính năng đó.']),
+ tab('to-account','help','account',['Help → Account','Hướng dẫn → Tài khoản'],
+  ['Choose your name to find learners, settings and downloads.',
+   'Chọn tên bạn để đổi hồ sơ, chỉnh cài đặt hoặc tải bài học.']),
+ step('account','account','.account-tools [data-action="settings"]',['Your settings','Cài đặt của bạn'],
+  ['Manage display, sound and backups here. Finish to return, or replay this tour later from Help.',
+   'Chỉnh giao diện, âm thanh và sao lưu ở đây. Bấm Xong để quay lại. Bạn có thể xem lại chuyến tham quan trong Hướng dẫn.'])
 ];
 
 const memory = new Map();
@@ -71,7 +88,7 @@ export function rememberStop(owner,id) {
   } catch { /* Guidance is still available in this tab. */ }
 }
 export function startAtlasTour(owner,readerReady,origin,y) {
-  const route = stops.filter(stop => readerReady || !stop.reader);
+  const route = stops.filter(stop => readerReady ? stop.id!=='play-progress' : !stop.reader);
   const index = Math.max(0,route.findIndex(stop => stop.id === resumeId(owner)));
   return {owner, origin, y, route, index};
 }
@@ -84,7 +101,9 @@ export function labelTourEntry(root,owner,language) {
 }
 export function tourTarget(root,step) {
   const group = root.querySelector('[data-study-category="'+step.area+'"]')?.closest('details');
-  if (group) group.open=true;
+  if(step.route==='library'){
+    for(const item of root.querySelectorAll('.study-area'))item.open=item===group;
+  }
   return (group??root).querySelector(step.target);
 }
 export function atlasCoach({route,index},language) {

@@ -1,3 +1,4 @@
+import {foldTerms,lessonMatcher,collectionSearch} from './lesson-search.js';
 import {grammarNotes} from './grammar-notes.js';
 
 export const courseLevels = ['A1','A2','B1','B2','C1','C2'];
@@ -49,24 +50,20 @@ export function selectCourseFocus(state,value,units){
 // not need to allocate it. Both interface languages are searchable at once.
 const lessonIndex=new WeakMap();
 const notes=new Map(grammarNotes.map(note=>[note.unit,note]));
-function searchText(value){
-  return value.toLowerCase().normalize('NFD').replace(/\p{M}/gu,'').replace(/đ/g,'d')
-    .replace(/[^\p{L}\p{N}]+/gu,' ').trim();
-}
 function lessonText(unit){
   if(!lessonIndex.has(unit)){
     const note=notes.get(unit.id);
-    const labels=[...unit.title,...unit.objective,...(skills[unit.kind]??[]),...(note?.title??[]),note?.pattern];
+    const labels=[unit.level,...unit.title,...unit.objective,...(skills[unit.kind]??[]),...(note?.title??[]),note?.pattern];
     for(const entry of unit.lexicon)labels.push(entry.term,entry.vi);
-    lessonIndex.set(unit,searchText(labels.join(' ')));
+    lessonIndex.set(unit,foldTerms(labels.join(' ')));
   }
   return lessonIndex.get(unit);
 }
 export function findLessons(units,state){
-  const words=searchText(state.lessonQuery??'').split(' ').filter(Boolean);
+  const match=lessonMatcher(state.lessonQuery);
   return units.filter(unit=>(state.browseAll||unit.level===state.level)
     &&matchesSkill(unit,state.skill??'all')
-    &&words.every(word=>lessonText(unit).includes(word)));
+    &&(!state.lessonQuery||match(lessonText(unit))));
 }
 
 const pageSize=5;
@@ -144,6 +141,9 @@ export function courseHome({state,units,allUnits,progress,draft,next,t,loc,back}
     </aside></div></section>`;
 }
 export function listeningHome({state,units,t,loc,back,progress,guide}){
-  const mode=state.voiceMode??'recorded',matches=units.filter(u=>mode==='recorded'?!u.script:!!u.script).sort((a,b)=>a.level.localeCompare(b.level)),view=pageSlice(matches,state.audioPage);
-  return `<section class="academic-room course-discovery">${back}<header class="academic-heading">${guide}<div><h1>${t('Listening practice','Luyện nghe')}</h1><p>${t('Listen for a detail, a change of plan or a speaker’s intention.','Nghe để nắm chi tiết, sự thay đổi kế hoạch hoặc ý định của người nói.')}</p></div></header><div class="course-workspace"><section class="course-browser"><h2>${t('Choose your listening material','Chọn nội dung nghe')}</h2><div class="course-filters" role="group" aria-label="${t('Audio type','Loại âm thanh')}">${button(t('Recorded voices','Giọng thu âm'),'course-voice-mode','recorded','',`aria-pressed="${mode==='recorded'}"`)}${button(t('Device-read messages','Lời nhắn do thiết bị đọc'),'course-voice-mode','message','',`aria-pressed="${mode==='message'}"`)}</div><ol class="course-catalog">${view.items.map(u=>`<li><div class="course-audio-level">${u.level}</div><div><button class="course-lesson-name" data-action="course-unit" data-value="${u.id}">${esc(loc(u.title))}</button><p>${esc(loc(u.objective))} · ${u.items.length} ${t('questions','câu hỏi')}</p>${progress.last.has(u.id)?button(t('See last answers','Xem bài làm gần nhất'),'course-last',u.id,'course-last'):''}</div><span class="course-arrow" aria-hidden="true">→</span></li>`).join('')}</ol>${pager(view,'course-audio-page',t)}</section><aside class="course-side"><h2>${t('Try listening another way','Luyện nghe theo cách khác')}</h2>${studyTool('language-workshops',t('Everyday dialogues','Hội thoại hằng ngày'),t('Follow an exchange in English','Theo dõi cuộc trò chuyện bằng tiếng Anh'),'dialogues')}${studyTool('studio-stories',t('Recorded stories','Truyện có giọng thu âm'),t('Listen to a whole fable or replay a passage','Nghe trọn truyện hoặc nghe lại một đoạn'))}${studyTool('studio-dictation',t('Dictation & shadowing','Nghe chép và nói theo'),t('Write what you hear, then repeat aloud','Viết lại câu nghe được rồi đọc theo'))}</aside></div></section>`;
+  const mode=state.voiceMode??'recorded',match=lessonMatcher(state.listeningQuery);
+  const matches=units.filter(u=>(mode==='recorded'?!u.script:!!u.script)&&(!state.listeningQuery||match(lessonText(u)))).sort((a,b)=>a.level.localeCompare(b.level)),view=pageSlice(matches,state.audioPage);
+  return `<section class="academic-room course-discovery">${back}<header class="academic-heading">${guide}<div><h1>${t('Listening practice','Luyện nghe')}</h1><p>${t('Listen for a detail, a change of plan or a speaker’s intention.','Nghe để nắm chi tiết, sự thay đổi kế hoạch hoặc ý định của người nói.')}</p></div></header><div class="course-workspace"><section class="course-browser"><h2>${t('Choose your listening material','Chọn nội dung nghe')}</h2><div class="course-filters" role="group" aria-label="${t('Audio type','Loại âm thanh')}">${button(t('Recorded voices','Giọng thu âm'),'course-voice-mode','recorded','',`aria-pressed="${mode==='recorded'}"`)}${button(t('Device-read messages','Lời nhắn do thiết bị đọc'),'course-voice-mode','message','',`aria-pressed="${mode==='message'}"`)}</div>
+  ${collectionSearch(state.listeningQuery,t('Level, topic or phrase','Trình độ, chủ đề hoặc cụm từ'),matches.length,t)}
+  <ol class="course-catalog">${view.items.map(u=>`<li><div class="course-audio-level">${u.level}</div><div><button class="course-lesson-name" data-action="course-unit" data-value="${u.id}">${esc(loc(u.title))}</button><p>${esc(loc(u.objective))} · ${u.items.length} ${t('questions','câu hỏi')}</p>${progress.last.has(u.id)?button(t('See last answers','Xem bài làm gần nhất'),'course-last',u.id,'course-last'):''}</div><span class="course-arrow" aria-hidden="true">→</span></li>`).join('')}</ol>${pager(view,'course-audio-page',t)}</section><aside class="course-side"><h2>${t('Try listening another way','Luyện nghe theo cách khác')}</h2>${studyTool('language-workshops',t('Everyday dialogues','Hội thoại hằng ngày'),t('Follow an exchange in English','Theo dõi cuộc trò chuyện bằng tiếng Anh'),'dialogues')}${studyTool('studio-stories',t('Recorded stories','Truyện có giọng thu âm'),t('Listen to a whole fable or replay a passage','Nghe trọn truyện hoặc nghe lại một đoạn'))}${studyTool('studio-dictation',t('Dictation & shadowing','Nghe chép và nói theo'),t('Write what you hear, then repeat aloud','Viết lại câu nghe được rồi đọc theo'))}</aside></div></section>`;
 }

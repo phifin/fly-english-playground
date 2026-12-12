@@ -1,3 +1,4 @@
+import {verifyGuidedLearning} from './browser-guided-learning.mjs';
 import {verifyContextJourney} from './browser-context.mjs';
 import {revealStudyAction} from './browser-study-path.mjs';
 import {verifyExamCorrections} from './browser-exam-corrections.mjs';
@@ -1459,6 +1460,7 @@ try {
   assert.deepEqual(report.errors, [], 'No browser console errors or uncaught exceptions.');
   check(`${report.cloudSdk.configured ? 'Optional cloud requests stay within approved origins' : 'Default play makes no external requests'}; public files contain no credential markers and private paths stay inaccessible.`);
   const companionTools={newContext,observe,ready,noError,axe,base,directory,check};
+  await verifyGuidedLearning({...companionTools,readImportState});
   await verifyContextJourney({...companionTools,readImportState});
   await verifyCompanion(companionTools);
   await verifyLibraryRoom(companionTools);

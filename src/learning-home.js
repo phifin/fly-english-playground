@@ -39,7 +39,7 @@ export function studyPath(pack,level,progress){
   }));
 }
 
-export function learningHome({language='en',level='A1',missions=[],due=0,pathPage}){
+export function learningHome({language='en',level='A1',missions=[],due=0,pathPage,suggestion}){
   const t=translate(language),loc=value=>value?.[language]??value?.en??'';
   const draft=missions.findIndex(item=>item.drafted&&!item.complete);
   const next=draft<0?missions.findIndex(item=>!item.complete):draft;
@@ -53,7 +53,7 @@ export function learningHome({language='en',level='A1',missions=[],due=0,pathPag
     return `<li><button class="path-lesson" data-action="study-begin" data-id="${esc(mission.id)}"><span class="path-number" aria-hidden="true">${complete?'✓':first+index+1}</span><span class="path-description"><strong>${esc(loc(mission.title))}</strong><span>${esc(skillLabels[mission.id]?t(...skillLabels[mission.id]):loc(mission.objective))}</span>${status?`<small>${status}</small>`:''}</span><span aria-hidden="true">→</span></button></li>`;
   }
   return `<section class="learning-home" data-learning-home><header class="task-heading"><h1>${t('Study English','Học tiếng Anh')}</h1><button class="text-button" data-action="start-placement">${esc(level)} · ${t('Change level','Đổi trình độ')}</button></header>
-    <div class="learning-actions study-start"><button class="primary" data-action="quick-start"><strong>${t('Five quick questions','Luyện nhanh 5 câu')}</strong><span aria-hidden="true">→</span></button><button data-action="review">${due?t(`Review ${due} due`,`Ôn ${due} câu đến hạn`):t('Review mistakes','Ôn câu sai')}</button></div>
+    <div class="learning-actions study-start">${suggestion&&suggestion.action!=='quick-start'?`<button class="primary" data-action="${esc(suggestion.action)}" data-value="${esc(suggestion.value)}"><strong>${esc(suggestion.label)}</strong><span aria-hidden="true">→</span></button>`:''}<button class="${suggestion&&suggestion.action!=='quick-start'?'':'primary'}" data-action="quick-start"><strong>${t('Five quick questions','Luyện nhanh 5 câu')}</strong><span aria-hidden="true">→</span></button><button data-action="review">${due?t(`Review ${due} due`,`Ôn ${due} câu đến hạn`):t('Review mistakes','Ôn câu sai')}</button></div>
     <div class="study-directory"><section class="study-categories"><h2>${t('What would you like to practise?','Bạn muốn luyện gì?')}</h2>${skillLinks(t)}</section>
     <section class="study-path" aria-labelledby="study-path-heading"><header><h2 id="study-path-heading" tabindex="-1">${t('Your guided path','Lộ trình của bạn')}</h2><span>${esc(level)}</span></header><ol class="guided-lessons" start="${first+1}">${missions.slice(first,first+pathPageSize).map(lesson).join('')}</ol>${paging}</section></div></section>`;
 }

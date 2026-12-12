@@ -54,7 +54,11 @@ export async function verifyLibraryRoom({newContext, observe, ready, noError, ax
     const missed=page.locator('.academic-review li');assert.equal(await missed.count(),1);
     assert.match(await missed.locator('blockquote').innerText(),/black nose comes out of a hole/);
     assert.match(await missed.locator('dl').innerText(),/A red scarf[\s\S]*A black nose/);
-    await missed.locator('summary').click();assert.match(await missed.locator('details[open]').innerText(),/Mai comes to the door/);
+    await missed.locator('[data-read-source]').tap();
+    assert.equal(await page.locator('#full-source[open] [data-source-block]').count(),3);
+    assert.match(await page.locator('#full-source [data-related]').innerText(),/Mai comes to the door/);
+    await page.locator('#full-source [data-close-source]').click();
+    await page.waitForFunction(()=>document.activeElement?.hasAttribute('data-read-source'));
     await shot('reading-evidence-vi');
     await act('home');await page.reload();await ready(page);await act('library');await skip();await act('course-readings');
     await act('course-read-result','red-box-v1');
@@ -64,6 +68,11 @@ export async function verifyLibraryRoom({newContext, observe, ready, noError, ax
     await act('course-save-word','reference:0');await act('course-vocabulary');
     assert.equal(await page.locator('.vocabulary-list>li').count(),2);
     assert.match(await page.locator('.vocabulary-list').innerText(),/The Red Box/);
+    const wordQuery=page.locator('.collection-search input');
+    await wordQuery.fill('box');await wordQuery.press('Enter');await ready(page);
+    assert.equal(await page.locator('.vocabulary-list>li').count(),1);
+    await act('course-collection-clear');assert.equal(await wordQuery.inputValue(),'');
+    assert.equal(await page.locator('.vocabulary-list>li').count(),2);
     await act('course-word-round');
     await page.locator('[data-form="word-recall"] input').fill('box');await submit('word-recall');
     assert.match(await page.locator('.word-feedback h2').innerText(),/nhớ đúng/i);

@@ -53,6 +53,19 @@ export function mountSpotlight({root,target,bubble,onEscape,revealTarget=true,pr
  function pointerEnd(){if(manipulating){manipulating=false;schedule();}}
  function reveal(){
   const viewport=view(),r=target.getBoundingClientRect();
+  // Reserve one complete side for a tour before centring a card. Centring
+  // the card alone can split free space into two unusable half-height gaps.
+  if(!memoryBoard&&['atlas','tour'].includes(bubble.dataset.guideMode)){
+   bubble.style.width=Math.min(320,viewport.width-24)+'px';
+   const height=Math.min(bubble.scrollHeight,viewport.height*.52);
+   const free=viewport.height-r.height-24;
+   const before=r.top-viewport.top-12,after=free-before;
+   if(before>=0&&after>=0&&Math.max(before,after)>=height+12)return;
+   const spare=Math.max(0,free-height-12);
+   const desired=viewport.top+12+(before>after&&free>0?free-spare/2:spare/2);
+   win.scrollBy({top:r.top-desired,behavior:'instant'});
+   return;
+  }
   if(r.top<viewport.top+12||r.bottom>viewport.top+viewport.height-12){
    const available=viewport.height-24;
    const desired=r.height<available?viewport.top+(viewport.height-r.height)/2:viewport.top+12;
@@ -74,7 +87,7 @@ export function mountSpotlight({root,target,bubble,onEscape,revealTarget=true,pr
  // Redraws preserve the existing veil. Only a genuinely new guide fades in.
  // The spotlight itself always follows the actual control without spatial lag.
  if(!previous){animateVisual(shade,[{opacity:0},{opacity:1}],motionTiming.guide);animateVisual(bubble,[{opacity:0,transform:'translateY(6px)'},{opacity:1,transform:'none'}],motionTiming.guide);}
- else if(previous.box){const current=bubble.getBoundingClientRect(),dx=Math.max(-8,Math.min(8,previous.box.x-current.x)),dy=Math.max(-8,Math.min(8,previous.box.y-current.y));if(Math.abs(dx)+Math.abs(dy)>1)animateVisual(bubble,[{opacity:.8,transform:`translate(${dx}px,${dy}px)`},{opacity:1,transform:'none'}],motionTiming.guide);}
+ else if(previous.box){const current=bubble.getBoundingClientRect(),dx=Math.max(-8,Math.min(8,previous.box.x-current.x)),dy=Math.max(-8,Math.min(8,previous.box.y-current.y));if(Math.abs(dx)+Math.abs(dy)>1||bubble.dataset.guideMode==='atlas')animateVisual(bubble,[{opacity:.54,transform:`translate(${dx}px,${dy}px)`},{opacity:1,transform:'none'}],motionTiming.guide);}
  const observer=new ResizeObserver(schedule);observer.observe(target);observer.observe(bubble);
  win.addEventListener('resize',resized);win.addEventListener('scroll',schedule,true);win.visualViewport?.addEventListener('resize',resized);win.visualViewport?.addEventListener('scroll',schedule);root.addEventListener('keydown',key);
  root.addEventListener('pointerdown',pointerDown);win.addEventListener('pointerup',pointerEnd);win.addEventListener('pointercancel',pointerEnd);

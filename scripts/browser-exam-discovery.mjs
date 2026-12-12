@@ -36,13 +36,28 @@ export async function verifyExamDiscovery({newContext,observe,ready,noError,axe,
     await go('academic-start','repair-index-v1');assert.match(await page.locator('main h1').innerText(),/repair ledger/);
     assert.equal(await page.locator('.exam-reading-task').count(),1);
     await shoot('reading');await go('academic-track','ielts');
-    assert.equal(await control('academic-type','headings').getAttribute('aria-pressed'),'true');
-    await page.locator('.exam-refine > summary').click();
+    assert.equal(await page.locator('[data-exam-type-picker]').inputValue(),'headings');
+    assert.ok(await filter.isVisible());
     await filter.locator('[name=query]').fill('garden');await submitFilter();assert.match(await results.innerText(),/No sets match/);
     await go('academic-filter-clear');await filter.locator('[name=query]').fill('garden');await submitFilter();
     assert.equal(await results.locator('.exam-shelf li').count(),1);
     await go('academic-start','roof-v1');await go('guidance-language','vi');
     const source = page.locator('#exam-source');
+    assert.equal(await page.locator('.exam-jumps').isVisible(),false);
+    await page.setViewportSize({width:950,height:548});
+    await page.evaluate(()=>{document.documentElement.style.fontSize='125%';});
+    const independent=await page.evaluate(()=>{
+      const passage=document.querySelector('#exam-source'),questions=document.querySelector('#exam-questions');
+      passage.scrollTop=90;
+      const first=passage.scrollTop;
+      questions.scrollTop=140;
+      const ok=first>0&&questions.scrollTop>0&&passage.scrollTop===first;
+      questions.scrollTop=passage.scrollTop=0;
+      document.documentElement.style.fontSize='';
+      return ok;
+    });
+    assert.ok(independent,'Both panes scroll independently on a short desktop');
+    await page.setViewportSize({width:1440,height:900});
     await source.focus();
     const point = await source.evaluate(el=>{
       const tree=document.createTreeWalker(el,NodeFilter.SHOW_TEXT);
@@ -90,6 +105,12 @@ export async function verifyExamDiscovery({newContext,observe,ready,noError,axe,
     await paper.locator('[name=q4]').fill('meter');
     await paper.locator('[type=submit]').click();await ready(page);await noError(page);
     assert.match(await page.locator('.academic-heading').innerText(),/3 \/ 5/);
+    const full=page.locator('.correction-detail[open] [data-read-source]').first();
+    await full.tap();
+    await page.locator('#full-source[open] [data-related]').first().waitFor();
+    assert.match(await page.locator('#full-source').innerText(),/West Lane Library/);
+    await shoot('full-source');await page.keyboard.press('Escape');
+    await page.waitForFunction(()=>document.activeElement?.hasAttribute('data-read-source'));
     await go('review');
     await page.locator('#mistake-notebook [data-action="academic-record"][data-id="1"]').click();await ready(page);
     const linked=page.locator('.correction-list [data-question="2"]');

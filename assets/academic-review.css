@@ -153,3 +153,41 @@
   .correction-heading .guide-art {width: 2.5rem}
   .correction-room .correction-heading {gap: .35rem}
 }
+
+/* A focused return to the original edition from either a reader or an exam. */
+source-review {display:block}
+.full-source-link {display:inline-flex;gap:.7rem;align-items:center;min-height:44px;line-height:1.4;
+  margin-block:.4rem .15rem;padding:.62rem .85rem;background:#e3ecd9;color:#234e40;
+  font-weight:700;text-align:start;border:none;border-radius:.75rem;box-shadow:none}
+.full-source-link:hover,.full-source-link:focus-visible {background:#d4e6cd}
+.full-source-link:active {background:#c5dbbd}
+body:has(#full-source[open]) {overflow:hidden}
+#full-source {
+  box-sizing:border-box;border:0;border-radius:1.15rem;color:#203f36;background:#fffbf2;
+  padding:0;width:min(48rem,calc(100% - 1.25rem));max-width:calc(100% - 1.25rem);
+  max-height:calc(100dvh - 2rem - env(safe-area-inset-top) - env(safe-area-inset-bottom));
+  box-shadow:0 1.1rem 3rem #0f2f2938;overflow:hidden
+}
+#full-source[open] {display:flex;flex-direction:column}
+#full-source::backdrop {background:#182f27b0}
+#full-source>header {display:flex;align-items:center;gap:1rem;justify-content:space-between;
+  padding:.65rem clamp(.8rem,3vw,1.5rem);background:#ecf0e3;flex:none}
+#full-source>header h2 {font-size:clamp(1.05rem,3vw,1.25rem);line-height:1.35;margin:0;overflow-wrap:anywhere}
+#full-source>header button {min-height:44px;flex:none;background:#fffbf2;border:none;color:#254d40;padding:.6rem .85rem;box-shadow:none}
+#full-source>header button:hover {background:#d4e6cd}
+.source-scroll {overflow:auto;overscroll-behavior:contain;min-height:0;padding:.45rem clamp(.65rem,2.25vw,1.25rem) 1rem;
+  scrollbar-width:thin;scrollbar-color:#758c7c transparent}
+.source-scroll:focus-visible {outline:2px solid var(--focus);outline-offset:-3px}
+.source-scroll .academic-reading {border-radius:0;padding:0;background:transparent}
+.source-scroll [data-source-block] {margin:.3rem auto;max-width:68ch;padding:.7rem .95rem;line-height:1.75;border-radius:.85rem}
+.source-scroll [data-related] {background:#fbebc8;box-shadow:inset 3px 0 0 #af692c}
+.source-scroll [data-source-block] p {line-height:1.75;margin:.3rem 0}
+.source-scroll [data-source-block] h3 {font-size:1rem;margin:0 0 .3rem;color:#385649}
+.source-scroll .exam-credits {margin:.9rem 1rem}
+@media(prefers-reduced-motion:no-preference){
+  html:not([data-quality=eco]):not([data-motion=reduced]) #full-source[open] {animation:exam-source-appear .22s ease-out}
+}
+@media(forced-colors:active) {
+  .source-scroll [data-related] {outline:2px solid Highlight}
+  .source-scroll {scrollbar-color:auto}
+}

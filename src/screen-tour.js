@@ -3,12 +3,51 @@
 const stop = (id, selector, title, copy) => ({id, selector, title, copy});
 
 const tours = {
+  'level-options': [
+    stop('basics','[data-action="entry-beginner"]',['New to English?', 'Bạn mới học tiếng Anh?'],
+      ['Begin with greetings and short sentences. No test is needed. You can change your level in My study plan.',
+       'Bắt đầu với lời chào và câu ngắn, không cần làm bài kiểm tra. Bạn có thể đổi trình độ trong Mục tiêu học.']),
+    stop('placement','[data-action="placement-begin"]',['Unsure of your level?', 'Chưa rõ trình độ?'],
+      ['Answer a few reading questions at your own pace. You decide whether to use the suggested level.',
+       'Làm vài câu đọc hiểu theo nhịp của bạn. Sau đó, bạn tự quyết định có dùng mức Nim gợi ý hay không.']),
+    stop('known','[data-action="entry-manual"]',['Choose by what you can do','Chọn theo khả năng'],
+      ['You will see six descriptions, from simple greetings to complex texts. Pick the one that feels closest.',
+       'Bạn sẽ thấy sáu mô tả, từ làm quen với tiếng Anh đến đọc văn bản phức tạp. Chọn mức gần với bạn nhất.']),
+    stop('pictures','[data-action="entry-pictures"]',['Before a child can read','Khi bé chưa tự đọc'],
+      ['Listen and find pictures together. This choice sets no English level. Choose a level later when your child is ready.',
+       'Cùng bé nghe rồi chọn tranh. Cách chơi này không xếp trình độ tiếng Anh. Khi bé sẵn sàng, bạn có thể chọn mức học sau.'])
+  ],
+  account: [
+    stop('save','.account-summary',['Where progress is saved','Tiến độ được lưu ở đâu?'],
+      ['Check which account is active and whether this learner is saved on this device or linked to that account.',
+       'Xem tài khoản đang dùng và kiểm tra xem hồ sơ chỉ lưu trên máy hay đã liên kết với tài khoản.']),
+    stop('plan','.account-tools [data-action="goals"]',['Your study plan','Mục tiêu học'],
+      ['Set a focus, study days and optional reminders for this learner.', 'Chọn nội dung, số ngày học và giờ nhắc riêng cho hồ sơ này.']),
+    stop('profiles','.learner-picker .section-heading, .learner-picker h2',['Switch learners','Đổi hồ sơ học'],
+      ['Each learner keeps separate progress. Choose your own name before studying.', 'Mỗi hồ sơ có tiến độ riêng. Chọn đúng tên bạn trước khi học.'])
+  ],
+  goals: [
+    stop('focus','[data-form="learning-goal"] label',['Choose a focus','Chọn nội dung học'],
+      ['Save a goal to change the suggestions on Home and in Study. All other subjects stay open.', 'Lưu mục tiêu để đổi gợi ý trên Trang chủ và trong mục Học. Bạn vẫn có thể chọn bài khác.']),
+    stop('time','.goal-times',['Your pace','Nhịp học của bạn'],
+      ['Choose a session length and a weekly target. Progress shows your last seven days.', 'Chọn thời lượng mỗi buổi và số ngày học mỗi tuần. Xem bảy ngày vừa qua trong mục Tiến bộ.']),
+    stop('reminder','.home-reminder-tools summary',['Optional reminders','Nhắc học tùy chọn'],
+      ['Choose days and a local time. Home reminders work in this browser. Calendar events are managed separately.', 'Chọn ngày và giờ để nhận lời nhắc ở Trang chủ trên trình duyệt này. Sự kiện trong ứng dụng lịch được quản lý riêng.'])
+  ],
+  settings: [
+    stop('study','#learn-settings h2',['Learning preferences','Cách học'],
+      ['Choose a style here. Change your level or weekly goal in My study plan.', 'Chọn cách học tại đây. Vào Mục tiêu học để đổi trình độ và số buổi mỗi tuần.']),
+    stop('display','#device-settings h2',['Comfort and accessibility','Hiển thị và âm thanh'],
+      ['Adjust motion and sound to suit this device. Eco reduces visual effects.', 'Chỉnh chuyển động và âm thanh cho phù hợp với máy. Chế độ tiết kiệm giảm hiệu ứng.']),
+    stop('backup','#backup-settings h2',['Protect your work','Giữ an toàn cho dữ liệu'],
+      ['Keep your backup private. On a shared device, check the active account before restoring.', 'Giữ tệp sao lưu ở nơi riêng tư. Nếu dùng chung máy, kiểm tra tài khoản trước khi khôi phục.'])
+  ],
   home: [
     stop('today', '[data-home-recommended]', ['For you today', 'Gợi ý hôm nay'],
       ['This is your next suggestion. You can change your learning goal beside it.', 'Đây là gợi ý cho buổi học tới. Bạn có thể đổi mục tiêu ngay bên cạnh.']),
     stop('paths', '.home-study .shelf-heading, .home-study h2', ['Choose a learning path', 'Chọn hướng học'],
       ['Everyday English, reading and listening, and exam preparation each have their own entrance.', 'Bạn có thể vào học tiếng Anh hằng ngày, đọc và nghe, hoặc ôn thi từ đây.']),
-    stop('play', '.play-choices h2, .home-play h2', ['Play with Nim', 'Chơi cùng Nim'],
+    stop('play', '.play-choices', ['English games', 'Trò chơi tiếng Anh'],
       ['Picture games work well with a grown-up. Building and story adventures start here too.', 'Bé có thể chơi với tranh cùng người lớn. Ở đây cũng có trò xây dựng và khám phá câu chuyện.']),
     stop('progress', '.home-next [data-action="journal"], .main-nav [data-action="journal"]', ['Your progress', 'Tiến bộ của bạn'],
       ['Your progress and review are here whenever you want to revisit something.', 'Bạn có thể quay lại đây để xem tiến bộ và ôn những điều đã học.'])
@@ -58,7 +97,7 @@ const tours = {
       ['Each entrance lists the sections and question types you can practise for that exam.', 'Mỗi mục cho biết những phần thi và dạng câu hỏi bạn có thể luyện.'])
   ],
   'exam-library': [
-    stop('type', '[data-exam-type-picker], [data-action="academic-type"]', ['Target one question type', 'Luyện một dạng câu hỏi'],
+    stop('type', '.exam-type-picker', ['Target one question type', 'Luyện một dạng câu hỏi'],
       ['Use a question type to narrow the practice sets. Reading passages and questions stay in English.', 'Chọn dạng câu hỏi để thu gọn danh sách bài luyện. Bài đọc và câu hỏi luôn bằng tiếng Anh.']),
     stop('plan', '[data-action="academic-plan-edit"]', ['Plan a session', 'Lên kế hoạch học'],
       ['Your exam plan keeps your study time and focus together.', 'Kế hoạch ôn thi giúp bạn sắp xếp thời gian và nội dung cần luyện.']),
@@ -66,7 +105,7 @@ const tours = {
       ['A checkpoint records a separate attempt. Word help is closed while you take it.', 'Bài kiểm tra ghi nhận một lần làm riêng. Bạn không thể tra từ khi đang làm bài.'])
   ],
   'reader-shelf': [
-    stop('band', '[data-action="course-shelf-band"]', ['Choose a reading level', 'Chọn mức đọc'],
+    stop('band', '[data-course-picker="course-shelf-band"],[data-action="course-shelf-band"]', ['Choose a reading level', 'Chọn mức đọc'],
       ['Narrow the shelf to the reading level you want.', 'Chọn mức đọc để tìm sách vừa sức.']),
     stop('book', '[data-action="course-book"]', ['Your place is kept', 'Giữ lại trang đang đọc'],
       ['Open a book to read at your own pace. You can return to your saved page.', 'Mở sách và đọc theo nhịp của bạn. Bạn có thể quay lại trang đang đọc dở.'])

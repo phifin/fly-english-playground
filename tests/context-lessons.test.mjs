@@ -46,8 +46,8 @@ test('every discoverable context text renders a complete exercise and preserves 
 test('time strip and tour routes remain specific to the reader and the selected language',()=>{
  for(const language of ['en','vi'])assert.equal(weekView([new Date().toISOString()],3,language).match(/<li /g)?.length,7);
  const a=startAtlasTour('a',true,'home',0),b=startAtlasTour('b',false,'home',0);
- assert.equal(a.route.length,13);
- assert.deepEqual([...new Set(b.route.map(s=>s.route))],['home','journal','account']);
+ assert.equal(a.route.length,20);
+ assert.deepEqual([...new Set(b.route.map(s=>s.route))],['home','journal','help','account']);
  rememberStop('a','collection');
  const resumed=startAtlasTour('a',true,'home',0);
  assert.equal(resumed.route[resumed.index].id,'collection');

@@ -69,12 +69,15 @@ export async function verifyExamCorrections({newContext,observe,ready,noError,ax
     assert.match(await missing.locator('.exam-explanation p').innerText(),/nhà cung cấp/);
     await missing.locator(':scope > details > summary').evaluate(node=>node.scrollIntoView({block:'start'}));
     await capture('missing-mobile');
-    const full = page.locator('.correction-reference');
-    await full.locator('summary').tap();
+    const full = page.locator('#full-source[open]');
+    await missing.locator('[data-read-source]').tap();
     assert.match(await full.locator('.academic-reading').innerText(),/The beds beside a wall/);
     await page.setViewportSize({width:320,height:640});
     await page.addStyleTag({content:'html {font-size:125% !important}'});
     assert.ok(await noOverflow());await axe('Vietnamese controls with English correction at narrow enlarged size',page);
+    await full.locator('[data-close-source]').tap();
+    await page.waitForFunction(()=>document.activeElement?.hasAttribute('data-read-source'));
+    assert.equal(await missing.locator('.exam-explanation p').isVisible(),true);
     await page.setViewportSize({width:900,height:680});
     await goToRoom('toeic');await chooseExamType(page,'linked');await go('academic-start','translation-order-v1');
     const choices = ['Friday 13 March at noon','The correction arrived before work started','A delivery email address','£240','The theatre'];
@@ -83,6 +86,9 @@ export async function verifyExamCorrections({newContext,observe,ready,noError,ax
     assert.equal(await question(1).locator('figcaption').count(),3);
     assert.match(await question(1).innerText(),/Marsh|ORDER FORM/);
     assert.match(await question(1).innerText(),/4 p\.m\./);
+    await question(1).locator('[data-read-source]').tap();
+    assert.equal(await full.locator('[data-related]').count(),3);
+    await page.keyboard.press('Escape');
     await goToRoom('school');await chooseExamType(page,'transforms');await go('academic-start','rewrites-v1');
     const forms = ['until','had the meeting','despite being','sooner had the','no account'];
     for (const [i,a] of forms.entries()) await answer(i,a);

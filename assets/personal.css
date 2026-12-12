@@ -135,3 +135,49 @@ main :is(button.back-link,button.text-button):disabled { cursor:default; }
 #app .context-nav .text-button { padding-inline:.85rem; }
 main .shelf-heading { gap:.6rem; }
 main .companion-actions button { text-wrap:pretty; }
+
+/* The focus, frequency and in-browser reminder share the recommended activity. */
+.study-focus {display:flex;flex-wrap:wrap;align-items:baseline;gap:.2rem .9rem;color:#345c49;font-size:.94rem;line-height:1.5;margin:0 0 .6rem}
+.study-focus.goal-reached span {font-weight:700;color:#24573c}
+.plan-reminder {display:flex;align-items:center;gap:.4rem .8rem;flex-wrap:wrap;padding:.25rem .4rem .25rem .8rem;background:#f9e8c5;border-radius:1rem;line-height:1.4;margin-bottom:.55rem}
+.plan-reminder .text-button {margin-inline-start:auto;padding:.55rem .75rem;border-radius:.85rem}
+.plan-reminder .text-button:hover {background:#f5d9a1}
+.home-reminder-tools small {display:block;color:#425f52;margin-top:.22rem;font-weight:500}
+.home-reminder-tools .companion-form, .home-reminder-tools fieldset {min-width:0;margin:0;padding:0;border:0}
+.home-reminder-tools .companion-form {padding:.5rem .7rem;gap:.65rem}
+.home-reminder-tools .reminder-days {display:grid;grid-template-columns:repeat(auto-fit,minmax(2.75rem,1fr));gap:.35rem;padding:.45rem 0}
+.home-reminder-tools .reminder-days label {cursor:pointer;position:relative;display:block}
+.reminder-days input {position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;margin:0}
+.reminder-days span {display:grid;place-items:center;min-height:44px;border-radius:.8rem;background:#ecede1;font-size:.9rem}
+.reminder-days input:checked+span {color:white;background:#315e4b;text-decoration:underline;text-underline-offset:.32em}
+.reminder-days input:focus-visible+span {outline:3px solid #a25c18;outline-offset:2px}
+.reminder-days label:hover span {box-shadow:inset 0 0 0 2px #809b7e}
+.reminder-actions {display:flex;align-items:center;flex-wrap:wrap;gap:.55rem}
+.reminder-actions button[hidden] {display:none}
+#learn-settings .button-row {margin-top:1rem}
+#device-settings .settings-grid {gap:1rem}
+.account-summary + .cloud-panel {margin-bottom:1.2rem}
+.collection-search {display:grid;align-items:center;gap:.45rem .65rem;grid-template-columns:minmax(0,1fr) auto;margin:1rem 0 .55rem;max-width:40rem}
+.collection-search :is(input,button) {min-height:44px;margin:0;min-width:0}
+.collection-search input {width:100%;font:inherit}
+.collection-summary {grid-column:1/-1;display:flex;gap:.6rem;justify-content:space-between;align-items:center;color:#466456;font-size:.94rem;line-height:1.45}
+.collection-summary button {padding:.6rem .8rem;flex:none;border-radius:.8rem}
+.collection-summary button:hover {background:#e5ebdc}
+@media(max-width:380px){.collection-summary{flex-wrap:wrap}}
+.account-summary .cloud-panel-inline {margin:0;padding:0;min-width:0;flex:1 0 min(42%,19rem)}
+.account-summary>div:first-child {flex:1 1 16rem}
+.account-summary .cloud-actions {margin:0;gap:.6rem}
+.account-summary .cloud-panel-inline p {font-size:.88rem;margin:.55rem 0 0;line-height:1.45}
+.account-summary .google-signin {border-radius:.8rem}
+@media(max-width:650px){
+ .account-summary>div:first-child,.account-summary .cloud-panel-inline {flex:auto;width:100%}
+ .account-page .account-summary {gap:.6rem}
+}
+/* Keep the recurring schedule balanced when seven touch targets cannot fit. */
+.home-reminder-tools {container-type:inline-size}
+@container(max-width:23rem) {
+ .home-reminder-tools .reminder-days {grid-template-columns:repeat(4,minmax(0,1fr));gap:.45rem}
+}
+@container(max-width:15rem) {
+ .home-reminder-tools .reminder-days {grid-template-columns:repeat(3,minmax(0,1fr))}
+}

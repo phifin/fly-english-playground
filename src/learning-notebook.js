@@ -1,9 +1,10 @@
+import {foldTerms,lessonMatcher,collectionSearch} from './lesson-search.js';
 import {contextHistory,contextExperience,contextId} from './context-progress.js';
 import {guideArt} from './guide-art.js';
 import {assess,solution} from './learning.js';
 import {escapeText as esc,translate} from './learning-doors.js';
 import {readingProgress,vocabularyProgress} from './reading-progress.js';
-import {weekView,learningGoal} from './companion.js';
+import {weekView,learningGoal,planLine} from './companion.js';
 import {observedStudySeconds} from './study-time.js';
 
 const related=[
@@ -131,20 +132,23 @@ export function evidenceView(report,{events,readerReady,language}){
  ];
  const duration=report.studySeconds<60?t('under one minute','dưới một phút'):Math.floor(report.studySeconds/60)+t(' min',' phút');
  const activityTime=goal.trackTime||report.studySeconds?'<p data-study-time>'+t('Active study time in the last seven days','Thời gian học trong bảy ngày qua')+' · '+(report.studySeconds?duration:t('No time recorded yet','Chưa ghi nhận'))+'</p>':'';
- return weekView(report.dates,goal.weekly,language)+activityTime+'<section class="progress-section"><div class="shelf-heading"><h2>'+t('Learning across the Atlas','Bài đã học')+'</h2>'+button('goals',t('My learning goal','Mục tiêu học'))+'</div><div class="companion-actions">'+counts.filter(([n])=>n).map(([n,label,action])=>button(action,n+' '+label)).join('')+'</div>'+
+ return (goal.experience||goal.direction==='exam'?planLine(goal,null,language):'')+weekView(report.dates,goal.weekly,language)+activityTime+'<section class="progress-section"><div class="shelf-heading"><h2>'+t('Learning across the Atlas','Bài đã học')+'</h2>'+button('goals',t('My learning goal','Mục tiêu học'))+'</div><div class="companion-actions">'+counts.filter(([n])=>n).map(([n,label,action])=>button(action,n+' '+label)).join('')+'</div>'+
  (topics.length?'<h3>'+t('Skills you have practised','Kỹ năng đã luyện')+'</h3><ul class="evidence-list">'+topics.map(row=>'<li><strong>'+esc(row.name)+'</strong>'+t('Distinct questions','Câu đã gặp')+' · '+row.seen.size+' &nbsp; '+t('Correct without help','Đúng khi tự làm')+' · '+row.independent.size+' &nbsp; '+t('Recalled across days','Nhớ lại qua nhiều ngày')+' · '+row.spaced.size+'</li>').join('')+'</ul>':'<p>'+t('Your lesson responses will build a record of reading, grammar and listening practice here.','Làm bài đầu tiên để xem các kỹ năng đã luyện.')+'</p>')+
  (readerReady?'<div class="companion-actions">'+button('review',t('Mistake notebook','Sổ tay ôn tập'))+button('check-ins',t('Reading & language check-in','Kiểm tra ngắn'))+'</div>':'')+
  (checksDone.length?'<p>'+t('Completed check-ins','Bài kiểm tra đã hoàn thành')+' · '+checksDone.length+'</p>':'')+'</section>';
 }
-export function notebookView(report,{language,opened,limit=12,filter='all'}){
+export function notebookView(report,{language,opened,limit=12,filter='all',query=''}){
  const t=translate(language),m=report.mistakes;
  const heading='<section class="progress-section notebook-section" id="mistake-notebook"><h2>'+t('Mistake notebook','Sổ câu sai')+'</h2>';
  if(!m.length)return heading+'<p>'+t('You’ll find missed questions and explanations here.','Bạn sẽ thấy câu sai và lời giải ở đây.')+'</p></section>';
- const visible=m.filter(r=>filter==='all'||(filter==='resolved'?r.resolved:!r.resolved));
+ const match=lessonMatcher(query);
+ const visible=m.filter(r=>(filter==='all'||(filter==='resolved'?r.resolved:!r.resolved))&&
+  (!query||match(foldTerms(r.name+' '+r.prompt))));
+ const search=collectionSearch(query,t('Lesson or question','Tên bài hoặc câu hỏi'),visible.length,t,{notebook:true});
  const choices=[['all',t('All entries','Tất cả')],['open',t('To revisit','Cần ôn')],['resolved',t('Later answered correctly','Đã trả lời đúng')]];
  const filters='<div class="notebook-tabs" role="group" aria-label="'+t('Filter notebook','Lọc sổ tay')+'">'+choices.map(([value,label])=>'<button type="button" data-action="notebook-filter" data-value="'+value+'" aria-pressed="'+(value===filter)+'">'+label+'</button>').join('')+'</div>';
- if(!visible.length)return heading+filters+'<p>'+t('No entries in this view yet.','Chưa có mục nào ở phần này.')+'</p></section>';
- return heading+filters+'<ol class="evidence-list">'+visible.slice(0,limit).map(r=>{
+ if(!visible.length)return heading+filters+search+'</section>';
+ return heading+filters+search+'<ol class="evidence-list">'+visible.slice(0,limit).map(r=>{
   const open=r.id===opened;
   return '<li><strong>'+esc(r.name)+'</strong><small>'+t('Missed','Số lần sai')+' · '+r.misses+' · '+(r.resolved?(r.lastSupported?t('Later correct with support','Đã làm đúng với hỗ trợ'):t('Later answered correctly','Lần sau đã trả lời đúng')):t('Needs another try','Cần luyện lại'))+'</small><p lang="en">'+esc(r.prompt)+'</p><div class="companion-actions">'+button('notebook-details',open?t('Close explanation','Đóng lời giải'):t('My answer & explanation','Câu trả lời và lời giải'),r.id)+
   (r.kind==='guided'&&!r.activity.retired?button('review-item',t('Try again','Thử lại'),'',r.ref):'')+

@@ -88,7 +88,7 @@ test('answer filters are attached to an individual historical result and do not 
   const render = r => reviewView(r,en=>en,options);
   assert.match(render(record),/What contradicts the claim/);
   assert.match(render(record),/What remains unknown/);
-  assert.match(render(record),/Earlier attempts with a miss/);
+  assert.match(render(record),/Previous misses/);
   state.reviewQuestion = 3;
   assert.match(render(record),/data-question="4">\s*<details class="correction-detail" open>/);
   for (const invalid of [-1, 5, '2']) {

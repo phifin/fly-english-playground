@@ -1,0 +1,41 @@
+.user-guide{max-width:60rem;margin:auto;padding-bottom:2rem}
+.user-guide header,.user-guide-count,.user-guide-pages,.user-guide-links{display:flex;align-items:center;justify-content:space-between;gap:.6rem 1rem;flex-wrap:wrap}
+.user-guide header{margin:0 0 1rem}
+.user-guide header h1{margin:0}
+.user-guide .user-guide-tour{display:inline-flex;align-items:center;gap:.5rem;padding:.35rem .75rem;border:0;border-radius:14px;background:transparent}
+.user-guide-tour .guide-portrait{width:2rem;height:auto}
+.user-guide .user-guide-tour:hover{background:#e2ebde}
+.help-search{background:#e3ebdc url(./atlas-scenes/reading.webp) right center/32% auto no-repeat;padding:1.2rem 34% 1.2rem 1.35rem;border-radius:18px}
+.help-search label,.help-search input{display:block;width:100%}
+.help-search label{font-weight:750;font-size:1.1rem;line-height:1.35}
+.help-search input{background:#fffdf7;padding:.7rem 1rem;margin-top:.5rem;color:#193f36;border:1px solid #859b86;border-radius:12px}
+.user-guide-grid{display:grid;grid-template-columns:minmax(11rem,1fr) minmax(0,2.5fr);gap:1.6rem;margin-top:1.4rem;align-items:start}
+.user-guide-sections{display:grid;gap:.15rem}
+.user-guide-sections button{border:0;border-radius:12px;text-align:left;padding:.6rem .9rem;font-weight:650;background:transparent;line-height:1.35}
+.user-guide-sections button[aria-pressed=true]{background:#305b4c;color:#fff}
+.user-guide-sections button:hover:not([aria-pressed=true]){background:#e4ebdd}
+.user-guide-grid select{display:none}
+.user-guide-count{min-height:44px;font-size:.92rem;color:#465e50;padding-inline:.4rem;margin-bottom:.5rem}
+.user-guide-results details{margin-bottom:.45rem;background:#fffdf7;border-radius:14px}
+.user-guide-results summary{display:flex;align-items:center;justify-content:space-between;list-style:none;padding:.85rem 1.1rem;gap:1.1rem;line-height:1.45;font-weight:700;border-radius:14px}
+.user-guide-results summary::-webkit-details-marker{display:none}
+.user-guide-results summary::after{content:"";display:block;width:.55rem;height:.55rem;border-right:2px solid;border-bottom:2px solid;transform:translateY(-2px) rotate(45deg);flex:none}
+.user-guide-results details[open] summary::after{transform:translateY(2px) rotate(-135deg)}
+.user-guide-results details[open] summary{color:#184d43}
+.user-guide-results summary:is(:hover,:active){background:#ebeee1}
+.user-guide-answer{padding:.65rem 1.1rem 1rem;line-height:1.65}
+.user-guide-answer p{margin:0 0 .85rem;text-wrap:pretty}
+.user-guide-example{padding:.75rem 1rem;background:#eef1e5;border-radius:10px}
+.user-guide-links{justify-content:flex-start;gap:.65rem}
+.user-guide-links button,.user-guide-pages button{white-space:normal;text-align:start}
+.user-guide-pages{margin-top:1.15rem}
+@media(max-width:680px){
+ .user-guide-grid{display:block;margin-top:1rem}
+ .user-guide-sections{display:none}
+ .user-guide-grid select{display:block;width:100%;padding-inline-end:2.4rem}
+ .user-guide-count{margin:.45rem 0 .25rem}
+ .help-search{padding:1rem;background-image:none}
+ .user-guide header{gap:.35rem}
+ .user-guide header h1{font-size:1.65rem}
+ .user-guide .user-guide-tour{padding:.25rem .35rem;font-size:.92rem}
+}

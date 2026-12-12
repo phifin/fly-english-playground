@@ -1,5 +1,5 @@
 /** Visual continuity only: never delays actions, saves, focus or navigation. */
-export const motionTiming={enter:220,respond:160,guide:180};
+export const motionTiming={enter:260,respond:160,guide:260};
 export function motionAllowed({motion='system',quality='balanced',reduced=false,saveData=false}={}){
  return motion!=='reduced'&&quality!=='eco'&&!reduced&&!saveData;
 }
@@ -37,6 +37,11 @@ export function finishVisual(root,before,viewKey,returning=false){
  if(!motionEnabled())return;
  if(before.key!==viewKey){
   const coached=Boolean(root.querySelector('.coach-popover'));
+  if(!coached){
+   const nim=[...root.querySelectorAll('.first-steps-heading .guide-art,.home-heading .guide-portrait')].find(el=>el.getClientRects().length);
+   animateVisual(nim,[{transform:'rotate(-6deg) translateY(3px)'},{transform:'rotate(4deg) translateY(-2px)',offset:.55},{transform:'none'}],440);
+   animateVisual(root.querySelector('.goal-reached span'),[{opacity:.4,transform:'translateY(4px)'},{opacity:1,transform:'none'}],320);
+  }
   for(const el of [...root.querySelector('#main').children].filter(el=>!el.matches('.coach-popover,.alert')).slice(0,4)){
    const quiet=coached||el.matches('.academic-room,.academic-review,.reader-room');
    const start=returning?'translateX(-10px)':'translateY(8px)';

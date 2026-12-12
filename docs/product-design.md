@@ -2,6 +2,10 @@
 
 Start each learner-facing change with a concrete journey. Name the person, their intent, the entry they can recognize, the action that advances learning, and what they can do after a mistake or interruption. A contributor working on a feature inherits the same journey and release checks as its designer. The root AGENTS.md introduces these requirements in a fresh checkout.
 
+## Help and guided exploration
+
+Keep the [guided journey](guided-learning.md) accurate whenever a feature changes. Add a bilingual task and searchable learner terms to `src/user-guide.js`. Update the linked destination and any relevant screen or product stop. The coverage test in `tests/guided-learning.test.mjs` compares rendered Study links with the guide. Extend `scripts/browser-guided-learning.mjs` or the relevant journey to exercise the real control, dismissal and return. Inspect a narrow Vietnamese view with larger text. Check that the spotlight surrounds both the preview and the text, that every trailing icon has room and that the guide can be used without submitting work.
+
 ## Where things belong
 
 | When the learner wants to… | Entry and next step |
@@ -40,7 +44,7 @@ Show the recommended action and the names of other paths on entry. Study opens o
 
 A row that paints a background owns the spacing around its label, image and trailing control. Use the shared row inset for comparable controls. Inspect the painted edge with a hover, press, focus and wrapped label. Keep long-form reading quiet. In a paper, switching to the source should preserve both the response and the point last read. Practice assistance and answer evidence belong to their respective conditions.
 
-Show a screen tour with its own navigation. Finishing a product tour returns control on the same screen. Teach an action in context after the learner chooses a game or a task. Keep the selected target, necessary alternatives and spotlight visible while the usable viewport changes. A short press or selection can acknowledge an action immediately. A successful return can move gently in the opposite direction. Fast operations complete immediately. Give a slow foreground operation a centered, named state with a way to recover. [Apple on purposeful motion](https://developer.apple.com/design/human-interface-guidelines/motion) · [Chrome on keyboard viewport changes](https://developer.chrome.com/blog/viewport-resize-behavior)
+Show a screen tour with its own navigation. Finishing the product tour returns to its origin and restores the reading position. Teach an action in context after the learner chooses a game or a task. Keep the selected target, necessary alternatives and spotlight visible while the usable viewport changes. A short press or selection can acknowledge an action immediately. A successful return can move gently in the opposite direction. Fast operations complete immediately. Give a slow foreground operation a centered, named state with a way to recover. [Apple on purposeful motion](https://developer.apple.com/design/human-interface-guidelines/motion) · [Chrome on keyboard viewport changes](https://developer.chrome.com/blog/viewport-resize-behavior)
 
 The phone release journey opens Study by touch, chooses an exam under an intentionally slowed load, returns with browser Back and reopens a reader. It checks the actual painted row inset, short header, enlarged labels and scroll restoration in Chromium and WebKit. Review the rendered states as well as the assertions. Record the engine, viewport and input method. A shortened viewport can expose a layout defect, while the physical keyboard, browser chrome, notches, system audio and OS interruption behavior still need a device trial.
 

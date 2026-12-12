@@ -1,6 +1,7 @@
 import {academicSkills, academicTracks} from './academic-content.js';
 import {academicCorrection, documentLabel} from './academic-review-evidence.js';
 import {nextExamStudy} from './academic-session.js';
+import {sourceReview,sourceLink} from './source-review.js';
 import {guideArt} from './guide-art.js';
 import {escapeText as escape} from './learning-doors.js';
 
@@ -40,7 +41,9 @@ function evidenceView(set, correction, t) {
       '<blockquote lang="en" translate="no">' + text + '</blockquote></figure>';
   }).join('');
   return '<div class="correction-source"><h3>' + t(...(evidenceTitles[kind] ?? evidenceTitles.evidence)) + '</h3>' +
-    quotes + '</div>' + example;
+    quotes + '</div>' + example + sourceLink(
+      kind === 'documents' ? t('All documents','Xem các văn bản') : t('Full passage','Xem toàn bài'),
+      excerpts.map(q=>q.doc));
 }
 
 function correctionRow({record, index, open, earlier, t}) {
@@ -70,7 +73,7 @@ function correctionRow({record, index, open, earlier, t}) {
       <div class="correction-body"><dl class="correction-answer">${answerRow}${solution}</dl>
         <div class="correction-material">${evidenceView(set, correction, t)}</div>
         <div class="correction-why"><h3>${reasoning}</h3>${role}<p lang="en" translate="no">${escape(item.why[0])}</p>
-        ${earlier ? '<p class="correction-earlier">' + t('Earlier attempts with a miss','Số lần sai trước đó') + ' · ' + earlier + '</p>' : ''}
+        ${earlier ? '<p class="correction-earlier">' + t('Previous misses','Số lần sai trước đó') + ' · ' + earlier + '</p>' : ''}
         <details class="exam-explanation"><summary lang="vi">Lời giải tiếng Việt</summary><p lang="vi" translate="no">${escape(item.why[1])}</p></details></div>
       </div>
     </details></li>`;
@@ -108,17 +111,17 @@ export function reviewView(record, t, {conditions, elapsedLabel, source, progres
   const back = button('← ' + t('Practice sets','Danh sách bài luyện'),'academic-track',set.track,'back-link');
   return `<section class="academic-room correction-room">${back}
     <header class="academic-heading correction-heading"><div class="correction-result-title"><p>${t('Answer review','Xem lại đáp án')} · ${english(academicTracks[set.track][0])}</p>
-      <h1>${english(set.title[0])}</h1><strong>${score} / ${correct.length} · ${t('correct in this set','câu đúng trong bộ này')}</strong>
+      <h1>${english(set.title[0])}</h1><strong>${score} / ${correct.length} · ${t('correct in this set','câu đúng')}</strong>
       <p class="correction-conditions">${conditions(record,t)}${elapsedMs == null ? '' : ' · ' + elapsedLabel(elapsedMs)}</p></div>
       ${guideArt(missed ? 'practice' : 'celebrate')}</header>
     <div class="correction-tools"><h2 id="correction-heading">${t('Your answers','Bài làm của bạn')}</h2>
       <div class="correction-filters" role="group" aria-label="${t('Show answers','Hiển thị câu trả lời')}">${filters}</div></div>
-    <ol class="academic-review correction-list" id="answer-corrections" aria-labelledby="correction-heading">${rows}</ol>
-    <details class="academic-reference correction-reference"><summary>${t('Read the original paper','Xem lại đề gốc')}</summary>${source(set)}</details>
+    ${sourceReview(`<ol class="academic-review correction-list" id="answer-corrections" aria-labelledby="correction-heading">${rows}</ol>
+      ${sourceLink(t('Original paper','Xem đề gốc'))}`,set.title[0],source(set),t)}
     <footer class="correction-footer">
       ${transfer ? '<div><p>' + t('More practice in','Luyện thêm kỹ năng') + ' ' + english(academicSkills[next.skill][0]) +
         '</p>' + button(next.set.title[0] + ' →','academic-start',next.set.id,'primary') + '</div>' :
         button(t('Back to practice sets','Về danh sách bài luyện'),'academic-track',set.track,'primary')}
-      ${missed ? button(t('My mistake notebook','Sổ tay ôn tập của tôi'),'review','','text-button') : ''}
+      ${missed ? button(t('My mistake notebook','Sổ câu sai'),'review','','text-button') : ''}
     </footer></section>`;
 }

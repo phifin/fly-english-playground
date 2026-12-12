@@ -54,6 +54,11 @@ for(const engine of (process.env.ATLAS_MOBILE_ENGINES||'chromium,webkit').split(
   await p.setViewportSize({width:740,height:360});await fits();await shot('landscape-goals');
   await tap('library');await skip();await p.setViewportSize({width:320,height:568});
   await p.addStyleTag({content:'html {font-size:125% !important}'});await fits();await details('everyday').tap();await fits();await shot('study-large-text');
+  assert.ok(await p.locator('.main-nav button').evaluateAll(buttons=>buttons.length===4&&buttons.every(button=>{
+   const text=document.createRange();text.selectNodeContents(button);
+   const rects=Array.from(text.getClientRects()),box=button.getBoundingClientRect();
+   return rects.length===1&&rects[0].left>=box.left&&rects[0].right<=box.right;
+  })),'Enlarged English tab names stay in one piece within each touch target');
   checks.push('Phone account and goals, landscape, reduced motion and 125% root text in a narrow study shelf');
   assert.deepEqual(errors,[]);
   await writeFile(dir+'/'+engine+'-journeys.json',JSON.stringify({version:browser.version(),engine,measure,checks,errors},null,2));console.log(engine,browser.version(),measure,checks.length,'journeys');

@@ -56,7 +56,7 @@ export async function verifyDesign({newContext,observe,ready,noError,axe,base,di
    await page.screenshot({path:fileURLToPath(new URL(`release-first-steps-${width}.png`,directory)),fullPage:true});
   }
   await play('entry-pictures');await play('home');
-  assert.equal(await page.locator('.main-nav button').count(),3);
+  assert.equal(await page.locator('.main-nav button').count(),4);
   assert.doesNotMatch(await page.locator('.account-pill').innerText(),/Khách|thiết bị này/);
   // Test the actual hover/focus states that previously inherited white-on-white.
   await page.evaluate(()=>window.dispatchEvent(new Event('online')));await ready(page);
@@ -117,8 +117,8 @@ export async function verifyDesign({newContext,observe,ready,noError,axe,base,di
   await page.screenshot({path:fileURLToPath(new URL('release-design-memory-complete-en.png',directory)),fullPage:true});
   await play('memory-again');assert.equal(await page.locator('.memory-card.is-open').count(),0);
   await play('home');await play('account');await play('settings');await axe('Account preferences after navigation redesign',page);
-  report.designReview={fontLoaded:true,entryWidths:[1440,390,320],navigationDestinations:3,memoryPairs:3,modalKeyboardDismissal:true,noAssessedMemoryEvidence:true};
-  check('Task-first bilingual entry, self-hosted Vietnamese display fonts, three-destination navigation, private account tools, resumed memory pairs and keyboard-accessible completion dialog work without new proficiency evidence.');
+  report.designReview={fontLoaded:true,entryWidths:[1440,390,320],navigationDestinations:4,memoryPairs:3,modalKeyboardDismissal:true,noAssessedMemoryEvidence:true};
+  check('Task-first bilingual entry, self-hosted Vietnamese display fonts, four-destination navigation, private account tools, resumed memory pairs and keyboard-accessible completion dialog work without new proficiency evidence.');
  }catch(error){
   report.designFailure={message:error.message,screen:await page.locator('#app').innerText().catch(()=>''),url:page.url()};
   await page.screenshot({path:fileURLToPath(new URL('release-design-failure.png',directory)),fullPage:true}).catch(()=>{});

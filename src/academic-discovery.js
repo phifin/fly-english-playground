@@ -1,6 +1,7 @@
 // The index describes what learners do in each published edition. It does not
 // change its prompts, scoring, history, difficulty or availability offline.
-import {academicSets} from './academic-content.js';
+import {academicSets,academicSkills} from './academic-content.js';
+import {foldTerms,lessonMatcher} from './lesson-search.js';
 
 export const examPaths = {
   ielts: {
@@ -63,11 +64,50 @@ export function paperGuide(set) {
   return {objective, types: tags ? tags.split(' ') : [], standalone, minutes};
 }
 
+// These terms are only for finding a set. They never translate the question,
+// serialize responses or resolve the lazily constructed bank of scored items.
+const typeKeywords = {
+  claims:'TFNG T F NG True False Not Given Đúng sai không có thông tin không đề cập đối chiếu nhận định',
+  views:'YNNG Y N NG Yes No Not Given Ý kiến quan điểm tác giả đồng ý không đề cập',
+  headings:'Main idea paragraph heading Ghép nối tiêu đề với đoạn văn chọn ý chính',
+  information:'Locate details Ghép nối thông tin với đoạn văn tìm chi tiết',
+  notes:'Notes complete the notes điền từ vào chỗ trống hoàn thành ghi chú',
+  choice:'MCQ Trắc nghiệm nhiều lựa chọn chọn đáp án',
+  sentences:'Part 5 phần 5 điền từ hoàn thành câu ngữ pháp',
+  texts:'Part 6 phần 6 điền từ hoàn thành đoạn văn',
+  single:'Part 7 phần 7 đọc hiểu một đoạn văn bản đơn',
+  linked:'Part 7 phần 7 đọc hiểu văn bản kép ghép nhiều tài liệu đối chiếu',
+  daily:'Campus messages đọc thông báo email tin nhắn đời sống hằng ngày',
+  passage:'Academic reading đọc hiểu đoạn văn học thuật',
+  letters:'Complete words điền chữ cái còn thiếu hoàn thành từ',
+  formation:'Word forms dạng từ cấu tạo từ biến đổi từ loại điền từ vào đoạn văn',
+  forms:'Word forms dạng từ cấu tạo từ biến đổi từ loại theo câu',
+  transforms:'Key word transformations rewrite viết lại câu chuyển đổi cấu trúc câu giữ nguyên nghĩa',
+  lexis:'Word choice từ vựng cụm từ kết hợp từ cách dùng từ',
+  cloze:'Gap fill điền từ vào chỗ trống',
+  editing:'Find errors tìm và sửa lỗi sai trong câu',
+  argument:'Reading đọc hiểu lập luận và suy luận'
+};
+const indexes = new WeakMap();
+function paperIndex(set) {
+  if (!indexes.has(set)) {
+    const path = examPaths[set.track], {objective,types} = paperGuide(set);
+    const skills = set.skills ?? [...new Set(set.items.map(item => item.skill))];
+    const labels = [path.label, path.section, ...set.title, objective,
+      ...types.flatMap(id => [path.types[id], typeKeywords[id]]),
+      ...skills.flatMap(id => academicSkills[id] ?? []),
+      ...(set.sources ?? []).map(s => s.title),
+      ...(set.notes ?? []).flatMap(([word,,vi]) => [word,vi])];
+    indexes.set(set, foldTerms(labels.join(' ')));
+  }
+  return indexes.get(set);
+}
+
 export const examPageSize = 4;
 export function explorePapers(track, filters = {}, progress = {}) {
   const path = examPaths[track];
   if (!path) return {items:[],total:0,page:0,pages:0};
-  const query = String(filters.query ?? '').trim().toLocaleLowerCase('en');
+  const search = lessonMatcher(filters.query);
   const type = Object.hasOwn(path.types, filters.type) ? filters.type : '';
   const latest = new Map();
   for (const entry of progress.history ?? []) {
@@ -76,14 +116,14 @@ export function explorePapers(track, filters = {}, progress = {}) {
   }
   const matches = academicSets.filter(set => {
     if (set.track !== track || set.checkpoint) return false;
-    const {objective, types} = paperGuide(set);
+    const {types} = paperGuide(set);
     if (type && !types.includes(type)) return false;
     if (filters.status === 'completed' && !latest.has(set.id)) return false;
     if (filters.status === 'retry' && !latest.get(set.id)?.correct.includes(false)) return false;
     if (filters.status === 'quick' && paperGuide(set).minutes > 5) return false;
     if (filters.status === 'fresh' && progress.seen?.has(set.id)) return false;
     if (filters.status === 'resume' && !progress.active?.has(set.id)) return false;
-    return !query || [set.title[0],objective,...(set.sources ?? []).map(s => s.title),...(set.notes ?? []).flatMap(([term,,vi]) => [term,vi]),...types.map(id => path.types[id])].join(' ').toLocaleLowerCase('en').includes(query);
+    return !filters.query || search(paperIndex(set));
   });
   const pages = Math.ceil(matches.length / examPageSize);
   const page = Math.max(0, Math.min(Math.trunc(Number(filters.page)) || 0, pages - 1));
