@@ -41,7 +41,7 @@ export function guardianView({guardian,children,selected,report,ready,assignment
  const t=translate(language),child=children.find(p=>p.id===selected);
  const back='<button class="back-link" data-action="account">← '+t('Account & learners','Tài khoản và người học')+'</button>';
  const head='<section class="companion-page">'+back+'<h1>'+t('Family learning','Học cùng con')+'</h1>';
- if(!children.length)return head+'<p>'+t('A child linked to your learner profile will appear here. Choose the guardian connection when creating their learner.','Tạo hồ sơ cho con rồi chọn bạn làm người giám hộ để xem tiến độ và giao bài.')+'</p><button data-action="start-traveler">'+t('Add a learner','Thêm hồ sơ cho con')+'</button></section>';
+ if(!children.length)return head+'<p>'+t('Create a profile for your child and select yourself as guardian. You can then choose activities and follow their progress here.','Tạo hồ sơ cho con rồi chọn bạn làm người giám hộ để xem tiến độ và giao bài.')+'</p><button data-action="start-traveler">'+t('Add a learner','Thêm hồ sơ cho con')+'</button></section>';
  const tabs='<nav class="companion-actions" aria-label="'+t('Choose a child','Chọn người học')+'">'+children.map(c=>'<button type="button" data-action="guardian-child" data-id="'+esc(c.id)+'" aria-pressed="'+(c.id===selected)+'">'+esc(c.name)+'</button>').join('')+'</nav>';
  if(!child||!report)return head+tabs+'</section>';
  const topics=report.topics.map(r=>esc(r.name)+' · '+r.seen.size).join(' / ');

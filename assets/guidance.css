@@ -9,7 +9,10 @@
 #app .first-steps-heading .page-compass {width:auto; border-radius:12px; padding:.45rem .75rem; background:#e6eee0; margin-top:.7rem; font-size:.94rem; font-weight:700}
 #app .first-steps-heading .page-compass:hover {background:#d5e5cb}
 #app .heading-line {gap:.12rem .3rem; min-width:0}
-#app .heading-line h1 {margin:0}
+/* Wrap the words inside the heading. Never strand its compass on a new row. */
+#app .heading-line:has(> h1) {flex-wrap:nowrap}
+#app .heading-line h1 {margin:0;min-width:0;text-wrap:balance;overflow-wrap:anywhere}
+#app .heading-line > :is(.page-compass,.context-help) {flex:none}
 #app .play-choices {display:flex; gap:.65rem; align-items:center; justify-content:flex-start; margin:0 0 1rem; padding:.25rem}
 #app .play-choices h2 {margin:0}
 #app .play-choices p {margin:.15rem 0 0; line-height:1.45; text-wrap:pretty}

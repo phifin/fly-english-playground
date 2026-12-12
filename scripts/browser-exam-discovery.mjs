@@ -41,6 +41,15 @@ export async function verifyExamDiscovery({newContext,observe,ready,noError,axe,
     await filter.locator('[name=query]').fill('garden');await submitFilter();assert.match(await results.innerText(),/No sets match/);
     await go('academic-filter-clear');await filter.locator('[name=query]').fill('garden');await submitFilter();
     assert.equal(await results.locator('.exam-shelf li').count(),1);
+    await page.setViewportSize({width:360,height:640});
+    await page.evaluate(()=>{document.documentElement.style.fontSize='125%';});
+    assert.ok(await page.locator('.exam-track-heading .page-compass').evaluate(el=>{
+      const heading=el.parentElement.querySelector('h1').getBoundingClientRect();
+      const icon=el.getBoundingClientRect();
+      return icon.top<heading.bottom&&icon.bottom>heading.top&&icon.right<=innerWidth;
+    }),'The page tour button stays beside a wrapping exam title');
+    await page.evaluate(()=>{document.documentElement.style.fontSize='';});
+    await page.setViewportSize({width:1440,height:900});
     await go('academic-start','roof-v1');await go('guidance-language','vi');
     const source = page.locator('#exam-source');
     assert.equal(await page.locator('.exam-jumps').isVisible(),false);
