@@ -30,7 +30,7 @@ export function contentSecurityPolicy(config = null, { header = false } = {}) {
     "style-src 'self' 'unsafe-inline'", "img-src 'self' data:", "font-src 'self'",
     `connect-src 'self'${enabled ? ' https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://firestore.googleapis.com https://www.googleapis.com' : ''}`,
     `frame-src ${enabled ? `https://${authDomain} https://accounts.google.com` : "'none'"}`,
-    "worker-src 'self'", "media-src 'self' blob:", "object-src 'none'", "base-uri 'self'", "form-action 'self'",
+    "worker-src 'self'", "media-src 'self' blob: https://voa-audio.voanews.eu", "object-src 'none'", "base-uri 'self'", "form-action 'self'",
   ];
   if (header) directives.push("frame-ancestors 'none'");
   return directives.join('; ');

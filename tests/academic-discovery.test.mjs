@@ -38,7 +38,7 @@ test('catalog navigation bounds results and respects title, objective and learne
   assert.equal(explorePapers('ielts',{status:'fresh',query:'garden'},progress).total,0);
   assert.equal(explorePapers('ielts',{query:'observation'},progress).items[0].id,'labels-v1');
   assert.equal(explorePapers('ielts',{query:'Matching Headings'},progress).items[0].id,'repair-index-v1');
-  assert.equal(explorePapers('ielts',{page:29}).page,1);
+  assert.equal(explorePapers('ielts',{page:29}).page,14);
   assert.equal(explorePapers('school',{query:'journal'}).total,0,'Reserved material stays out of assisted practice');
 });
 

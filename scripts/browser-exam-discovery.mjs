@@ -30,7 +30,7 @@ export async function verifyExamDiscovery({newContext,observe,ready,noError,axe,
     await shoot('entrance');await axe('Illustrated exam entrance',page);
     await go('academic-track','ielts');
     assert.equal(await results.locator('.exam-shelf li').count(),4);
-    await shoot('track');await go('academic-page','1');assert.match(await results.innerText(),/5–6/);
+    await shoot('track');await go('academic-page','1');assert.match(await results.innerText(),/5–8 \/ 57/);
     await chooseExamType(page,'headings');assert.equal(await results.locator('li').count(),1);
     assert.match(await results.innerText(),/main idea of a paragraph/);
     await go('academic-start','repair-index-v1');assert.match(await page.locator('main h1').innerText(),/repair ledger/);

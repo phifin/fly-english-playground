@@ -1,3 +1,5 @@
+Current inventory and verification are in [the December delivery report](atlas-release.md). Earlier release notes follow.
+
 # First-time learning refinement — validated release candidate, 10 November 2026
 
 Candidate `f3abe4d7aafca9fd0f6fade18ae6629f8b02b8b0` passed workflow `42780103175`: 405 ordinary tests, four actual Auth/Firestore emulator tests, 37 browser journeys, 31 axe surfaces with zero violations, and zero unexpected browser errors. Runtime release `9a1ea8144f3b0c640b57`; 65 public files / 1186162 bytes verified. Activated contextual help is verified, including receipt-before-disclosure, reload persistence and immutable post-answer review. Screenshots at 320/390/1440 were inspected. Evidence artifact `13744679522`, SHA256 `03123f5d95cefa63c68cb76ba2627eb5184e140ddb8846262e25b061c0542caa`.

@@ -1,5 +1,7 @@
 # What learners can study
 
+See [December coverage and counting conventions](atlas-release.md) for the latest totals. The comparison below records the earlier November release.
+
 The first November 2026 curriculum expansion added 465 scored questions across everyday lessons, listening and examination practice, alongside 56 illustrated words. The learning companion release adds two reserved exam papers containing 24 further questions. Against the pre-expansion library, those three collections have gained **489 questions**, bringing their combined total to 518. Run `node scripts/curriculum-inventory.mjs` to reproduce their inventory from the application files.
 
 | Collection | Previous edition | Expanded edition |

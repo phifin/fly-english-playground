@@ -4,7 +4,7 @@ const courseUnits=[...coreUnits,...expressionUnits];
 import {listeningUnits} from './course-listening.js';
 import {guideArt} from './guide-art.js';
 import {libraryAction, libraryForm, libraryView, lessonLexicon, courseBack} from './reading-library.js';
-import {courseHome, listeningHome, selectCourseFocus, skillName, courseObjective} from './course-discovery.js';
+import {courseHome, courseLevels, listeningHome, selectCourseFocus, skillName, courseObjective} from './course-discovery.js';
 import {courseReview, readingTask, clipAttribution} from './course-corrections.js';
 import {vocabularyProgress} from './reading-progress.js';
 export {readingChecks} from './reading-library.js';
@@ -43,13 +43,31 @@ export const newCourseState=(owner,level)=>({owner,level,page:'home',query:'',li
 export async function handleLibraryAction(name,value,ctx){
  const s=ctx.state;
  if(name==='course-focus'){selectCourseFocus(s,value,courseUnits);return {move:false,focus:'[data-action="course-focus"][aria-pressed="true"]'};}
- if(name==='course-band'&&['A1','A2','B1','B2','C1','C2'].includes(value)){s.level=value;s.lessonPage=0;s.page='home';return {move:false,focus:'[data-action="course-band"][aria-pressed="true"]'};}
+ if(name==='course-band'&&(value==='all'||courseLevels.includes(value))){
+  s.browseAll=value==='all';
+  if(!s.browseAll)s.level=value;
+  s.lessonPage=0;s.page='home';
+  return {move:false,focus:'[data-action="course-band"][aria-pressed="true"]'};
+ }
+ if(name==='course-clear-search'){
+  s.lessonQuery='';s.lessonPage=0;
+  return {move:true,focus:'[name="lessonQuery"]',scroll:true};
+ }
+ if(name==='course-all'){
+  s.skill='all';s.browseAll=true;s.lessonPage=0;
+  return {move:false,focus:'.course-list-label',scroll:true};
+ }
  if(name==='course-result-filter'&&s.page==='results'&&['all','misses'].includes(value)){s.resultFilter=value;return {move:false,focus:'[data-action="course-result-filter"][aria-pressed="true"]'};}
  if(name==='course-voice-mode'&&['message','recorded'].includes(value)){s.voiceMode=value;s.audioPage=0;return {move:false,focus:'[data-action="course-voice-mode"][aria-pressed="true"]'};}
  if(name==='course-page'||name==='course-audio-page'){s[name==='course-page'?'lessonPage':'audioPage']=Math.max(0,parseInt(value,10)||0);return {move:false,focus:'.course-lesson-name',scroll:true};}
  return libraryAction(name,value,{...ctx,units:courseUnits,unit:units.get(s.unit),lookup:referenceRows});
 }
 export async function handleLibraryForm(name,data,ctx){
+ if(name==='lesson-search'&&ctx.state.page==='home'){
+  ctx.state.lessonQuery=String(data.get('lessonQuery')??'').trim().slice(0,80);
+  ctx.state.lessonPage=0;
+  return {move:false,focus:'.course-list-label',scroll:true};
+ }
  return libraryForm(name,data,{...ctx,units:courseUnits,lookup:referenceRows});
 }
 
@@ -126,11 +144,11 @@ export function courseView({state,language,events}){
   const goal=listening?loc(u.objective):courseObjective(u,t),detail=loc(u.objective);
   const action=draft?b(t('Continue my answers','Tiếp tục bài đang làm'),'course-resume',u.id,'primary'):b(listening?t('Start listening','Bắt đầu nghe'):t('Try the questions','Làm bài luyện tập'),'course-practise','','primary');
   const source=listening?(u.script?t('Device voice','Giọng đọc của thiết bị'):t('Recorded voices','Giọng thu âm')):skillName(u,t);
-  return `<section class="academic-room course-lesson">${listening?b('← '+t('Listening practice','Luyện nghe'),'course-listening','','back-link'):back}<header class="academic-heading">${guideArt(listening?'listening':'manual')}<div><p>${u.level} · ${esc(source)} · ${u.items.length} ${t('questions','câu hỏi')}</p><h1>${esc(loc(u.title))}</h1><h2 class="course-objective">${esc(goal)}</h2>${goal===detail?'':`<p>${esc(detail)}</p>`}</div></header>
-   ${listening?'':`<h2>${t('See it in use','Xem cách dùng')}</h2><ul class="course-examples" lang="en">${u.examples.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`}${action}${u.lexicon.length?`<h2>${t('Words in this lesson','Từ và cụm từ trong bài')}</h2>${lex(u.lexicon)}`:''}</section>`;
+  return `<section class="academic-room course-lesson">${listening?b('← '+t('Listening practice','Luyện nghe'),'course-listening','','back-link'):back}<header class="academic-heading">${guideArt(listening?'listening':'manual')}<div><p>${u.level} · ${esc(source)} · ${u.items.length} ${t('questions','câu hỏi')}</p><h1>${esc(loc(u.title))}</h1><h2 class="course-objective">${esc(goal)}</h2>${u.rule?`<p lang="en" class="course-formula">${esc(u.formula)}</p><p>${esc(loc(u.rule))}</p>`:''}${goal===detail?'':`<p>${esc(detail)}</p>`}</div></header>
+   ${listening?'':u.recall?`<div class="course-examples course-word-models">${lex(u.lexicon)}</div>`:`<h2>${t('See it in use','Xem cách dùng')}</h2><ul class="course-examples" lang="en">${u.examples.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`}${action}${u.lexicon.length&&!u.recall?`<h2>${t('Words in this lesson','Từ và cụm từ trong bài')}</h2>${lex(u.lexicon)}`:''}</section>`;
  }
  if(u&&state.page==='practice'){
-  return `<section class="academic-room course-task">${back}<header class="course-task-heading"><p>${u.level} · ${state.indices.length} ${t('questions','câu hỏi')}</p><h1>${esc(loc(u.title))}</h1></header>${state.recovered?'<p>'+t('Your unfinished answers are restored. This session counts as supported practice.','Các câu trả lời đang làm đã được khôi phục. Lượt này được ghi là luyện tập có hỗ trợ.')+'</p>':''}${u.kind==='listening'?`<div class="course-voice">${u.script?b(t('Play message','Nghe lời nhắn'),'course-message',u.script):''} ${transcript}${state.transcript&&u.script?`<p lang="en">${esc(u.script)}</p>`:''}</div>`:''}<form data-form="course-paper" class="course-paper">${state.indices.map((i,n)=>{const q=u.items[i],value=state.answers[n]??'',reading=readingTask(u,q);return `<fieldset><legend lang="en">${n+1}. ${esc(reading?.question??q.prompt)}</legend>${reading?`<blockquote class="course-reading-stimulus" lang="en" translate="no">${esc(reading.source)}</blockquote>`:''}${q.clip?`<div class="course-voice"><audio controls preload="none" data-course-clip="${i}" aria-label="${t('Recording','Đoạn ghi âm')} ${n+1}" src="./assets/listening/${esc(q.clip.id)}.mp3"></audio>${state.transcript?`<p lang="en">${esc(q.clip.script)}</p>`:''}${clipAttribution(q.clip,t)}</div>`:''}${q.options?q.options.map(o=>`<label><input name="course-${n}" data-course-index="${n}" type="radio" value="${esc(o)}" ${o===value?'checked':''} required><span lang="en">${esc(o)}</span></label>`).join(''):`<label>${t('Your answer','Câu trả lời')}<input name="course-${n}" data-course-index="${n}" value="${esc(value)}" maxlength="240" lang="en" required autocomplete="off"></label>`}</fieldset>`;}).join('')}<div class="button-row"><button class="primary">${t('Check my work','Xem kết quả')}</button>${u.lexicon.length?b(t('Word help','Gợi ý từ vựng'),'course-help'):''}</div></form>${state.help?lex(u.lexicon):''}</section>`;
+  return `<section class="academic-room course-task">${back}<header class="course-task-heading"><p>${u.level} · ${state.indices.length} ${t('questions','câu hỏi')}</p><h1>${esc(loc(u.title))}</h1></header>${state.recovered?'<p>'+t('Your unfinished answers are restored. This session counts as supported practice.','Các câu trả lời đang làm đã được khôi phục. Lượt này được ghi là luyện tập có hỗ trợ.')+'</p>':''}${u.kind==='listening'?`<div class="course-voice">${u.script?b(t('Play message','Nghe lời nhắn'),'course-message',u.script):''} ${transcript}${state.transcript&&u.script?`<p lang="en">${esc(u.script)}</p>`:''}</div>`:''}${u.recall?`<p class="course-recall-instruction">${t('Use words from this lesson. When you type, the first letters are clues.','Dùng từ trong bài. Khi điền từ, bạn có thể dựa vào chữ cái đầu.')}</p>`:''}<form data-form="course-paper" class="course-paper">${state.indices.map((i,n)=>{const q=u.items[i],value=state.answers[n]??'',reading=readingTask(u,q);return `<fieldset><legend lang="en">${n+1}. ${esc(reading?.question??q.prompt)}</legend>${reading?`<blockquote class="course-reading-stimulus" lang="en" translate="no">${esc(reading.source)}</blockquote>`:''}${q.clip?`<div class="course-voice"><audio controls preload="none" data-course-clip="${i}" aria-label="${t('Recording','Đoạn ghi âm')} ${n+1}" src="./assets/listening/${esc(q.clip.id)}.mp3"></audio>${state.transcript?`<p lang="en">${esc(q.clip.script)}</p>`:''}${clipAttribution(q.clip,t)}</div>`:''}${q.options?q.options.map(o=>`<label><input name="course-${n}" data-course-index="${n}" type="radio" value="${esc(o)}" ${o===value?'checked':''} required><span lang="en">${esc(o)}</span></label>`).join(''):`<label>${t('Your answer','Câu trả lời')}<input name="course-${n}" data-course-index="${n}" value="${esc(value)}" maxlength="240" lang="en" required autocomplete="off"></label>`}</fieldset>`;}).join('')}<div class="button-row"><button class="primary">${t('Check my work','Xem kết quả')}</button>${u.lexicon.length?b(t('Word help','Gợi ý từ vựng'),'course-help'):''}</div></form>${state.help?lex(u.lexicon):''}</section>`;
  }
  if(u&&state.page==='results'&&p.last.has(u.id)){
   return courseReview({unit:u,last:p.last.get(u.id),due:p.due(u),t,loc,art:guideArt('celebrate'),back,button:b,filter:state.resultFilter});

@@ -5,7 +5,7 @@ import { resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { isPublicRelative } from './public-files.mjs';
 
-const LIMIT = 50 * 1024 * 1024;
+const LIMIT = 112 * 1024 * 1024;
 const required = ['index.html', 'observatory.html', 'atlas.css', 'public-config.js', 'src/main.js',
   'data/published/atlas.json', 'data/published/boards.json', 'build-report.json'];
 const privatePaths = ['package.json', 'docs/PROJECT_STATE.md', 'cloud/firestore.rules',
@@ -47,6 +47,7 @@ export async function verifyDeployment({ url, expectedRelease, fetcher = globalT
       && Number.isSafeInteger(entry.bytes) && entry.bytes >= 0, 'Unsafe or duplicate manifest entry.');
     seen.add(entry.path); totalBytes += entry.bytes;
   }
+  assert.ok(manifest.files.reduce((n,file)=>n+(file.collections?0:file.bytes),0)<=6*1024*1024,'Core exceeds its installation budget.');
   assert.ok(totalBytes <= LIMIT, 'The deployed offline library exceeds its size budget.');
   for (const path of required) assert.ok(seen.has(path), `The deployment is missing ${path}.`);
   const bodies = new Map();
@@ -57,7 +58,7 @@ export async function verifyDeployment({ url, expectedRelease, fetcher = globalT
       const body = Buffer.from(await response.arrayBuffer());
       assert.equal(body.length, entry.bytes, `Deployed byte count differs: ${entry.path}`);
       assert.equal(sha256(body), entry.sha256, `Deployed content hash differs: ${entry.path}`);
-      bodies.set(entry.path, body);
+      if (required.includes(entry.path)) bodies.set(entry.path, body);
     }));
     for (const result of results) if (result.status === 'rejected') throw result.reason;
   }

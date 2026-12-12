@@ -25,7 +25,8 @@ main#main{padding-top:clamp(1.35rem,2.3vw,2rem)}
 .masthead .guidance-switch button[aria-pressed=true],.masthead .guidance-switch button[aria-pressed=true]:hover:not(:disabled){background:#e8eee4;color:#214d3e;font-weight:750}
 .masthead .guidance-switch button:not([aria-pressed=true]):hover:not(:disabled){background:#eef1e8;color:#214d3e}
 .masthead .guidance-switch button:focus-visible,.masthead .guidance-switch button[aria-pressed=true]:focus-visible{outline:2px solid var(--focus);outline-offset:-2px}
-.language-marker{position:absolute;bottom:4px;height:2px;background:#376a52;border-radius:2px;pointer-events:none;z-index:1;transform-origin:left}
+.language-marker{position:absolute;inset-inline:8px;bottom:4px;height:2px;background:#376a52;border-radius:2px;pointer-events:none;z-index:1;transform-origin:left}
+.guidance-switch [data-value="en"] .language-marker{transform-origin:right}
 .main-nav button[aria-current]{background:transparent;border-bottom-width:2px}.main-nav button:hover:not(:disabled){background:#e9eee3;border-radius:8px 8px 0 0}
 .panel,.activity-panel,.first-steps,.entry-scene,.studio-main,.atlas-dialog{border:0;background:var(--paper);box-shadow:var(--lift)}
 .entry-scene{max-width:620px;padding:clamp(1.2rem,3vw,2rem);margin:.3rem auto 1.5rem;border-radius:24px;position:relative;background:linear-gradient(135deg,#f2f4e8 0, #fffdf7 42%)}

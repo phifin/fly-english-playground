@@ -1,3 +1,4 @@
+import {recordings} from '../src/studio-recordings.js';
 import {posix} from 'node:path';
 
 // Group actual module dependencies so each downloadable collection also works
@@ -21,15 +22,20 @@ export function offlineCollections(files){
  const exams=closure(['src/academic.js']);
  const studio=closure([...files.keys()].filter(path=>path.startsWith('src/studio-')));
  const groups=new Map();
+ const extracts=new Set(recordings.flatMap(c=>c.media?[c.media]:[]));
  for(const path of files.keys()){
-  if(core.has(path))continue;
+  if(core.has(path)||path==='assets/picture-readers/0009/0.webp')continue;
   const packs=[];
-  if(study.has(path))packs.push('lessons','dictionary');
+  if(study.has(path))packs.push('lessons','dictionary','stories','books');
   if(exams.has(path))packs.push('exams');
   if(studio.has(path))packs.push('audio','stories');
   if(path.startsWith('data/published/reference/'))packs.push('dictionary');
-  if(path.startsWith('assets/listening/'))packs.push('audio');
+  if(path.startsWith('data/published/workshops/')||path==='src/language-workshops.js')packs.push('workshops');
+  if(path.startsWith('assets/listening/')||extracts.has(path))packs.push('audio');
   if(path.startsWith('assets/narration/'))packs.push('stories');
+  // A family choosing conversations and short stories shouldn't also need
+  // all the illustrated pages, covers and their individual narrations.
+  if(path.startsWith('assets/picture-readers/'))packs.push('books');
   if(packs.length)groups.set(path,[...new Set(packs)]);
  }
  // Everyday listening entry also needs its lesson bank for recorded activities.

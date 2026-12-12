@@ -111,7 +111,7 @@ const notes = {
 };
 
 export function academicGlosses(set) {
-  return (notes[set.id] ?? []).map(([term, meaning, vi]) => {
+  return (set.notes ?? notes[set.id] ?? []).map(([term, meaning, vi]) => {
     const passages = [...set.docs, ...set.items.map(item => item.prompt)];
     const sentence = passages.flatMap(text => text.split(/(?<=[.!?])\s+|\n/u)).find(text =>
       text.toLowerCase().includes(term.toLowerCase()));

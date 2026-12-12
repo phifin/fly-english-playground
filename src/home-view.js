@@ -1,20 +1,28 @@
-import {guideArt} from './guide-art.js';
+import {littleArt} from './little-play.js';
+import {creationPreview} from './workshop-view.js';
+import {islandArt} from './world.js';
+import {guidePortrait} from './guide-art.js';
 import {escapeText as esc, studyDoors, translate} from './learning-doors.js';
 
+function playSection(t){
+  const games=[
+    {action:'little-open',key:'pictures',title:['Picture games','Chơi với tranh'],copy:['Listen and point. Play together before your child can read.','Cùng bé nghe từ và chỉ tranh, kể cả khi bé chưa biết đọc.'],art:`<span class="picture-tile">${littleArt('cat')}</span><span class="picture-tile">${littleArt('fish')}</span>`},
+    {action:'memory-open',key:'memory',title:['Memory pairs','Lật thẻ tìm đôi'],copy:['Turn two cards and look for a pair.','Lật hai thẻ để tìm cặp giống nhau.'],art:`<span class="memory-tile hidden-card">?</span><span class="memory-tile">${littleArt('apple')}</span><span class="memory-tile">${littleArt('apple')}</span>`},
+    {action:'atlas',key:'harbor',title:['Build with Nim','Xây cùng Nim'],copy:['Put boats, kites and lanterns around the harbor.','Đặt thuyền, diều và đèn lồng quanh bến cảng.'],art:creationPreview({water:'boat',sky:'kite',tree:'lantern'})},
+    {action:'adventures',key:'story',title:['Story adventures','Phiêu lưu qua truyện'],copy:['Read five English clues on Nim’s map.','Đọc manh mối tiếng Anh qua năm chặng.'],art:islandArt('A1',1)}
+  ];
+  return `<section class="home-play"><div class="play-choices"><h2>${t('Play with Nim','Chơi cùng Nim')}</h2></div><div class="play-doors">${games.map(game=>`<article class="game-choice"><div class="game-preview game-preview--${game.key}" aria-hidden="true">${game.art}</div><div class="game-description"><h3><button type="button" class="game-link" data-action="${game.action}">${t(...game.title)}<span aria-hidden="true">→</span></button></h3><p>${t(...game.copy)}</p></div></article>`).join('')}</div></section>`;
+}
+
 export function homeView({language='en',name='',resume=false,readerReady=true,returnToCourse=false,suggestion,assignment=''}){
- const t=translate(language);
- const next=suggestion??(readerReady
-  ? {action:returnToCourse&&!resume?'course':'quick-start',title:t('A little practice for today','Luyện một chút hôm nay'),copy:t('Five questions at your chosen level.','Năm câu ở mức học bạn đã chọn.'),label:resume?t('Continue practice','Làm tiếp bài đang học'):t('Start practice','Bắt đầu luyện tập'),art:'practice'}
-  : {action:'little-open',title:t('Listen, look and play','Cùng nghe, cùng chơi'),copy:t('Pick a picture with Nim and listen to its name.','Cùng Nim chọn tranh và nghe tên gọi.'),label:t('Play with pictures','Chơi với tranh'),art:'pictures'});
- const play=[
-  ['little-open','pictures',t('Pictures & sounds','Tranh và âm thanh'),t('Tap, listen and find.','Chạm, nghe và tìm hình.')],
-  ['atlas','stories',t('Build with Nim','Xây cùng Nim'),t('Make a place of your own.','Tự xây một nơi cho riêng mình.')],
-  ['adventures','manual',t('Story adventures','Khám phá câu chuyện'),t('Follow the clues on the map.','Theo manh mối trên bản đồ.')]
- ];
- const playSection=`<section class="home-play"><div class="play-scene"><img src="./assets/atlas-scenes/play.webp" width="560" height="373" loading="lazy" decoding="async" alt=""></div><div class="play-choices"><h2>${t('Play with Nim','Chơi cùng Nim')}</h2><div class="play-doors">${play.map(([action,art,title,copy])=>`<button type="button" class="play-door" data-action="${action}">${guideArt(art,{compact:true})}<span><strong>${title}</strong><small>${copy}</small></span><span aria-hidden="true">→</span></button>`).join('')}</div></div></section>`;
- const study=`<section class="home-study"><div class="shelf-heading"><h2>${t('Choose a learning path','Chọn hướng học')}</h2><button class="text-button" data-action="library">${t('All study tools','Tất cả công cụ học')} →</button></div>${studyDoors(t,{arrival:!readerReady})}</section>`;
- return `<section class="experience-home"><header class="home-heading"><h1>${t('Hello,','Chào')} <span translate="no">${esc(name)}</span>!</h1></header>
- <section class="home-recommendation daily-hero" aria-labelledby="recommended-heading"><div><h2 id="recommended-heading">${esc(next.title)}</h2><p>${esc(next.copy)}</p><div class="daily-actions"><button class="primary" data-home-recommended data-action="${esc(next.action)}" data-value="${esc(next.value)}" data-id="${esc(next.id)}">${esc(next.label)} →</button><button class="text-button" data-action="goals">${t('My learning goal','Mục tiêu của tôi')}</button></div></div><div class="home-panorama" aria-hidden="true"><img src="./assets/atlas-scenes/harbor.webp" srcset="./assets/atlas-scenes/harbor-small.webp 600w, ./assets/atlas-scenes/harbor.webp 1080w" sizes="(max-width: 650px) 95vw, (max-width: 1280px) 48vw, 640px" width="1080" height="432" decoding="async" alt=""></div></section>
- ${assignment}${readerReady?study+playSection:playSection+study}
- <div class="home-next"><button class="text-button" data-action="journal">${t('My progress','Tiến bộ của tôi')} →</button>${readerReady?`<button class="text-button" data-action="review">${t('Mistake notebook','Sổ tay ôn tập')} →</button>`:''}</div></section>`;
+  const t=translate(language);
+  const next=suggestion??(readerReady
+    ? {action:returnToCourse&&!resume?'course':'quick-start',title:t('Five questions for today','Hôm nay luyện 5 câu'),copy:t('A short practice at your level.','Một bài luyện ngắn vừa sức.'),label:resume?t('Continue practice','Làm tiếp bài'):t('Start practice','Bắt đầu'),art:'practice'}
+    : {action:'little-open',title:t('Listen and find a picture','Nghe và tìm tranh'),copy:t('Choose a picture with Nim and hear its name.','Cùng Nim chọn tranh và nghe tên gọi.'),label:t('Play with pictures','Chơi với tranh'),art:'pictures'});
+  const study=`<section class="home-study"><div class="shelf-heading"><h2>${t('Explore by subject','Chọn nội dung học')}</h2><button class="text-button" data-action="library">${t('All study tools','Góc học tập')} →</button></div>${studyDoors(t,{arrival:!readerReady})}</section>`;
+  const play=playSection(t);
+  return `<section class="experience-home"><header class="home-heading"><h1>${t('Hello,','Chào')} <span translate="no">${esc(name)}</span>!</h1><button type="button" class="text-button atlas-tour-link" data-action="atlas-tour">${guidePortrait()}<span>${t('Explore Atlas','Khám phá Atlas')}</span></button></header>
+    <section class="home-recommendation daily-hero" aria-labelledby="recommended-heading"><div><h2 id="recommended-heading">${esc(next.title)}</h2><p>${esc(next.copy)}</p><div class="daily-actions"><button class="primary" data-home-recommended data-action="${esc(next.action)}" data-value="${esc(next.value)}" data-id="${esc(next.id)}">${esc(next.label)} →</button><button class="text-button" data-action="goals">${t('Learning goal','Mục tiêu học')}</button></div></div><div class="home-panorama" aria-hidden="true"><img src="./assets/atlas-scenes/harbor.webp" srcset="./assets/atlas-scenes/harbor-small.webp 600w, ./assets/atlas-scenes/harbor.webp 1080w" sizes="(max-width: 650px) 95vw, (max-width: 1280px) 48vw, 640px" width="1080" height="432" decoding="async" alt=""></div></section>
+    ${assignment}${readerReady?study+play:play+study}
+    <nav class="home-next" aria-label="${t('Your Atlas','Atlas của bạn')}"><button class="text-button" data-action="journal">${t('My progress','Tiến bộ của tôi')} →</button>${readerReady?`<button class="text-button" data-action="review">${t('Review mistakes','Ôn câu sai')} →</button>`:''}</nav></section>`;
 }

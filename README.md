@@ -1,5 +1,7 @@
 # The Unfolding Atlas
 
+See the [December curriculum and quality review](docs/atlas-release.md) for the current inventory, release checks and limitations.
+
 For learner-facing changes, start with [project instructions](AGENTS.md) and the [product design and browser verification standard](docs/product-design.md).
 
 Learn English with Nim through picture play, stories, everyday lessons and English-first exam practice. Home offers a next step based on the learner’s goals and saved work. Study brings together reading, listening, conversations, grammar and vocabulary. Progress holds the mistake notebook, skill history and periodic check-ins.

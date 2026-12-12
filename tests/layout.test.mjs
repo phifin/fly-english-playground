@@ -22,9 +22,9 @@ test('learning destination exposes direct lessons, review and listening without 
   assert.doesNotMatch(html,/story-expedition|data-action="begin"|island-art/);assert.match(html,/data-id="lesson-1"/);
  }
 });
-test('locked lessons stay locked and names cannot inject markup',()=>{
+test('direct study accepts any published lesson and its names cannot inject markup',()=>{
  const html=learningHome({missions:[{mission:{id:'valid',title:{en:'<script>'},objective:{en:'<b>unsafe</b>'}},unlocked:false}]});
- assert.match(html,/data-id="valid" disabled/);assert.doesNotMatch(html,/<script>|<b>unsafe/);assert.match(html,/&lt;script&gt;/);
+ assert.match(html,/data-id="valid">/);assert.doesNotMatch(html,/<script>|<b>unsafe/);assert.match(html,/&lt;script&gt;/);
 });
 test('construction guidance can stay above a tray instead of covering other toys below',()=>{
  const target={left:1066,top:430,bottom:565};

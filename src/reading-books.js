@@ -1,3 +1,4 @@
+import {pictureReaders} from './picture-readers.js';
 // Original Atlas readers. A new edition ID is needed if page order or a check's meaning changes.
 const page = (title, ...paragraphs) => ({title, paragraphs});
 const gloss = (term, en, vi, example) => ({term, en, vi, example});
@@ -88,4 +89,5 @@ export const readingBooks = [
       check('Why does the essay return to the woman on the bench?', ['Her choice illustrates a benefit the repair can allow without compelling a time saving.', 'She proves that the clocks were accurate all along.', 'She will now have to read at home.'],0,'She can keep her chosen margin and still benefit from a more dependable shared timetable.'),
     ],
   },
+  ...pictureReaders,
 ];

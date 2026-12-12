@@ -3,6 +3,8 @@ import {translate} from './learning-doors.js';
 const collections={
  lessons:['Lessons, readers & grammar','Bài học, bài đọc và ngữ pháp'],exams:['Exam preparation','Bài luyện thi'],
  audio:['Listening lessons & recorded sentences','Bài luyện nghe và câu ghi âm'],stories:['Narrated stories & conversations','Truyện kể có thu âm và hội thoại'],
+ books:['Picture books with audio','Truyện tranh có lời đọc'],
+ workshops:['English in context · texts & exercises','Tiếng Anh theo ngữ cảnh · bài đọc và bài tập'],
  dictionary:['English dictionary & vocabulary tools','Từ điển tiếng Anh và công cụ học từ']
 };
 export function offlineMessage(collection,onProgress){
@@ -35,16 +37,16 @@ function collectionRow(row,t,job){
    partial?offlineProgressText(row,t):'';
   const label=failed?t('Resume download','Tải tiếp'):partial?t('Download remaining files','Tải phần còn lại'):t('Download','Tải về');
   action=(status?'<span role="status">'+status+'</span>':'')+
-   '<button data-action="offline-download" data-value="'+row.id+'"'+(job&&!job.failed?' disabled':'')+'>'+label+' · '+Math.ceil(row.remaining/1024)+' KB</button>';
+   '<button data-action="offline-download" data-value="'+row.id+'"'+(job&&!job.failed?' disabled':'')+'>'+label+' · '+(row.remaining>1048576?(row.remaining/1048576).toFixed(1)+' MB':Math.ceil(row.remaining/1024)+' KB')+'</button>';
  }
  return '<li data-offline-collection="'+row.id+'"><strong>'+t(...collections[row.id])+'</strong><div>'+action+'</div></li>';
 }
 export function offlineView({language,rows,job,installable,installed}){
  const t=translate(language);
  return '<section class="companion-page"><button class="back-link" data-action="account">← '+t('Account','Tài khoản')+'</button><h1>'+t('Offline learning','Học ngoại tuyến')+'</h1>'+
-  '<p>'+t('Keep the collections you want on this device. Lessons and words you open online are also saved as space allows.','Chọn bộ học liệu muốn lưu trên thiết bị. Bài học và từ bạn đã mở khi có mạng cũng được lưu khi còn dung lượng.')+'</p>'+
-  (rows?'<ul class="evidence-list offline-collections">'+rows.filter(row=>row.total&&collections[row.id]).map(row=>collectionRow(row,t,job)).join('')+'</ul>':'<p>'+t('Keep the published app open online while its offline library is installed.','Hãy mở ứng dụng chính thức khi có mạng để cài thư viện ngoại tuyến.')+'</p><button data-action="offline-learning">'+t('Check availability','Kiểm tra lại')+'</button>')+
-  '<h2>'+t('On your home screen','Trên màn hình chính')+'</h2>'+(installed?'<p>'+t('Running as an installed app.','Bạn đang dùng ứng dụng đã cài.')+'</p>':installable?'<button data-action="install-atlas">'+t('Install The Unfolding Atlas','Cài The Unfolding Atlas')+'</button>':'<p>'+t('Use Install app or Add to Home Screen in your browser menu when available.','Trong trình duyệt hỗ trợ, mở trình đơn rồi chọn Cài đặt ứng dụng hoặc Thêm vào màn hình chính.')+'</p>')+'</section>';
+  '<p>'+t('Keep the collections you want on this device. Lessons and words you open online are also saved as space allows.','Chọn nội dung để học khi không có mạng. Atlas cũng lưu bài đã mở nếu máy còn chỗ.')+'</p>'+
+  (rows?'<ul class="evidence-list offline-collections">'+rows.filter(row=>row.total&&collections[row.id]).map(row=>collectionRow(row,t,job)).join('')+'</ul>':'<p>'+t('Keep the published app open online while its offline library is installed.','Kết nối mạng và giữ trang này mở để Atlas chuẩn bị tải bài.')+'</p><button data-action="offline-learning">'+t('Check availability','Kiểm tra lại')+'</button>')+
+  '<h2>'+t('On your home screen','Trên màn hình chính')+'</h2>'+(installed?'<p>'+t('Running as an installed app.','Bạn đang dùng ứng dụng đã cài.')+'</p>':installable?'<button data-action="install-atlas">'+t('Install The Unfolding Atlas','Cài The Unfolding Atlas')+'</button>':'<p>'+t('Use Install app or Add to Home Screen in your browser menu when available.','Mở menu trình duyệt, chọn “Cài đặt ứng dụng” hoặc “Thêm vào màn hình chính” nếu có.')+'</p>')+'</section>';
 }
 const two=n=>String(n).padStart(2,'0');
 export function calendarReminder(time,frequency,language,uid,now=new Date(),minutes=15){
@@ -60,5 +62,5 @@ export function calendarReminder(time,frequency,language,uid,now=new Date(),minu
   'BEGIN:VALARM','ACTION:DISPLAY','TRIGGER:PT0M','DESCRIPTION:English practice','END:VALARM','END:VEVENT','END:VCALENDAR',''].join('\r\n');
 }
 export function reminderForm(t){
- return '<details class="evidence-detail"><summary>'+t('Calendar reminder','Nhắc học qua lịch')+'</summary><p>'+t('Download a recurring study time and add it to your calendar. You can change or remove its alert there.','Tải lịch học lặp lại và thêm vào ứng dụng lịch. Bạn có thể đổi hoặc xóa nhắc nhở trong lịch.')+'</p><form class="companion-form" data-form="study-reminder"><label>'+t('Local time','Giờ địa phương')+'<input type="time" name="time" value="19:00" required></label><label>'+t('Repeat','Lặp lại')+'<select name="frequency"><option value="weekdays">'+t('Weekdays','Các ngày trong tuần')+'</option><option value="daily">'+t('Every day','Mỗi ngày')+'</option></select></label><button>'+t('Download calendar reminder','Tải lịch nhắc học')+'</button></form></details>';
+ return '<details class="evidence-detail"><summary>'+t('Calendar reminder','Nhắc học qua lịch')+'</summary><p>'+t('Download a recurring study time and add it to your calendar. You can change or remove its alert there.','Tải tệp và mở trong ứng dụng lịch để nhận lời nhắc. Bạn có thể sửa hoặc xóa lịch ở đó.')+'</p><form class="companion-form" data-form="study-reminder"><label>'+t('Local time','Giờ địa phương')+'<input type="time" name="time" value="19:00" required></label><label>'+t('Repeat','Lặp lại')+'<select name="frequency"><option value="weekdays">'+t('Weekdays','Các ngày trong tuần')+'</option><option value="daily">'+t('Every day','Mỗi ngày')+'</option></select></label><button>'+t('Download calendar reminder','Tải lịch nhắc học')+'</button></form></details>';
 }

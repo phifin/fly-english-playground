@@ -5,7 +5,7 @@ const CACHE_PREFIX = `atlas-static:${encodeURIComponent(SCOPE.pathname)}:`;
 const CACHE_NAME = `${CACHE_PREFIX}${RELEASE_ID}`;
 const MANIFEST_URL = new URL('offline-manifest.json', SCOPE).href;
 let manifestPromise;
-const COLLECTIONS=['lessons','exams','audio','stories','dictionary'];
+const COLLECTIONS=['lessons','exams','audio','stories','books','dictionary','workshops'];
 
 function safePublicPath(path) {
   if (typeof path !== 'string' || path.includes('\\') || path.includes('?') || path.includes('#')
@@ -20,14 +20,14 @@ function validateManifest(manifest) {
   if (manifest?.schemaVersion !== 1 || manifest.releaseId !== RELEASE_ID
       || !Array.isArray(manifest.files) || manifest.files.length > 2000) throw new Error('Invalid offline manifest.');
   const seen = new Set();
-  let bytes = 0;
+  let bytes = 0, core = 0;
   for (const entry of manifest.files) {
     if (!safePublicPath(entry.path) || seen.has(entry.path) || !/^[a-f0-9]{64}$/.test(entry.sha256)
         || !Number.isSafeInteger(entry.bytes) || entry.bytes < 0) throw new Error('Invalid offline file.');
     if(entry.collections!==undefined&&(!Array.isArray(entry.collections)||!entry.collections.length||entry.collections.some(id=>!COLLECTIONS.includes(id))))throw new Error('Unknown offline collection.');
-    seen.add(entry.path); bytes += entry.bytes;
+    seen.add(entry.path); bytes += entry.bytes; if (!entry.collections) core += entry.bytes;
   }
-  if (!seen.has('index.html') || bytes > 50 * 1024 * 1024) throw new Error('Offline shell is missing or exceeds its cache budget.');
+  if (!seen.has('index.html') || bytes > 112 * 1024 * 1024 || core > 6 * 1024 * 1024) throw new Error('Offline shell is missing or exceeds its cache budget.');
   return manifest;
 }
 
@@ -55,13 +55,18 @@ self.addEventListener('install', event => {
     try {
       // Sequential downloads bound peak decoded-memory use on older devices.
       const prior=(await caches.keys()).filter(name=>name.startsWith(CACHE_PREFIX)&&name!==CACHE_NAME).reverse();
+      // Index saved URLs once. An update on a device with no downloaded
+      // books should not probe Cache Storage for hundreds of missing pages.
+      const saved=new Map();
+      for(const name of prior){
+        const previous=await caches.open(name);
+        for(const request of await previous.keys())if(!saved.has(request.url))saved.set(request.url,previous);
+      }
       for (const entry of manifest.files) {
         if(entry.collections||entry.path.startsWith('data/published/reference/')||/^assets\/(listening|narration)\//.test(entry.path)){
           const url=new URL(entry.path,SCOPE).href;
-          for(const name of prior){
-            const previous=await (await caches.open(name)).match(url);
-            if(previous&&await matchesResource(previous,entry)){await cache.put(url,previous);break;}
-          }
+          const previous=await saved.get(url)?.match(url);
+          if(previous&&await matchesResource(previous,entry))await cache.put(url,previous);
           continue;
         }
         const url = new URL(entry.path, SCOPE).href;

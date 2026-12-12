@@ -68,6 +68,40 @@ export async function verifyStudioRoom({newContext,observe,ready,noError,axe,bas
     assert.equal(await page.locator('.studio-story-answer').count(),2);
     await screenshot('narration-desktop');await axe('Narrated story and questions on desktop',page);
     assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),true);
-    check('Six authored role-plays are reachable. Browser journeys completed two café endings, resumed a saved turn, finished Nim’s lantern story, restored interrupted dictation, compared mismatched words, recorded voluntary transcript use, and replayed a timed human narration passage before answering both story questions.');
+    await act('studio-conversations');
+    await page.locator('[data-scene-filter]').selectOption('C2');await ready(page);
+    assert.equal(await page.locator('.scene-choice').count(),4);
+    await act('studio-scenario','archival-voice-v1');await act('studio-reply','0');
+    assert.match(await page.locator('.studio-repair').innerText(),/separate fund/);
+    await act('studio-reply','1');await act('studio-reply','0');await act('studio-reply','0');
+    assert.equal(await page.locator('[data-studio-turn]').getAttribute('data-studio-turn'),'leftEnd');
+    await act('studio-conversations');
+    assert.equal(await page.locator('[data-scene-filter]').inputValue(),'C2');
+    await page.setViewportSize({width:320,height:660});
+    await screenshot('advanced-scenes-phone');
+    // The wordmark's painted text can extend beyond a shrunken link. A
+    // document-width check alone missed that overlap on a 320px phone.
+    for (const scale of ['100%','125%','200%']) {
+      await page.evaluate(value=>document.documentElement.style.fontSize=value,scale);
+      const separated=await page.locator('.masthead').evaluate(header=>{
+        const boxes=['.wordmark strong','.guidance-switch','.account-pill']
+          .map(sel=>header.querySelector(sel).getBoundingClientRect());
+        const marker=header.querySelector('.language-marker').getBoundingClientRect();
+        const active=header.querySelector('.guidance-switch [aria-pressed="true"]').getBoundingClientRect();
+        return marker.width>0&&marker.left>=active.left+5&&marker.right<=active.right-5&&
+          boxes.every((a,i)=>a.width>0&&a.left>=0&&a.right<=innerWidth+1&&
+          boxes.slice(i+1).every(b=>a.right+6<=b.left||a.bottom+2<=b.top));
+      });
+      assert.ok(separated,'Visible title, language and account need space at '+scale);
+    }
+    await page.evaluate(()=>document.documentElement.style.fontSize='');
+    assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),true);
+    await act('studio-dictation');
+    await page.locator('[data-dictation-picker]').selectOption('picture-0008-v1-4');await ready(page);
+    await clip.evaluate(a=>{a.muted=true;a.playbackRate=2;return a.play();});
+    await page.waitForFunction(()=>document.querySelector('[data-dictation-audio]').ended);
+    await input.fill("She's stretching.");await submit();await page.locator('.studio-feedback').waitFor();
+    assert.equal((await events()).find(e=>e.payload?.clipId==='picture-0008-v1-4'&&e.kind==='mission')?.payload.correct,true);
+    check('A C2 scene permitted repair and returned to the selected level. A picture-book dictation accepted a contraction. Browser journeys completed two café endings, resumed a saved turn, finished Nim’s lantern story, restored interrupted dictation, compared mismatched words, recorded voluntary transcript use, and replayed a timed human narration passage before answering both story questions.');
   }finally{await context.close();}
 }

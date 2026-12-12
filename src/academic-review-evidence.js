@@ -61,6 +61,17 @@ export function sourceSentences(text) {
 }
 
 export function sourceExcerpts(set, index) {
+  // A numbered gap is unique across the entire paper. A note is anchored to
+  // the source word, while a claim (including unstated information) keeps the
+  // complete short extract so that a learner can check its limits.
+  if (set.sources) {
+    const item = set.items[index], doc = item.doc, text = set.docs[doc];
+    if (item.skill === 'evidence') return [{doc,text}];
+    const at = item.anchor ? text.search(new RegExp('\\b'+item.anchor+'\\b','i')) : text.indexOf('['+(index+1)+']');
+    const span = sourceSentences(text).find(range => range.start <= at && at < range.end);
+    if (!span) throw new Error('Missing academic evidence for ' + set.id + ' question ' + (index+1));
+    return [{doc,text:text.slice(span.start,span.end)}];
+  }
   const location = locations[set.id]?.[index];
   if (!location) return [];
   return location.split(',').map(range => {
@@ -92,7 +103,7 @@ function modelSentence(prompt, key) {
 // Directions and clue letters stay in the original paper. In the correction the
 // whole reconstructed word appears in its sentence, including neighbouring gaps.
 function restoreSourceGaps(quote, set, index, key) {
-  const pattern = /\[(\d+)\](?: ([A-Za-z]*)_{2,})?/g;
+  const pattern = /\[(\d+)\](?: ([A-Za-z]*)_+)?/g;
   const parts = [];
   let start = 0;
   for (const match of quote.text.matchAll(pattern)) {
@@ -110,6 +121,7 @@ function restoreSourceGaps(quote, set, index, key) {
 // intelligible without requiring the reader to remember which message was first.
 export function documentLabel(set, doc, t) {
   const text = set.docs[doc];
+  if (set.sources) return 'Extract ' + (doc + 1) + ' · OpenStax, ' + set.sources[doc].title;
   if (set.track === 'toeic' || set.id === 'campus-notices-v1' || set.id === 'student-exchanges-v1') {
     const lines = text.split('\n');
     const heading = /^Questions \d/.test(lines[0]) ? lines[1] : lines[0];
@@ -126,7 +138,7 @@ export function documentLabel(set, doc, t) {
 export function academicCorrection(set, index, submitted = '') {
   const item = set.items[index], key = item.keys.find(k => k.toLowerCase() === submitted.trim().toLowerCase()) ?? item.keys[0];
   const excerpts = sourceExcerpts(set, index);
-  const wordRole = item.skill === 'form' ? Object.keys(wordRoles).find(role => wordRoles[role].includes(key)) : null;
+  const wordRole = item.part ?? (item.skill === 'form' ? Object.keys(wordRoles).find(role => wordRoles[role].includes(key)) : null);
   const correction = {excerpts, key, wordRole, kind: 'evidence'};
   if (excerpts.some(quote => quote.text.includes('[' + (index + 1) + ']'))) {
     return {...correction, kind: 'filledSource', excerpts: excerpts.map(q => restoreSourceGaps(q, set, index, key))};

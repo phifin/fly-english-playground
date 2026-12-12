@@ -1,3 +1,4 @@
+import {contextHistory,contextExperience,contextId} from './context-progress.js';
 import {guideArt} from './guide-art.js';
 import {assess,solution} from './learning.js';
 import {escapeText as esc,translate} from './learning-doors.js';
@@ -36,6 +37,13 @@ export function learningEvidence({events,progress,activities,course,academic,che
  for(const e of sorted){
   const p=e.payload??{},date=e.at;
   if(['draft','support','attempt'].includes(e.kind)&&activities.has(p.activityId))familiarity.add(p.activityId);
+  if(e.kind==='attempt'&&p.experience===contextExperience&&contextId(p.unit)&&Array.isArray(p.results)&&Array.isArray(p.answer)){
+   dates.push(date);
+   p.results.slice(0,8).forEach((q,i)=>{
+    if(typeof q?.correct!=='boolean')return;
+    addMiss(misses,'context:'+p.unit+':'+i,{kind:'context',ref:p.unit,index:i,at:date,name:p.title,prompt:q.prompt,answer:p.answer[i],key:q.key,why:q.evidence,supported:true},q.correct);
+   });
+  }
   if(e.kind==='attempt'){
    const a=activities.get(p.activityId);if(!a)continue;
    let result;try{result=assess(a,p.answer);}catch{continue;}
@@ -96,7 +104,7 @@ export function learningEvidence({events,progress,activities,course,academic,che
  const checksDone=checks?[...checks.checkHistory(events).sessions.values()].filter(r=>r.done).sort((a,b)=>a.at.localeCompare(b.at)):[];
  for(const r of checksDone){
   dates.push(r.at);
-  r.form.items.forEach((q,i)=>addMiss(misses,'check:'+r.form.id+':'+i,{kind:'check',ref:r.session,at:r.at,name:r.form.level+' · '+t('Reading & language check-in','Kiểm tra đọc và dùng tiếng Anh'),prompt:q.prompt,answer:r.answers[i],key:q.keys[0],why:q.why,supported:false},r.correct[i]));
+  r.form.items.forEach((q,i)=>addMiss(misses,'check:'+r.form.id+':'+i,{kind:'check',ref:r.session,at:r.at,name:r.form.level+' · '+t('Reading & language check-in','Kiểm tra ngắn'),prompt:q.prompt,answer:r.answers[i],key:q.keys[0],why:q.why,supported:false},r.correct[i]));
  }
  const mistakes=[...misses.entries()].map(([id,m])=>({id,...m})).sort((a,b)=>Number(a.resolved)-Number(b.resolved)||b.misses-a.misses||b.at.localeCompare(a.at));
  for(const m of mistakes.filter(m=>m.kind==='guided')){
@@ -110,7 +118,9 @@ export function learningEvidence({events,progress,activities,course,academic,che
 export function evidenceView(report,{events,readerReady,language}){
  const t=translate(language),goal=learningGoal(events,readerReady);
  const {topics,courseUnits,examRecords,books,words,checksDone}=report;
+ const completed=contextHistory(events).completed.size;
  const counts=[
+  ...(completed?[[completed,t('context lessons completed','bài theo ngữ cảnh đã học'),'language-workshops']]:[]),
   [courseUnits.size,t('everyday lessons practised','bài tiếng Anh hằng ngày đã luyện'),'course'],
   [books.finished.length,t('readings finished','bài đọc đã đọc xong'),'course-readings'],
   [words.saved.length,t('words in my collection','từ trong bộ sưu tập'),'course-vocabulary'],
@@ -120,16 +130,16 @@ export function evidenceView(report,{events,readerReady,language}){
   [report.storyQuestions,t('story questions answered','câu hỏi truyện kể đã trả lời'),'studio-stories']
  ];
  const duration=report.studySeconds<60?t('under one minute','dưới một phút'):Math.floor(report.studySeconds/60)+t(' min',' phút');
- const activityTime=goal.trackTime||report.studySeconds?'<p data-study-time>'+t('Active study time in the last seven days','Thời gian học trong bảy ngày qua')+' · '+(report.studySeconds?duration:t('No time recorded yet','Chưa có thời gian đã ghi'))+'</p>':'';
- return weekView(report.dates,goal.weekly,language)+activityTime+'<section class="progress-section"><div class="shelf-heading"><h2>'+t('Learning across the Atlas','Quá trình học trên Atlas')+'</h2>'+button('goals',t('My learning goal','Mục tiêu của tôi'))+'</div><div class="companion-actions">'+counts.filter(([n])=>n).map(([n,label,action])=>button(action,n+' '+label)).join('')+'</div>'+
- (topics.length?'<h3>'+t('Skills you have practised','Các kỹ năng đã luyện')+'</h3><ul class="evidence-list">'+topics.map(row=>'<li><strong>'+esc(row.name)+'</strong>'+t('Distinct questions','Câu đã gặp')+' · '+row.seen.size+' &nbsp; '+t('Correct without help','Đúng khi tự làm')+' · '+row.independent.size+' &nbsp; '+t('Recalled across days','Nhớ lại qua nhiều ngày')+' · '+row.spaced.size+'</li>').join('')+'</ul>':'<p>'+t('Your lesson responses will build a record of reading, grammar and listening practice here.','Các câu trả lời trong bài học sẽ ghi lại quá trình luyện đọc, ngữ pháp và nghe ở đây.')+'</p>')+
- (readerReady?'<div class="companion-actions">'+button('review',t('Mistake notebook','Sổ tay ôn tập'))+button('check-ins',t('Reading & language check-in','Kiểm tra đọc và dùng tiếng Anh'))+'</div>':'')+
+ const activityTime=goal.trackTime||report.studySeconds?'<p data-study-time>'+t('Active study time in the last seven days','Thời gian học trong bảy ngày qua')+' · '+(report.studySeconds?duration:t('No time recorded yet','Chưa ghi nhận'))+'</p>':'';
+ return weekView(report.dates,goal.weekly,language)+activityTime+'<section class="progress-section"><div class="shelf-heading"><h2>'+t('Learning across the Atlas','Bài đã học')+'</h2>'+button('goals',t('My learning goal','Mục tiêu học'))+'</div><div class="companion-actions">'+counts.filter(([n])=>n).map(([n,label,action])=>button(action,n+' '+label)).join('')+'</div>'+
+ (topics.length?'<h3>'+t('Skills you have practised','Kỹ năng đã luyện')+'</h3><ul class="evidence-list">'+topics.map(row=>'<li><strong>'+esc(row.name)+'</strong>'+t('Distinct questions','Câu đã gặp')+' · '+row.seen.size+' &nbsp; '+t('Correct without help','Đúng khi tự làm')+' · '+row.independent.size+' &nbsp; '+t('Recalled across days','Nhớ lại qua nhiều ngày')+' · '+row.spaced.size+'</li>').join('')+'</ul>':'<p>'+t('Your lesson responses will build a record of reading, grammar and listening practice here.','Làm bài đầu tiên để xem các kỹ năng đã luyện.')+'</p>')+
+ (readerReady?'<div class="companion-actions">'+button('review',t('Mistake notebook','Sổ tay ôn tập'))+button('check-ins',t('Reading & language check-in','Kiểm tra ngắn'))+'</div>':'')+
  (checksDone.length?'<p>'+t('Completed check-ins','Bài kiểm tra đã hoàn thành')+' · '+checksDone.length+'</p>':'')+'</section>';
 }
 export function notebookView(report,{language,opened,limit=12,filter='all'}){
  const t=translate(language),m=report.mistakes;
- const heading='<section class="progress-section notebook-section" id="mistake-notebook"><h2>'+t('My mistake notebook','Sổ tay ôn tập của tôi')+'</h2>';
- if(!m.length)return heading+'<p>'+t('Missed questions from guided lessons, Everyday English and exam practice will appear here with their explanations.','Các câu từng sai trong bài học theo lộ trình, tiếng Anh hằng ngày và luyện thi sẽ hiện ở đây cùng lời giải.')+'</p></section>';
+ const heading='<section class="progress-section notebook-section" id="mistake-notebook"><h2>'+t('Mistake notebook','Sổ câu sai')+'</h2>';
+ if(!m.length)return heading+'<p>'+t('You’ll find missed questions and explanations here.','Bạn sẽ thấy câu sai và lời giải ở đây.')+'</p></section>';
  const visible=m.filter(r=>filter==='all'||(filter==='resolved'?r.resolved:!r.resolved));
  const choices=[['all',t('All entries','Tất cả')],['open',t('To revisit','Cần ôn')],['resolved',t('Later answered correctly','Đã trả lời đúng')]];
  const filters='<div class="notebook-tabs" role="group" aria-label="'+t('Filter notebook','Lọc sổ tay')+'">'+choices.map(([value,label])=>'<button type="button" data-action="notebook-filter" data-value="'+value+'" aria-pressed="'+(value===filter)+'">'+label+'</button>').join('')+'</div>';
@@ -138,6 +148,7 @@ export function notebookView(report,{language,opened,limit=12,filter='all'}){
   const open=r.id===opened;
   return '<li><strong>'+esc(r.name)+'</strong><small>'+t('Missed','Số lần sai')+' · '+r.misses+' · '+(r.resolved?(r.lastSupported?t('Later correct with support','Đã làm đúng với hỗ trợ'):t('Later answered correctly','Lần sau đã trả lời đúng')):t('Needs another try','Cần luyện lại'))+'</small><p lang="en">'+esc(r.prompt)+'</p><div class="companion-actions">'+button('notebook-details',open?t('Close explanation','Đóng lời giải'):t('My answer & explanation','Câu trả lời và lời giải'),r.id)+
   (r.kind==='guided'&&!r.activity.retired?button('review-item',t('Try again','Thử lại'),'',r.ref):'')+
+  (r.kind==='context'?button('language-workshops',t('Review lesson','Xem lại bài'),r.ref):'')+
   (r.kind==='course'?button('course-unit',t('Revisit lesson','Xem lại bài'),r.ref):'')+
   (r.kind==='exam'?button('academic-record',t('Read the correction','Đọc lại phần chữa bài'),r.ref,String(r.index)):'')+
   (r.kind==='check'?button('check-record',t('Review check-in','Xem lại bài kiểm tra'),'',r.ref):'')+

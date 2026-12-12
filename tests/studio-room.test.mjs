@@ -45,7 +45,14 @@ test('dictation accepts equivalent number, spelling, case and contraction forms,
     assert.equal(compareDictation(clip.script,clip.script.toUpperCase()).correct,true);
     assert.ok(clip.tip.every(Boolean));
   }
-  assert.equal(recordings.length,14);
+  assert.equal(recordings.filter(c=>!c.book).length,14);
+  assert.equal(recordings.filter(c=>c.book).length,20);
+  for(const clip of recordings.filter(c=>c.book)){
+    assert.equal(clip.media,'assets/picture-readers/'+clip.book.code+'/'+clip.page+'.mp3');
+    assert.equal(clip.script,clip.book.pages[clip.page-1].paragraphs[0].replace(/[\[\]]/g,''));
+  }
+  assert.ok(compareDictation('She is stretching.',"She's stretching").correct);
+  assert.ok(compareDictation('One elephant is going to drink water.','1 elephant is going to drink water').correct);
   assert.equal(compareDictation("I'd like a ticket to Warsaw, please.",'I would like a ticket to Warsaw please').correct,true);
   assert.equal(compareDictation('It is more than 3 kilometers to the station.','It’s more than three kilometres to the station!').correct,true);
   assert.equal(compareDictation("He came at 3 o'clock in the afternoon.","he came at three o clock in the afternoon").correct,true);
@@ -87,4 +94,17 @@ test('studio editions preserve their media and expose usable controls in both gu
       assert.ok(html.includes(s.narrator)&&html.includes(s.source)&&html.includes(s.questions[0].prompt));
     }
   }
+});
+
+
+test('conversation shelves are bounded and every scene is reachable by level',()=>{
+  const menu=(sceneBand,scenePage=0)=>roomView({state:{page:'conversations',sceneBand,scenePage},language:'vi',events:[]});
+  assert.equal(dialogues.length,30);
+  assert.equal(menu('all').match(/class="scene-choice"/g).length,6);
+  const pages=[0,1,2,3,4].map(page=>menu('all',page)).join('');
+  for(const scene of dialogues){
+    const selector='data-value="'+scene.id+'"';
+    assert.ok(pages.includes(selector)&&menu(scene.level).includes(selector));
+  }
+  assert.match(menu('resume'),/Chưa có bài phù hợp/);
 });

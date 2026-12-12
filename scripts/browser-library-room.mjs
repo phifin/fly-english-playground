@@ -17,7 +17,7 @@ export async function verifyLibraryRoom({newContext, observe, ready, noError, ax
     await act('start-traveler');
     await page.locator('#traveler-name').fill('Returning reader');await submit('create-profile');
     await act('entry-beginner');await skip();
-    await act('home');await skip();await act('course-readings');
+    await act('library');await skip();await act('course-readings');
     assert.equal(await page.locator('.reading-shelf article').count(),6);
     await button('studio-stories').waitFor();await button('course-listening').waitFor();
     for(const width of [320,820,1512]){
@@ -56,7 +56,7 @@ export async function verifyLibraryRoom({newContext, observe, ready, noError, ax
     assert.match(await missed.locator('dl').innerText(),/A red scarf[\s\S]*A black nose/);
     await missed.locator('summary').click();assert.match(await missed.locator('details[open]').innerText(),/Mai comes to the door/);
     await shot('reading-evidence-vi');
-    await act('home');await page.reload();await ready(page);await act('course-readings');
+    await act('home');await page.reload();await ready(page);await act('library');await skip();await act('course-readings');
     await act('course-read-result','red-box-v1');
     assert.equal(await page.locator('.academic-review li strong').allTextContents().then(labels=>labels.filter(x=>x==='Đúng').length),1);
     await act('library');await skip();await act('course-words');
@@ -90,6 +90,22 @@ export async function verifyLibraryRoom({newContext, observe, ready, noError, ax
     for(let i=1;i<unit.items.length;i++)await answer(i);
     await submit('course-paper');assert.equal(await page.locator('.academic-review li').count(),unit.items.length);
     assert.match(await page.locator('.academic-heading').innerText(),/hỗ trợ/);
+    await act('library');await skip();await act('course-readings');await act('course-shelf-band','illustrated');
+    await page.locator('[name="shelfQuery"]').fill('dong vat');await submit('shelf-search');
+    assert.equal(await page.locator('.reading-shelf article').count(),2);
+    await act('course-book','picture-0002-v1');await skip();
+    const audio=page.locator('.story-player audio').first();
+    await audio.evaluate(a=>{a.muted=true;return a.play();});
+    await page.waitForFunction(()=>document.querySelector('.story-player audio').currentTime>0);
+    for(let i=1;i<8;i++)await act('course-read-turn',i);
+    await act('course-read-finish');await act('course-read-check');
+    await paper.locator('[name="check-0"]').first().check();
+    await paper.locator('[name="check-1"]').first().check();await submit('reading-check');
+    await act('course-book-corrections','misses');
+    assert.match(await missed.locator('blockquote').innerText(),/horse says/);
+    assert.match(await missed.locator('audio').getAttribute('src'),/0002\/4\.mp3$/);
+    await shot('picture-book-evidence-vi');
+    check('An unaccented Vietnamese search led to a narrated picture book. The missed answer showed the relevant page and a replay of that page.');
     check('A guest resumed an English reader, saved contextual and dictionary words, answered two comprehension questions, reopened the result after reload, reviewed saved words with and without a reveal, and resumed and submitted a grammar lesson.');
   } finally {
     await context.close();

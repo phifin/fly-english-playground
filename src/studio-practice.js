@@ -70,15 +70,21 @@ const equivalent = new Map(Object.entries({
   "they're":'they are', "there's":'there is', "i'd":'i would', "you'll":'you will',
   "you'd":'you had', "o'clock":'oclock', "it's":'it is',
 }));
-function words(value) {
+// Retain the exact scoring rules used by earlier dictation editions.
+const illustratedScripts = new Set(recordings.filter(clip=>clip.book).map(clip=>clip.script));
+const storyForms = new Map(Object.entries({
+  '1':'one', "she's":'she is', "i'm":'i am', "didn't":'did not', "weren't":'were not', mamma:'mama'
+}));
+function words(value, illustrated) {
   return value.normalize('NFKC').toLowerCase().replace(/[‘’]/g, "'")
     .replace(/\bo[ '\u2019]+clock\b/g, 'oclock')
     .replace(/[^a-z0-9'\s]/g, ' ').trim().split(/\s+/)
-    .flatMap(word => (equivalent.get(word) ?? word).split(' ')).filter(Boolean);
+    .flatMap(word => ((illustrated ? storyForms.get(word) : undefined) ?? equivalent.get(word) ?? word).split(' ')).filter(Boolean);
 }
 export function compareDictation(script, answer) {
   if (typeof answer !== 'string' || answer.length > 320 || !answer.trim()) return null;
-  const target = words(script), given = words(answer);
+  const illustrated = illustratedScripts.has(script);
+  const target = words(script, illustrated), given = words(answer, illustrated);
   if (!given.length) return null;
   // Longest common subsequence keeps repeated and misplaced words in context.
   const table = Array.from({length: target.length + 1}, () => new Uint16Array(given.length + 1));

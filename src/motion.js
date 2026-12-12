@@ -4,7 +4,6 @@ export function motionAllowed({motion='system',quality='balanced',reduced=false,
  return motion!=='reduced'&&quality!=='eco'&&!reduced&&!saveData;
 }
 const active=new Set(),ease='cubic-bezier(.2,.75,.25,1)';
-let markerObserver;
 export function motionEnabled(){const d=globalThis.document?.documentElement;return Boolean(d)&&motionAllowed({motion:d.dataset.motion,quality:d.dataset.quality,reduced:globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches,saveData:globalThis.navigator?.connection?.saveData});}
 export function animateVisual(element,frames,duration=motionTiming.respond){
  if(!element?.animate||!motionEnabled())return null;
@@ -18,7 +17,7 @@ export function captureVisual(root){
  if(!motionEnabled()){for(const animation of [...active])animation.cancel();return {key:root.dataset.viewKey,selections:new Set(),props:new Map()};}
  const coach=root.querySelector('.coach-popover:not([hidden])');
  const entry=[...active].filter(a=>a.id==='atlas-view'&&a.effect?.target?.isConnected).map(a=>{const el=a.effect.target,s=getComputedStyle(el);return {index:[...el.parentElement.children].indexOf(el),opacity:s.opacity,transform:s.transform,remaining:Math.max(0,a.effect.getTiming().duration-(a.currentTime??0))};});
- const state={entry,key:root.dataset.viewKey,language:rect(root.querySelector('.language-marker')),coach:coach?{box:rect(coach),target:rect(root.querySelector('[data-guide-target]'))}:null,
+ const state={entry,key:root.dataset.viewKey,language:root.querySelector('.guidance-switch [aria-pressed="true"]')?.dataset.value,coach:coach?{box:rect(coach),target:rect(root.querySelector('[data-guide-target]'))}:null,
   selections:new Set([...root.querySelectorAll(selected)].map(key)),props:new Map([...root.querySelectorAll('.workshop-placed[data-prop]')].map(el=>[el.dataset.prop,rect(el)])),
   feedback:root.querySelector('.feedback')?.textContent,notice:root.querySelector('.alert.notice')?.textContent};
  // Old finite effects are interrupted, not queued across a redraw.
@@ -27,11 +26,14 @@ export function captureVisual(root){
 export function finishVisual(root,before,viewKey,returning=false){
  root.dataset.viewKey=viewKey;
  const current=root.querySelector('.guidance-switch [aria-pressed="true"]'),marker=root.querySelector('.language-marker');
- if(current&&marker){marker.style.left=current.offsetLeft+8+'px';marker.style.width=current.offsetWidth-16+'px';
-  const next=rect(marker),old=before.language;
-  if(old&&next&&Math.abs(old.x-next.x)>.5)animateVisual(marker,[{transform:`translateX(${old.x-next.x}px) scaleX(${old.width/next.width})`},{transform:'none'}],motionTiming.guide);
+ // Anchor the underline to the selected control. An absolute pixel offset
+ // could point off-screen for a frame after a viewport or text-size change.
+ if(current&&marker){
+  if(marker.parentElement!==current)current.append(marker);
+  if(before.language&&current.dataset.value!==before.language){
+   animateVisual(marker,[{transform:'scaleX(.2)'},{transform:'scaleX(1)'}],motionTiming.guide);
+  }
  }
- markerObserver?.disconnect();if(current&&marker){markerObserver=new ResizeObserver(()=>{marker.style.left=current.offsetLeft+8+'px';marker.style.width=current.offsetWidth-16+'px';});markerObserver.observe(current.parentElement);}
  if(!motionEnabled())return;
  if(before.key!==viewKey){
   const coached=Boolean(root.querySelector('.coach-popover'));

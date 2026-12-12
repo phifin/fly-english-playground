@@ -32,14 +32,15 @@ const sheet = {
   'replica-check-v1': ['C','A','D','B','C','D','A','C','B','ate','are','orded']
 };
 const originalIds = ['roof-v1','labels-v1','courier-v1','training-v1','forms-v1','rewrites-v1'];
-const newSets = academicSets.filter(set=>!originalIds.includes(set.id));
+const firstBanks = academicSets.filter(set=>!set.sources);
+const newSets = firstBanks.filter(set=>!originalIds.includes(set.id));
 
 
 test('the ordinary academic catalogue exposes the reviewed editions and task labels',()=>{
   assert.deepEqual(newSets.map(s=>s.id).sort(),Object.keys(sheet).sort());
   assert.equal(new Set(academicSets.map(s=>s.id)).size,academicSets.length);
   for(const [id,questions,sets] of [['ielts',46,6],['toeic',43,8],['toefl',32,5],['school',58,8]]){
-    const track=academicSets.filter(s=>s.track===id&&!s.checkpoint);
+    const track=firstBanks.filter(s=>s.track===id&&!s.checkpoint);
     assert.ok(academicTracks[id]);
     assert.equal(track.length,sets);
     assert.equal(track.reduce((sum,s)=>sum+s.items.length,0),questions);
@@ -107,7 +108,7 @@ test('letter-completion gaps match the connected passage, actual words and numbe
 
 test('reserved checkpoints have separate stimuli, an editorial time target and complete transformations',()=>{
   const checkpoints=academicSets.filter(s=>s.checkpoint);
-  assert.deepEqual(checkpoints.map(s=>[s.id,s.items.length,s.targetMinutes]),[
+  assert.deepEqual(checkpoints.filter(s=>!s.sources).map(s=>[s.id,s.items.length,s.targetMinutes]),[
     ['canal-tiles-check-v1',14,20],['school-journal-check-v1',18,25],
     ['print-room-check-v1',12,15],['replica-check-v1',12,15]
   ]);

@@ -15,10 +15,20 @@ export async function companionEditions(){
  ];
  if(new Set(rows.map(([id])=>id)).size!==rows.length)throw Error('Duplicate companion edition');
  for(const [folder,items] of [['narration',narrations],['listening',recordings]]){
-  for(const {id} of items){
-   const bytes=await readFile(new URL('../assets/'+folder+'/'+id+'.mp3',import.meta.url));
+  for(const {id,media} of items){
+   const bytes=await readFile(new URL(media?'../'+media:'../assets/'+folder+'/'+id+'.mp3',import.meta.url));
    rows.push(['audio/'+folder+'/'+id,createHash('sha256').update(bytes).digest('hex')]);
   }
+ }
+ for(const {id,code,pages,title,credit,words} of readingBooks.filter(book=>book.code)){
+  rows.push(['picture-source/'+id,[code,title,credit,words]]);
+  const hash=createHash('sha256');
+  const files=['0.webp','read.mp3',...pages.flatMap((_,i)=>[(i+1)+'.webp',(i+1)+'.mp3'])];
+  for(const name of files){
+   const bytes=await readFile(new URL('../assets/picture-readers/'+code+'/'+name,import.meta.url));
+   hash.update(createHash('sha256').update(bytes).digest());
+  }
+  rows.push(['picture-media/'+id,hash.digest('hex')]);
  }
  return Object.fromEntries(rows.map(([id,value])=>[id,createHash('sha256').update(JSON.stringify(value)).digest('hex')]));
 }

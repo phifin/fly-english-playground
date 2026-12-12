@@ -1,3 +1,4 @@
+import {patternUnits} from './course-patterns.js';
 import { a1Units } from "./course-bank-a1.js";
 import { a2Units } from "./course-bank-a2.js";
 import { b1Units } from "./course-bank-b1.js";
@@ -11,5 +12,6 @@ export const courseUnits = [
   ...b1Units,
   ...b2Units,
   ...c1Units,
-  ...c2Units
+  ...c2Units,
+  ...patternUnits
 ];

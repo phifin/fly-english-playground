@@ -1,3 +1,4 @@
+import {verifyContext} from './check-context.mjs';
 import { mkdir, readdir, readFile, writeFile, lstat, rm } from 'node:fs/promises';
 import { gzipSync } from 'node:zlib';
 import { createHash } from 'node:crypto';
@@ -58,6 +59,7 @@ export async function build({ sourceRoot = defaultRoot, config = null } = {}) {
   sourceRoot = resolve(sourceRoot);
   if(sourceRoot===resolve(defaultRoot)){
     await checkPracticeRelease();
+    await verifyContext();
     await checkWorkshop();
     await checkPlacement();
     await checkLittle();
@@ -122,7 +124,9 @@ export async function build({ sourceRoot = defaultRoot, config = null } = {}) {
   files.set('build-report.json', Buffer.from(JSON.stringify(report, null, 2)));
   const collections=offlineCollections(files);
   const cached = [...files].filter(([path]) => path !== 'sw.js').map(([path, body]) => ({ path, bytes: body.length, sha256: hash(body), ...(collections.has(path)?{collections:collections.get(path)}:{}) }));
-  if (cached.reduce((total, entry) => total + entry.bytes, 0) > 50 * 1024 * 1024) throw new Error('Offline release exceeds the 50 MiB cache budget. Split optional media before publishing.');
+  const bytes=entries=>entries.reduce((n,entry)=>n+entry.bytes,0);
+  if (bytes(cached.filter(entry=>!entry.collections))>6*1024*1024) throw new Error('Core offline shell exceeds 6 MiB. Move optional lessons out of startup.');
+  if (bytes(cached)>112*1024*1024 || cached.length>2000) throw new Error('Offline library exceeds 112 MiB or 2,000 files.');
   files.set('offline-manifest.json', Buffer.from(JSON.stringify({ schemaVersion: 1, releaseId, files: cached }, null, 2)));
 
   let previous = [];

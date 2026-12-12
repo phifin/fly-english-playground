@@ -7,7 +7,32 @@ const sources = {
   'tideline-v1':[[1,'The carpenter pointed out that the cupboard itself had been moved. His explanation could account for a continuous line too.'],[2,'It did not settle the question: a coat blocked the relevant corner. But it showed where the counter had stood.']],
   'weight-of-a-minute-v1':[[0,'A reduction in uncertainty for some travellers had become a gift of time to everybody.'],[2,'For those who previously had to guess which dial the stationmaster trusted, one source of doubt would disappear. For the woman with the book, the bench would remain available.']],
 };
+// Where an explanation compares two events, include both ends of the
+// comparison. Printed page numbers are used here to simplify source review.
+const relatedPages = {
+  'picture-0001-v1': {1:[8]},
+  'picture-0004-v1': {0:[5]},
+  'picture-0027-v1': {0:[10]},
+  'picture-0067-v1': {1:[7]},
+  'picture-0156-v1': {1:[4]},
+  'picture-0231-v1': {0:[4]},
+  'picture-0234-v1': {1:[7]},
+  'picture-0291-v1': {0:[8]},
+  'picture-0337-v1': {0:[7]},
+  'picture-0342-v1': {1:[3,10]},
+};
+function illustratedPage(book,page){
+  const source=book.pages[page];
+  return source?{page,source,excerpt:source.paragraphs[0].replace(/\[\[([^\]]+)\]\]/g,'$1')}:null;
+}
 export function readerEvidence(book,index){
+  // Illustrated pages pair a single paragraph with one recording.
+  if(book.code){
+    const primary=illustratedPage(book,book.checks[index]?.page);
+    if(!primary)return null;
+    const related=relatedPages[book.id]?.[index]??[];
+    return {...primary,related:related.map(number=>illustratedPage(book,number-1))};
+  }
   const reference=sources[book.id]?.[index];if(!reference)return null;
   const [page,excerpt]=reference,source=book.pages[page];
   return source?.paragraphs.some(p=>p.replace(/\[\[([^\]]+)\]\]/g,'$1').includes(excerpt))?{page,excerpt,source}:null;

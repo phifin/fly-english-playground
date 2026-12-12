@@ -1,6 +1,8 @@
 # Academic practice
 
-## Expanded catalogue
+See [current coverage](atlas-release.md) and [sources and task formats](academic-sources.md) for the December release.
+
+## Earlier catalogue
 
 Count one scored prompt once, regardless of the number of languages, answer alternatives, attempts or skill tags. A set can contain several documents or use one text for several questions. The catalogue contains 235 questions in 31 distinct sets. The six original editions retain all 29 original keys. Later editions contribute 150 ordinary questions and 56 reserved checkpoint questions.
 

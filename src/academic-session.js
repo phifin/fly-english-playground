@@ -119,12 +119,12 @@ export function nextExamStudy(track, progress, now = new Date()) {
   const ordinary = sets.filter(s => !s.checkpoint);
   const fresh = ordinary.filter(s => !progress.seen.has(s.id));
   const pool = fresh.length ? fresh : ordinary;
-  const target = weak && pool.filter(s => s.items.some(item => item.skill === weak));
+  const target = weak && pool.filter(s => (s.skills?.includes(weak) ?? s.items.some(item => item.skill === weak)));
   const candidates = target?.length ? target : pool;
   function distance(set) {
     const words = set.docs.join(' ').split(/\s+/u).length;
     // A planning aid only. Short sessions favour short stimuli and fewer items.
-    return Math.max(0, Math.ceil(words / 100 + set.items.length) - minutes);
+    return Math.max(0, Math.ceil(words / 100 + (set.count ?? set.items.length)) - minutes);
   }
   const lastVisit = s => records.find(r => r.result.set.id === s.id)?.at ?? '';
   const set = [...candidates].sort((a,b) => distance(a) - distance(b) || lastVisit(a).localeCompare(lastVisit(b)))[0];

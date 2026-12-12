@@ -1,0 +1,92 @@
+/* The catalogue keeps the filters in place while the reader itself uses a
+   single measure for the transcript, evidence and written response. */
+.context-shelf,.context-lesson {
+  width:min(100%,62rem); margin:0 auto; color:var(--atlas-ink); padding-block: .4rem 3rem;
+  overflow-wrap:anywhere;
+}
+.context-lesson { width:min(100%,45rem); }
+main :is(.context-shelf,.context-lesson) h1 { font-size:clamp(1.7rem,4.5vw,2.65rem); margin:.75rem 0 1rem; line-height:1.18; text-wrap:balance; }
+.context-shelf .context-filters {
+  display:grid; grid-template-columns: minmax(0,1.5fr) minmax(0,1.2fr) minmax(0,.7fr) minmax(0,1fr);
+  align-items:end; gap:.8rem; padding:1rem 1.15rem 1.15rem; background:#e7ecde; border-radius:1.2rem;
+}
+#app .context-filters label,.context-practice label {
+  display:grid; align-items:center; gap:.4rem; font-size:.92rem; color:var(--atlas-ink); font-weight:700; min-width:0; margin:0;
+}
+#app .context-filters :is(input,select),#app .context-practice input:not([type=radio]) {
+  width:100%; min-width:0; height:auto; padding:.65rem .75rem; color:var(--atlas-ink);
+  margin:0; font-size:1rem; font-weight:500; min-height:46px; background-color:#fffcf6;
+  border-radius:.7rem; border:1px solid #92a493;
+}
+.context-summary,.context-nav,.context-stream,.context-gloss li {
+  display:flex; flex-flow:row wrap; justify-content:space-between; gap:.5rem .8rem; align-items:center;
+}
+.context-summary { min-height:3.3rem; margin-block:.4rem; font-size:.95rem; padding-inline:.4rem; }
+.context-rows { display:grid; gap:.6rem; grid-template-columns:repeat(2,minmax(0,1fr)); }
+#app .context-row {
+  display:grid; grid-template-columns:1fr; align-content:space-between; gap:.7rem;
+  background:#fffaf1; box-shadow:none; border:0; border-radius:1rem;
+  text-align:start; padding:1.1rem 1.3rem; color:var(--atlas-ink); line-height:1.45; font-weight:500;
+}
+.context-row strong { display:block; margin:.28rem 0; font:800 1.24rem/1.28 var(--display-font); text-wrap:pretty; }
+.context-row small,.context-lesson small{ font-size:.88rem; font-weight:650; color:#49614f; }
+.context-row>small { display:flex; align-items:center; justify-content:space-between; gap:.7rem; }
+.context-row b { font-size:1.3rem; line-height:1; }
+.context-row span span { display:block; text-wrap:pretty; font-size:.96rem; color:var(--atlas-muted); }
+.context-resume { max-width:100%; margin-top:1rem; text-align:start; }
+.context-nav { margin:1rem 0 .3rem; }
+.context-nav button:last-child { margin-inline-start:auto; }
+.context-lesson .context-intent { margin:-.25rem 0 1.15rem; color:var(--atlas-muted); text-wrap:pretty; }
+.context-stream { margin-bottom:.85rem; justify-content:flex-start; }
+.context-stream audio { max-width:100%; width:21rem; min-width:0; }
+.context-lesson details { margin:.5rem 0; padding:0; background:var(--atlas-paper); border:0; border-radius:1rem; scroll-margin-top:6rem; }
+#app .context-lesson summary {
+  padding:.85rem 1.05rem; border-radius:.9rem; font-weight:750; cursor:pointer;
+  color:var(--atlas-ink); min-height:46px; line-height:1.45;
+}
+.context-lesson .context-paper { padding:.4rem clamp(.9rem,3vw,1.65rem) 1.25rem; }
+.context-reading p { margin:0 0 .9rem; font-size:1.1rem; line-height:1.72; max-width:65ch; }
+.context-lesson .context-gloss { margin:1rem 0; background:#eef1e6; }
+.context-gloss ul { list-style:none; margin:0; padding:.25rem 1.15rem 1rem; }
+.context-gloss li { padding-block:.5rem; }
+.context-gloss li div { flex:1 1 15rem; }
+.context-practice { padding:1rem 0; scroll-margin-block:6rem; }
+.context-practice h2 { font-size:1.36rem; margin:.35rem 0 1rem; line-height:1.32; text-wrap:pretty; }
+.context-practice p { margin:.65rem 0 1rem; line-height:1.6; }
+.context-practice form { display:grid; gap:.6rem; }
+.context-practice .context-choice {
+  grid-template-columns:auto 1fr; padding:.85rem 1rem; background:var(--atlas-paper);
+  font-size:1rem; font-weight:500; border-radius:.85rem; gap:.8rem; line-height:1.45; cursor:pointer; min-height:48px;
+}
+.context-choice input { accent-color:#255e4e; margin:0; width:1.2rem; height:1.2rem; }
+.context-proof { padding:1rem 1.15rem; background:#e6eedc; border-radius:1rem; margin:1rem 0; }
+.context-proof.revise { background:#f9e9d2; }
+.context-proof blockquote { margin:.75rem 0 0; padding:0; font-size:1.05rem; line-height:1.65; }
+.context-lesson details .context-proof { margin:0; }
+@media(hover:hover){
+  #app .context-row:hover,#app .context-lesson summary:hover,.context-practice .context-choice:hover { background:#e4ecdd; }
+}
+#app .context-row:active,#app .context-lesson summary:active,.context-practice .context-choice:active { background:#d3e6cf; }
+.context-practice .context-choice:has(:checked) { background:#deebd7; box-shadow:inset 0 0 0 2px #49775b; }
+.context-practice .context-choice:has(:focus-visible) { outline:3px solid #194f73; outline-offset:2px; }
+@media(max-width:760px){
+  .context-shelf .context-filters { grid-template-columns:minmax(0,1fr) minmax(0,1fr); padding:.8rem; gap:.6rem; }
+  .context-rows { grid-template-columns:1fr; }
+  #app .context-row { padding:.9rem 1rem; gap:.55rem; }
+}
+@media(max-width:440px){
+  .context-shelf .context-filters { grid-template-columns:minmax(0,2fr) minmax(0,3fr); }
+  .context-filters label:nth-child(-n+2) { grid-column:1/-1; }
+  .context-row strong { font-size:1.12rem; }
+}
+#app .context-proof blockquote {
+  padding: .45rem 0 .45rem 1rem; border-inline-start: .2rem solid #976734;
+  border-radius: 0; background: transparent; text-wrap: pretty;
+}
+.context-proof.correct blockquote { border-color:#54805a; }
+.context-proof .text-button { margin-top:.7rem; padding-inline:.9rem; border-radius:.7rem; }
+.context-proof .text-button:is(:hover,:focus-visible) { background:#fff9ee; }
+.context-reading .context-line { background:#f9e8bf; border-radius:.7rem; padding:.8rem 1rem; }
+.context-reading [data-action="context-return"] { margin:0 0 1rem; }
+.context-reading { scroll-margin-top: 5.25rem; }
+.context-shelf .context-row small { overflow-wrap:anywhere; }

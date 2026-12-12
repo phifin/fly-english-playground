@@ -138,7 +138,11 @@ test('quoted reading evidence includes the independently identified facts for ea
     set.items.forEach((item,i) => {
       const c = academicCorrection(set,i);
       if (!c.excerpts.length || c.kind === 'filledSource') return;
-      const required = anchors[set.id]?.[i];
+      if (set.sources && item.skill === 'evidence') {
+        assert.equal(c.excerpts[0].text,set.docs[item.doc]);
+        return;
+      }
+      const required = item.anchor ?? anchors[set.id]?.[i];
       assert.ok(required, set.id + ' question ' + (i+1) + ' needs reviewed anchors');
       const cited = c.excerpts.map(q=>q.text.toLowerCase()).join('\n');
       for (const phrase of [required].flat()) {

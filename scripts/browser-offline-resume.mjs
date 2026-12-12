@@ -53,6 +53,26 @@ export async function verifyOfflineResume({context,page,base,directory,ready,act
   });
   assert.deepEqual(media,[206,16]);
   check('An interrupted narrated collection kept the first recording, showed progress after leaving the page, resumed after an offline reload and served verified audio bytes offline.');
+  // Exercise the full illustrated collection against the local build. Keep
+  // the live browser smoke test from re-requesting all 710 media assets.
+  const books=page.locator('[data-offline-collection="books"]');
+  assert.equal(await books.locator('.offline-ready').count(),0,'Picture-book media has its own download');
+  if(['127.0.0.1','[::1]','localhost'].includes(base.hostname)){
+   await context.setOffline(false);await act('offline-download','books');
+   await books.locator('.offline-ready').waitFor({timeout:120000});
+   await context.setOffline(true);await page.reload();await ready(page);
+   await act('little-open');
+   if(await page.locator('[data-action="guide-skip"]:visible').count())await act('guide-skip');
+   await act('little-books');await act('little-book-open','picture-0001-v1');
+   await act('little-book-page','1');
+   await page.waitForFunction(()=>document.querySelector('.story-picture')?.naturalWidth>0);
+   await page.locator('audio[data-story-voice]').evaluate(a=>{a.muted=true;return a.play();});
+   await page.waitForFunction(()=>document.querySelector('audio[data-story-voice]').currentTime>0);
+   await page.screenshot({path:fileURLToPath(new URL('release-offline-illustrated-page.png',directory))});
+   await act('home');await act('little-open');await act('little-books');await act('little-book-open','picture-0001-v1');
+   assert.match(await page.locator('.story-spread').innerText(),/doorway was too low/);
+   check('The optional picture-book collection survived an offline reload. A pre-reader replayed one page and returned to that page from Home.');
+  }
  }finally{
   if(stalledRoute)await stalledRoute.abort().catch(()=>{});
   await releaseRoutes();

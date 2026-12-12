@@ -1,3 +1,4 @@
+import {everydayScenes} from './studio-scenes.js';
 // Original role-plays. A different decision can lead to a different conversation.
 // Repair lines come from the character in the scene and leave the turn open.
 const reply = (text, next) => ({text, next});
@@ -112,4 +113,5 @@ export const dialogues = [
       'method-end': end('Good. I’ll invite questions on the method and keep Thursday for the figures.', ['Offer a concrete alternative and an explicit delivery date when you qualify a commitment.', 'Khi chưa thể cam kết toàn bộ, hãy nêu phương án cụ thể và ngày bàn giao rõ ràng.']),
     },
   },
+  ...everydayScenes,
 ];

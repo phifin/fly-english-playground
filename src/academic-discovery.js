@@ -17,7 +17,7 @@ export const examPaths = {
   },
   school: {
     label: 'Competitive English', section: 'Specialist-school preparation', icon: 'pencil',
-    types: {forms:'Word formation', transforms:'Sentence transformation', lexis:'Vocabulary and collocations', cloze:'Open cloze', editing:'Sentence editing', argument:'Argument and inference'}
+    types: {formation:'Word formation in a passage', forms:'Word formation', transforms:'Sentence transformation', lexis:'Vocabulary and collocations', cloze:'Open cloze', editing:'Sentence editing', argument:'Argument and inference'}
   }
 };
 
@@ -56,6 +56,7 @@ const entries = {
 };
 
 export function paperGuide(set) {
+  if (set.guide) return set.guide;
   const [objective = set.format?.[0] ?? set.title[0], tags = '', standalone = false] = entries[set.id] ?? [];
   const words = set.docs.join(' ').trim().split(/\s+/u).length;
   const minutes = set.targetMinutes ?? Math.max(5, Math.ceil((set.items.length + words / 100) / 5) * 5);
@@ -68,13 +69,21 @@ export function explorePapers(track, filters = {}, progress = {}) {
   if (!path) return {items:[],total:0,page:0,pages:0};
   const query = String(filters.query ?? '').trim().toLocaleLowerCase('en');
   const type = Object.hasOwn(path.types, filters.type) ? filters.type : '';
+  const latest = new Map();
+  for (const entry of progress.history ?? []) {
+    const id = entry.result.set.id;
+    if (!latest.has(id)) latest.set(id,entry.result);
+  }
   const matches = academicSets.filter(set => {
     if (set.track !== track || set.checkpoint) return false;
     const {objective, types} = paperGuide(set);
     if (type && !types.includes(type)) return false;
+    if (filters.status === 'completed' && !latest.has(set.id)) return false;
+    if (filters.status === 'retry' && !latest.get(set.id)?.correct.includes(false)) return false;
+    if (filters.status === 'quick' && paperGuide(set).minutes > 5) return false;
     if (filters.status === 'fresh' && progress.seen?.has(set.id)) return false;
     if (filters.status === 'resume' && !progress.active?.has(set.id)) return false;
-    return !query || [set.title[0],objective,...types.map(id => path.types[id])].join(' ').toLocaleLowerCase('en').includes(query);
+    return !query || [set.title[0],objective,...(set.sources ?? []).map(s => s.title),...(set.notes ?? []).flatMap(([term,,vi]) => [term,vi]),...types.map(id => path.types[id])].join(' ').toLocaleLowerCase('en').includes(query);
   });
   const pages = Math.ceil(matches.length / examPageSize);
   const page = Math.max(0, Math.min(Math.trunc(Number(filters.page)) || 0, pages - 1));

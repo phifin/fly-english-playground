@@ -76,3 +76,45 @@
 .studio-story-answer figcaption {font-size:.84rem;font-weight:750;color:#465948}.studio-story-answer p {margin:.3rem 0}.studio-story-answer blockquote {margin:.35rem 0;max-width:65ch;font-size:1.04rem;line-height:1.6}
 .studio-questions .studio-story-answer {background:none;border:0;padding:.35rem 0}
 .studio-story-answer figure blockquote {background:none;border:0;padding:0;box-shadow:none}
+
+/* Scene selection keeps the full objective and one continuous hit area. */
+.scene-tools,.scene-tools label {display:flex;align-items:center;flex-wrap:wrap;gap:.48rem .85rem}
+.scene-tools {margin-block:.5rem 1.15rem;color:#435f50;font-size:.93rem}
+.scene-tools select {min-height:44px;max-width:100%;margin:0;font-size:1rem}
+.scene-tools label {font-weight:700}
+.scene-resume {margin:0 0 1.1rem;white-space:normal}
+.scene-list {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.7rem 1rem}
+.scene-list .scene-choice {display:grid;grid-template-columns:clamp(2.6rem,5vw,3.8rem) minmax(0,1fr) auto;gap:clamp(.6rem,1.4vw,1.15rem);text-align:start;padding:clamp(.9rem,1.8vw,1.25rem);align-items:center;color:#314b40;border:0;border-radius:1rem;background:#fffcf5;font-size:1rem;line-height:1.52;font-weight:450;white-space:normal;box-shadow:none}
+.scene-choice .studio-object {width:100%;display:block}
+.scene-choice strong,.scene-choice small {display:block;line-height:1.33}
+.scene-choice strong {font-family:Nunito,sans-serif;font-size:1.19rem;font-weight:800;color:#23493f;margin:.3rem 0}
+.scene-choice small {font-size:.89rem;font-weight:700;color:#52684e}
+.scene-choice span[aria-hidden] {font-size:1.25rem}
+@media(hover:hover){.scene-list .scene-choice:hover {background:#ecf2e6}}
+.scene-list .scene-choice:is(:focus-visible,:active) {background:#e2edde}
+.studio-card .text-button,.studio-line .text-button,.studio-room summary {padding:.54rem .75rem;min-height:44px;border-radius:.75rem}
+.studio-line .text-button {margin-top:.3rem;background:#fffcf5}
+.studio-room summary:is(:hover,:active),.studio-line .text-button:is(:hover,:active),.studio-card .text-button:is(:hover,:active) {background:#e0ebd8}
+.studio-dialogue,.studio-dictation,.studio-narration {margin-inline:auto}
+.studio-room header h1 {margin:0 0 .6rem}
+.studio-room .studio-meta {margin:0 0 .6rem}
+.studio-room .studio-shadow h2,.studio-room .studio-feedback h2 {margin-block:.5rem .75rem}
+.studio-room .studio-shadow blockquote {padding:.64rem .85rem;line-height:1.65;background:#eef3e7;border:0;border-radius:.7rem}
+.studio-room .studio-shadow p,.studio-room .studio-feedback p {margin-block:.6rem .8rem;line-height:1.55}
+.studio-room .studio-answer-label {margin-bottom:.45rem}
+.studio-room .studio-repair {border-radius:.3rem .7rem .7rem .3rem;margin-bottom:.85rem;line-height:1.55}
+.studio-room .studio-credits {border:0}
+@media(max-width:46rem){.scene-list {grid-template-columns:minmax(0,1fr)}}
+@media(max-width:36rem){
+ .studio-modes {display:grid;grid-template-columns:repeat(4,auto);border:0;gap:.25rem}
+ .studio-modes button {border-radius:.7rem;padding:.4rem .5rem;white-space:normal}
+ .studio-heading {gap:.5rem}
+ .studio-room header h1 {margin-bottom:.32rem}
+ .studio-line {padding:.85rem 1rem}
+ .studio-line p {font-size:1.1rem}
+ .studio-room .studio-picker {display:grid;grid-template-columns:minmax(0,1fr)}
+ .scene-tools {align-items:end}
+ .scene-tools label {flex-direction:column;align-items:start}
+ .scene-tools span {padding-bottom:.65rem}
+}
+@media(max-width:23.5rem){.studio-modes {grid-template-columns:1fr 1fr}}

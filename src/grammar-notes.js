@@ -1,3 +1,4 @@
+import {patternUnits} from './course-patterns.js';
 // The original examples here are separate from the items in the linked, versioned units.
 const note = (unit, title, vi, pattern, examples, notice, noticeVi) =>
   ({unit:'course-'+unit+'-v1', level:unit.slice(0,2).toUpperCase(), title:[title,vi], pattern, examples, notice:[notice,noticeVi]});
@@ -57,4 +58,5 @@ export const grammarNotes = [
   note('c2-understatement','Polite understatement','Lối nói giảm trong giao tiếp lịch sự','a little inconvenient · some reservations · room for improvement',
     ['“The leak is a little inconvenient,” she said, carrying the archive boxes upstairs.', '“Some reservations remain,” the chair wrote before postponing the vote.'],
     'Read the action alongside the words. Restraint can soften a serious objection, but the phrase alone cannot establish the speaker’s attitude.','Đọc hành động cùng lời nói. Cách nói nhẹ có thể làm dịu một phản đối nghiêm túc, nhưng riêng cụm từ chưa đủ để kết luận thái độ.'),
+  ...patternUnits.map(({id:unit,level,title,formula:pattern,rule:notice,examples})=>({unit,level,title,pattern,examples,notice})),
 ];

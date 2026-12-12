@@ -86,6 +86,27 @@ export async function verifyCurriculum({newContext,observe,ready,noError,axe,bas
    }
    await go('course-home');
   }
+  // A subject search can cross levels without discarding a Vietnamese query.
+  await go('guidance-language','vi');await p.setViewportSize({width:360,height:640});
+  await go('course-focus','expressions');await go('course-band','A1');
+  const query=p.locator('[name="lessonQuery"]');
+  await query.fill('thuc pham');await query.press('Enter');await ready(p);
+  await go('course-all');assert.equal(await query.inputValue(),'thuc pham');
+  const modelId='course-a2-market-list-v1',model=expressionUnits.find(unit=>unit.id===modelId);
+  const row=p.locator('.course-catalog li').filter({has:button('course-unit',modelId)});
+  await row.hover();
+  const inset=await row.evaluate(e=>{const s=getComputedStyle(e);return [s.paddingLeft,s.paddingRight,s.borderRadius].map(parseFloat);});
+  assert.ok(inset[0]>=10&&inset[1]>=10&&inset[2]>=6,'Interactive lesson row has two insets and a shaped highlight');
+  await shot('lesson-search-vi');await go('course-unit',modelId);await go('course-practise');
+  const labels=courseForm.locator('fieldset').first().locator('label');
+  const gaps=await labels.evaluateAll(nodes=>nodes.slice(1).map((node,i)=>node.getBoundingClientRect().top-nodes[i].getBoundingClientRect().bottom));
+  assert.ok(gaps.length===2&&gaps.every(n=>n>=5),'Painted choices remain separated on touch');
+  await fill(courseForm,model.items,'course-',true);await shot('word-recall-vi');await submit(courseForm,5);
+  await go('course-result-filter','misses');
+  assert.match(await p.locator('.course-source blockquote').innerText(),/loaf of bread/);
+  await go('course-home');await go('course-clear-search');await go('guidance-language','en');
+  await p.setViewportSize({width:1280,height:800});
+  check('Searched beyond the current level in Vietnamese, checked row insets and answer spacing, then corrected a new vocabulary response.');
   await go('course-words');const search=p.locator('[data-form="word-search"]');
   await search.locator('[name="query"]').fill('rabbit');await search.locator('button').click();
   await p.waitForFunction(()=>Array.from(document.querySelectorAll('.course-words dt')).some(x=>x.textContent.toLowerCase().startsWith('rabbit')));

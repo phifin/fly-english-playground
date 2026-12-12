@@ -1,3 +1,4 @@
+import {pictureReaders} from './picture-readers.js';
 import {listeningUnits} from './course-listening.js';
 
 // The audio, transcript, author and narrator come from the existing reviewed clip.
@@ -19,11 +20,41 @@ const rehearsal = {
   '313527': ['Explaining what happened', 'Giải thích sự việc', 'Say “on purpose” together. The first syllable of “purpose” is stressed.', 'Nói liền “on purpose”. Âm tiết đầu của “purpose” được nhấn.'],
 };
 
+// Short extracts from the illustrated books. Reuse the page's reviewed text,
+// audio and licence. A dictation is another practice mode for the same story.
+const storyLines = [
+  ['0001',2,'At the entrance','Ở cửa ra vào','Keep “too low” together. Stress “low”.','Nói liền “too low”, nhấn vào “low”.'],
+  ['0003',1,'Trying on clothes','Thử quần áo','Listen for the final sound in “this” before “dress”.','Nghe âm cuối của “this” ngay trước “dress”.'],
+  ['0008',4,'An action','Động tác','Say “she is” before the action ending in “-ing”.','Nói “she is” rồi thêm động từ có đuôi “-ing”.'],
+  ['0009',2,'Looking for a pet','Tìm thú cưng','Join “is it” smoothly before the place.','Nói liền “is it” trước cụm chỉ vị trí.'],
+  ['0030',3,'Playing together','Cùng chơi','Break the line before “when”, then join the two parts.','Tập ngắt trước “when” rồi nối lại hai vế.'],
+  ['0067',1,'In the kitchen','Trong bếp','Listen for the plural ending of “potatoes”.','Chú ý âm cuối chỉ số nhiều của “potatoes”.'],
+  ['0087',3,'At home','Ở nhà','Stress the second syllable of “asleep”.','Nhấn âm tiết thứ hai của “asleep”.'],
+  ['0112',2,'What I can do','Điều tôi làm được','Repeat “jump with it” as one group.','Nói liền cụm “jump with it”.'],
+  ['0129',2,'A morning chore','Việc nhà buổi sáng','Repeat the vowel in “boil”, then the whole line.','Tập đọc nguyên âm đôi trong “boil” rồi nói cả câu.'],
+  ['0156',1,'An animal story','Chuyện loài vật','Try saying “very hungry” before adding the animal.','Đọc “very hungry” rồi thêm tên con vật.'],
+  ['0231',8,'In the sky','Trên bầu trời','Say the two parts of “rainbow” together.','Nói liền hai phần của “rainbow”.'],
+  ['0327',1,'By the water','Bên bờ nước','Listen for “is going to” before the action.','Nghe cụm “is going to” trước động từ.'],
+  ['0004',3,'Paying for a ride','Trả tiền xe','Repeat the reason after “because” before reading the full sentence.','Nhắc lại lý do sau “because” rồi đọc cả câu.'],
+  ['0027',2,'Sharing food','Chia sẻ thức ăn','Both “waited” and “donated” end with an extra syllable.','Cả “waited” và “donated” đều có thêm một âm tiết ở cuối.'],
+  ['0095',2,'Starting the day','Bắt đầu ngày mới','Listen for the ending of “lets” before “in”.','Chú ý âm cuối của “lets” trước “in”.'],
+  ['0296',2,'At the market','Đi chợ','Group “to the market” and “to sell bananas” separately.','Đọc thành hai cụm “to the market” và “to sell bananas”.'],
+  ['0337',3,'A family rule','Quy tắc trong nhà','Practise “were not allowed to” as a group.','Tập nói liền cụm “were not allowed to”.'],
+  ['0342',1,'A surprise at home','Món quà ở nhà','Notice “a lot of” before “fruit”.','Chú ý cụm “a lot of” trước “fruit”.'],
+  ['0201',1,'A distant shape','Bóng người từ xa','Emphasise “little girl” between “it was” and “who”.','Nhấn cụm “little girl” nằm giữa “it was” và “who”.'],
+  ['0243',4,'A long trip','Chuyến đi dài','Pause after “after a while”, then link “fell asleep”.','Ngắt sau “after a while” rồi nối âm trong “fell asleep”.'],
+].map(([code,page,en,vi,tip,tipVi])=>{
+  const book=pictureReaders.find(b=>b.code===code);
+  const script=book.pages[page-1].paragraphs[0].replace(/\[\[([^\]]+)\]\]/g,'$1');
+  return {id:book.id+'-'+page,level:book.level,label:[en,vi],tip:[tip,tipVi],book,page,script,
+    media:'assets/picture-readers/'+code+'/'+page+'.mp3'};
+});
+
 export const recordings = listeningUnits.flatMap(unit => unit.items.flatMap(({clip}) => {
   if (!clip || !rehearsal[clip.id]) return [];
   const [en, vi, tip, tipVi] = rehearsal[clip.id];
   return [{...clip, level: unit.level, unit: unit.id, label: [en, vi], tip: [tip, tipVi]}];
-})).sort((a,b) => a.level.localeCompare(b.level));
+})).concat(storyLines).sort((a,b) => a.level.localeCompare(b.level));
 
 const fables = 'https://librivox.org/aesops-fables-volume-1-fables-1-25/';
 const book = 'https://www.gutenberg.org/files/11339/11339-h/11339-h.htm';
