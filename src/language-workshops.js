@@ -81,7 +81,7 @@ function shelf(state,events,t){
  const f=state.filter;
  const select=(name,title,options)=>`<label>${title}<select data-context-filter="${name}">${options.map(([v,msg])=>`<option value="${v}"${f[name]===v?' selected':''}>${msg}</option>`).join('')}</select></label>`;
  return `<section class="context-shelf">
- <button class="back-link" data-action="library">← ${t('Study','Học tập')}</button>
+ <button class="back-link" data-action="library">← ${t('Study','Học tiếng Anh')}</button>
  <h1>${t('English in context','Tiếng Anh theo ngữ cảnh')}</h1>
  <div class="context-filters"><label>${t('Find a topic or word','Tìm chủ đề hoặc từ')}<input type="search" maxlength="90" data-context-filter="query" value="${esc(f.query)}" placeholder="${t('Try “travel”','Ví dụ “travel”')}"></label>
  ${select('strand',t('Focus','Chủ đề'),[['',t('All topics','Tất cả')],...Object.keys(topics).map(s=>[s,label(s,t)])])}
@@ -163,7 +163,7 @@ function hint({unit:u,index},t){
 }
 export function contextView(state,events,language){
  const t=translate(language);
- if(state.failure)return `<section class="context-shelf"><h1>${t('Lesson unavailable','Chưa mở được bài')}</h1><p>${t('Reconnect or open a downloaded lesson. Your saved work is safe.','Kết nối lại hoặc mở bài đã tải. Bài đang làm vẫn được lưu.')}</p><div class="context-nav"><button data-action="library">${t('Study','Học tập')}</button>${button('retry',t('Try again','Thử lại'),'','primary')}</div></section>`;
+ if(state.failure)return `<section class="context-shelf"><h1>${t('Lesson unavailable','Chưa mở được bài')}</h1><p>${t('Reconnect or open a downloaded lesson. Your saved work is safe.','Kết nối lại hoặc mở bài đã tải. Bài đang làm vẫn được lưu.')}</p><div class="context-nav"><button data-action="library">${t('Study','Học tiếng Anh')}</button>${button('retry',t('Try again','Thử lại'),'','primary')}</div></section>`;
  if(!state.unit)return shelf(state,events,t);
  const u=state.unit;
  return `<article class="context-lesson">${button('shelf',t('← All lessons','← Danh sách bài'),'','back-link')}

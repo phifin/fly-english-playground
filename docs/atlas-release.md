@@ -37,7 +37,7 @@ Run `node scripts/release-inventory.mjs` on the checkout. The baseline counts ev
 | English in context | 0 | 1,117 | 1,117 |
 | **Total** | **164** | **1,677** | **1,513** |
 
-The additions comprise 60 original written lessons, 24 original conversations, 32 licensed readers with new practice, 280 academic sets with original exercises on adapted sources and 1,117 adapted source lessons with new exercises. The 164 preserved units retain their identities. Presentation and correction improvements are excluded from the growth calculation. Of the 1,184 context candidates that reached exercise review, 67 were excluded and 33 generic prompts were flagged during revision. Separate automated and agent checks were used. No human teacher sign-off or empirical learning gains are claimed.
+The additions comprise 60 original written lessons, 24 original conversations, 32 licensed readers with new practice, 280 academic sets with original exercises on adapted sources and 1,117 adapted source lessons with new exercises. The 164 preserved units retain their identities. Presentation and correction improvements are excluded from the growth calculation. Of the 1,184 context candidates that reached exercise review, 67 were excluded and 33 generic prompts were flagged during revision. An extra pass caught a missing initial letter in a phrase, a dash that would have been required in a typed response and five unclear definitions. The build now checks the boundaries of every gap. Separate automated and agent checks were used. No human teacher sign-off or empirical learning gains are claimed.
 
 | Starting range | Written | Listening sets | Readers | Conversations | Context | Missions | Personal checks |
 |---|---:|---:|---:|---:|---:|---:|---:|

@@ -3,7 +3,7 @@ export const translate=language=>(en,vi)=>language==='vi'?vi:en;
 
 const doors=[
   ['course','everyday','Everyday English','Tiếng Anh hằng ngày','Learn words and grammar for real situations.','Học từ và ngữ pháp qua tình huống quen thuộc.'],
-  ['study-reading','reading','Read, listen & speak','Đọc, nghe và nói','Read a story, hear a recording or try a conversation.','Đọc truyện, nghe ghi âm hoặc tập hội thoại.'],
+  ['study-reading','reading','Read, listen & speak','Đọc, nghe và nói','Read a story, hear a recording or try a conversation.','Đọc truyện, luyện nghe hoặc tập trò chuyện.'],
   ['academic','exam','Exam preparation','Luyện thi','IELTS, TOEIC, TOEFL and school entrance exams.','IELTS, TOEIC, TOEFL và thi chuyên.']
 ];
 

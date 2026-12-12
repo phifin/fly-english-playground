@@ -36,8 +36,15 @@ export function verifyText(u){
    assert.equal(q.choices.filter(a=>matches(q,a)).length,1,id);
   }
   switch(q.type){
-  case 'recall':case 'bank':
-   assert.ok(sentence.includes(q.key)&&sentence.length>q.key.length+8&&q.key.length<80,id+' missing gap');break;
+  case 'recall':case 'bank':{
+   const start=sentence.indexOf(q.key),end=start+q.key.length;
+   assert.ok(start>=0&&sentence.length>q.key.length+8&&q.key.length<80,id+' missing gap');
+   // The reader blanks the first occurrence. A substring can cut a word in
+   // half or require copying punctuation that belongs in the surrounding text.
+   const adjacent=(sentence[start-1]??'')+(sentence[end]??'');
+   assert.ok(!/[\p{L}\p{M}\p{N}]/u.test(adjacent)&&/^[\p{L}\p{N}](?:.*[\p{L}\p{M}\p{N}])?$/u.test(q.key),id+' needs a whole-word gap');
+   break;
+  }
   case 'reply':case 'link':
    assert.ok(q.at>0&&sentence===q.key&&q.choices.every(c=>text.includes(c)),id+' sequence');break;
   case 'sense':

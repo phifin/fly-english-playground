@@ -35,6 +35,13 @@ test('every discoverable context text renders a complete exercise and preserves 
  }
  const broken=structuredClone(units[0]);broken.tasks[0].at=-1;
  assert.throws(()=>verifyText(broken));
+ const cut=structuredClone(units.find(u=>u.tasks.some(q=>q.type==='recall')));
+ const gap=cut.tasks.find(q=>q.type==='recall');
+ cut.text[gap.at]='They have a lot in common — including a love of stories.';
+ for(const key of ['ommon','in common —']){
+  gap.key=key;
+  assert.throws(()=>verifyText(cut),/whole-word gap/);
+ }
 });
 test('time strip and tour routes remain specific to the reader and the selected language',()=>{
  for(const language of ['en','vi'])assert.equal(weekView([new Date().toISOString()],3,language).match(/<li /g)?.length,7);
