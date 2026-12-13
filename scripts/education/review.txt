@@ -1,0 +1,18 @@
+# Sentence number and reason to exclude all derived tasks
+244018 missing determiner before right
+6251095 transposed article in good a sport
+12179512 unsuitable register for general shelf
+7851557 ambiguous framing
+10575408 regional ambiguity
+3410685 pocketknife
+4124450 ambiguous adult context
+2739960 innuendo
+10849156 threat
+6239103 anomalous adverb
+1502461 anomalous adverb
+12130123 auxiliary followed by subject
+6600773 unnatural usage
+11471548 unnatural adverb stacking
+9440562 misleading span in compound
+13865168 vandalism
+12109401 sense differs in set apart from

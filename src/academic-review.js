@@ -75,7 +75,7 @@ function correctionRow({record, index, open, earlier, t}) {
         <div class="correction-why"><h3>${reasoning}</h3>${role}<p lang="en" translate="no">${escape(item.why[0])}</p>
         ${earlier ? '<p class="correction-earlier">' + t('Previous misses','Số lần sai trước đó') + ' · ' + earlier + '</p>' : ''}
         <details class="exam-explanation"><summary lang="vi">Lời giải tiếng Việt</summary><p lang="vi" translate="no">${escape(item.why[1])}</p></details>
-        ${status==='missed'?`<button type="button" class="text-button exam-study-link" data-action="path-open" data-value="${set.track}" data-skill="${item.skill}">${t('Study this skill','Học kỹ năng này')} →</button>`:''}</div>
+        ${status==='missed'&&!set.supersededBy?`<button type="button" class="text-button exam-study-link" data-action="path-open" data-value="${set.track}" data-skill="${item.skill}">${t('Study this skill','Học kỹ năng này')} →</button>`:''}</div>
       </div>
     </details></li>`;
 }
@@ -115,6 +115,7 @@ export function reviewView(record, t, {conditions, elapsedLabel, source, sourceT
       <h1>${english(set.title[0])}</h1><strong>${score} / ${correct.length} · ${t('correct in this set','câu đúng')}</strong>
       <p class="correction-conditions">${conditions(record,t)}${elapsedMs == null ? '' : ' · ' + elapsedLabel(elapsedMs)}</p></div>
       ${guideArt(missed ? 'practice' : 'celebrate')}</header>
+    ${set.supersededBy?button(t('Open the revised edition','Mở phiên bản đã sửa'),'academic-start',set.supersededBy,'text-button'):''}
     <div class="correction-tools"><h2 id="correction-heading">${t('Your answers','Bài làm của bạn')}</h2>
       <div class="correction-filters" role="group" aria-label="${t('Show answers','Hiển thị câu trả lời')}">${filters}</div></div>
     ${sourceReview(`<ol class="academic-review correction-list" id="answer-corrections" aria-labelledby="correction-heading">${rows}</ol>

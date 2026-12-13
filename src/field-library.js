@@ -2,9 +2,14 @@ import {sourceKey,validMarks,markedText,watchSelection,selectionMark,maxMarks} f
 import {escapeText as esc} from './learning-doors.js';
 import {lessonMatcher,foldTerms} from './lesson-search.js';
 import {fieldKinds,strands,models,fieldTasks,norm} from './field-tasks.js';
+import {permute} from './practice-order.js';
+import {drillAction,drillView} from './focused-practice.js';
+export {loadDrills} from './focused-practice.js';
 
 const root='./data/published/fields/';
-let catalog;
+let catalog,lastBook;
+// Historical editions are still resolvable for the owner's past work.
+export const retiredFields=new Set(['f-afcb4ff0cdb45f53','f-1c1675401aab4325','f-349257f238d411cf']);
 const experience='field-study-v1';
 const button=(action,value,title,cls='')=>`<button type="button" data-action="path-${action}" data-value="${esc(value)}" class="${cls}">${esc(title)}</button>`;
 async function load(name){
@@ -33,11 +38,15 @@ function records(events){
 const baseState=s=>({owner:s.owner,path:s.path,page:'fields',filter:s.filter,offset:s.offset});
 async function openField(s,id,events,again){
  const item=catalog.find(x=>x.id===id);
- if(!item)return baseState(s);
+ if(!item||retiredFields.has(id)&&(again||!records(events).drafts.has(id)&&!records(events).done.has(id)))return baseState(s);
  const base=baseState(s);
  try{
-  const field=(await load('book-'+item.book)).find(x=>x.id===id);
+  // Keep one collection of public texts. Always recover the current
+  // learner's answers and annotations separately from their own events.
+  const rows=lastBook?.number===item.book?lastBook.rows:await load('book-'+item.book);
+  const field=rows.find(x=>x.id===id);
   if(!field)throw Error('Edition unavailable');
+  lastBook={number:item.book,rows};
   const {drafts,done}=records(events),saved=again?null:drafts.get(id)??done.get(id);
   return {...base,field,answers:saved?.answer??[],step:saved?saved.answer.length:-1};
  }catch{return {...base,failure:id};}
@@ -47,6 +56,7 @@ export function matching(list,filter={}){
  return list.filter(r=>(!filter.strand||fieldKinds[r.kind].strand===filter.strand)&&(!filter.level||r.level===filter.level)&&match(r.index));
 }
 export async function fieldAction(s,name,el,{events,write,speak}){
+ if(s.drills)return drillAction(s,name,el,{events,write,speak});
  const value=el.dataset.value,base=baseState(s);
  if(name==='path-field-search'){
   const data=new FormData(el);
@@ -81,13 +91,14 @@ export async function fieldAction(s,name,el,{events,write,speak}){
  return {...s,answers};
 }
 function shelf(s,events,t){
- const filter=s.filter??{},rows=matching(catalog,filter),start=Math.min(Math.max(0,s.offset||0),Math.max(0,rows.length-1)),perPage=6;
+ const filter=s.filter??{},rows=matching(catalog,filter).filter(r=>!retiredFields.has(r.id)),start=Math.min(Math.max(0,s.offset||0),Math.max(0,rows.length-1)),perPage=6;
  const {drafts,done}=records(events);
  if(filter.strand)rows.sort((a,b)=>Number(done.has(a.id))-Number(done.has(b.id)));
  const recentId=[...drafts.keys()].at(-1),recent=catalog.find(x=>x.id===recentId);
  const option=(k,label,value)=>`<option value="${k}" ${value===k?'selected':''}>${esc(label)}</option>`;
  const row=r=>`<button class="path-line" data-action="path-field-open" data-value="${r.id}"><span>${r.level}</span><span><strong lang="en">${esc(r.title)}</strong><small>${t(...strands[fieldKinds[r.kind].strand])} · ${drafts.has(r.id)?t('In progress','Đang làm'):done.has(r.id)?t('Completed','Đã làm'):t('5 activities','5 hoạt động')}</small></span><b aria-hidden="true">›</b></button>`;
  return `<h1>${t('Practice library','Kho bài luyện')}</h1>
+ <div class="path-count">${button('deepen','',t('Focused practice →','Luyện theo kỹ năng →'),'primary')}<small>${t('10 questions per round','Mỗi lượt 10 câu')}</small></div>
  <p>${t('Compare real examples and rebuild the wording. Open-book practice for independent readers.','So sánh cách dùng rồi khôi phục lời văn gốc. Dành cho người đã tự đọc được, có thể xem lại văn bản.')}</p>
  ${recent?`<div class="path-resume">${button('field-open',recent.id,t('Continue','Tiếp tục')+' · '+recent.title,'text-button')}</div>`:''}
  <form class="field-search" role="search" data-form="field-search">
@@ -133,6 +144,7 @@ function passage(u,events,t){
 }
 const fullSource=(u,t,events)=>`<details class="field-source" ${u.source?'open':''}><summary>${t('Original text & credits','Bản gốc và nguồn')}</summary>${u.source?passage(u,events,t):`<ol lang="en">${u.lines.map(line=>'<li>'+mark(line[2],line[3])+'</li>').join('')}</ol>`}${credit(u,t)}</details>`;
 function instruction(q,t){
+ if(q.mode==='meaning'&&usageNote(q,t))return t('Restore the word in this expression.','Khôi phục từ trong cách diễn đạt này.');
  return ({
   copy:t('Which words complete the original?','Chọn từ còn thiếu trong bản gốc.'),
   type:t('Type the missing words exactly as written.','Gõ phần còn thiếu theo đúng bản gốc.'),
@@ -150,6 +162,7 @@ function instruction(q,t){
  })[q.mode];
 }
 export function fieldView(s,events,t){
+ if(s.drills)return drillView(s,events,t);
  if(s.failure)return `<h1>${t('This lesson is unavailable','Chưa mở được bài')}</h1><p>${t('Reconnect or download Study paths for offline use.','Hãy kết nối mạng hoặc tải bộ Lộ trình để học ngoại tuyến.')}</p>${s.failure==='index'?button('tab','fields',t('Retry','Thử lại'),'primary'):button('field-open',s.failure,t('Retry','Thử lại'),'primary')}${button('tab','overview',t('Back to lessons','Về danh sách bài'))}`;
  const u=s.field;
  if(!u)return shelf(s,events,t);
@@ -168,12 +181,59 @@ export function fieldView(s,events,t){
  ${tasks.map((task,i)=>`<article><strong>${i+1} · ${norm(task.key)===norm(s.answers[i])?'✓':esc(s.answers[i])+' → '+esc(task.key)}</strong><p lang="en">${esc(task.evidence)}</p></article>`).join('')}
  <div class="path-actions">${button('unit',guide.skill,t('Practise the skill','Luyện kỹ năng'),'primary')}${button('field-again',u.id,t('Try again','Làm lại'))}</div>`;
  const result=answer?`<div class="path-example" role="status"><h2>${norm(q.key)===norm(answer)?t('That matches','Đúng với bản gốc'):t('Compare the original','Đối chiếu bản gốc')}</h2>
- <p>${esc(answer)} ${norm(q.key)===norm(answer)?'✓':'→ '+esc(q.key)}</p><p lang="en">${mark(q.evidence,q.key)}</p></div>
+ <p>${esc(answer)} ${norm(q.key)===norm(answer)?'✓':'→ '+esc(q.key)}</p>${fieldEvidence(u,q,t)}</div>
  ${button('field-next','',s.step===4?t('Apply & review','Vận dụng và xem lại'):t('Continue','Tiếp tục'),'primary')}`:
- q.options?`<div class="path-answers" lang="en">${q.options.map((label,i)=>button('field-pick',i,label)).join('')}</div>`:
+ q.options?`<div class="path-answers" lang="en">${permute(q.options,u.id+'-'+s.step).map(label=>button('field-pick',q.options.indexOf(label),label)).join('')}</div>`:
  `<form data-form="field-answer" class="field-answer"><input required pattern=".*\\S.*" aria-label="${t('Missing text','Phần còn thiếu')}" name="answer" value="${esc(s.typed??'')}" autocomplete="off" autocapitalize="none" maxlength="220"><button class="primary">${t('Check','Kiểm tra')}</button></form>`;
  return top+`<div class="field-layout"><div>${source}</div><div><small>${s.step+1}/5 ${q.number?t(' · Source sentence ',' · Câu gốc số ')+q.number:''}</small>
- <h2>${instruction(q,t)}</h2><p lang="en" class="path-prompt">${esc(q.focus)}</p>
+ <h2>${instruction(q,t)}</h2><p lang="en" class="path-prompt">${esc(fieldPrompt(q))}</p>
  ${q.number?button('field-hear','',t('Play device voice','Nghe giọng đọc của máy'),'text-button'):''}
  ${result}</div></div>`;
+}
+export function fieldPrompt(q){
+ if(!['previous','next'].includes(q.mode))return q.focus;
+ const start=q.evidence.indexOf(q.focus);
+ const pos=q.mode==='next'?q.evidence.indexOf(q.key,start+q.focus.length):q.evidence.lastIndexOf(q.key,start-1);
+ return q.evidence.slice(0,pos)+'____'+q.evidence.slice(pos+q.key.length);
+}
+export function usageNote(q,t){
+ const line=q.evidence.toLowerCase();
+ switch(norm(q.key)){
+  case 'nothing':
+   if(/\bnothing (but|more than)\b/.test(line))return t('Read the whole expression. “Nothing but” and “nothing more than” limit the meaning to “only”.','Đọc cả cụm. “Nothing but” và “nothing more than” giới hạn ý nghĩa ở mức “chỉ”.');
+   if(line.includes('nothing to do with'))return t('“Have nothing to do with” denies a connection or involvement.','“Have nothing to do with” phủ nhận sự liên quan hoặc tham gia.');
+   if(line.includes('not for nothing'))return t('“Not for nothing” means the effort had a purpose or result.','“Not for nothing” cho thấy công sức bỏ ra không vô ích.');
+   if(line.includes("there's nothing like"))return t('“There’s nothing like” singles something out for praise.','“There’s nothing like” nhấn mạnh không gì sánh bằng.');
+   if(line.includes('nothing in common'))return t('“Nothing in common” means there is no shared feature.','“Nothing in common” nghĩa là không có điểm chung.');
+   break;
+  case 'twice':
+   if(/\btwice (as |the |my |her |his |what |their )/.test(line))return t('Here “twice” compares amounts or degrees. It means double.','Ở đây “twice” dùng để so sánh số lượng hoặc mức độ, nghĩa là “gấp đôi”.');
+   break;
+  case 'because':
+   if(line.includes('because of'))return t('Keep “because of” together before the reason. Compare “because of the rain” with “because it rained”.','Giữ “because of” cùng nhau trước nguyên nhân. So sánh “because of the rain” với “because it rained”.');
+   break;
+  case 'instead':
+   if(line.includes('instead of'))return t('“Instead of” introduces the alternative being replaced.','Sau “instead of” là phương án được thay thế.');
+   break;
+  case 'always':
+   if(line.includes('not always'))return t('“Not always” allows exceptions. Something can still happen sometimes.','“Not always” nghĩa là không phải lúc nào cũng vậy. Việc đó vẫn có thể xảy ra.');
+   return t('“Always” can describe regular repetition, a continuing state or a habit the speaker emphasizes.','“Always” có thể chỉ sự lặp lại, trạng thái kéo dài hoặc thói quen người nói muốn nhấn mạnh.');
+ }
+ return '';
+}
+function fieldEvidence(u,q,t){
+ let detail='';
+ if(u.source&&['before','after','between'].includes(q.mode)){
+  const i=u.source.indexOf(q.key);
+  const quote=u.source.slice(Math.max(0,i-52),i+q.key.length+52);
+  detail=`<p>${t('Follow the phrases in reading order.','Đối chiếu các cụm theo thứ tự trong bài.')}</p><p lang="en">…${mark(quote,q.key)}…</p>`;
+ }else if(q.mode==='next'||q.mode==='previous'){
+  const pair=q.mode==='next'?[q.focus,q.key]:[q.key,q.focus];
+  detail=`<p>${t('Read the two parts together.','Đọc liền hai phần.')} ${esc(pair.join(' → '))}</p>`;
+ }else if(q.mode==='meaning'){
+  detail=`<p>${esc(usageNote(q,t)||q.key+' · '+t(...q.gloss))}</p>`;
+ }else if(!u.source){
+  detail=`<p>${t('Check the wording of sentence ','Đối chiếu với lời văn ở câu ')}${q.number}. ${t('A different wording may also work in English.','Cách diễn đạt khác cũng có thể đúng trong tiếng Anh.')}</p>`;
+ }
+ return detail+'<p lang="en">'+mark(q.evidence,q.key)+'</p>';
 }

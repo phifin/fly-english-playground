@@ -5,6 +5,8 @@ import {schoolExtracts,schoolChecks} from './academic-bank-school-extracts.js';
 import {toeflExtracts,toeflChecks} from './academic-bank-toefl-extracts.js';
 import {toeicExtracts,toeicChecks} from './academic-bank-toeic-extracts.js';
 import {books,language,alternatives} from './academic-bank-extract-data.js';
+import {acceptedForms, noteEvidence, revisedExtract, revisedOptions, senseInContext} from './academic-revisions.js';
+import {sourceSentences} from './academic-review-evidence.js';
 import {fact,oneWord,gap,choice} from './academic-bank-tools.js';
 
 const tasks = {
@@ -27,15 +29,19 @@ function localPhrase(text,word) {
 function readingItems(fragment) {
   const [a,b,c,key,claim,reason,vi] = fragment.targets;
   const notes = [a,b,c].map(note => {
-    const word = note.match(/\*(\w+)\*/)[1], example = localPhrase(fragment.text,word);
+    const word = note.match(/\*(\w+)\*/)[1];
+    const clue=noteEvidence[fragment.id.replace(/-v\d+$/,'')]?.[word];
+    const text=fragment.text;
+    const line=clue && sourceSentences(text).map(({start,end})=>text.slice(start,end)).find(t=>t.includes(clue));
+    const example=localPhrase(line||text,word);
     return {...oneWord(note.replace('*'+word+'*','___'),word,
       'The note paraphrases “' + example + '”. Copy “' + word + '” without changing its form.',
-      'Câu ghi chú diễn đạt lại ý “' + example + '”. Giữ nguyên từ “' + word + '” như trong bài.'), anchor:word};
+      'Câu ghi chú diễn đạt lại ý “' + example + '”. Giữ nguyên từ “' + word + '” như trong bài.'), anchor:word, clue};
   });
   return [...notes,fact(claim,judgements[key],reason,vi)];
 }
 
-function languageItems(track,fragment,offset) {
+function languageItems(track,fragment,offset,revised,checkpoint) {
   const words = targets(fragment);
   return words.map((word,i) => {
     const target = fragment.targets[i], number = offset + i + 1;
@@ -48,13 +54,20 @@ function languageItems(track,fragment,offset) {
         'Adding “' + end + '” to “' + stem + '” gives “' + word + '” in “' + sample + '”.',
         'Thêm “' + end + '” vào sau “' + stem + '” để có từ “' + word + '” trong cụm “' + sample + '”.');
     }
-    const [root,role,meaning,gloss] = language[word];
+    const [root,role,meaning,gloss] = revised || track==='school' ? senseInContext(fragment,word,language[word]) : language[word];
     const [part,partVi] = roles[role];
     const en = 'In “' + sample + '”, “' + word + '” is ' + (part.startsWith('a') ? 'an ' : 'a ') + part + ' meaning ' + meaning + '.';
     const vi = 'Trong cụm “' + sample + '”, “' + word + '” là ' + partVi + ', nghĩa là “' + gloss + '”.';
     if (track === 'school') {
       const prompt = 'Gap ' + number + ' · Form one word from ' + root.toUpperCase() + ' (' + word.length + ' letters).';
-      return {...gap('form',prompt,word,en,vi),part};
+      return {...gap('form',prompt,revised ? acceptedForms(word) : word,en,vi),part};
+    }
+    if(revised){
+      const options = revisedOptions(fragment,word,alternatives[word],checkpoint);
+      const meaningClue = word==='longer' ? 'in the expression meaning “not any more”' : meaning;
+      const prompt='Gap ' + number + (checkpoint ? ' · Choose the word that best completes the text.' :
+        ' · Choose the best fit for this meaning — ' + meaningClue + '.');
+      return choice('grammar',prompt,options,word,en,vi);
     }
     // Keep the same four alternatives in the same order on every device.
     const options = [...alternatives[word]];
@@ -76,6 +89,7 @@ function textWithGaps(track,fragment,offset) {
 }
 
 function assemble(track,edition) {
+  const revised = Boolean(edition.previous);
   const checkpoint = Boolean(edition.extracts), fragments = edition.extracts ?? [edition];
   const [types,objective,translated] = tasks[track];
   const docs = [], sources = [];
@@ -95,9 +109,9 @@ function assemble(track,edition) {
     school:'Choose the right word forms in three short passages'
   })[track] : objective;
   const guide = {types:types.split(' '),objective:goal,minutes:checkpoint ? (count>14 ? 20 : 15) : count>6 ? 10 : 5};
-  const notes = checkpoint ? [] : edition.words.map(w => [w,...language[w].slice(2)]);
+  const notes = checkpoint ? [] : edition.words.map(w => [w,...senseInContext(edition,w,language[w]).slice(2)]);
   return {
-    id:edition.id,track,title:[edition.title],sources,guide,format,docs,notes,count,
+    id:edition.id,previous:edition.previous,track,title:[edition.title],sources,guide,format,docs,notes,count,
     skills:track === 'ielts' ? ['detail','evidence'] : [track === 'toeic' ? 'grammar' : track === 'toefl' ? 'lexis' : 'form'],
     ...(checkpoint ? {checkpoint:true,targetMinutes:guide.minutes} : {}),
     // Browsing, searching and planning only need the index. Build full response
@@ -106,7 +120,7 @@ function assemble(track,edition) {
       if (cached) return cached;
       const items = [];
       fragments.forEach((fragment,doc) => {
-        const batch = track === 'ielts' ? readingItems(fragment) : languageItems(track,fragment,items.length);
+        const batch = track === 'ielts' ? readingItems(fragment) : languageItems(track,fragment,items.length,revised,checkpoint);
         for (const item of batch) {
           // A multi-text assessment needs to identify the relevant document
           // even when only the question is visible on a phone.
@@ -119,9 +133,21 @@ function assemble(track,edition) {
     }
   };
 }
-export const extractSets = [
-  ...[...ieltsExtracts,...ieltsChecks].map(edition => assemble('ielts',edition)),
-  ...[...toeicExtracts,...toeicChecks].map(edition => assemble('toeic',edition)),
-  ...[...toeflExtracts,...toeflChecks].map(edition => assemble('toefl',edition)),
-  ...[...schoolExtracts,...schoolChecks].map(edition => assemble('school',edition))
-];
+// One current paper per source. Keep older, lazily scored editions addressable
+// for drafts and historical review, outside search and recommendation pools.
+export const archivedExtracts=[];
+export const extractSets=[];
+for(const [track,editions] of Object.entries({
+  ielts:[...ieltsExtracts,...ieltsChecks],toeic:[...toeicExtracts,...toeicChecks],
+  toefl:[...toeflExtracts,...toeflChecks],school:[...schoolExtracts,...schoolChecks]
+})){
+  for(const old of editions){
+    const replacement=revisedExtract(track,old);
+    if(replacement){
+      const earlier=assemble(track,old);
+      earlier.supersededBy=replacement.id;
+      archivedExtracts.push(earlier);
+    }
+    extractSets.push(assemble(track,replacement??old));
+  }
+}

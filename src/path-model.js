@@ -3,12 +3,22 @@ import {purposes} from './path-purposes.js';
 import {projects} from './path-projects.js';
 import {exams} from './path-exams.js';
 import {skills} from './path-skills.js';
+import {labs,extensions} from './path-practice.js';
+import {changedTask,validChoice} from './path-revisions.js';
 import {learningGoal} from './companion.js';
 import {currentAcademicPlan} from './academic-plan.js';
 import {translate} from './learning-doors.js';
 
 export {skills, purposes, projects, exams};
 export const paths = [...purposes,...exams];
+skills.push(...labs);
+for(const u of extensions){
+ const p=paths.find(x=>u.id.startsWith(x.id+'-'));
+ u.path=p.id;
+ p.lessons.push(u);
+ for(const skill of labs)if(u.requires.includes(skill.id)&&!p.skills.includes(skill.id))p.skills.push(skill.id);
+}
+for(const p of paths.filter(x=>['everyday','travel','ielts','toefl','toeic'].includes(x.id)))p.skills.push('dictation');
 export const units = new Map([...paths.flatMap(p=>p.lessons),...projects,...skills].map(u=>[u.id,u]));
 export const route = id => paths.find(p=>p.id===id);
 export const track = p => p?.id==='specialist'?'school':p?.sources?p.id:null;
@@ -77,18 +87,18 @@ export function progressFor(events,history=[],now=Date.now()){
   if(p.experience==='path-open-v1'){
    if(open.has(p.turn))continue;
    const fresh=!seen.has(key);
-   open.set(p.turn,{key,fresh,at});seen.add(key);
+   open.set(p.turn,{key,fresh,at,previous:!!changedTask(unit,i)&&p.revision!==2});seen.add(key);
    r.pending={index:i,turn:p.turn,at};
    continue;
   }
   const source=open.get(p.turn);
-  if(source?.key!==key||source.done||![1,2].includes(p.answer))continue;
+  if(source?.key!==key||source.done||!validChoice(unit.tasks[i],p.answer))continue;
   source.done=true;
   if(r.pending?.turn===p.turn)delete r.pending;
-  const answer={index:i,at,choice:p.answer,ok:p.answer===1,turn:p.turn,
+  const answer={index:i,at,choice:p.answer,ok:p.answer===1,turn:p.turn,previous:source.previous,
    guided:i===0,fresh:source.fresh,resumed:p.resumed!==false,opened:source.at};
   r.last.set(i,answer);r.all.push(answer);
-  if(!answer.guided&&answer.fresh&&!answer.resumed)r.first.push(answer);
+  if(!answer.previous&&!answer.guided&&answer.fresh&&!answer.resumed)r.first.push(answer);
  }
  for(const r of rows.values()){
   const u=units.get(r.id),first=r.first;

@@ -68,14 +68,14 @@ test('each new paper restores its distinct edited source, including all adjacent
   if(set.checkpoint){
    assert.ok(set.items.every(q=>q.prompt.startsWith('Extract '+(q.doc+1)+' · ')));
    const track=academicView({state:{track:set.track},events:[],language:'vi'});
-   assert.ok(track.includes('data-action="academic-timed" data-value="'+set.id+'"'));
+   assert.ok(track.includes('data-action="academic-timed" data-value="'+(set.supersededBy??set.id)+'"'));
    assert.equal(explorePapers(set.track,{query:set.title[0]}).items.find(x=>x.id===set.id),undefined);
   }
  }
 });
 
 test('completion, errors and short practice filters apply to the latest attempt without exposing a checkpoint',()=>{
- const set=lookupSet(toeicExtracts[0].id);
+ const first=lookupSet(toeicExtracts[0].id),set=lookupSet(first.supersededBy??first.id);
  const history=[{result:{set,correct:[false,true,true,true]}}];
  for(const status of ['completed','retry'])assert.deepEqual(explorePapers(set.track,{status},{history}).items,[set]);
  history.unshift({result:{set,correct:[true,true,true,true]}});

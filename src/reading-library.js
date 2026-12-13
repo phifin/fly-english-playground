@@ -61,7 +61,11 @@ function entryDefinition(entry, code, vocabulary, t, vi) {
 }
 
 export function lessonLexicon(words, unit, vocabulary, t, vi) {
-  return `<dl class="course-words">${words.map((word,i) => entryDefinition(wordEntry(word,'lesson',unit.title[0]),'lesson:'+i,vocabulary,t,vi)).join('')}</dl>`;
+  // The authoring order is also the answer sequence. Teach by headword,
+  // retaining the original index for word saves and existing bookmarks.
+  const entries=words.map((word,i)=>({word,i}));
+  if(unit.recall)entries.sort((a,b)=>a.word.term.localeCompare(b.word.term,'en'));
+  return `<dl class="course-words">${entries.map(({word,i}) => entryDefinition(wordEntry(word,'lesson',unit.title[0]),'lesson:'+i,vocabulary,t,vi)).join('')}</dl>`;
 }
 
 function referenceEntry(state, code, units, currentUnit) {

@@ -48,3 +48,13 @@ export const purposeTopic={
  everyday:'a cup of tea',travel:'airport',business:'price',it:'computer',
  software:'software',work:'meeting',interviews:'job',academic:'education',advanced:'language'
 };
+
+Object.assign(anotherExample,{
+ particles:['Hand the form in. Hand it in. Ask for it.','The pronoun splits “hand in”. In “ask for”, the preposition stays before its object.','Đại từ đứng giữa “hand” và “in”. Trong “ask for”, giới từ đứng trước tân ngữ.'],
+ register:['Text a friend. “Got a minute?” Write to the panel. “Could we arrange a short call?”','Both ask for time. The fuller question gives a professional reader a clearer request.','Cả hai đều xin thời gian. Câu đầy đủ cho người nhận trong công việc biết rõ bạn cần gì.'],
+ reference:['The desk is beside the shelf. Move it. → Move the shelf.','Both objects could be “it”. Repeat the noun that identifies the object.','“It” có thể chỉ cả hai đồ vật. Nhắc lại danh từ để người nghe biết cần di chuyển thứ gì.'],
+ limits:['At least six people arrived. Seven signed in.','Seven fits the lower bound. Five would fall below it.','Bảy người phù hợp với giới hạn dưới là sáu. Năm người thì chưa đủ.'],
+ condition:['Unless it rains, we will walk. → If it does not rain, we will walk.','The condition stays the same. Negate the verb once when replacing “unless” with “if” here.','Điều kiện không đổi. Khi thay “unless” bằng “if” trong câu này, thêm một lần phủ định.'],
+ dictation:['They’d left. They’d leave if they could.','Listen beyond the shortened sound. “Left” points to “had” in the first example, “leave” to “would” in the second.','Nghe cả phần sau âm rút gọn. “Left” cho biết câu đầu dùng “had”, còn “leave” cho biết câu sau dùng “would”.']
+});
+Object.assign(practiceFor,{particles:'phrases',reference:'order',register:'questions',limits:'words',condition:'order',dictation:'questions'});

@@ -2,9 +2,11 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {academicSets,academicSkills,academicTracks} from '../src/academic-content.js';
 import {academicResult} from '../src/academic.js';
+import extended from '../data/reviews/extended-blind.json' with {type:'json'};
 
 // Separate response sheet, keyed by edition. A–D stand for displayed choices only.
 const sheet = {
+  ...Object.fromEntries(Object.entries(extended).map(([id,v])=>[id,v.map(x=>typeof x==='number'?String.fromCharCode(64+x):x)])),
   'tide-clock-v1': ['B','A','C','B','C','pole','notebook','plank','C'],
   'repair-index-v1': 'ABCABCACD',
   'shade-route-v1': ['A','B','C','D','D','wheel','bus','stretch','date'],
@@ -73,8 +75,8 @@ for(const set of newSets){
         assert.ok(item.options.includes(item.keys[0]),name);
       }
       if(item.prompt.includes('ONE WORD from the passage')){
-        assert.match(set.docs.join(' ').toLowerCase(),new RegExp('\\b'+item.keys[0]+'\\b'),name);
-        assert.match(item.keys[0],/^\w+$/,name);
+        assert.match(item.keys[0],/^\p{L}+$/u,name);
+        assert.match(set.docs.join(' ').toLowerCase(),new RegExp('(?<!\\p{L})'+item.keys[0]+'(?!\\p{L})','u'),name);
       }
       if(item.skill==='syntax'&&item.prompt.includes(' → ')){
         const [,word,count]=item.prompt.match(/^(\w+) · (\d+) words/);
@@ -110,7 +112,9 @@ test('reserved checkpoints have separate stimuli, an editorial time target and c
   const checkpoints=academicSets.filter(s=>s.checkpoint);
   assert.deepEqual(checkpoints.filter(s=>!s.sources).map(s=>[s.id,s.items.length,s.targetMinutes]),[
     ['canal-tiles-check-v1',14,20],['school-journal-check-v1',18,25],
-    ['print-room-check-v1',12,15],['replica-check-v1',12,15]
+    ['print-room-check-v1',12,15],['replica-check-v1',12,15],
+    ['museum-wait-check-v1',14,20],['linen-orders-check-v1',14,15],
+    ['sound-lab-check-v1',18,18],['panel-vote-check-v1',16,25]
   ]);
   const practice=new Set(academicSets.filter(s=>!s.checkpoint).flatMap(s=>s.docs));
   const oldPrompts=new Set(academicSets.filter(s=>!s.checkpoint).flatMap(s=>s.items.map(i=>i.prompt)));

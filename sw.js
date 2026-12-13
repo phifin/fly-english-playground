@@ -5,7 +5,7 @@ const CACHE_PREFIX = `atlas-static:${encodeURIComponent(SCOPE.pathname)}:`;
 const CACHE_NAME = `${CACHE_PREFIX}${RELEASE_ID}`;
 const MANIFEST_URL = new URL('offline-manifest.json', SCOPE).href;
 let manifestPromise;
-const COLLECTIONS=['lessons','exams','audio','stories','books','dictionary','workshops','paths'];
+const COLLECTIONS=['lessons','exams','audio','stories','books','dictionary','workshops','paths','drills'];
 
 function safePublicPath(path) {
   if (typeof path !== 'string' || path.includes('\\') || path.includes('?') || path.includes('#')
@@ -28,7 +28,7 @@ function validateManifest(manifest) {
     seen.add(entry.path); bytes += entry.bytes; if (!entry.collections) core += entry.bytes;
   }
   if (!seen.has('index.html') || bytes > 112 * 1024 * 1024 || core > 6 * 1024 * 1024) throw new Error('Offline shell is missing or exceeds its cache budget.');
-  return manifest;
+  return {...manifest,byPath:new Map(manifest.files.map(entry=>[entry.path,entry]))};
 }
 
 async function matchesResource(response, entry) {
@@ -63,13 +63,13 @@ self.addEventListener('install', event => {
         for(const request of await previous.keys())if(!saved.has(request.url))saved.set(request.url,previous);
       }
       for (const entry of manifest.files) {
-        if(entry.collections||entry.path.startsWith('data/published/reference/')||/^assets\/(listening|narration)\//.test(entry.path)){
-          const url=new URL(entry.path,SCOPE).href;
-          const previous=await saved.get(url)?.match(url);
-          if(previous&&await matchesResource(previous,entry))await cache.put(url,previous);
+        const url = new URL(entry.path, SCOPE).href;
+        const previous=await saved.get(url)?.match(url);
+        if(previous&&await matchesResource(previous,entry)){
+          await cache.put(url,previous);
           continue;
         }
-        const url = new URL(entry.path, SCOPE).href;
+        if(entry.collections||entry.path.startsWith('data/published/reference/')||/^assets\/(listening|narration)\//.test(entry.path))continue;
         const resource = await fetch(url, { cache: 'no-store', credentials: 'omit', redirect: 'error' });
         if (!await matchesResource(resource, entry)) throw new Error(`Offline file failed integrity check: ${entry.path}`);
         await cache.put(url, resource);
@@ -98,8 +98,10 @@ self.addEventListener('message', event => {
       if(type==='DOWNLOAD_COLLECTION'){
         const id=event.data.collection;if(!COLLECTIONS.includes(id))throw Error('Unknown collection.');
         const files=manifest.files.filter(f=>f.collections?.includes(id));
-        let saved=0;
-        for(const file of files){
+        let saved=0,cursor=0,failed=false;
+        const download=async()=>{
+         while(cursor<files.length&&!failed){
+          const file=files[cursor++];
           const url=new URL(file.path,SCOPE).href;
           if(!await cache.match(url)){
             const response=await fetch(url,{cache:'no-store',credentials:'omit',redirect:'error'});
@@ -107,7 +109,12 @@ self.addEventListener('message', event => {
             await cache.put(url,response);
           }
           port.postMessage({progress:{saved:++saved,total:files.length}});
-        }
+         }
+        };
+        // Only these small, bounded text packs download in parallel. Drain
+        // in-flight requests before the learner can resume a failed job.
+        await Promise.all(Array.from({length:id==='drills'?3:1},()=>download().catch(()=>{failed=true;})));
+        if(failed)throw Error('Collection download interrupted.');
       }
       const saved=new Set((await cache.keys()).map(r=>r.url));
       const rows=COLLECTIONS.map(id=>{
@@ -156,7 +163,7 @@ self.addEventListener('fetch', event => {
   event.respondWith((async () => {
     try {
       const manifest = await cachedManifest();
-      const entry = manifest.files.find(entry => entry.path === path);
+      const entry = manifest.byPath.get(path);
       if (!entry) return fetch(request);
       const cache = await caches.open(CACHE_NAME);
       const cached = await cache.match(new URL(path, SCOPE).href);

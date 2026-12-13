@@ -54,14 +54,48 @@ const forms={
   read('In the table, a visitor is a distinct person. In the final paragraph, every entrance counts as a visitor, including repeat entrances.','Why is the comparison unstable?',['The table omits opening hours','The unit being counted has changed','Repeat visits cancel first visits'],'The unit being counted has changed','The first count measures people. The second measures entrances, which can include one person several times.'),
   use('Complete the fixed expression with one word. Her endorsement was qualified, to put it ___.',['mildly'],'To put it mildly signals that the speaker has chosen a restrained description.')]
 };
-export const checkForms=new Map(Object.entries(forms).map(([key,items])=>[key+'-v1',{id:key+'-v1',level:key.slice(0,2),items}]));
+// The assessment remains three questions long. Keep the earlier stimulus,
+// distractors, wording and marking for old sessions, including unfinished work.
+const revisions={
+ 'C1-a':[
+  read('All applications received after May require a reference. Renewals from existing members are exempt. Applications received by the end of May need no reference.',
+   'Which application needs a reference under this rule?',forms['C1-a'][0].options,'A new application received in June',
+   'June falls after May. A new application is outside the renewal exemption. The earlier deadline rules out the May application.'),
+  use('Invert the subject and auxiliary, keeping the simple past. The team discovered the omission only after the second audit. Only after the second audit ___ the team discover the omission. Use one word.',['did'],
+   'The opening restriction calls for inversion. The auxiliary carries the past tense of “discovered”, leaving “discover” in its base form.'),
+  forms['C1-a'][2]],
+ 'C1-b':[
+  forms['C1-b'][0],
+  use('Rewrite in the simple past using one auxiliary. Residents realised the scale of the change when the figures were released. Not until the figures were released ___ residents realise the scale of the change.',['did'],
+   'Keep the past tense of “realised”. After “not until”, put the past auxiliary before “residents” and use the base form “realise”.'),
+  forms['C1-b'][2]],
+ 'C2-a':[
+  ...forms['C2-a'].slice(0,2),
+  use('The writer considers “narrow” an understatement. Restore the one-word ending of the idiom. The concession was narrow, to say the ___.',['least'],
+   '“To say the least” signals that even the word “narrow” may understate how little was conceded.')],
+ 'C2-b':[
+  ...forms['C2-b'].slice(0,2),
+  use('Use the adverb formed from “mild” to signal deliberate understatement. Her endorsement was qualified, to put it ___.',['mildly'],
+   '“To put it mildly” signals restrained wording. The writer suggests the endorsement came with more reservations than “qualified” conveys.')]
+};
+const edition=(name,items,version)=>({id:name+'-v'+version,level:name.slice(0,2),items});
+export const checkEditions=new Map(),checkForms=new Map();
+for(const [name,items] of Object.entries(forms)){
+ const prior=edition(name,items,1);
+ checkEditions.set(prior.id,prior);
+ const current=revisions[name]?edition(name,revisions[name],2):prior;
+ checkEditions.set(current.id,current);
+ checkForms.set(current.id,current);
+}
+const family=id=>id.replace(/-v\d+$/,'');
+const currentForm=form=>checkForms.get(family(form.id)+'-v2')??form;
 export function checkHistory(events){
  const sessions=new Map(),seen=new Set();
  for(const e of events.filter(e=>e.payload?.experience==='personal-check-v1').sort((a,b)=>a.at.localeCompare(b.at)||a.id.localeCompare(b.id))){
-  const p=e.payload,form=checkForms.get(p.form);
+  const p=e.payload,form=checkEditions.get(p.form);
   if(!form||e.kind!=='mission'||typeof p.session!=='string'||p.session.length>80||!p.session)continue;
   if(p.phase==='open'&&!sessions.has(p.session)){
-   sessions.set(p.session,{session:p.session,form,familiar:seen.has(form.id),answers:[],at:e.at,done:false});seen.add(form.id);continue;
+   sessions.set(p.session,{session:p.session,form,familiar:seen.has(form.id),answers:[],at:e.at,done:false});seen.add(form.id);seen.add(currentForm(form).id);continue;
   }
   const row=sessions.get(p.session);
   if(!row||row.done||row.form!==form||!Array.isArray(p.answers)||p.answers.length!==form.items.length)continue;
@@ -78,7 +112,7 @@ export function nextCheck(history,level){
  const forms=[...checkForms.values()].filter(f=>f.level===level);
  const active=[...history.sessions.values()].filter(r=>r.form.level===level&&!r.done).at(-1);
  const last=[...history.sessions.values()].filter(r=>r.form.level===level&&r.done).at(-1);
- return {active,form:active?.form??forms.find(f=>!history.seen.has(f.id))??forms.find(f=>f.id!==last?.form.id)};
+ return {active,form:active?.form??forms.find(f=>!history.seen.has(f.id))??forms.find(f=>!last||family(f.id)!==family(last.form.id))};
 }
 export function checkView({events,level,language,session}){
  const t=translate(language),history=checkHistory(events),row=history.sessions.get(session),next=nextCheck(history,level);
@@ -87,7 +121,11 @@ export function checkView({events,level,language,session}){
  const score=r=>r.correct.filter(Boolean).length+' / '+r.correct.length;
  const condition=r=>r.familiar?t('Previously opened','Đã từng mở'):t('First recorded exposure','Lần đầu gặp trong ứng dụng');
  if(!row)return '<section class="companion-page">'+back+'<h1>'+t('Reading & language check-in','Kiểm tra đọc và dùng tiếng Anh')+'</h1><p>'+t('Try three questions at your chosen level. You can pause and come back. Explanations appear after you finish.','Thử ba câu ở mức đã chọn. Bạn có thể dừng rồi quay lại. Lời giải xuất hiện khi hoàn thành.')+'</p><button class="primary" data-action="check-start">'+(next.active?t('Continue my check-in','Làm tiếp bài kiểm tra'):history.seen.has(next.form.id)?t('Practise a familiar check-in','Ôn lại bài kiểm tra đã gặp'):t('Start a fresh check-in','Bắt đầu bài kiểm tra mới'))+' · '+esc(level)+'</button><h2>'+t('Past check-ins','Các bài kiểm tra đã làm')+'</h2>'+(records.length?records.map(r=>'<button data-action="check-record" data-id="'+esc(r.session)+'">'+esc(r.form.level)+' · '+score(r)+' · '+condition(r)+' · '+new Date(r.at).toLocaleDateString(language)+'</button>').join(''):'<p>'+t('Your results will appear here.','Kết quả của bạn sẽ hiện ở đây.')+'</p>')+'</section>';
- const items=row.form.items;
- if(row.done)return '<section class="companion-page">'+back+'<h1>'+t('Your check-in','Bài kiểm tra của bạn')+' · '+score(row)+'</h1><p>'+row.form.level+' · '+condition(row)+'</p><ol class="evidence-list" lang="en">'+items.map((q,i)=>'<li><strong>'+esc(q.prompt)+'</strong><p>'+t('Your answer','Bạn trả lời')+' · '+esc(row.answers[i])+' '+(row.correct[i]?'✓':'')+'</p>'+(!row.correct[i]?'<p>'+esc(q.keys[0])+'</p>':'')+'<p>'+esc(q.why)+'</p></li>').join('')+'</ol><button data-action="check-ins">'+t('Check-in history','Lịch sử kiểm tra')+'</button></section>';
- return '<section class="companion-page">'+back+'<h1>'+row.form.level+' · '+t('Reading & language check-in','Kiểm tra đọc và dùng tiếng Anh')+'</h1><form data-form="personal-check" class="course-paper">'+items.map((q,i)=>'<fieldset><legend lang="en">'+(i+1)+'. '+esc(q.prompt)+'</legend>'+(q.text?'<p lang="en">'+esc(q.text)+'</p>':'')+(q.options?q.options.map(o=>'<label><input type="radio" required name="q'+i+'" value="'+esc(o)+'" '+(row.answers[i]===o?'checked':'')+'><span lang="en">'+esc(o)+'</span></label>').join(''):'<label>'+t('Your answer','Trả lời')+'<input name="q'+i+'" lang="en" maxlength="160" required autocomplete="off" value="'+esc(row.answers[i])+'"></label>')+'</fieldset>').join('')+'<button class="primary">'+t('Finish check-in','Hoàn thành bài kiểm tra')+'</button></form></section>';
+ // Old drafts can continue with the clarified directions. Every answer
+ // option and key is identical, and the original score remains reproducible.
+ const archived=!checkForms.has(row.form.id);
+ const items=row.done?row.form.items:currentForm(row.form).items;
+ const notice=archived?'<p>'+t('Earlier edition. The original key still applies. Some prompts have since been clarified.','Phiên bản trước vẫn dùng đáp án cũ. Một số câu hỏi đã được viết rõ hơn.')+'</p>':'';
+ if(row.done)return '<section class="companion-page">'+back+'<h1>'+t('Your check-in','Bài kiểm tra của bạn')+' · '+score(row)+'</h1><p>'+row.form.level+' · '+condition(row)+'</p>'+notice+'<ol class="evidence-list" lang="en">'+items.map((q,i)=>'<li><strong>'+esc(q.prompt)+'</strong>'+(q.text?'<blockquote>'+esc(q.text)+'</blockquote>':'')+'<p>'+t('Your answer','Bạn trả lời')+' · '+esc(row.answers[i])+' '+(row.correct[i]?'✓':'')+'</p>'+(!row.correct[i]?'<p>'+esc(q.keys[0])+'</p>':'')+'<p>'+esc(q.why)+'</p>'+(archived&&q!==currentForm(row.form).items[i]?'<p>'+t('Clarified wording','Cách diễn đạt mới')+' · '+esc(currentForm(row.form).items[i].text||currentForm(row.form).items[i].prompt)+'</p>':'')+'</li>').join('')+'</ol><button data-action="check-ins">'+t('Check-in history','Lịch sử kiểm tra')+'</button></section>';
+ return '<section class="companion-page">'+back+'<h1>'+row.form.level+' · '+t('Reading & language check-in','Kiểm tra đọc và dùng tiếng Anh')+'</h1>'+notice+'<form data-form="personal-check" class="course-paper">'+items.map((q,i)=>'<fieldset><legend lang="en">'+(i+1)+'. '+esc(q.prompt)+'</legend>'+(q.text?'<p lang="en">'+esc(q.text)+'</p>':'')+(q.options?q.options.map(o=>'<label><input type="radio" required name="q'+i+'" value="'+esc(o)+'" '+(row.answers[i]===o?'checked':'')+'><span lang="en">'+esc(o)+'</span></label>').join(''):'<label>'+t('Your answer','Trả lời')+'<input name="q'+i+'" lang="en" maxlength="160" required autocomplete="off" value="'+esc(row.answers[i])+'"></label>')+'</fieldset>').join('')+'<button class="primary">'+t('Finish check-in','Hoàn thành bài kiểm tra')+'</button></form></section>';
 }

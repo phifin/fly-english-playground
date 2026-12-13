@@ -67,10 +67,26 @@ export function sourceExcerpts(set, index) {
   if (set.sources) {
     const item = set.items[index], doc = item.doc, text = set.docs[doc];
     if (item.skill === 'evidence') return [{doc,text}];
-    const at = item.anchor ? text.search(new RegExp('\\b'+item.anchor+'\\b','i')) : text.indexOf('['+(index+1)+']');
+    const at = item.clue ? text.indexOf(item.clue) : item.anchor ? text.search(new RegExp('\\b'+item.anchor+'\\b','i')) : text.indexOf('['+(index+1)+']');
     const span = sourceSentences(text).find(range => range.start <= at && at < range.end);
     if (!span) throw new Error('Missing academic evidence for ' + set.id + ' question ' + (index+1));
     return [{doc,text:text.slice(span.start,span.end)}];
+  }
+  const anchor=set.items[index].anchor;
+  if(anchor||set.groups){
+    const result=[];
+    for(const phrase of anchor?[anchor].flat():['['+(index+1)+']']){
+      const doc=set.docs.findIndex(text=>text.includes(phrase));
+      if(doc<0){
+        if(!anchor)return [];
+        throw new Error('Missing source phrase for '+set.id+' #'+(index+1)+' '+phrase);
+      }
+      const text=set.docs[doc],position=text.indexOf(phrase);
+      const range=sourceSentences(text).find(({start,end})=>start<=position&&position<end);
+      const excerpt=range?text.slice(range.start,range.end):text;
+      if(!result.some(r=>r.doc===doc&&r.text===excerpt))result.push({doc,text:excerpt});
+    }
+    return result;
   }
   const location = locations[set.id]?.[index];
   if (!location) return [];
@@ -93,6 +109,7 @@ const wordRoles = {
 function modelSentence(prompt, key) {
   const sentence = prompt.includes(' → ') ? prompt.split(' → ')[1] : prompt
     .replace(/^[A-Z]+ — (?:Use a singular noun\. )?/, '')
+    .replace(/^Extract \d+ · /, '')
     .replace(/^(?:Complete the note with ONE WORD from the passage|Use ONE WORD from the passage)\. /, '')
     .replace(/\. (?:Give the (?:noun|adjective)|Which verb means|Choose the (?:verb|phrase) meaning).+$/, '.');
   const [before, after] = sentence.split('___');

@@ -58,7 +58,7 @@ export function verifyOriginals(accepted){
   assert.ok(typeof u.example==='string'&&u.example.length>4||pair(u.example),u.id);
   validateLinks(u);assert.equal(u.tasks.length,4,u.id);
   for(const q of u.tasks){
-   assert.ok(q.length===5&&q.every(z=>typeof z==='string'&&z.trim())&&norm(q[1])!==norm(q[2]),u.id);
+   assert.ok((q.length===5||q.length===6&&q[5].length===3&&q[5].every(z=>typeof z==='string'&&z.trim())&&new Set([q[1],q[2],q[5][0]].map(norm)).size===3)&&q.slice(0,5).every(z=>typeof z==='string'&&z.trim())&&norm(q[1])!==norm(q[2]),u.id);
    register(prompts,norm(q[0]));
   }
   assert.equal(digest(u),accepted[u.id],u.id+' changed its reviewed teaching or keys. Preserve the edition.');

@@ -91,3 +91,18 @@
  .path-room:has(.field-layout) h1{font-size:1.33rem}
  .field-source[open]:focus-within{overscroll-behavior:contain}
 }
+
+.drill-shelf select{max-width:100%}
+.drill-prompt h1{font-size:clamp(1.2rem,3vw,1.55rem);line-height:1.35;margin-top:.6rem}
+.drill-prompt mark,.drill-source mark{padding:.04em .14em;background:#f8e3ad;color:#263e2c;border-radius:.2em}
+.drill-tiles{display:flex;flex-wrap:wrap;gap:.45rem;margin-bottom:.95rem}
+.drill-tiles button{min-height:44px;padding:.55rem .9rem}
+.drill-credit{margin:1.2rem 0 .4rem;overflow-wrap:anywhere}
+.drill-credit a{color:#255643;text-underline-offset:.18em}
+.path-room [data-form="drill-number"] input{width:7em;max-width:100%}
+.path-room .field-answer input{min-width:0;max-width:100%;font-size:1rem}
+@media(max-width:520px){
+ .path-room .drill-shelf{grid-template-columns:minmax(0,1.4fr) minmax(0,1fr)}
+ .path-room .drill-shelf select{font-size:1rem;padding-inline:.45rem}
+ .path-room .drill-prompt .path-prompt{font-size:1.12rem}
+}

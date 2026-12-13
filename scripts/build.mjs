@@ -1,3 +1,4 @@
+import {verifyEducation} from './check-education.mjs';
 import {verifyPaths} from './check-paths.mjs';
 import {verifyContext} from './check-context.mjs';
 import { mkdir, readdir, readFile, writeFile, lstat, rm } from 'node:fs/promises';
@@ -60,7 +61,7 @@ export async function build({ sourceRoot = defaultRoot, config = null } = {}) {
   sourceRoot = resolve(sourceRoot);
   if(sourceRoot===resolve(defaultRoot)){
     await checkPracticeRelease();
-    await verifyContext();
+    await verifyEducation(await verifyContext());
     await verifyPaths();
     await checkWorkshop();
     await checkPlacement();

@@ -94,27 +94,59 @@ function pages(unit){
  unit.text.forEach((p,i)=>{if(size&&size+p.length>1250){all.push([]);size=0;}all.at(-1).push(i);size+=p.length;});
  return all;
 }
+// “Where do you live?” can introduce several different examples in one
+// broadcast. Point to the exact paragraph when the cue occurs more than once.
+function paragraphLabel(unit,at,t){
+ const line=unit.text[at];
+ if(unit.text.indexOf(line)===unit.text.lastIndexOf(line))return '';
+ return t('Paragraph ','Đoạn ')+(at+1)+' · ';
+}
+function sourceLine(unit,at,t){
+ const ref=paragraphLabel(unit,at,t);
+ return `<p data-line="${at}">${ref?'<small>'+ref+'</small>':''}${esc(unit.text[at])}</p>`;
+}
+// A definition can recur across articles. Require the chosen sense in this
+// text. Mask every occurrence, including title case and repeated mentions.
+export function senseContext(unit,question){
+ const escaped=question.key.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
+ return unit.text[question.at].replace(new RegExp('(?<![\\p{L}\\p{N}])'+escaped+'(?![\\p{L}\\p{N}])','giu'),'_____');
+}
+function contrast(u,q,a,t){
+ if(q.type==='sense'){
+  const other=u.gloss.find(([term])=>term===a);
+  if(other)return `<p>${t('Compare the other meaning','So sánh nghĩa của từ đã chọn')} · <span lang="en">${esc(other[0])} — ${esc(other[1])}</span></p>`;
+ }
+ if(q.type==='link'||q.type==='reply'){
+  const at=u.text.indexOf(a);
+  if(at>0&&at===u.text.lastIndexOf(a)&&u.text[at-1]!==u.text[q.at-1]){
+   return `<p>${t('Your choice follows a different line','Câu bạn chọn nằm sau câu khác')} · <span lang="en">${esc(u.text[at-1])}</span></p>`;
+  }
+ }
+ if(q.type==='moral')return `<p>${t('The question asks for the editor’s closing line. What other lesson would you draw from the ending?','Câu hỏi yêu cầu tìm lời kết của bản sách này. Em còn rút ra bài học nào khác từ đoạn cuối?')}</p>`;
+ return '';
+}
 function reading(state,events,t){
  const {unit:u,page}=state,all=pages(u),saved=vocabularyProgress(events).cards;
  const terms=u.gloss.map(([term,meaning,i],n)=>`<li><div lang="en"><strong>${esc(term)}</strong> · ${esc(meaning)}</div>${saved.get(wordKey(term))?.saved?'<small>✓ '+t('Saved','Đã lưu')+'</small>':button('word',t('Save ','Lưu ')+term,n,'text-button')}</li>`).join('');
- return `<div class="context-paper"><div lang="en" class="context-reading" tabindex="-1">${all[page].map(i=>`<p data-line="${i}">${esc(u.text[i])}</p>`).join('')}</div>
+ return `<div class="context-paper"><div lang="en" class="context-reading" tabindex="-1">${all[page].map(i=>sourceLine(u,i,t)).join('')}</div>
+ ${u.moral&&page===all.length-1?`<p><small>${t('Closing moral in the 1919 edition','Lời kết trong bản in năm 1919')}</small> <em lang="en">${esc(u.moral)}</em></p>`:''}
  ${all.length>1?`<div class="context-nav">${page?button('read',t('← Back','← Trước'),page-1):''}<span>${page+1} / ${all.length}</span>${page+1<all.length?button('read',t('Read on →','Đọc tiếp →'),page+1):''}</div>`:''}
  ${terms?`<details class="context-gloss"><summary>${t('Words in this lesson','Từ trong bài')} · ${u.gloss.length}</summary><ul>${terms}</ul></details>`:''}
  <small>${t('Adapted from','Biên soạn từ')} <a target="_blank" rel="noopener noreferrer" href="${esc(u.source)}">${u.strand==='fables'?'The Aesop for Children (1919)':'VOA Learning English · learningenglish.voanews.com'} ↗</a></small></div>`;
 }
 const normal=s=>wordKey(s).replace(/[.!?,;:]+$/,'');
 export const matches=(q,a)=>normal(a)===normal(q.key);
-function prompt(u,q,t){
+export function contextPrompt(u,q,t){
  switch(q.type){
- case 'sense':return [t('Which word has this meaning here?','Từ nào trong bài có nghĩa sau?'),u.gloss.find(([w])=>w===q.key)[1]];
- case 'moral':return [t('Which moral closes this fable?','Bài học nào khép lại câu chuyện?'),u.title];
- case 'reply':return [t('What does the next speaker say?','Người tiếp theo đáp thế nào?'),u.text[q.at-1]];
- case 'link':return [t('What comes next in the text?','Đoạn nào nối tiếp câu này trong bài?'),u.text[q.at-1]];
+ case 'sense':return [t('Which word or phrase fits this meaning and the text?','Từ hoặc cụm từ nào phù hợp với nghĩa và đoạn trích?'),u.gloss.find(([w])=>w===q.key)[1],senseContext(u,q)];
+ case 'moral':return [t('Which moral closes the 1919 edition of this fable?','Bản in năm 1919 kết thúc truyện này bằng lời khuyên nào?'),u.title];
+ case 'reply':return [paragraphLabel(u,q.at-1,t)+t('What does the next speaker say?','Người tiếp theo đáp thế nào?'),u.text[q.at-1]];
+ case 'link':return [paragraphLabel(u,q.at-1,t)+t('What comes next in the text?','Đoạn nào nối tiếp câu này trong bài?'),u.text[q.at-1]];
  default:return [t('Restore the exact wording.','Điền đúng từ trong bài.'),u.text[q.at].replace(q.key,' _____ ')];
  }
 }
 function explanation(u,q){
- if(q.type==='moral')return u.text.slice(-2).join(' ');
+ if(q.type==='moral')return [...u.text.slice(-2),u.moral].join(' ');
  if(q.type==='link'||q.type==='reply')return u.text[q.at-1]+' '+u.text[q.at];
  const prior=u.text[q.at-1];
  return (prior&&prior.length<220&&q.type==='recall'?prior+' ':'')+u.text[q.at];
@@ -128,6 +160,7 @@ function correction(u,q,a,t){
  ${right?'':`<p>${t('Your answer','Bạn trả lời')} · <span lang="en">${esc(a)}</span></p>`}
  <p lang="en"><b>${esc(q.key)}</b>${note?' · '+note:''}</p>
  <blockquote lang="en">${esc(explanation(u,q))}</blockquote>
+ ${right?'':contrast(u,q,a,t)}
  ${button('evidence',t('Read in context','Xem trong bài'),q.at,'text-button')}</section>`;
 }
 const transfer=(strand,t)=>{
@@ -146,7 +179,7 @@ export function practice(state,t){
   <div class="context-nav">${button('again',t('Practise again','Luyện lại'))}${button('shelf',t('More lessons','Chọn bài khác'),'','primary')}</div>
   ${u.tasks.map((task,i)=>`<details><summary>${matches(task,answer[i])?'✓ ':t('Review · ','Xem lại · ')}${esc(task.key)}</summary>${correction(u,task,answer[i],t)}</details>`).join('')}`;
  }
- const [instruction,line]=prompt(u,q,t);
+ const [instruction,line,source]=contextPrompt(u,q,t);
  const box=answer[index]?correction(u,q,answer[index],t)+button('next',index+1<answer.length?t('Next question','Câu tiếp'):t('See results','Xem kết quả'),'','primary'):
  `<form data-form="context-check">
  ${q.choices?q.choices.map((v,i)=>`<label class="context-choice"><input type="radio" name="response" required value="${esc(v)}" ${state.input===v?'checked':''}><span lang="en">${esc(v)}</span></label>`).join(''):
@@ -154,7 +187,7 @@ export function practice(state,t){
  <div class="context-nav"><button type="submit" class="primary">${t('Check','Kiểm tra')}</button>
  ${button('hint',t('See a clue','Xem gợi ý'),'','text-button')}</div>
  <p data-context-hint>${state.hint?hint(state,t):''}</p></form>`;
- return `<small>${index+1} / ${answer.length}</small><h2 tabindex="-1">${instruction}</h2><p class="context-prompt" lang="en">${esc(line)}</p>${box}`;
+ return `<small>${index+1} / ${answer.length}</small><h2 tabindex="-1">${instruction}</h2><p class="context-prompt" lang="en">${esc(line)}</p>${source?`<blockquote lang="en">${esc(source)}</blockquote>`:''}${box}`;
 }
 function hint({unit:u,index},t){
  const q=u.tasks[index];
@@ -177,7 +210,7 @@ export function contextRecord(s,complete=false){
  const {unit:u,answer,input,page,begun,help}=s;
  const payload={experience:contextExperience,activityId:'context:'+u.id,unit:u.id,title:u.title,answer:[...answer],input,page,begun,help};
  if(complete)payload.results=u.tasks.map((q,i)=>({correct:matches(q,answer[i]),key:q.key,
-  prompt:prompt(u,q,translate('en'))[1],evidence:explanation(u,q)}));
+  prompt:contextPrompt(u,q,translate('en')).slice(1).join(' · '),evidence:explanation(u,q)}));
  return payload;
 }
 export function editContext(state,el,app,events,t){

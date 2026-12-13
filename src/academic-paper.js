@@ -18,6 +18,7 @@ export function paperState(set, input, rehearsal = false) {
 // Use the authored extract boundary. The two mixed papers explicitly name
 // their question ranges and include any linked messages in the same group.
 export function documentGroup(set,i) {
+  if(set.groups)return set.groups.find(([limit])=>i<limit).slice(1);
   if (set.sources) return [set.items[i].doc];
   if (set.id==='print-room-check-v1') return i<3?[0]:i<7?[1]:[2,3];
   if (set.id==='replica-check-v1') return i<3?[0]:i<9?[1,2,3]:[4];

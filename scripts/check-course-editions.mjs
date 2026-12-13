@@ -3,11 +3,11 @@ import {readFile} from 'node:fs/promises';
 import {courseUnits} from '../src/course-bank.js';
 import {expressionUnits} from '../src/course-expressions.js';
 import {listeningUnits} from '../src/course-listening.js';
-import {academicSets} from '../src/academic-content.js';
+import {academicEditions} from '../src/academic-content.js';
 
 export function editionHashes(){
  const digest=value=>createHash('sha256').update(JSON.stringify(value)).digest('hex');
- const editions=[...courseUnits,...expressionUnits,...listeningUnits,...academicSets];
+ const editions=[...courseUnits,...expressionUnits,...listeningUnits,...academicEditions];
  const result={};
  for(const edition of editions){
   if(Object.hasOwn(result,edition.id))throw Error('Duplicate edition '+edition.id);

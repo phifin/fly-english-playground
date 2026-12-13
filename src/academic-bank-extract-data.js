@@ -43,6 +43,7 @@ export const books = {
 };
 
 export const language = {
+  convincing: ["convince","a","likely to persuade someone","có sức thuyết phục"],
   abilities: ["able","p","things someone is able to do","năng lực"],
   ability: ["able","n","the power or skill to do something","khả năng"],
   academic: ["academy","a","related to study or scholarship","thuộc về học thuật"],

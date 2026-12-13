@@ -1,0 +1,78 @@
+# Skill | attested expressions / English paraphrase / Vietnamese explanation. Each line is one contrast group.
+time|yesterday/the day before today/ngày hôm qua|tomorrow/the day after today/ngày mai|today/the present day/ngày hôm nay
+time|tonight/this evening or night/tối nay hoặc đêm nay|last night/the previous evening or night/tối qua hoặc đêm qua|tomorrow night/the evening of the following day/tối mai
+time|last week/the week before this one/tuần trước|next week/the week after this one/tuần sau|this week/the current week/tuần này
+time|last year/the year before this one/năm ngoái|this year/the current year/năm nay|next year/the year after this one/năm sau
+time|last month/the preceding month/tháng trước|next month/the following month/tháng tới|this month/the current month/tháng này
+time|this morning/the morning of the current day/sáng nay|this afternoon/the period after noon and before evening today/chiều nay|this evening/the early part of tonight/tối nay
+time|every day/on each day/hằng ngày|every week/once or more each week/hằng tuần|every year/once or more each year/hằng năm
+time|next time/on the following occasion/lần sau|this time/on the occasion in question/lần này|the first time/on the earliest such occasion/lần đầu tiên
+time|a long time ago/much earlier than now/cách đây rất lâu|recently/not long before now/gần đây|in the future/at a time still to come/trong tương lai
+time|before long/after a short wait/chẳng bao lâu nữa|from now on/starting now and continuing/kể từ giờ trở đi|so far/up to the present point/cho đến giờ
+time|at the same time/during the same period/cùng lúc|in advance/ahead of the event/từ trước|in the meantime/during the intervening period/trong lúc chờ
+time|as soon as possible/at the earliest opportunity/sớm nhất có thể|sooner or later/at some point eventually/sớm muộn gì cũng|all of a sudden/with no warning/bất thình lình
+time|right away/without delay/ngay lập tức|once again/one more time/lại một lần nữa|for the first time/with no earlier occasion/lần đầu tiên
+frequency|always/on every occasion/lúc nào cũng|sometimes/on certain occasions/đôi khi|never/on no occasion/không bao giờ
+frequency|often/on many occasions/thường xuyên|seldom/only on rare occasions/hiếm khi|constantly/continually or very frequently/liên tục hoặc rất thường xuyên
+frequency|usually/in most cases/thường thì|occasionally/from time to time/thỉnh thoảng|rarely/almost never/hiếm khi
+frequency|almost always/on nearly every occasion/hầu như lúc nào cũng|hardly ever/on very few occasions/hầu như không bao giờ|now and then/at intervals/thỉnh thoảng
+frequency|every morning/on each morning/mỗi sáng|every night/on each night/mỗi tối|every weekend/on each weekend/mỗi cuối tuần
+frequency|twice/two times/hai lần hoặc gấp đôi|three times/as many as three occasions or threefold/ba lần hoặc gấp ba|once a week/one time per week/mỗi tuần một lần
+frequency|already/before or by the time in question/đã xảy ra tính tới lúc đang nói|not yet/up to now it has not happened/vẫn chưa|no longer/previously true but no longer the case/đã từng như vậy nhưng giờ không còn
+scope|everybody~everyone/all the people in the group/mọi người trong nhóm|somebody~someone/a person whose identity is left open/một người chưa nêu cụ thể|nobody~no one/no person at all/không một ai
+scope|everything/all the things in question/tất cả mọi thứ được nhắc tới|something/a thing left unspecified/một điều chưa nêu rõ|nothing/no thing at all/không có gì
+scope|everywhere/in all places/ở khắp mọi nơi|nowhere/in no place/không ở đâu cả|somewhere/in a place left unspecified/ở một nơi chưa xác định
+scope|someone else~somebody else/a different person from the one in view/một người khác|something else/a different thing or idea/một điều khác|somewhere else/a different place/một nơi khác
+scope|both of them/the two together/cả hai|neither of them/not one of the pair/không ai hoặc không cái nào trong hai|one of them/a single member of the group/một người hoặc một thứ trong nhóm
+scope|all of us/the entire group including the speaker/tất cả chúng ta hoặc chúng tôi|none of us/no member of the speaker’s group/không ai trong nhóm người nói|some of us/an unspecified part of our group/một số người trong nhóm chúng ta
+scope|at least/a lower limit/ít nhất|at most/an upper limit/nhiều nhất|exactly/with precision, without approximation/chính xác, không ước chừng
+scope|too many/more individual items than wanted/quá nhiều thứ đếm được|too much/more than the desired amount or degree/quá nhiều về lượng hoặc mức độ|not enough/less than required/không đủ
+scope|almost~nearly/close to the point but short of it/gần đạt đến mức đó|more than/above that amount or degree/hơn mức đó|less than/below that amount or degree/dưới mức đó
+scope|a few/a small number of items/một vài thứ đếm được|a lot of/a large amount or number/nhiều về số lượng hoặc mức độ|a little/a small amount or degree/một ít hoặc một chút
+links|because/a reason for something/lý do của một việc|although~even though/a circumstance that makes the result surprising/điều khiến kết quả trở nên bất ngờ|unless/an exception to a condition/trừ khi điều nêu sau xảy ra
+links|because of/the cause or reason for something/nguyên nhân hoặc lý do|in spite of~despite/a circumstance that fails to prevent the result/bất chấp một trở ngại|instead of/an alternative that replaces something else/thay cho một lựa chọn khác
+links|as soon as/immediately when something happens/ngay khi|as long as/for the duration of something or on a condition/trong suốt thời gian đó hoặc miễn là|even if/regardless of whether a condition holds/ngay cả khi
+links|in order to/the purpose of an action/mục đích của hành động|as a result/a consequence/kết quả của việc vừa nói|for example~for instance/a particular illustration/một ví dụ minh họa
+links|on the other hand/a contrasting perspective/một khía cạnh đối lập|in other words/a restatement of an idea/diễn đạt lại cùng một ý|in addition/another point being added/thêm một ý nữa
+links|whether or not/either possibility is included/dù có hay không|rather than/a contrast between alternatives/thay vì|in case/a possible situation to prepare for/phòng trường hợp
+stance|probably/likely but still uncertain/có khả năng cao nhưng chưa chắc|definitely~certainly/expressed with strong certainty/nhấn mạnh sự chắc chắn|possibly/presented merely as possible/có thể xảy ra
+stance|perhaps~maybe/an uncertain possibility/một khả năng còn bỏ ngỏ|of course/something presented as expected or obvious/điều được xem là hiển nhiên|unfortunately/a situation treated as regrettable/một điều đáng tiếc
+stance|apparently/judging by what seems to be true/theo thông tin hoặc biểu hiện hiện có|personally/the speaker’s own viewpoint/quan điểm riêng người nói|surprisingly/contrary to expectations/trái với dự đoán
+stance|I think/a view the speaker holds/ý kiến của người nói|I wonder/a question the speaker is considering/điều người nói tự hỏi|I hope/a result the speaker wants/điều người nói mong sẽ xảy ra
+stance|I suppose/an assumption or tentative view/một phỏng đoán hoặc nhận định dè dặt|I agree/acceptance of a view/sự đồng tình|I doubt/uncertainty about whether something is true/sự hoài nghi
+stance|I'm sure~I am sure/a confident belief/niềm tin chắc chắn|I'm not sure~I am not sure/uncertainty/chưa chắc chắn|I have no idea/a lack of knowledge about the matter/hoàn toàn không biết
+stance|I wish/a desire, often for things to be different/điều mong muốn, thường khác với thực tế|I remember/something recalled from memory/điều nhớ lại|I forgot/a failure to remember/điều đã quên
+request|could you~would you/a possible request addressed to the listener/lời mở đầu có thể dùng để nhờ người nghe|may I/a question about permission for the speaker/hỏi liệu bản thân có được phép|shall we/a proposed joint action/gợi ý cùng làm việc gì
+request|how much/a question about an amount or degree/hỏi về lượng, giá hoặc mức độ|how many/a question about the number of things/hỏi số lượng những thứ đếm được|how often/a question about frequency/hỏi tần suất
+request|how far/a question about distance or extent/hỏi khoảng cách hoặc phạm vi|how long/a question about duration or length/hỏi thời gian kéo dài hoặc chiều dài|how old/a question about age/hỏi tuổi hoặc niên đại
+request|what time/a question about the time/hỏi giờ|what kind of/a question about a type or category/hỏi về loại|whose/a question or link about possession/hỏi hoặc liên kết ý về sự sở hữu
+request|why/a reason or explanation is at issue/đề cập đến lý do|where/a place or location is at issue/đề cập đến nơi chốn|when/a point or period in time is at issue/đề cập đến thời điểm hoặc khoảng thời gian
+request|what happened/a question or reference to an event/hỏi hoặc nhắc tới chuyện đã xảy ra|what to do/the action to take/việc cần làm|how to/the method for doing something/cách thực hiện
+request|let's~let us/a suggestion or request involving the speaker/gợi ý hoặc đề nghị có người nói tham gia|I'd like to~I would like to/a polite expression of the speaker’s wish/cách nói lịch sự về mong muốn của mình|thank you/an expression of gratitude/lời cảm ơn
+request|I'm sorry~I am sorry/an apology or expression of regret/lời xin lỗi hoặc bày tỏ sự tiếc nuối|excuse me/a polite bid for attention or forgiveness/lời xin phép để thu hút chú ý hoặc xin bỏ qua|you're welcome/a response to thanks or a sign of hospitality/đáp lời cảm ơn hoặc chào đón
+phrases|by myself/alone or without help, referring to the speaker/một mình hoặc tự làm, nói về bản thân|by yourself/alone or without help, referring to the listener/một mình hoặc tự làm, nói về người nghe|by ourselves/alone or without help, referring to the speaker’s group/nhóm người nói tự làm, không nhờ ai
+phrases|each other~one another/a mutual relationship between people or things/mối quan hệ qua lại|one by one/separately in a sequence/lần lượt từng người hoặc từng thứ|all at once/at the same moment or suddenly/cùng một lúc hoặc đột ngột
+phrases|look for~looking for/try to find something/cố tìm một thứ gì|look after~looking after/take care of someone or something/chăm sóc hoặc trông nom|look forward to~looking forward to/wait for something with pleasure/mong chờ
+phrases|get rid of~got rid of/remove something unwanted/loại bỏ điều không mong muốn|get used to~got used to/become familiar with something/dần quen với điều gì|get along with~gets along with/have a relationship with someone/hòa hợp hoặc có quan hệ với ai
+phrases|as well as/together with, or to the same standard as/cùng với hoặc tốt ngang bằng|according to/using a source or rule as the basis/dựa theo nguồn tin hoặc quy tắc|apart from/except for or in addition to/ngoại trừ hoặc ngoài ra
+phrases|have to~has to~had to/a requirement or necessity/một việc cần phải làm|be able to~was able to~were able to~is able to~are able to/having the ability or opportunity/có khả năng hoặc có cơ hội|would rather/a preference between options/thích một lựa chọn hơn
+phrases|need to~needs to~needed to/something considered necessary/điều được cho là cần thiết|want to~wants to~wanted to/a wish or intention/mong muốn hoặc ý định|try to~tried to~tries to/an attempt to do something/nỗ lực làm một việc
+phrases|going to/the beginning of a plan, prediction or destination phrase/mở đầu ý định, dự đoán hoặc nơi sắp đến|about to/on the point of doing something/sắp sửa làm gì|allowed to~permitted to/having permission/được phép
+phrases|used to/a former habit or a state of familiarity/thói quen trước đây hoặc trạng thái đã quen|supposed to/an expectation about what should happen/điều được kỳ vọng sẽ xảy ra|going on/continuing or happening/đang tiếp diễn hoặc diễn ra
+phrases|a couple of/two or a small number/hai hoặc một vài|a pair of/two things that belong together/hai thứ đi thành cặp|a group of/several members considered together/một nhóm gồm nhiều thành viên
+place|at home/at one’s place of residence or feeling comfortable/ở nhà hoặc có cảm giác thoải mái|on the way/during a journey or approaching/trên đường đi hoặc đang tới|in front of/in a position ahead of something/ở phía trước
+place|at the station/at a transport stop or station/ở nhà ga hoặc trạm|at the airport/at a place where planes arrive and depart/ở sân bay|at the hotel/at a place offering paid accommodation/ở khách sạn
+place|upstairs/on or towards a higher floor/ở hoặc lên tầng trên|downstairs/on or towards a lower floor/ở hoặc xuống tầng dưới|outdoors/in the open air/ở ngoài trời
+place|nearby/close in distance/gần đó|far away/at a considerable distance/ở cách xa|next door/in the adjacent room or building/ở phòng hoặc nhà bên cạnh
+place|in the middle of/at a central point or during something/ở giữa hoặc giữa lúc|at the end of/at the final part of something/ở phần cuối|at the beginning of/at the first part of something/ở phần đầu
+events|the meeting~a meeting/a gathering for discussion/buổi họp hoặc gặp gỡ|the interview~an interview/a conversation to ask or answer questions/buổi phỏng vấn|the appointment~an appointment/an agreed time to meet/cuộc hẹn
+events|the report~a report/a written or spoken account/bản tường trình hoặc báo cáo|the instructions~instructions/directions for carrying out a task/chỉ dẫn để làm việc gì|the schedule~a schedule/a plan showing times/lịch trình
+events|an email~the email/a message sent electronically/thư điện tử|the address~an address/the location or destination for a message, or a formal speech/địa chỉ hoặc bài phát biểu trang trọng|the invitation~an invitation/a request to attend something/lời mời
+events|the problem~a problem/a difficulty or question to solve/vấn đề cần giải quyết|the solution~a solution/an answer or way of resolving a difficulty/lời giải hoặc cách giải quyết|the question~a question/something asked for an answer/điều cần được trả lời
+events|the train~a train/a connected series, often a rail service/một chuỗi liên tiếp, thường là đoàn tàu|the bus~a bus/a large vehicle carrying passengers/xe chở nhiều hành khách|the flight~a flight/a journey through the air or a series of steps/chuyến bay hoặc một đợt bậc thang
+events|the kitchen~a kitchen/a place where meals are prepared/nơi chuẩn bị thức ăn|the garden~a garden/an area where plants are grown/khu vực trồng cây|the library~a library/a collection of resources or a place to consult them/thư viện hoặc tập hợp tài nguyên
+events|a mistake~the mistake/something done or understood incorrectly/sai sót hoặc sự hiểu nhầm|a chance~the chance/an opportunity or possibility/cơ hội hoặc khả năng|a decision~the decision/a choice reached after consideration/quyết định sau khi cân nhắc
+events|a picture~the picture/an image or a description of a situation/hình ảnh hoặc bức tranh về một tình huống|a story~the story/an account of events real or imagined/câu chuyện về các sự kiện thật hoặc tưởng tượng|a song~the song/a piece of music with words/bài hát
+events|the weather/the conditions outside, such as wind and rain/thời tiết|the temperature~a temperature/a measure of how hot or cold something is/nhiệt độ|the forecast~a forecast/a prediction of future conditions/dự báo
+events|an example~the example/a particular case used to illustrate an idea/ví dụ minh họa|the answer~an answer/a response or solution/câu trả lời hoặc lời giải|the reason~a reason/an explanation of why something happens/lý do của một việc
+events|a message~the message/information sent to someone/lời nhắn|a ticket~the ticket/a pass for a journey or event, or a notice of a penalty/vé hoặc giấy báo phạt|a letter~the letter/a written message or a character in an alphabet/thư hoặc chữ cái

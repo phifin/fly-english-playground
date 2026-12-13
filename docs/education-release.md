@@ -1,5 +1,7 @@
 # Learning with a purpose in The Unfolding Atlas
 
+For the later question inventory, corrections, authoring process and measured storage costs see the [educational quality report](quality.md). This page records the earlier release.
+
 13 December 2026 · [Application](https://phifin.github.io/fly-english-playground/) · [Publication and production checks](https://github.com/phifin/fly-english-playground/actions/workflows/pages.yml)
 
 The previous [main revision](https://github.com/phifin/fly-english-playground/tree/3ec9849d8ca29d770a8bfa9b5d7bdf1e457388c8) and the live page both identified release `488b3e20ecfb6a5fa2f2`. Its 1,677 learning units are the denominator. This edition has **17,183 units**, of which 111 are new Atlas Original lessons and projects and 15,395 are new open-book practice sets. The expansion is concentrated in source-based practice. A family looking for an explanation should begin in **Study → Study paths**. Someone looking for new examples can open **Practice library** directly.

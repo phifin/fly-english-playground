@@ -75,6 +75,7 @@ jobs:
           node scripts/accept-workshop.mjs --check
           node scripts/accept-placement.mjs --check
           node scripts/accept-little.mjs --check
+          node scripts/education/blind.mjs data/reviews/focus-blind.json > /dev/null
           node scripts/build.mjs
           node -e 'const fs=require("node:fs");const {releaseId}=JSON.parse(fs.readFileSync("dist/build-report.json","utf8"));if(!/^[a-f0-9]{20}$/.test(releaseId))throw new Error("Invalid build identity");fs.appendFileSync(process.env.GITHUB_OUTPUT,"release_id="+releaseId+"\n");'
       # Preview can exercise entry UI during review; production requires accepted content.
@@ -113,10 +114,10 @@ jobs:
           node scripts/verify-deployment.mjs
           node scripts/browser-release-check.mjs
           node scripts/browser-mobile-journeys.mjs
-      - name: Check out the pre-mobile production release
+      - name: Check out the published curriculum baseline
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
-          ref: ac7b895b37c451ef9df7fba7bd49d515d75102b3
+          ref: cff53ba00f0c0f241d65cf52e772089335b50871
           path: .performance-baseline
           persist-credentials: false
       - name: Compare interaction performance
@@ -135,6 +136,7 @@ jobs:
           trap 'kill "$candidate_pid" "$baseline_pid"' EXIT
           node scripts/browser-redesign-upgrade.mjs
           node scripts/browser-performance.mjs
+          node scripts/browser-retrieval.mjs
       - name: Preserve browser verification evidence
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
@@ -149,6 +151,8 @@ jobs:
             artifacts/mobile-audit/chromium-*.png
             artifacts/mobile-audit/webkit-*.png
             artifacts/redesign-upgrade.json
+            artifacts/retrieval*.json
+            artifacts/retrieval-*.png
             artifacts/performance-*.json
             artifacts/performance-*.cpuprofile
             artifacts/performance-*.png

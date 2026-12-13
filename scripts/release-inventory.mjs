@@ -1,3 +1,4 @@
+import {verifyEducation} from './check-education.mjs';
 import {verifyPaths} from './check-paths.mjs';
 import {readFile} from 'node:fs/promises';
 import {resolve} from 'node:path';
@@ -14,6 +15,7 @@ import {pictureTopics,pictureWords} from '../src/picture-library.js';
 import {workshopBriefs} from '../src/workshop-content.js';
 import {checkForms} from '../src/check-ins.js';
 import {placementItems} from '../src/placement-content.js';
+import {retiredFields} from '../src/field-library.js';
 
 // Production 488b3e20ecfb6a5fa2f2 (3ec9849), 13 December 2026. The placement pool, pages, words and activities
 // are supporting counts. Replaying a different mode on a text counts once.
@@ -32,13 +34,19 @@ export async function inventory(){
  const current={written:written.length,listening:listeningUnits.length,readers:readingBooks.length,
   dialogues:dialogues.length,narrations:narrations.length,checks:checkForms.size,missions:missions.length,
   pictureTopics:pictureTopics.length,construction:workshopBriefs.length,placement:placementItems.length?1:0,
-  exams:academicSets.length,context:units.length,pathOriginals:original.count,fields:fields.count};
+  exams:academicSets.length,context:units.length,pathOriginals:original.count,fields:fields.count-retiredFields.size};
  const examCounts=rows=>({sets:rows.length,items:sum(rows,s=>s.items.length)});
  const exams=Object.fromEntries(['ielts','toeic','toefl','school'].map(track=>{
   const sets=academicSets.filter(x=>x.track===track);
   return [track,{practice:examCounts(sets.filter(x=>!x.checkpoint)),reserved:examCounts(sets.filter(x=>x.checkpoint))}];
  }));
- return {baseline,current,original,fields,before:total(baseline),now:total(current),factor:total(current)/total(baseline),
+ // The historical resource ledger keeps its original categories. Use the
+ // dedicated question inventory for comparisons with the last public edition.
+ const questionInventory=await verifyEducation(units);
+ return {questionInventory:{baselineRelease:'31f1baa75c25ed10431d',...questionInventory},
+  practiceSets:{source:current.fields,focused:questionInventory.drills.rounds,total:current.fields+questionInventory.drills.rounds},
+  resourceLedger:'Historical 3ec9849 categories only, excluding focused rounds',
+  baseline,current,original,fields,before:total(baseline),now:total(current),factor:total(current)/total(baseline),
   levels:{written:unitsByLevel(written),listening:unitsByLevel(listeningUnits),readers:unitsByLevel(readingBooks),
    dialogues:unitsByLevel(dialogues),context:unitsByLevel(units),missions:unitsByLevel(missions),checks:unitsByLevel([...checkForms.values()])},
   written:{kinds:counts(written.map(u=>u.kind)),items:sum(written,u=>u.items.length),examples:sum(written,u=>u.examples.length),

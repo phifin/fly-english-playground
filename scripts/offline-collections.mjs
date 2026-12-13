@@ -29,6 +29,7 @@ export function offlineCollections(files){
   const packs=[];
   if(study.has(path))packs.push('lessons','dictionary','stories','books');
   if(paths.has(path)||path.startsWith('data/published/fields/'))packs.push('paths');
+  if(paths.has(path)||path.startsWith('data/published/drills/'))packs.push('drills');
   if(exams.has(path))packs.push('exams');
   if(studio.has(path))packs.push('audio','stories');
   if(path.startsWith('data/published/reference/'))packs.push('dictionary');

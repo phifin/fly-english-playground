@@ -4,6 +4,8 @@ const stop = (id, selector, title, copy) => ({id, selector, title, copy});
 
 const tours = {
   'path-room':[
+    stop('round','.drill-prompt',['Work with the whole sentence','Đọc trọn câu'],['Use the context, then check the highlighted evidence. Each answer is saved on this device.','Dựa vào ngữ cảnh rồi đối chiếu phần tô sáng. Mỗi câu trả lời được lưu trên máy.']),
+    stop('focus','.drill-shelf',['Pick a focus','Chọn nội dung luyện'],['Choose a skill, situation and approximate level. You can resume a round later.','Chọn kỹ năng, tình huống và mức độ gợi ý. Bạn có thể tiếp tục lượt luyện sau.']),
     stop('pick','.path-tabs',['Your study tools','Công cụ học'],['Choose a route, explore a skill, find a practice set or take on a project.','Chọn lộ trình, luyện kỹ năng, tìm bài tập hoặc thử sức với dự án.']),
     stop('path','.path-overview .path-options',['Find a goal','Tìm mục tiêu'],['Pick an area, then a path. You can return here whenever your goal changes.','Chọn lĩnh vực rồi chọn lộ trình. Bạn có thể quay lại đây khi đổi mục tiêu.']),
     stop('mode','.path-choice, .path-settings summary',['Choose your pace','Chọn cách học'],['Start with instruction, skip familiar material or go directly to practice.','Học từ đầu, bỏ qua bài đã biết hoặc vào thẳng phần tự luyện.']),

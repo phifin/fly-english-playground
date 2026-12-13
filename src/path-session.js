@@ -1,6 +1,8 @@
 import {anotherExample,practiceFor,purposeTopic} from './path-support.js';
 import {units,route,planModes,learnerPlan,track,projects} from './path-model.js';
-import {fieldAction,loadFields} from './field-library.js';
+import {fieldAction,loadFields,loadDrills} from './field-library.js';
+import {validChoice} from './path-revisions.js';
+export {drillDraft} from './focused-practice.js';
 export {pathView,pathChoice,pathSuggestion} from './path-view.js';
 
 export async function visitPath(s,name,el,{events,history,level,write,speak,paper}){
@@ -19,6 +21,7 @@ export async function visitPath(s,name,el,{events,history,level,write,speak,pape
   const strand=practiceFor[value];
   return loadFields(view('fields',{filter:strand?{strand}:{q:purposeTopic[value]??''}}));
  }
+ if(name==='path-deepen')return loadDrills(view('fields'),value);
  if(name==='path-area')return view('overview',{area:value});
  if(name==='path-group')return view('projects',{group:value});
  if(name==='path-lab')return view('map',{allSkills:value==='all'});
@@ -47,11 +50,11 @@ export async function visitPath(s,name,el,{events,history,level,write,speak,pape
   if(!Number.isInteger(index)||!u.tasks[index])return;
   const resumed=pending?.index===index;
   const turn=resumed?pending.turn:crypto.randomUUID();
-  if(!resumed)await write('mission',{experience:'path-open-v1',unit:u.id,index,turn});
+  if(!resumed)await write('mission',{experience:'path-open-v1',unit:u.id,index,turn,revision:2});
   return {...s,index,turn,resumed};
  }
  if(name==='path-answer'){
-  if(![1,2].includes(+value)||!s.turn||proof.rows.get(u.id)?.all.some(x=>x.turn===s.turn))return;
+  if(!s.turn||!u.tasks[s.index]||!validChoice(u.tasks[s.index],+value)||proof.rows.get(u.id)?.all.some(x=>x.turn===s.turn))return;
   await write('mission',{experience:'path-answer-v1',unit:u.id,index:s.index,turn:s.turn,resumed:s.resumed,answer:+value});
   return {...s};
  }

@@ -65,6 +65,7 @@ function credits(set, submitted = false) {
 const scoreText = record => record.result.score + '/' + record.result.correct.length;
 
 function conditions(record, t) {
+  if(record.evidence==='superseded')return t('Earlier edition · original score retained and excluded from study suggestions','Đề cũ · giữ điểm gốc và loại khỏi gợi ý học tập');
   if (record.evidence === 'legacy') return t('Earlier attempt · conditions unrecorded', 'Bài cũ · chưa ghi điều kiện làm bài');
   const label = {
     supported: t('Practice with word help', 'Luyện có tra từ'),

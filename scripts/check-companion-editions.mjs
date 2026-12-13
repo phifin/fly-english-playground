@@ -1,13 +1,13 @@
 import {createHash} from 'node:crypto';
 import {readFile} from 'node:fs/promises';
-import {checkForms} from '../src/check-ins.js';
+import {checkEditions} from '../src/check-ins.js';
 import {readingBooks} from '../src/reading-books.js';
 import {dialogues} from '../src/studio-dialogues.js';
 import {narrations,recordings} from '../src/studio-recordings.js';
 
 export async function companionEditions(){
  const rows=[
-  ...[...checkForms.values()].map(f=>['check/'+f.id,f.items]),
+  ...[...checkEditions.values()].map(f=>['check/'+f.id,f.items]),
   ...readingBooks.map(b=>['reading/'+b.id,[b.level,b.pages,b.checks]]),
   ...dialogues.map(d=>['dialogue/'+d.id,d.nodes]),
   ...narrations.map(n=>['narration/'+n.id,[n.questions,n.passages]]),

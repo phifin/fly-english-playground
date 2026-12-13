@@ -57,7 +57,7 @@ export async function verifyCurriculum({newContext,observe,ready,noError,axe,bas
    for(const [i,item] of items.entries()){
     const controls=form.locator('[name="'+prefix+i+'"]');
     const value=wrong&&i===0?(item.options?.find(v=>!item.keys.includes(v))??'another answer'):item.keys[0];
-    if(item.options){const index=item.options.indexOf(value);assert.ok(index>=0);await controls.nth(index).check();}
+    if(item.options){const index=(await controls.evaluateAll(nodes=>nodes.map(node=>node.value))).indexOf(value);assert.ok(index>=0);await controls.nth(index).check();}
     else await controls.fill(value);
    }
   }

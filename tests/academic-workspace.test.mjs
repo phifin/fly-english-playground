@@ -93,7 +93,7 @@ test('rehearsal uses the original deadline, excludes late edits, scores blanks a
 
 test('each rehearsal has a reading source for every question and only the tools that belong to its format',()=>{
   const eligible=academicSets.filter(supportsRehearsal);
-  assert.equal(eligible.length,9);
+  assert.equal(eligible.length,12);
   for(const set of eligible) {
     const state=restorePaper('N',examProgress([open(0,set,'timed',true)]).active.get(set.id),false);
     const html=render([],state);

@@ -58,6 +58,15 @@ let contextModule,contextState,pathModule,pathState;
 const pathHistory=()=>academicModule?.academicHistory(events)??[];
 async function pathAction(name,el){
  if(!profile||!learningStart().readerReady){await navigate('entry');return;}
+ if((name==='path-drill-word'||name==='path-drill-undo')&&pathState?.round){
+  const input=app.querySelector('[data-form="drill-answer"] input');
+  if(!input)return;
+  const words=input.value.trim().split(/\s+/).filter(Boolean);
+  if(name==='path-drill-word')words.push(el.textContent);else words.pop();
+  input.value=words.join(' ').slice(0,220);
+  input.dispatchEvent(new Event('input',{bubbles:true}));
+  return;
+ }
  const owner=profile.id;
  const state=ui.screen==='paths'&&pathState?.owner===owner?pathState:{owner,page:'overview'};
  await saveDraft();
@@ -133,7 +142,7 @@ const studyMeter=studyTimeMeter((owner,payload)=>{
 });
 function timeOnTask(){
  if(!profile||timingOwner!==profile.id||document.hidden)return null;
- const active=(ui.screen==='paths'&&(pathState?.unit||pathState?.field))||(ui.screen==='workshops'&&contextState?.unit&&!contextState.done)
+ const active=(ui.screen==='paths'&&(pathState?.unit||pathState?.field||pathState?.round))||(ui.screen==='workshops'&&contextState?.unit&&!contextState.done)
   ||(ui.screen==='course'&&['reader','book-check','practice','word-practice','lesson','grammar-note'].includes(courseState?.page))
   ||(ui.screen==='academic'&&academic.set&&!academic.record)||(ui.screen==='checks'&&checkSession)
   ||(ui.screen==='studio'&&['story','dictation','dialogue','retell'].includes(studioState?.page))
@@ -588,6 +597,22 @@ async function saveCourseDraft(){
  if(courseState===s&&profile?.id===owner){s.draftKey=key;ui.lastSaved=new Date();await refresh();}
 }
 async function saveDraft(){
+ if(ui.screen==='paths'&&pathState?.owner===profile?.id&&pathState?.round&&pathState.dirty){
+  const s=pathState,owner=s.owner;
+  const data=pathModule.drillDraft(s);
+  if(!data)return;
+  const key=JSON.stringify(data);
+  if(s.savedKey===key)return;
+  const event=newEvent('draft',data);
+  const operation=draftSave.catch(()=>{}).then(()=>store.appendEvent(owner,event));
+  draftSave=operation;await operation;
+  if(profile?.id===owner&&pathState===s){
+   s.savedKey=key;
+   if(s.typed===data.typed)s.dirty=false;
+   await refresh();
+  }
+  return;
+ }
  if(ui.screen==='workshops')return saveContextDraft();
  if(ui.screen==='course')return saveCourseDraft();
  if(ui.screen==='studio')return saveStudioDraft();
@@ -925,7 +950,7 @@ function viewBookmark(){
  if(ui.screen==='help')return {key:'',filter:helpFilter};
  if(ui.screen==='paths'&&pathState?.owner===profile.id){
   const s=pathState;
-  return {key:[s.page,s.path,s.unit,s.field?.id].join('/'),path:{...s}};
+  return {key:[s.page,s.path,s.unit,s.field?.id,s.drills?'focus':'',s.trackKey,s.round?.id].join('/'),path:{...s}};
  }
  if(ui.screen==='workshops'&&contextState?.owner===profile.id){
   const {unit,filter}=contextState;
@@ -1411,6 +1436,7 @@ async function action(name,el){
    await refresh();if(!active())return;
    let opening=academicModule.examProgress(events).active.get(value);
    const resumed=Boolean(opening);
+   if(set.supersededBy&&!resumed)return;
    if(opening){
     if(!opening.resumed)await append('mission',{experience:'academic-resume-v1',setId:value,sessionId:opening.sessionId});
    }else{
@@ -1677,6 +1703,10 @@ app.addEventListener('paper-change',e=>{
  saveExamDraft(academic).catch(reportError);
 });
 app.addEventListener('input',e=>{
+ if(ui.screen==='paths'&&pathState?.round&&e.target.closest('[data-form="drill-answer"]')){
+  pathState.typed=e.target.value.slice(0,220);pathState.dirty=true;
+  if(!e.isComposing)queueDraft();return;
+ }
  if(ui.screen==='help'&&e.target.matches('[data-guide-query]')){if(!e.isComposing)guideBook.handleUserGuide(e.target,helpFilter);return;}
  if(ui.screen==='workshops'&&contextState?.owner===profile?.id){
   if(contextModule.editContext(contextState,e.target,app,events,t))queueDraft();
@@ -1735,7 +1765,7 @@ app.addEventListener('compositionend',e=>{
  if(ui.screen==='help'&&e.target.matches('[data-guide-query]'))guideBook.handleUserGuide(e.target,helpFilter);
 });
 app.addEventListener('submit',e=>{e.preventDefault();const form=e.target,data=new FormData(form,e.submitter);run(async()=>{
- if(form.dataset.form==='field-search'||form.dataset.form==='field-answer'){await pathAction('path-'+form.dataset.form,form);return;}
+ if(['field-search','field-answer','drill-answer','drill-filter','drill-number'].includes(form.dataset.form)){await pathAction('path-'+form.dataset.form,form);return;}
  if(form.dataset.form==='context-check'){await contextAction('context-check',form);return;}
  if(form.dataset.form==='studio-dictation'&&ui.screen==='studio'&&studioState?.page==='dictation'&&studioState.owner===profile?.id){
   const s=studioState,d=s.dictation;d.answer=String(data.get('dictation')??'');

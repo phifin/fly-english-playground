@@ -1,8 +1,8 @@
 import {paperState,supportsRehearsal} from './academic-paper.js';
-import {academicSets} from './academic-content.js';
+import {academicSets,academicEditions} from './academic-content.js';
 import {currentAcademicPlan} from './academic-plan.js';
 
-const byId = new Map(academicSets.map(set => [set.id, set]));
+const byId = new Map(academicEditions.map(set => [set.id, set]));
 export const lookupSet = id => byId.get(id);
 const normalize = value => value.normalize('NFC').trim().toLowerCase().replace(/\s+/gu, ' ');
 const ordered = (a, b) => a.at.localeCompare(b.at) || a.id.localeCompare(b.id);
@@ -52,6 +52,7 @@ export function examProgress(events) {
       openings.set(p.sessionId, paper);
       active.set(set.id, paper);
       seen.add(set.id);
+      if(set.supersededBy)seen.add(set.supersededBy);
     }
     const opening = openings.get(p.sessionId);
     if (opening?.set === set && p.experience === 'academic-help-v1') opening.supported = true;
@@ -60,13 +61,14 @@ export function examProgress(events) {
     if (!result || (p.rehearsal && (opening?.set !== set || !opening.rehearsal))) continue;
     const recordedConditions = opening?.set === set && p.conditionsVersion === 1
       && typeof p.supported === 'boolean' && typeof p.resumed === 'boolean';
-    const evidence = !recordedConditions ? 'legacy' : (p.supported || opening.supported) ? 'supported' :
+    const evidence = set.supersededBy?'superseded':!recordedConditions ? 'legacy' : (p.supported || opening.supported) ? 'supported' :
       set.checkpoint ? 'checkpoint' : 'practice';
     history.push({id: event.id, at: event.at, sessionId: p.sessionId, result, evidence,
       rehearsal: Boolean(recordedConditions && opening.rehearsal),
       workspace: recordedConditions && p.workspace ? paperState(set,p.workspace,opening.rehearsal) : null,
       familiar: recordedConditions ? opening.familiar : null, resumed: Boolean(recordedConditions && (p.resumed || opening.resumed))});
     seen.add(set.id);
+    if(set.supersededBy)seen.add(set.supersededBy);
     if (active.get(set.id)?.sessionId === p.sessionId) active.delete(set.id);
   }
   for (const [id, opening] of active) {
@@ -94,7 +96,7 @@ export function trackSkills(records) {
   // familiar set cannot inflate the number of skills or questions encountered.
   for (const record of records) {
     const {set, correct} = record.result;
-    if (visited.has(set.id)) continue;
+    if (set.supersededBy||visited.has(set.id)) continue;
     visited.add(set.id);
     set.items.forEach((item, index) => {
       if (!record.result.answers[index].trim()) return;
@@ -123,7 +125,7 @@ export function nextExamStudy(track, progress, now = new Date()) {
   const plan = progress.plan?.track === track ? progress.plan : null;
   const minutes = plan?.minutes ?? 15;
   const days = daysUntil(plan?.examDate, now);
-  const records = progress.history.filter(e => e.result.set.track === track);
+  const records = progress.history.filter(e => e.result.set.track === track&&!e.result.set.supersededBy);
   const completed = new Set(records.filter(r => !r.result.set.checkpoint).map(r => r.result.set.id));
   const checkpoint = sets.find(s => s.checkpoint && !progress.seen.has(s.id));
   if (checkpoint && minutes >= checkpoint.targetMinutes && (completed.size >= 3 ||

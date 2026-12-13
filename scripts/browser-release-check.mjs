@@ -1,3 +1,4 @@
+import {verifyDrills} from './browser-drills.mjs';
 import {verifyPaths} from './browser-paths.mjs';
 import {verifyGuidedLearning} from './browser-guided-learning.mjs';
 import {verifyContextJourney} from './browser-context.mjs';
@@ -1471,6 +1472,7 @@ try {
   await verifyExamDiscovery(companionTools);
   await verifyExamWorkspace(companionTools);
   await verifyPaths(companionTools);
+  await verifyDrills(companionTools);
   await verifyExamCorrections(companionTools);
   await verifyCurriculum({newContext,observe,ready,noError,axe,base,directory,check,readImportState});
   await verifyAcademicUX({newContext,observe,ready,noError,axe,base,directory,check,readImportState});

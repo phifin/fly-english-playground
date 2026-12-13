@@ -37,7 +37,8 @@ export function learningEvidence({events,progress,activities,course,academic,che
  const familiarity=new Set(sorted.flatMap(e=>e.kind==='placement'?(e.payload?.responses??[]).map?.(r=>r?.activityId)??[]:[]));
  for(const e of sorted){
   const p=e.payload??{},date=e.at;
-  if((e.kind==='mission'&&p.experience==='path-answer-v1'&&[1,2].includes(p.answer))||
+  if((e.kind==='mission'&&p.experience==='path-answer-v1'&&[1,2,3].includes(p.answer))||
+    (e.kind==='attempt'&&p.experience==='focus-v1'&&Array.isArray(p.answer)&&p.answer.length===10)||
     (e.kind==='attempt'&&p.experience==='field-study-v1'&&Array.isArray(p.answer)&&p.answer.length===5))dates.push(date);
   if(['draft','support','attempt'].includes(e.kind)&&activities.has(p.activityId))familiarity.add(p.activityId);
   if(e.kind==='attempt'&&p.experience===contextExperience&&contextId(p.unit)&&Array.isArray(p.results)&&Array.isArray(p.answer)){
@@ -75,6 +76,7 @@ export function learningEvidence({events,progress,activities,course,academic,che
  for(const row of [...examRecords].reverse()){
   dates.push(row.at);
   const {set,answers,correct}=row.result;
+  if(set.supersededBy)continue;
   set.items.forEach((q,i)=>answers[i]?.trim()&&addMiss(misses,'exam:'+set.id+':'+i,{kind:'exam',ref:row.id,index:i,at:row.at,name:set.title[0],prompt:q.prompt,answer:answers[i],key:q.keys[0],why:q.why?.[0]??'',supported:row.evidence==='supported'},correct[i]));
  }
  const conversations=studio?[...studio.completedDialogues(events)]:[];
@@ -107,6 +109,7 @@ export function learningEvidence({events,progress,activities,course,academic,che
  const checksDone=checks?[...checks.checkHistory(events).sessions.values()].filter(r=>r.done).sort((a,b)=>a.at.localeCompare(b.at)):[];
  for(const r of checksDone){
   dates.push(r.at);
+  if(checks.checkForms&&!checks.checkForms.has(r.form.id))continue;
   r.form.items.forEach((q,i)=>addMiss(misses,'check:'+r.form.id+':'+i,{kind:'check',ref:r.session,at:r.at,name:r.form.level+' · '+t('Reading & language check-in','Kiểm tra ngắn'),prompt:q.prompt,answer:r.answers[i],key:q.keys[0],why:q.why,supported:false},r.correct[i]));
  }
  const mistakes=[...misses.entries()].map(([id,m])=>({id,...m})).sort((a,b)=>Number(a.resolved)-Number(b.resolved)||b.misses-a.misses||b.at.localeCompare(a.at));
