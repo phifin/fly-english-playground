@@ -1,12 +1,14 @@
 # The Unfolding Atlas
 
-See the [December curriculum and quality review](docs/atlas-release.md) for the current inventory, release checks and limitations.
+See the [study paths and curriculum report](docs/education-release.md) for the current inventory, assessment boundaries, sources and release checks. The [earlier curriculum review](docs/atlas-release.md) covers the previous expansion.
 
 For learner-facing changes, start with [project instructions](AGENTS.md) and the [product design and browser verification standard](docs/product-design.md).
 
 Learn English with Nim through picture play, stories, everyday lessons and English-first exam practice. Home offers a next step based on the learner’s goals and saved work. Study brings together reading, listening, conversations, grammar and vocabulary. Progress holds the mistake notebook, skill history and periodic check-ins.
 
 [Play The Unfolding Atlas](https://phifin.github.io/fly-english-playground/).
+
+In **Study → Study paths**, choose a starting point, practise individual skills or go straight to a project or paper. Open a skill on the map to see the evidence behind a suggestion. **Practice library** searches examples and passages separately from exams. Under **Account → Offline learning**, download Study paths and any other collections you plan to use away from a network.
 
 Guest learning works on the device. The dedicated Firebase Spark project supports optional Google accounts, family approval and synchronization. A guardian can give a linked learner a task and read a weekly learning summary. See the [family guide](docs/family-guide.md) and [cloud setup and verification status](docs/production-status.md).
 

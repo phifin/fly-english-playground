@@ -1,3 +1,4 @@
+import {verifyPaths} from './browser-paths.mjs';
 import {verifyGuidedLearning} from './browser-guided-learning.mjs';
 import {verifyContextJourney} from './browser-context.mjs';
 import {revealStudyAction} from './browser-study-path.mjs';
@@ -6,6 +7,7 @@ import {verifyCompanion} from './browser-companion.mjs';
 import {verifyLibraryRoom} from './browser-library-room.mjs';
 import {verifyStudioRoom} from './browser-studio-room.mjs';
 import {verifyExamPlan} from './browser-exam-plan.mjs';
+import {verifyExamWorkspace} from './browser-exam-workspace.mjs';
 import {verifyExamDiscovery} from './browser-exam-discovery.mjs';
 import {verifyCurriculum} from './browser-curriculum.mjs';
 import {verifyAcademicUX} from './browser-academic-ux.mjs';
@@ -1467,6 +1469,8 @@ try {
   await verifyStudioRoom(companionTools);
   await verifyExamPlan(companionTools);
   await verifyExamDiscovery(companionTools);
+  await verifyExamWorkspace(companionTools);
+  await verifyPaths(companionTools);
   await verifyExamCorrections(companionTools);
   await verifyCurriculum({newContext,observe,ready,noError,axe,base,directory,check,readImportState});
   await verifyAcademicUX({newContext,observe,ready,noError,axe,base,directory,check,readImportState});

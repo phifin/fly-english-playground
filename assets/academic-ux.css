@@ -184,8 +184,6 @@ exam-workspace {display:block}
 .exam-word-dialog::backdrop {background:#1c372d70}
 .exam-word-dialog header {display:flex;align-items:center;justify-content:space-between;gap:.7rem}
 .exam-word-dialog header h2,.exam-word-dialog [data-gloss-body]>p {margin:.25rem 0 .65rem;line-height:1.5}
-button.exam-selected-word:not([hidden]) {display:block;position:fixed;z-index:1000;background:#264e40;color:#fffbea;border-color:#264e40;padding:.4rem .8rem;min-height:40px;max-width:calc(100vw - 16px)}
-button.exam-selected-word[hidden] {display:none}
 @media (max-width:740px) {
   .academic-room.exam-workbench .exam-next {grid-template-columns:1fr;gap:.85rem}
   .exam-plan-editor {border-inline-start:0;border-block-start:1px solid #becbb9;padding:.65rem 0 0}
@@ -306,3 +304,125 @@ body:has(.exam-source-sheet[open]) {overflow:hidden}
  .exam-filters button {width:100%}
 }
 @media (forced-colors:active) {.exam-sheet .exam-reading-task>:is(#exam-source,#exam-questions) {scrollbar-color:auto}}
+
+/* The question bar stays in view as passage and form scroll separately. */
+.exam-workbench .exam-study-link,.correction-room .exam-study-link {
+  display:inline-flex;align-items:center;min-height:44px;padding:.45rem .65rem;text-align:start;
+  margin-block:.15rem .7rem;text-decoration:underline;text-underline-offset:.22em
+}
+.exam-study-link:is(:hover,:focus-visible),.paper-flag:is(:hover,:focus-visible) {background:#e3eddf}
+.paper-bar {display:flex;align-items:center;justify-content:space-between;gap:.55rem;position:sticky;top:0;z-index:5;background:var(--paper);
+  padding:.35rem .45rem;border-block:1px solid #d6ddcc;margin-bottom:.5rem}
+.paper-navigation {display:flex;align-items:center;gap:.35rem;flex-wrap:wrap;flex:1}
+.exam-sheet .paper-bar .exam-tools {margin:0;padding:0;border:0}
+.exam-sheet .paper-bar .exam-tools>span {padding-inline:.4rem}
+.exam-sheet fieldset[data-current] .exam-question-number {color:#15523f;text-decoration:underline;text-underline-offset:.17em}
+.paper-dialog .paper-time {display:block;padding:0 0 .7rem}
+.exam-source-pane [data-source-block][hidden] {display:none}
+.exam-source-pane .paper-time-reader {display:none}
+.exam-source-sheet .paper-time-reader {display:inline;font-variant-numeric:tabular-nums}
+
+.paper-navigation>button,.paper-flag,.paper-dialog header button {
+  display:inline-flex;align-items:center;justify-content:center;gap:.5rem;
+  padding:.45rem .7rem;min-height:44px;min-width:44px;max-width:100%;
+  background:transparent;color:#264f3f;box-shadow:none;border:0;font-size:.92rem
+}
+.paper-navigation>button[data-step] {font-size:1.15rem;line-height:1}
+.paper-navigation>[data-paper-overview] {background:#e4ecdf}
+.paper-navigation [data-paper-position],.paper-time {font-variant-numeric:tabular-nums}
+.paper-navigation>button:not(:disabled):is(:hover,:focus-visible),.paper-dialog header button:hover {background:#d3e2ce}
+.paper-flag {gap:.35rem;margin-top:.2rem;font-size:.87rem;text-align:start}
+.paper-flag svg {flex:none}
+.paper-flag[aria-pressed=true] {background:#faeccd;color:#77420f}
+.paper-flag[aria-pressed=true] svg {fill:currentColor}
+.paper-time {margin-inline-start:auto;padding-inline:.65rem;font-weight:650}
+.paper-time practice-clock {margin-inline-start:.28rem}
+.paper-time [data-urgent] {color:#922f14;text-decoration:underline}
+.paper-hint,.paper-adaptation {font-size:.87rem;margin:0 0 .85rem;color:var(--exam-muted);line-height:1.45}
+.paper-adaptation {display:none}
+.exam-source-pane .academic-reading,.exam-source-pane [data-prose] {user-select:text;-webkit-user-select:text;cursor:text}
+.exam-source-pane [data-prose]::selection,.exam-source-pane [data-prose] *::selection {background:#b6d8ed;color:#153849}
+.paper-mark {background:#ffe17b;color:#293e31;border-radius:.16em}
+.paper-mark.has-note {text-decoration:underline dotted;text-underline-offset:.2em}
+.paper-mark[role=button] {cursor:pointer;user-select:text;-webkit-user-select:text}
+.paper-mark[role=button]:is(:hover,:focus-visible) {outline:2px solid #966114;outline-offset:1px}
+.mark-legend {padding:.2rem .95rem;line-height:1.55;font-size:.93rem;overflow-wrap:anywhere}
+#full-source>details.mark-legend {margin:0;border:0;border-bottom:1px solid #d6ddcc;flex:none;max-height:35dvh;overflow:auto}
+#full-source>.mark-legend summary {cursor:pointer;min-height:44px;padding:.5rem .55rem;border-radius:.6rem;align-content:center}
+#full-source>.mark-legend summary:is(:hover,:focus-visible) {background:#f4f3e8}
+#full-source>.mark-legend p {margin:.15rem .55rem}
+#full-source>.mark-legend ul {margin:.5rem .7rem .85rem}
+
+.mark-legend strong {background:#ffe17b;border-radius:.22em;padding:.08rem .25rem}
+.mark-legend ul {margin:.35rem 0 0;padding-inline-start:1.25rem}
+#full-source:has(.mark-legend) [data-related] {background:#e1efd9;box-shadow:inset 3px 0 0 #396451}
+[data-selection-tools]:not([hidden]) {
+  position:fixed;z-index:1000;display:flex;flex-wrap:wrap;align-items:center;
+  max-width:calc(100vw - 16px);box-shadow:0 .25rem 1.2rem #14342633;
+  background:#264e40;border-radius:.85rem;padding:.18rem;gap:.12rem
+}
+[data-selection-tools] button:not([hidden]) {min-height:44px;max-width:100%;border:0;box-shadow:none;background:transparent;color:#fffefa;padding:.45rem .72rem}
+[data-selection-tools] button:hover {background:#406858}
+[data-selection-tools] button[data-highlight] {background:#ffe39a;color:#364727}
+[data-selection-tools] button[data-highlight]:hover {background:#ffeaba}
+[data-selection-tools] [hidden],.exam-sheet fieldset[hidden] {display:none}
+.paper-dialog {
+  border:0;border-radius:1.2rem;background:#fffdf5;color:#234f42;padding:clamp(.95rem,2.5vw,1.4rem);
+  box-shadow:0 1rem 3.2rem #17352638;width:min(38rem,calc(100% - 1rem));max-width:calc(100% - 1rem);
+  max-height:calc(100dvh - 1rem);overflow:auto;overscroll-behavior:contain;overflow-wrap:anywhere
+}
+.paper-dialog::backdrop {background:#18382eb3}
+body:has(.paper-dialog[open]) {overflow:hidden}
+.paper-dialog header {display:flex;gap:.75rem;align-items:center;justify-content:space-between}
+.paper-dialog header h2 {margin:0;font-size:1.25rem}
+.paper-dialog p {margin:.6rem 0 1rem;color:#485f55;font-size:.95rem}
+.paper-dialog label {display:grid;gap:.35rem}
+.paper-dialog textarea {resize:vertical;width:100%;min-width:0;padding:.6rem .75rem}
+.paper-dialog blockquote {margin:.75rem 0;padding:.5rem .8rem;background:#faedcb;border-radius:.6rem;max-height:7rem;overflow:auto}
+.paper-dialog :is(label,button) {max-width:100%}
+.paper-positions {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,8rem),1fr));gap:.55rem;margin:0 0 1.15rem}
+.paper-positions button {background:#edf2e6;box-shadow:none;padding:.6rem .7rem;text-align:start;display:grid;align-content:start;border:0}
+.paper-positions button span {font-size:.85rem;line-height:1.45}
+.paper-positions button[data-flagged] {background:#faeccd;color:#77420f}
+.paper-positions button[aria-current=step],.paper-positions button:hover {box-shadow:inset 0 0 0 2px var(--focus)}
+body:has(.exam-rehearsal) :is(.masthead,.site-footer){display:none}
+body:has(.exam-rehearsal) main#main {padding-block-start:1rem}
+.exam-rehearsal .exam-sheet-heading h1 {font-size:clamp(1.4rem,2.7vw,2rem)}
+.exam-rehearsal .exam-sheet-aim {display:none}
+.exam-rehearsal .exam-condition {margin-block:.25rem .7rem;max-width:none;font-size:.91rem}
+.exam-sheet .academic-paper :is(input,button),.exam-sheet .academic-paper fieldset {scroll-margin-top:5rem}
+@media (min-width:741px) and (min-height:490px) {
+  .exam-sheet .exam-reading-task>:is(#exam-source,#exam-questions) {scroll-margin-top:4rem}
+  .exam-sheet .exam-reading-task fieldset,.exam-sheet .exam-reading-task fieldset :is(input,button) {scroll-margin-top:.8rem}
+}
+@media (max-width:740px) {
+  .paper-bar {display:contents}
+  .paper-navigation {gap:.18rem;justify-content:center;position:sticky;top:0;z-index:5;background:var(--paper);padding:.35rem .1rem;border-block:1px solid #d6ddcc;margin-bottom:.5rem}
+  .exam-sheet .paper-bar .exam-tools {margin-block:.3rem .55rem;justify-content:center;gap:.2rem .45rem}
+  .exam-rehearsal .exam-tools .exam-jumps [data-value=exam-questions] {display:none}
+  .exam-rehearsal .exam-sheet-heading p {font-size:.85rem}
+  .exam-rehearsal .exam-sheet-heading {padding:.15rem 0 .45rem}
+  .paper-navigation>button {padding:.45rem .48rem}
+  .paper-adaptation {display:block}
+  .paper-time {font-size:.9rem;margin-inline:auto;padding:.16rem .4rem}
+  .exam-source-sheet .paper-hint {padding:.52rem 1rem;margin:0}
+  .exam-sheet .academic-paper #exam-questions,.exam-rehearsal .academic-paper fieldset {scroll-margin-top:6.5rem}
+  .paper-positions {grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media (max-height:430px) {
+  .exam-source-sheet .paper-hint {display:none}
+  .paper-navigation,.paper-bar {position:static}
+}
+@media (forced-colors:active) {
+  .paper-mark,.paper-flag[aria-pressed=true],.paper-positions button[aria-current=step] {outline:2px solid Highlight}
+}
+
+.reader-prose [data-prose],.reader-prose [data-prose] .reading-word {user-select:text;-webkit-user-select:text}
+.reader-mark-hint {font-size:.9rem;line-height:1.5;color:#4c6458;margin:.8rem 0}
+.reader-mark-list {border:0;padding:0;margin:.65rem 0}
+.reader-mark-list summary {min-height:44px;align-content:center;font-weight:700;cursor:pointer;border-radius:.7rem;padding:.4rem .75rem}
+.reader-mark-list summary:is(:hover,:focus-visible) {background:#eaf0e1}
+.reader-mark-list ul {margin:0;padding:0;list-style:none}
+.reader-mark-list li {display:flex;align-items:center;gap:1rem;justify-content:space-between;padding:.6rem .75rem;border-top:1px solid #d6ddcc}
+.reader-mark-list li q {max-height:6rem;overflow:auto}
+.reader-mark-list button {flex:none;max-width:40%;text-decoration:underline;text-underline-offset:.2em}

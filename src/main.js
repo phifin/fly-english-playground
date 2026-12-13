@@ -54,7 +54,38 @@ import {installWorkshopInput} from './workshop-input.js';
 
 import {installContextHelp} from './context-help.js';
 let courseModule,courseState;
-let contextModule,contextState;
+let contextModule,contextState,pathModule,pathState;
+const pathHistory=()=>academicModule?.academicHistory(events)??[];
+async function pathAction(name,el){
+ if(!profile||!learningStart().readerReady){await navigate('entry');return;}
+ const owner=profile.id;
+ const state=ui.screen==='paths'&&pathState?.owner===owner?pathState:{owner,page:'overview'};
+ await saveDraft();
+ pathModule??=await import('./path-session.js');
+ if(!academicModule&&events.some(e=>e.payload?.experience==='academic-practice-v1')){
+  try{academicModule=await import('./academic.js');}catch{} // Open the lessons even without offline papers.
+ }
+ if(profile?.id!==owner)return;
+ const next=await pathModule.visitPath(state,name,el,{events,level:profile.journey.region,history:pathHistory(),speak:speakText,
+  write:async(kind,payload)=>{if(profile?.id===owner)await append(kind,payload);},
+  paper:async(track,type)=>{
+   if(profile?.id!==owner)return;
+   await action('academic-track',{dataset:{value:track}});
+   if(profile?.id!==owner||academic.track!==track)return;
+   academic.catalog={type};render(true);
+  }
+ });
+ if(!next||profile?.id!==owner)return;
+ pathState=next;
+ if(['path-field-mark','path-field-remove'].includes(name)){
+  const y=window.scrollY;
+  render();
+  window.scrollTo({top:y,behavior:'instant'});
+  return;
+ }
+ await navigate('paths');
+}
+
 async function saveContextDraft(){
  const s=contextState;
  if(!s?.dirty||s.done||!s.unit||s.owner!==profile?.id)return;
@@ -102,7 +133,7 @@ const studyMeter=studyTimeMeter((owner,payload)=>{
 });
 function timeOnTask(){
  if(!profile||timingOwner!==profile.id||document.hidden)return null;
- const active=(ui.screen==='workshops'&&contextState?.unit&&!contextState.done)
+ const active=(ui.screen==='paths'&&(pathState?.unit||pathState?.field))||(ui.screen==='workshops'&&contextState?.unit&&!contextState.done)
   ||(ui.screen==='course'&&['reader','book-check','practice','word-practice','lesson','grammar-note'].includes(courseState?.page))
   ||(ui.screen==='academic'&&academic.set&&!academic.record)||(ui.screen==='checks'&&checkSession)
   ||(ui.screen==='studio'&&['story','dictation','dialogue','retell'].includes(studioState?.page))
@@ -122,7 +153,7 @@ async function saveExamDraft(state=academic){
  if(!state.set||!state.answers||state.owner!==profile?.id)return;
  clearTimeout(examDraftTimer);
  const data=academicModule.academicDraft(state),key=JSON.stringify(data);
- if(key===state.savedKey)return;
+ // Compare in write order. A second toggle may undo a still-pending first one.
  const operation=draftSave.catch(()=>{}).then(async()=>{
   if(state.savedKey===key)return;
   await store.appendEvent(state.owner,newEvent('draft',data));
@@ -237,6 +268,7 @@ function guideTopic(){
  if(ui.screen==='adventures')return 'adventure-library';
  if(ui.screen==='little'&&!ui.little&&!ui.pictureStory)return 'picture-menu';
  if(ui.screen==='library')return 'learning';
+ if(ui.screen==='paths')return pathState?.page==='lesson'&&pathState.index!=null?null:'path-room';
  if(ui.screen==='journal')return 'progress';
  if(ui.screen==='mission'&&['intro','world'].includes(ui.stage))return 'adventure';
  if(ui.screen==='memory')return 'memory';
@@ -325,6 +357,7 @@ async function cloudStatusChanged(s){
 }
 function currentActivity(){return content().activities.get(ui.activity);}
 function nextStudy(){
+ if(learningStart().readerReady){const pick=pathModule?.pathSuggestion(events,profile.journey.region,pathHistory(),language());if(pick)return pick;}
  return dailySuggestion({events,progress,readerReady:learningStart().readerReady,level:profile.journey.region,quick:savedQuick(events,content().activities),language:language(),course:courseModule});
 }
 function homePlan(owner=profile?.id){
@@ -417,7 +450,8 @@ function errorMessage(error){
  if(error?.code?.startsWith('cloud/')||error?.code?.startsWith('auth/')||['permission-denied','unavailable','unauthenticated','deadline-exceeded','resource-exhausted','failed-precondition'].includes(error?.code?.replace(/^firestore\//,'')))return cloudErrorMessage(error,language());
  const messages={STORAGE_QUOTA:['This device is out of storage. Your saved progress is safe. Export a backup and free some space before trying again.','Thiết bị đã hết dung lượng. Tiến độ đã lưu vẫn an toàn. Hãy xuất bản sao và dọn dung lượng trước khi thử lại.'],STORAGE_UNAVAILABLE:['This browser cannot save your journey. Check its storage or private-browsing settings, then try again.','Trình duyệt chưa thể lưu hành trình. Kiểm tra cài đặt lưu trữ hoặc chế độ riêng tư rồi thử lại.'],STORAGE_FAILED:['Your progress could not be saved. Keep this page open and try again; export a backup if possible.','Chưa lưu được tiến độ. Giữ trang này mở và thử lại; xuất bản sao nếu có thể.']};
  if(messages[error?.code])return t(...messages[error.code]);
- if(error instanceof SyntaxError)return t('This backup could not be read. Choose an original Atlas JSON backup; your existing journey has not changed.','Không đọc được bản sao. Hãy chọn tệp JSON gốc của Atlas; hành trình hiện có không thay đổi.');
+ if(error?.code==='BACKUP_JSON')return t('This backup could not be read. Choose an original Atlas JSON backup; your existing journey has not changed.','Không đọc được bản sao. Hãy chọn tệp JSON gốc của Atlas; hành trình hiện có không thay đổi.');
+ if(error instanceof SyntaxError||error?.message?.includes('dynamically imported module'))return t('This section could not load. Reconnect and try again, or use a downloaded collection.','Chưa mở được mục này. Hãy kết nối mạng và thử lại hoặc chọn bộ bài đã tải.');
  return error?.message??String(error);
 }
 
@@ -432,7 +466,7 @@ async function refresh(){
  profiles=nextProfiles;profile=nextProfile;events=nextEvents;progress=journeyProgress(events,pack,boards);if(id&&!profile)ui.screen='profiles';if(preferencesChanged)setPreferences();
  timingOwner=profile&&learningGoal(events,true).trackTime?profile.id:null;
 }
-async function selectProfile(id){contextState=null;familyStudy=null;checkSession=null;checkDraftValue='';ui.noteId=null;ui.noteLimit=12;ui.noteFilter='all';ui.noteQuery='';academic={};courseState=null;ui.littleTopic=0;ui.briefStep=null;ui.linkConfirm=false;ui.error='';ui.errorSource=null;ui.notice='';globalThis.speechSynthesis?.cancel();++refreshGeneration;const candidate=await store.getProfile(id);if(!candidate||!accessibleProfiles(await store.listProfiles(),ui.cloudStatus).some(p=>p.id===id))throw new Error(t('Sign in to the account that owns this learner.','Đăng nhập tài khoản sở hữu người học này.'));profile=candidate;setActive(id);ui.workshopProfile=null;ui.screen='home';ui.mission=null;ui.activity=null;ui.guideReplay=null;ui.guideCelebrate=null;ui.entryManual=false;await refresh();
+async function selectProfile(id){contextState=null;pathState=null;familyStudy=null;checkSession=null;checkDraftValue='';ui.noteId=null;ui.noteLimit=12;ui.noteFilter='all';ui.noteQuery='';academic={};courseState=null;ui.littleTopic=0;ui.briefStep=null;ui.linkConfirm=false;ui.error='';ui.errorSource=null;ui.notice='';globalThis.speechSynthesis?.cancel();++refreshGeneration;const candidate=await store.getProfile(id);if(!candidate||!accessibleProfiles(await store.listProfiles(),ui.cloudStatus).some(p=>p.id===id))throw new Error(t('Sign in to the account that owns this learner.','Đăng nhập tài khoản sở hữu người học này.'));profile=candidate;setActive(id);ui.workshopProfile=null;ui.screen='home';ui.mission=null;ui.activity=null;ui.guideReplay=null;ui.guideCelebrate=null;ui.entryManual=false;await refresh();
  if(profile?.id===id&&events.some(e=>typeof e.payload?.experience==='string'&&e.payload.experience.startsWith('course-'))){
   try{courseModule??=await import('./course.js');}catch{} // The core is still usable offline.
  }
@@ -446,7 +480,9 @@ async function selectProfile(id){contextState=null;familyStudy=null;checkSession
  ui.screen=learningDestination('home',learningStart());setPreferences();}
 async function preparePlan(){
  const owner=profile.id,goal=learningGoal(events,learningStart().readerReady);
- if(goal.experience||goal.direction==='exam'||loadReminder(owner)){
+ const paths=events.some(e=>e.payload?.experience==='path-plan-v1');
+ if(paths&&!pathModule)try{pathModule=await import('./path-session.js');}catch{}
+ if(paths||goal.experience||goal.direction==='exam'||loadReminder(owner)){
   const complete=await loadEvidenceModules(events);
   if(profile?.id===owner)ui.evidenceIncomplete=!complete;
   if(goal.direction==='everyday'&&!courseModule)try{courseModule=await import('./course.js');}catch{}
@@ -638,7 +674,7 @@ function mountScreen(markup){
   app.querySelector('.masthead').outerHTML=nextHeader;
  }
  shellHeader=nextHeader;
- const navSection=ui.screen==='help'?'help':['home','workshop','little','memory','pictures','adventures'].includes(ui.screen)||ui.screen==='mission'&&!ui.studySession?'home':['library','course','workshops','academic','mission','studio','quick'].includes(ui.screen)?'library':['journal','review','checks'].includes(ui.screen)?'journal':null;
+ const navSection=ui.screen==='help'?'help':['home','workshop','little','memory','pictures','adventures'].includes(ui.screen)||ui.screen==='mission'&&!ui.studySession?'home':['library','paths','course','workshops','academic','mission','studio','quick'].includes(ui.screen)?'library':['journal','review','checks'].includes(ui.screen)?'journal':null;
  for(const link of app.querySelectorAll('.main-nav button')){
   if(link.dataset.action===navSection)link.setAttribute('aria-current','page');
   else link.removeAttribute('aria-current');
@@ -735,7 +771,7 @@ function myEvidence(){
 }
 function progressViewState(){
  return {events,progress,content:content(),language:language(),evidence:myEvidence(),
-  note:ui.evidenceIncomplete?offlineEvidenceNote():''};
+  note:(learningStart().readerReady?btn(t('My skill map','Bản đồ kỹ năng'),'path-tab','data-value="map"','text-button'):'')+(ui.evidenceIncomplete?offlineEvidenceNote():'')};
 }
 function journalScreen(){
  return journalView({...progressViewState(),missions:pack.missions,readerReady:learningStart().readerReady,
@@ -871,7 +907,7 @@ function placementScreen(){
 function renderBackground(){
  // Background saving/status changes must not replace an active editor or move
  // its caret. Explicit navigation and account isolation still redraw immediately.
- if(profile&&(atlasTour||['mission','quick','placement','academic','course','checks','studio','workshops','goals','guardian'].includes(ui.screen)||document.activeElement?.matches('input,textarea,select,[contenteditable=true]'))){
+ if(profile&&(atlasTour||['mission','quick','placement','academic','course','checks','studio','workshops','paths','goals','guardian'].includes(ui.screen)||document.activeElement?.matches('input,textarea,select,[contenteditable=true]'))){
   // Connection feedback remains timely, but only its own small surface changes.
   const notice=app.querySelector('.alert.notice');
   if(ui.notice&&notice?.dataset.message!==ui.notice){notice?.remove();const node=document.createElement('div');node.className='alert notice';node.setAttribute('role','status');node.dataset.message=ui.notice;node.innerHTML=`${esc(ui.notice)} ${btn(t('Dismiss','Đóng'),'dismiss-notice','','text-button')}`;app.querySelector('main')?.append(node);animateVisual(node,[{opacity:0,transform:'translateY(6px)'},{opacity:1,transform:'none'}]);}
@@ -881,12 +917,16 @@ function renderBackground(){
 }
 // Native history contains only a destination and opaque IDs. View bookmarks live
 // in this tab for the current learner. Scores and answers come from the store.
-const historyRoutes=new Set(['help','entry','workshops','home','library','journal','review','account','settings','goals','offline','guardian','adventures','workshop','course','academic','studio','checks','quick','little','memory','mission']);
+const historyRoutes=new Set(['help','entry','paths','workshops','home','library','journal','review','account','settings','goals','offline','guardian','adventures','workshop','course','academic','studio','checks','quick','little','memory','mission']);
 const places=new Map();
 let browserJourney=null,historyOwner=null,place=null,restoringHistory=false,pendingHistory;
 history.scrollRestoration='manual';
 function viewBookmark(){
  if(ui.screen==='help')return {key:'',filter:helpFilter};
+ if(ui.screen==='paths'&&pathState?.owner===profile.id){
+  const s=pathState;
+  return {key:[s.page,s.path,s.unit,s.field?.id].join('/'),path:{...s}};
+ }
  if(ui.screen==='workshops'&&contextState?.owner===profile.id){
   const {unit,filter}=contextState;
   return {key:unit?.id??'shelf',filter,id:unit?.id};
@@ -944,6 +984,9 @@ async function visitHistory(state){
    await saveDraft();if(profile?.id!==owner)return;
    if(destination==='library'){ui.pathPage=book.pathPage;ui.pathOwner=owner;ui.pathLevel=profile.journey.region;await navigate('library');}
    else if(destination==='help')await openHelp(book.filter);
+   else if(destination==='paths'&&book.path?.owner===owner){
+    pathState={...book.path,resumed:true};await navigate('paths');
+   }
    else if(destination==='workshops')await visitContext(book.filter,book.id);
    else if(destination==='offline')await action('offline-learning',{dataset:{}});
    else if(destination==='guardian')await openGuardian();
@@ -1008,7 +1051,7 @@ function render(focusHeading=false){
   disclosures:[...form.querySelectorAll('details')].map(detail=>detail.open),
   controls:[...form.elements].filter(el=>el.name&&el.type!=='file').map(el=>({name:el.name,type:el.type,value:el.value,checked:el.checked})),
  })):[];
- const screens={help:helpScreen,workshops:()=>contextModule.contextView(contextState,events,language()),offline:()=>offlineView({language:language(),rows:offlineRows,job:offlineJob,installable:Boolean(installPrompt),installed:matchMedia('(display-mode: standalone)').matches}),guardian:guardianScreen,checks:()=>checkModule.checkView({events,level:profile.journey.region,language:language(),session:checkSession}),goals:()=>goalsView({events,readerReady:learningStart().readerReady,language:language(),level:profile.journey.region,reminder:reminderSettings(t,loadReminder(profile.id),learningGoal(events,learningStart().readerReady).weekly)+reminderForm(t)}),course:()=>courseModule.courseView({state:courseState,language:language(),events}),academic:()=>academicModule.academicView({language:language(),state:academicState(),events}),entry:()=>firstStepsView({language:language(),mode:profile.settings.mode,manual:Boolean(ui.entryManual),revisit:learningStart().established}),memory:()=>memoryView({session:ui.memory,words:littleWords,language:language()}),home:homeScreen,quick:quickScreen,little:littleScreen,family:familyScreen,account:accountScreen,starting:()=>startingView({language:language(),saved:currentSavedPlacement(),level:profile.journey.region}),profiles:profilesScreen,onboard:onboardScreen,atlas:atlasScreen,library:()=>learningHome({language:language(),suggestion:learningGoal(events,true).experience||learningGoal(events,true).direction==='exam'?nextStudy():null,level:profile.journey.region,missions:studyPath(pack,profile.journey.region,progress),pathPage:ui.pathLevel===profile.journey.region&&ui.pathOwner===profile.id?ui.pathPage:undefined,due:progress.due.length}),adventures:atlasScreen,workshop:workshopScreen,mission:missionScreen,journal:journalScreen,review:reviewScreen,settings:settingsScreen,placement:placementScreen,studio:studioScreen,pictures:()=>picturePlayView({language:language(),index:ui.pictureIndex,found:ui.pictureFound,feedback:ui.pictureFeedback})};
+ const screens={help:helpScreen,paths:()=>pathModule.pathView(pathState,events,profile.journey.region,pathHistory(),language()),workshops:()=>contextModule.contextView(contextState,events,language()),offline:()=>offlineView({language:language(),rows:offlineRows,job:offlineJob,installable:Boolean(installPrompt),installed:matchMedia('(display-mode: standalone)').matches}),guardian:guardianScreen,checks:()=>checkModule.checkView({events,level:profile.journey.region,language:language(),session:checkSession}),goals:()=>goalsView({events,readerReady:learningStart().readerReady,language:language(),level:profile.journey.region,reminder:reminderSettings(t,loadReminder(profile.id),learningGoal(events,learningStart().readerReady).weekly)+reminderForm(t)}),course:()=>courseModule.courseView({state:courseState,language:language(),events}),academic:()=>academicModule.academicView({language:language(),state:academicState(),events}),entry:()=>firstStepsView({language:language(),mode:profile.settings.mode,manual:Boolean(ui.entryManual),revisit:learningStart().established}),memory:()=>memoryView({session:ui.memory,words:littleWords,language:language()}),home:homeScreen,quick:quickScreen,little:littleScreen,family:familyScreen,account:accountScreen,starting:()=>startingView({language:language(),saved:currentSavedPlacement(),level:profile.journey.region}),profiles:profilesScreen,onboard:onboardScreen,atlas:atlasScreen,library:()=>learningHome({language:language(),suggestion:pathModule?.pathChoice(events)||learningGoal(events,true).experience||learningGoal(events,true).direction==='exam'?nextStudy():null,level:profile.journey.region,missions:studyPath(pack,profile.journey.region,progress),pathPage:ui.pathLevel===profile.journey.region&&ui.pathOwner===profile.id?ui.pathPage:undefined,due:progress.due.length}),adventures:atlasScreen,workshop:workshopScreen,mission:missionScreen,journal:journalScreen,review:reviewScreen,settings:settingsScreen,placement:placementScreen,studio:studioScreen,pictures:()=>picturePlayView({language:language(),index:ui.pictureIndex,found:ui.pictureFound,feedback:ui.pictureFeedback})};
  document.body.className=`mode-${profile?.settings.mode??'balanced'}`;
  mountScreen(`${ui.notice?`<div class="alert notice" role="status">${esc(ui.notice)} ${btn(t('Dismiss','Đóng'),'dismiss-notice','','text-button')}</div>`:''}${screens[ui.screen]()}`);
 
@@ -1111,6 +1154,7 @@ async function action(name,el){
   if(profile?.id===owner&&guideTopic())await action('guide-replay',el);
   return;
  }
+ if(name.startsWith('path-')){await pathAction(name,el);return;}
  if(name==='language-workshops'||name.startsWith('context-')){await contextAction(name,el);return;}
  if(name==='discover-start'){
   const destination=el.dataset.value;
@@ -1353,8 +1397,17 @@ async function action(name,el){
   await saveExamDraft(state);if(!active())return;
   if(name==='academic-home'){academic={owner:profile.id};}
   if(name==='academic-track'&&academicModule.isAcademicTrack(value)){academic={owner:profile.id,track:value,catalog:state.track===value?state.catalog:undefined};}
-  if(name==='academic-start'||name==='academic-timed'){
-   const set=academicModule.lookupSet(value);if(!set||(name==='academic-timed'&&!set.checkpoint))return;
+  if(['academic-start','academic-timed','academic-rehearse'].includes(name)){
+   const set=academicModule.lookupSet(value),rehearsal=name==='academic-rehearse';
+   if(!set||(name==='academic-timed'&&!set.checkpoint)||(rehearsal&&!academicModule.supportsRehearsal(set)))return;
+   if(rehearsal){
+    const minutes=set.targetMinutes;
+    const begin=await showDialog({title:t('Start a timed reading set?','Bắt đầu bài đọc có giới hạn giờ?'),
+     message:t(`This partial set lasts ${minutes} minutes. Time continues while you’re away. At zero, Atlas submits your saved work here or when you return. Blank answers score zero.`,
+      `Bạn có ${minutes} phút để làm một phần bài đọc. Đồng hồ vẫn chạy khi bạn rời bài. Hết giờ, Atlas tự nộp bài đã lưu ngay tại đây hoặc khi bạn quay lại. Câu bỏ trống không được điểm.`),
+     confirmLabel:t('Start timer','Bắt đầu tính giờ'),cancelLabel:t('Cancel','Hủy')});
+    if(!begin||!active())return;
+   }
    await refresh();if(!active())return;
    let opening=academicModule.examProgress(events).active.get(value);
    const resumed=Boolean(opening);
@@ -1362,7 +1415,7 @@ async function action(name,el){
     if(!opening.resumed)await append('mission',{experience:'academic-resume-v1',setId:value,sessionId:opening.sessionId});
    }else{
     const sessionId=crypto.randomUUID();
-    await append('mission',{experience:'academic-open-v1',setId:value,sessionId,timed:name==='academic-timed'});
+    await append('mission',{experience:'academic-open-v1',setId:value,sessionId,timed:name==='academic-timed'||rehearsal,rehearsal});
     if(!active())return;
     opening=academicModule.examProgress(events).active.get(value);
    }
@@ -1616,6 +1669,13 @@ app.addEventListener('error',e=>{
 app.addEventListener('toggle',e=>{
  if(ui.screen==='help'&&app.contains(e.target)&&e.target.matches('[data-help-article]'))guideBook.handleUserGuide(e.target,helpFilter);
 },true);
+app.addEventListener('paper-change',e=>{
+ if(ui.screen!=='academic'||academic.owner!==profile?.id||!academic.answers||
+    e.target!==app.querySelector('exam-workspace')||e.target.dataset.edition!==academic.set)return;
+ academic.workspace=e.detail;
+ const marker=app.querySelector('[data-academic-save]');if(marker)marker.textContent=t('Saving…','Đang lưu…');
+ saveExamDraft(academic).catch(reportError);
+});
 app.addEventListener('input',e=>{
  if(ui.screen==='help'&&e.target.matches('[data-guide-query]')){if(!e.isComposing)guideBook.handleUserGuide(e.target,helpFilter);return;}
  if(ui.screen==='workshops'&&contextState?.owner===profile?.id){
@@ -1631,6 +1691,7 @@ app.addEventListener('input',e=>{
  if(ui.screen==='course'&&el.hasAttribute('data-course-index')&&courseState?.answers){courseState.answers[Number(el.dataset.courseIndex)]=el.value;queueDraft();return;}
  if(ui.screen==='academic'&&el.hasAttribute('data-academic-index')){
   const state=academicState();if(!state.answers)return;
+  if(state.rehearsal && Date.now()>=academicModule.paperDeadline(state,academicModule.lookupSet(state.set)))return;
   state.answers[Number(el.dataset.academicIndex)]=el.value;
   const marker=app.querySelector('[data-academic-save]');if(marker)marker.textContent=t('Saving answers…','Đang lưu câu trả lời…');
   clearTimeout(examDraftTimer);
@@ -1662,14 +1723,19 @@ const handleChange=e=>run(async()=>{
  if(el.dataset.journey){profile=await store.updateProfile(profile.id,{journey:{[el.dataset.journey]:el.value}});render();}
  if(el.dataset.match){clearResponseValidation();ui.answer={...ui.answer,[el.dataset.match]:el.value};queueDraft();refreshGuidance();}
  if(el.dataset.check!==undefined){clearResponseValidation();const set=new Set(ui.answer.checks);el.checked?set.add(Number(el.dataset.check)):set.delete(Number(el.dataset.check));ui.answer={...ui.answer,checks:[...set]};queueDraft();refreshGuidance();}
- if(el.id==='import-file'&&el.files[0]){const file=el.files[0];el.value='';if(file.size>STORE_LIMITS.importBytes)throw new Error(t('Backup is too large.','Bản sao quá lớn.'));const data=JSON.parse(await file.text());await store.importAll(data,{accountUid:ui.cloudStatus.uid??null});await refresh();ui.notice=t('Backup validated and merged. Existing history was preserved.','Bản sao đã kiểm tra và gộp. Lịch sử hiện có được giữ lại.');render();}
+ if(el.id==='import-file'&&el.files[0]){const file=el.files[0];el.value='';if(file.size>STORE_LIMITS.importBytes)throw new Error(t('Backup is too large.','Bản sao quá lớn.'));const text=await file.text();let data;try{data=JSON.parse(text);}catch{throw Object.assign(new Error(),{code:'BACKUP_JSON'});}await store.importAll(data,{accountUid:ui.cloudStatus.uid??null});await refresh();ui.notice=t('Backup validated and merged. Existing history was preserved.','Bản sao đã kiểm tra và gộp. Lịch sử hiện có được giữ lại.');render();}
 });
-app.addEventListener('change',handleChange);
+// Firefox can emit change and submit in the same task on Enter. An idle
+// search change must never acquire the foreground lock ahead of submission.
+app.addEventListener('change',event=>{
+ if(event.target.matches('[data-help-group],[data-tour-jump],[data-exam-type-picker],[data-little-topic],[data-studio-item],[data-scene-filter],[data-dictation-picker],[data-setting],[data-journey],[data-match],[data-check]'))handleChange(event);
+});
 importInput.addEventListener('change',handleChange);
 app.addEventListener('compositionend',e=>{
  if(ui.screen==='help'&&e.target.matches('[data-guide-query]'))guideBook.handleUserGuide(e.target,helpFilter);
 });
 app.addEventListener('submit',e=>{e.preventDefault();const form=e.target,data=new FormData(form,e.submitter);run(async()=>{
+ if(form.dataset.form==='field-search'||form.dataset.form==='field-answer'){await pathAction('path-'+form.dataset.form,form);return;}
  if(form.dataset.form==='context-check'){await contextAction('context-check',form);return;}
  if(form.dataset.form==='studio-dictation'&&ui.screen==='studio'&&studioState?.page==='dictation'&&studioState.owner===profile?.id){
   const s=studioState,d=s.dictation;d.answer=String(data.get('dictation')??'');
@@ -1744,8 +1810,7 @@ app.addEventListener('submit',e=>{e.preventDefault();const form=e.target,data=ne
  }
  if(form.dataset.form==='academic-paper'&&ui.screen==='academic'){
   const state=academicState(),set=academicModule.lookupSet(state.set);if(!set)return;
-  const payload={experience:'academic-practice-v1',setId:set.id,conditionsVersion:1,sessionId:state.sessionId,supported:state.supported,resumed:state.resumed,
-   ...(state.startedAt?{elapsedMs:Math.max(0,Date.now()-state.startedAt)}:{}),answers:set.items.map((_,i)=>String(data.get('q'+i)??'').trim())};
+  const payload=academicModule.paperSubmission(state,set,data);
   if(!academicModule.academicResult(payload))throw new Error(t('Please answer every question.','Bạn hãy trả lời tất cả các câu.'));
   const owner=profile.id;await saveExamDraft(state);
   if(owner!==profile?.id||state!==academic)return;

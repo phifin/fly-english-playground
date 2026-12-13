@@ -37,6 +37,8 @@ export function learningEvidence({events,progress,activities,course,academic,che
  const familiarity=new Set(sorted.flatMap(e=>e.kind==='placement'?(e.payload?.responses??[]).map?.(r=>r?.activityId)??[]:[]));
  for(const e of sorted){
   const p=e.payload??{},date=e.at;
+  if((e.kind==='mission'&&p.experience==='path-answer-v1'&&[1,2].includes(p.answer))||
+    (e.kind==='attempt'&&p.experience==='field-study-v1'&&Array.isArray(p.answer)&&p.answer.length===5))dates.push(date);
   if(['draft','support','attempt'].includes(e.kind)&&activities.has(p.activityId))familiarity.add(p.activityId);
   if(e.kind==='attempt'&&p.experience===contextExperience&&contextId(p.unit)&&Array.isArray(p.results)&&Array.isArray(p.answer)){
    dates.push(date);
@@ -73,7 +75,7 @@ export function learningEvidence({events,progress,activities,course,academic,che
  for(const row of [...examRecords].reverse()){
   dates.push(row.at);
   const {set,answers,correct}=row.result;
-  set.items.forEach((q,i)=>addMiss(misses,'exam:'+set.id+':'+i,{kind:'exam',ref:row.id,index:i,at:row.at,name:set.title[0],prompt:q.prompt,answer:answers[i],key:q.keys[0],why:q.why?.[0]??'',supported:row.evidence==='supported'},correct[i]));
+  set.items.forEach((q,i)=>answers[i]?.trim()&&addMiss(misses,'exam:'+set.id+':'+i,{kind:'exam',ref:row.id,index:i,at:row.at,name:set.title[0],prompt:q.prompt,answer:answers[i],key:q.keys[0],why:q.why?.[0]??'',supported:row.evidence==='supported'},correct[i]));
  }
  const conversations=studio?[...studio.completedDialogues(events)]:[];
  const dictations=studio?[...studio.dictationHistory(events).last.values()]:[];
@@ -168,7 +170,7 @@ export function fieldNotes(report,language){
   [report.words.saved.some(w=>w.independentDays>=3),'beginner',t('Word gardener','Người trồng từ'),t('Recall a saved word without a reveal on three different days.','Tự nhớ một từ đã lưu vào ba ngày khác nhau.')],
   [report.conversations.length>=2,'listening',t('Conversation partner','Bạn hội thoại'),t('Reach an ending in two different conversations.','Đi đến kết thúc của hai hội thoại khác nhau.')],
   [report.checksDone.some(r=>!r.familiar&&r.correct.every(Boolean)),'placement',t('Careful reader','Người đọc kỹ'),t('Answer all three questions correctly on a first-seen check-in.','Trả lời đúng cả ba câu trong một bài kiểm tra lần đầu gặp.')],
-  [report.examRecords.some(r=>r.evidence==='checkpoint'&&!r.familiar&&!r.resumed),'manual',t('Exam explorer','Người khám phá đề thi'),t('Finish a fresh exam checkpoint in one sitting.','Hoàn thành một bài kiểm tra luyện thi mới trong một lượt.')]
+  [report.examRecords.some(r=>r.evidence==='checkpoint'&&!r.familiar&&!r.resumed&&r.result.answers.every(a=>a.trim())),'manual',t('Exam explorer','Người khám phá đề thi'),t('Finish a fresh exam checkpoint in one sitting.','Hoàn thành một bài kiểm tra luyện thi mới trong một lượt.')]
  ];
  const earned=stamps.filter(s=>s[0]),next=stamps.find(s=>!s[0]);
  return '<section class="progress-section"><h2>'+t('Nim’s field notes','Sổ khám phá của Nim')+'</h2><div class="stamp-shelf">'+earned.map(([,art,name,detail])=>'<article>'+guideArt(art,{compact:true})+'<strong>'+name+'</strong><p>'+detail+'</p></article>').join('')+'</div>'+(next?'<p>'+t('A discovery to try','Một khám phá để thử')+' · '+next[3]+'</p>':'')+'</section>';

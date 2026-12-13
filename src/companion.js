@@ -54,7 +54,7 @@ export function goalsView({events,readerReady,language,level,reminder=''}){
    <section class="goal-tools">
     <h2>${t('Adjust your plan','Tùy chỉnh kế hoạch')}</h2>
     <button data-action="start-placement">${readerReady?esc(level)+' · ':''}${t('Change starting level','Đổi mức học')}</button>
-    ${readerReady?`<button data-action="academic">${t('Plan for an exam','Lên lịch ôn thi')}</button>`:''}
+    ${readerReady?`<button data-action="path-open">${t('Choose a study path','Chọn lộ trình học')}</button><button data-action="academic">${t('Plan for an exam','Lên lịch ôn thi')}</button>`:''}
     ${reminder}
    </section>
   </div>

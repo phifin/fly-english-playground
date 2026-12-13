@@ -1,4 +1,8 @@
 import {academicSets, academicTracks, academicSkills} from './academic-content.js';
+import {attachPaper, paperNavigation, paperSource, highlightSummary, flagButton, markEditor} from './academic-workspace.js';
+import {selectionMark, watchSelection} from './passage-marks.js';
+import {paperDeadline, paperState, supportsRehearsal, toolsFor} from './academic-paper.js';
+export {paperDeadline, paperSubmission, supportsRehearsal} from './academic-paper.js';
 import {reviewView} from './academic-review.js';
 export {handleReviewAction} from './academic-review.js';
 import {examPaths, paperGuide, explorePapers, examPageSize, glossForSelection} from './academic-discovery.js';
@@ -23,28 +27,29 @@ export function elapsedLabel(ms) {
 if (globalThis.customElements && !customElements.get('practice-clock')) {
   customElements.define('practice-clock', class extends HTMLElement {
     connectedCallback() {
-      const tick = () => { this.textContent = elapsedLabel(Math.max(0, Date.now() - Number(this.dataset.start))); };
+      const tick = () => {
+        const root=this.closest('exam-workspace');
+        if (!root?.hasAttribute('data-deadline')) {
+          this.textContent=elapsedLabel(Math.max(0,Date.now()-Number(this.dataset.start)));
+          return;
+        }
+        const left=Math.max(0,Number(root.dataset.deadline)-Date.now());
+        this.textContent=elapsedLabel(Math.ceil(left/1000)*1000);
+        this.toggleAttribute('data-urgent',left<60000);
+        for (const mirror of root.querySelectorAll('[data-time-copy]')) mirror.textContent=this.textContent;
+        if (left || this.sent || this.closest('[aria-busy="true"]')) return;
+        this.sent=true;
+        for (const dialog of root.querySelectorAll('dialog[open]')) dialog.close();
+        for (const field of root.querySelectorAll('fieldset')) field.disabled=true;
+        root.querySelector('#exam-questions').requestSubmit();
+      };
+      this.checkTime=tick;
+      document.addEventListener('visibilitychange',tick);
       tick();
       this.timer = setInterval(tick, 1000);
     }
-    disconnectedCallback() { clearInterval(this.timer); }
+    disconnectedCallback() { clearInterval(this.timer);document.removeEventListener('visibilitychange',this.checkTime); }
   });
-}
-
-function source(set) {
-  const paragraphs = set.docs.map((text,index) => {
-    const start = '<p data-source-block="' + index + '"';
-    if (set.sources) {
-      const label = set.docs.length > 1 ? '<strong class="exam-document-title">Extract ' + (index + 1) + '</strong>' : '';
-      return start + ' data-extract="' + index + '">' + label + escape(text) + '</p>';
-    }
-    const split = text.indexOf('\n'), first = split < 0 ? '' : text.slice(0,split);
-    const documentTitle = /^(?:[A-Z][A-Z ]+\s[—·]|\d+\s·\s|Questions?\s\d|Email to\s)/u.test(first);
-    if (documentTitle) return start + '><strong class="exam-document-title">' + escape(first) + '</strong>' + escape(text.slice(split+1)) + '</p>';
-    const letter = text.match(/^([A-F]\.)\s/);
-    return start + '>' + (letter ? '<strong class="exam-paragraph-letter">' + letter[1] + '</strong> ' + escape(text.slice(letter[0].length)) : escape(text)) + '</p>';
-  }).join('');
-  return '<div class="academic-reading" lang="en" translate="no">' + paragraphs + '</div>';
 }
 
 function credits(set, submitted = false) {
@@ -66,7 +71,9 @@ function conditions(record, t) {
     practice: t('Practice without word help', 'Không tra từ'),
     checkpoint: t('Checkpoint without in-app help', 'Bài kiểm tra không có trợ giúp trong ứng dụng')
   }[record.evidence];
-  return [label, record.familiar ? t('Previously opened', 'Đã từng mở') : t('First recorded opening', 'Lần mở đầu tiên'),
+  const timing=record.rehearsal?[record.result.elapsedMs === record.result.set.targetMinutes*60000?
+    t('Timed rehearsal · time up','Thi thử · hết giờ'):t('Timed rehearsal','Thi thử có giới hạn giờ')]:[];
+  return [label, ...timing, record.familiar ? t('Previously opened', 'Đã từng mở') : t('First recorded opening', 'Lần mở đầu tiên'),
     ...(record.resumed ? [t('Resumed', 'Làm tiếp sau khi rời bài')] : [])].join(' · ');
 }
 
@@ -82,20 +89,15 @@ export function glossBody(set, state, events, t) {
 
 function helpDialog(set, state, events, t) {
   if (set.checkpoint || !academicGlosses(set).length) return '';
-  return `<button class="exam-selected-word" hidden type="button" data-action="academic-gloss" data-from-selection data-label="${t('Look up','Xem nghĩa')}"></button>
-    <dialog class="exam-word-dialog" aria-labelledby="exam-word-heading"><header><h2 id="exam-word-heading">${t('Word help','Trợ giúp từ vựng')}</h2>
+  return `<dialog class="exam-word-dialog" aria-labelledby="exam-word-heading"><header><h2 id="exam-word-heading">${t('Word help','Trợ giúp từ vựng')}</h2>
     ${button(t('Close','Đóng'),'academic-close-help','','text-button')}</header><div data-gloss-body>${glossBody(set,state,events,t)}</div></dialog>`;
 }
 
 if (globalThis.customElements && !customElements.get('exam-workspace')) {
   customElements.define('exam-workspace', class extends HTMLElement {
     connectedCallback() {
-      const count = this.querySelector('[data-answered]');
-      const form = this.querySelector('#exam-questions');
-      this.oninput = () => {
-        count.textContent = String([...new FormData(form).values()].filter(value => value.trim()).length);
-      };
-      this.oninput();
+      const set=lookupSet(this.dataset.edition);
+      attachPaper(this,set);
       const sheet = this.querySelector('.exam-source-sheet');
       if (sheet) {
         this.phone = matchMedia('(max-width: 740px)');
@@ -111,48 +113,32 @@ if (globalThis.customElements && !customElements.get('exam-workspace')) {
           if (!this.isConnected || sheet.open || this.reader?.parentNode !== sheet) return;
           this.reader.querySelector('.academic-reading').removeAttribute('tabindex');
           this.querySelector('.academic-paper').prepend(this.reader);
-          if (this.wordButton) this.querySelector('.exam-word-dialog')?.before(this.wordButton);
+          if (this.wordButton) this.append(this.wordButton);
           const target = this.querySelector(this.returnId);
           target?.focus({preventScroll:true});
         };
         sheet.addEventListener('close',this.returnFromSource);
       }
-      const control = this.querySelector('[data-from-selection]');
+      const control = this.querySelector('[data-selection-tools]');
+      const highlight = control?.querySelector('[data-highlight]');
+      const word = control?.querySelector('[data-from-selection]');
       if (!control) return;
-      const notes = academicGlosses(lookupSet(this.dataset.edition));
-      this.updateSelection = () => {
-        const selection = document.getSelection();
-        const range = selection?.rangeCount && !selection.isCollapsed && selection.getRangeAt(0);
-        const location = range && range.commonAncestorContainer;
-        const origin = location?.nodeType === 1 ? location : location?.parentElement;
+      const notes = word ? academicGlosses(set) : [];
+      this.stopSelection=watchSelection(this,control,(origin,range,selection)=>{
         const withinPaper = origin?.closest('.academic-reading,.academic-paper fieldset,.exam-instructions') && this.contains(origin);
         const index = withinPaper ? glossForSelection(selection.toString(),notes) : -1;
-        if (index < 0 || this.querySelector('.exam-word-dialog[open]')) { control.hidden = true; return; }
-        const bounds = range.getBoundingClientRect();
-        const view = window.visualViewport;
-        const topEdge = view?.offsetTop ?? 0, bottomEdge = topEdge + (view?.height ?? innerHeight);
-        const leftEdge = view?.offsetLeft ?? 0, rightEdge = leftEdge + (view?.width ?? innerWidth);
-        const clip = sheet?.open ? this.querySelector('.academic-reading').getBoundingClientRect() : null;
-        if (bounds.bottom <= Math.max(topEdge,clip?.top ?? topEdge) || bounds.top >= Math.min(bottomEdge,clip?.bottom ?? bottomEdge)) {control.hidden = true;return;}
-        control.textContent = control.dataset.label + ' “' + notes[index].term + '”';
-        control.dataset.value = String(index);
-        control.hidden = false;
-        const rect = control.getBoundingClientRect();
-        control.style.left = Math.max(leftEdge+8,Math.min(rightEdge-rect.width-8,bounds.left)) + 'px';
-        const top = bounds.bottom + 6 + rect.height < bottomEdge ? bounds.bottom + 6 : bounds.top - rect.height - 6;
-        control.style.top = Math.max(topEdge+8,top) + 'px';
-      };
-      this.queueSelection = () => {cancelAnimationFrame(this.frame);this.frame = requestAnimationFrame(this.updateSelection);};
-      // The browser can clear its selection on pointer-down, before the look-up
-      // button receives its click. Preserve the selection for this button only.
-      control.onpointerdown = e => e.preventDefault();
-      this.hideSelection = e => {if (e.key === 'Escape') control.hidden = true;};
-      document.addEventListener('selectionchange',this.queueSelection);
-      document.addEventListener('scroll',this.queueSelection,true);
-      window.addEventListener('resize',this.queueSelection);
-      window.visualViewport?.addEventListener('resize',this.queueSelection);
-      window.visualViewport?.addEventListener('scroll',this.queueSelection);
-      this.addEventListener('keydown',this.hideSelection);
+        this.selectionMark = highlight && selectionMark(this.querySelector('.academic-reading'),range);
+        if ((index < 0 && !this.selectionMark) || this.querySelector('.paper-dialog[open],.exam-word-dialog[open]')) return false;
+        if (highlight) highlight.hidden=!this.selectionMark;
+        if (word) {
+          word.hidden=index<0;
+          if (index>=0) {
+            word.textContent = word.dataset.label + ' “' + notes[index].term + '”';
+            word.dataset.value = String(index);
+          }
+        }
+        return true;
+      });
     }
     // Use the original pinned source on wide screens. A phone gets one readable
     // surface over its current question, with both reading positions intact.
@@ -163,7 +149,7 @@ if (globalThis.customElements && !customElements.get('exam-workspace')) {
       this.reader.querySelector('.academic-reading').tabIndex = 0;
       this.returnId = returnId;
       if (returnId.startsWith('[data-action')) this.reader.querySelector('[data-action="academic-return-question"]').textContent = this.dataset.closeSource;
-      this.wordButton = this.querySelector('[data-from-selection]');
+      this.wordButton = this.querySelector('[data-selection-tools]');
       sheet.prepend(this.reader);
       if (this.wordButton) sheet.append(this.wordButton);
       sheet.showModal();
@@ -188,42 +174,49 @@ if (globalThis.customElements && !customElements.get('exam-workspace')) {
     }
     disconnectedCallback() {
       this.phone?.removeEventListener('change',this.resizePaper);
-      if (!this.queueSelection) return;
-      cancelAnimationFrame(this.frame);
-      document.removeEventListener('selectionchange',this.queueSelection);
-      document.removeEventListener('scroll',this.queueSelection,true);
-      window.removeEventListener('resize',this.queueSelection);
-      window.visualViewport?.removeEventListener('resize',this.queueSelection);
-      window.visualViewport?.removeEventListener('scroll',this.queueSelection);
-      this.removeEventListener('keydown',this.hideSelection);
+      this.stopSelection?.();
     }
   });
 }
 
 function paperView(set, state, events, t) {
   const guide = paperGuide(set), reading = !guide.standalone;
+  const deadline=paperDeadline(state,set), hard=deadline!==null;
+  const workspace=paperState(set,state.workspace,hard);
+  const tools=toolsFor(set,hard);
+  const highlight=reading && tools.highlight;
+  const clock=hard?`<span class="paper-time">${t('Time left','Còn lại')} <practice-clock role="timer"></practice-clock></span>`:'';
+  const mobile=t('Mobile practice','Luyện trên điện thoại');
   const fields = set.items.map((item,index) => {
     const name = 'q' + index, answer = state.answers?.[index] ?? '';
     const input = item.options ? item.options.map(option => `<label><input type="radio" name="${name}" data-academic-index="${index}" value="${escape(option)}" required ${answer === option ? 'checked' : ''}><span>${escape(option)}</span></label>`).join('') :
       `<label class="written-answer">Your answer<input name="${name}" data-academic-index="${index}" autocomplete="off" spellcheck="false" maxlength="160" pattern=".*\\S.*" required value="${escape(answer)}"></label>`;
     return `<fieldset id="exam-question-${index}"${set.sources ? ' data-extract="'+item.doc+'"' : ''} tabindex="-1"><legend><span class="exam-question-number">${index + 1}.</span> ${escape(item.prompt)}</legend>
-      ${reading ? button(t('Read source','Xem bài đọc'),'academic-source-at',index,'exam-source-link text-button') : ''}${input}</fieldset>`;
+      ${reading ? button(t('Read source','Xem bài đọc'),'academic-source-at',index,'exam-source-link text-button') : ''}${input}${tools.flag?flagButton(index,t):''}</fieldset>`;
   }).join('');
   const sourceNav = reading ? `<nav class="exam-jumps" aria-label="${t('On this paper','Trong bài này')}">${button(t('Read source text','Xem bài đọc'),'academic-jump','exam-source','text-button')}${button(t('Questions','Câu hỏi'),'academic-jump','exam-questions','text-button')}</nav>` : '';
   const wordHelp = set.checkpoint || !academicGlosses(set).length ? '' : button(t('Word help','Tra từ'),'academic-word-menu','','exam-help-launch');
-  return `<section class="academic-room exam-sheet">${button('← ' + t('Practice sets','Bài luyện'),'academic-track',set.track,'back-link')}
-    <header class="exam-sheet-heading" lang="en" translate="no"><p>${escape(academicTracks[set.track][0])} · ${set.checkpoint ? 'Progress checkpoint' : 'Targeted practice'}</p>
+  const selectionTools=highlight||wordHelp?`<div data-selection-tools hidden>
+    ${highlight?`<button type="button" data-highlight aria-keyshortcuts="Alt+H">${t('Highlight','Tô sáng')}</button>`:''}
+    ${wordHelp?`<button class="exam-selected-word" hidden type="button" data-action="academic-gloss" data-from-selection data-label="${t('Look up','Xem nghĩa')}"></button>`:''}</div>`:'';
+  return `<section class="academic-room exam-sheet${hard?' exam-rehearsal':''}">${button('← ' + t('Practice sets','Bài luyện'),'academic-track',set.track,'back-link')}
+    <header class="exam-sheet-heading" lang="en" translate="no"><p>${escape(academicTracks[set.track][0])} · ${hard?'Timed rehearsal · partial set':set.checkpoint ? 'Progress checkpoint' : 'Targeted practice'}</p>
     <h1>${escape(set.title[0])}</h1><p class="exam-sheet-aim">${escape(guide.objective)}</p></header>
-    <exam-workspace data-edition="${escape(set.id)}" data-close-source="${t('Back to paper','Về bài làm')}">
-    <div class="exam-tools">${sourceNav}${wordHelp}<span><b data-answered>0</b> / ${set.items.length} ${t('answered','câu đã trả lời')}</span></div>
-    ${set.checkpoint ? `<p class="exam-condition" lang="en" translate="no">${state.familiar ? 'Previously opened checkpoint.' : 'First recorded opening of this checkpoint.'} Word help is closed. Explanations open after submission.${state.resumed ? ' Your answers were restored.' : ''}</p>` : ''}
-    ${state.startedAt ? `<p class="practice-clock" lang="en" translate="no">Elapsed since opening <practice-clock data-start="${state.startedAt}"></practice-clock> · Suggested ${set.targetMinutes} min</p>` : ''}
+    <exam-workspace lang="${t('en','vi')}" data-paper="${escape(JSON.stringify(workspace))}"${hard?` data-rehearsal data-deadline="${deadline}"`:''} data-edition="${escape(set.id)}" data-close-source="${t('Back to paper','Về bài làm')}">
+    ${hard?`<span class="paper-adaptation">${mobile}</span>`:''}
+    ${set.checkpoint && !hard ? `<p class="exam-condition" lang="en" translate="no">${state.familiar ? 'Previously opened checkpoint.' : 'First recorded opening of this checkpoint.'} Word help is closed. Explanations open after submission.${state.resumed ? ' Your answers were restored.' : ''}</p>` : ''}
+    ${state.startedAt && !hard ? `<p class="practice-clock" lang="en" translate="no">Elapsed since opening <practice-clock data-start="${state.startedAt}"></practice-clock> · Suggested ${set.targetMinutes} min</p>` : ''}
+    <div class="paper-bar">
+      ${paperNavigation(set,t,clock)}
+      <div class="exam-tools">${sourceNav}${wordHelp}<span><b data-answered>0</b> / ${set.items.length} ${t('answered','câu đã trả lời')}</span></div>
+    </div>
+    ${hard?`<p class="exam-condition" lang="en" translate="no">${state.familiar?'Previously opened':'First opening'} · No word help${state.resumed?' · Saved answers restored':''}</p>`:''}
     <div class="academic-paper ${reading ? 'exam-reading-task' : 'exam-language-task'}">
-      ${reading ? `<section class="exam-source-pane" id="exam-source" tabindex="0" aria-labelledby="paper-source-label"><div class="exam-source-heading"><h2 id="paper-source-label" lang="en">Source text</h2>
-      ${button(t('Back to questions','Về phần câu hỏi'),'academic-return-question','','exam-source-link text-button')}</div>${source(set)}${wordHelp ? '<div class="exam-source-help">'+wordHelp+'</div>' : ''}</section>` : `<div class="exam-instructions" lang="en" translate="no">${set.docs.map(p => '<p>' + escape(p) + '</p>').join('')}</div>`}
-      <form id="exam-questions" aria-label="Questions" tabindex="0" data-form="academic-paper" lang="en" translate="no"><h2>Questions</h2>${fields}
-      <div class="exam-submit"><button type="submit" class="primary">Check my answers</button><span class="exam-save-state" role="status" lang="${t('en','vi')}" data-academic-save>${t('Saved on this device','Đã lưu trên thiết bị')}</span></div></form>
-    </div>${reading ? '<dialog class="exam-source-sheet" aria-labelledby="paper-source-label"></dialog>' : ''}${helpDialog(set,state,events,t)}</exam-workspace>${credits(set)}</section>`;
+      ${reading ? `<section class="exam-source-pane" id="exam-source" tabindex="0" aria-labelledby="paper-source-label"><div class="exam-source-heading"><h2 id="paper-source-label" lang="en">Source text${hard?'<span class="paper-time-reader"> · <span data-time-copy></span></span>':''}</h2>
+      ${button(t('Back to questions','Về phần câu hỏi'),'academic-return-question','','exam-source-link text-button')}</div>${highlight?`<p class="paper-hint" data-highlight-hint>${t('Select text to highlight it. Tap a highlight to add a note or remove it.','Chọn văn bản để tô sáng. Chạm vào phần đã tô để ghi chú hoặc bỏ tô sáng.')}</p>`:''}${paperSource(set,workspace.marks,t)}${wordHelp ? '<div class="exam-source-help">'+wordHelp+'</div>' : ''}</section>` : `<div class="exam-instructions" lang="en" translate="no">${set.docs.map(p => '<p>' + escape(p) + '</p>').join('')}</div>`}
+      <form id="exam-questions" ${hard?'novalidate ':''}aria-label="Questions" tabindex="0" data-form="academic-paper" lang="en" translate="no"><h2>Questions</h2>${fields}
+      <div class="exam-submit"><button type="submit" class="primary">${hard?'Review and submit':'Check my answers'}</button><span class="exam-save-state" role="status" lang="${t('en','vi')}" data-academic-save>${t('Saved on this device','Đã lưu trên thiết bị')}</span></div></form>
+    </div>${reading ? '<dialog class="exam-source-sheet" aria-labelledby="paper-source-label"></dialog>' : ''}${selectionTools}${highlight?markEditor(t):''}${helpDialog(set,state,events,t)}</exam-workspace>${credits(set)}</section>`;
 }
 function planEditor(track, saved, editing, t) {
   const plan = saved?.track === track ? saved : null;
@@ -299,7 +292,8 @@ function checkpointView(set, progress, records, t) {
     <p>${set.items.length} ${t('questions','câu')} · ${set.targetMinutes} ${t('min','phút')}
       · ${progress.seen.has(set.id) ? t('Previously opened','Đã từng mở') : t('Unopened','Chưa mở')}${previous ? ' · ' + t('Last result','Lần gần nhất') + ' ' + scoreText(previous) : ''}</p></div>
     <div class="exam-controls">${button(open ? t('Resume checkpoint','Làm tiếp') : t('Open checkpoint','Làm bài'),'academic-start',set.id)}
-    ${open ? '' : button(t('Time this attempt','Bấm giờ'),'academic-timed',set.id,'text-button')}</div></article>`;
+    ${open ? '' : button(t('Time this attempt','Bấm giờ'),'academic-timed',set.id,'text-button')}
+    ${!open && supportsRehearsal(set)?button(t('Timed rehearsal','Thi thử có giới hạn giờ'),'academic-rehearse',set.id,'text-button'):''}</div></article>`;
 }
 function skillSummary(records, t) {
   const skills = trackSkills(records);
@@ -318,11 +312,13 @@ function trackView(track, progress, state, t, language) {
   const suggestion = studySuggestion(track,progress,state,t);
   return `<section class="academic-room exam-workbench exam-${track}">${button('← ' + t('Exam practice','Luyện thi'),'academic-home','','back-link')}
     <header class="exam-track-heading"><span class="exam-track-emblem">${trackIcon(track)}</span><div lang="en" translate="no"><h1>${escape(academicTracks[track][0])}</h1><p>${escape(academicTracks[track][2])}</p></div></header>
+    <button type="button" class="text-button exam-study-link" data-action="path-open" data-value="${track}">${t('Learn the format and strategies','Tìm hiểu dạng đề và cách làm bài')} →</button>
     ${filtered ? '' : suggestion}
     ${practiceLibrary(track,progress,state,records,t)}
     ${filtered ? suggestion : ''}
     <section class="exam-checks"><h2>${t('Progress checkpoints','Kiểm tra tiến bộ')}</h2>
       <p>${t('Try a separate set without word help. Choose the timer to track elapsed time.','Tự làm bài riêng, không tra từ. Chọn bấm giờ nếu muốn theo dõi thời gian.')}</p>
+      ${track==='school'?'':`<p>${t('Timed rehearsal is a partial reading set. The countdown continues while you are away. Unanswered questions score zero.','Bài thi thử chỉ gồm một phần đọc. Đồng hồ vẫn đếm ngược khi bạn rời bài. Câu bỏ trống không được điểm.')}</p>`}
       ${checks.map(set => checkpointView(set,progress,records,t)).join('')}
     </section>${skillSummary(records,t)}
     <section class="exam-records"><h2>${t('Your practice history','Bài đã làm')}</h2>${records.length ? `<ol class="academic-history">${records.slice(0,historyLimit).map(e =>
@@ -334,7 +330,8 @@ function trackView(track, progress, state, t, language) {
 export function academicView({language, state, events}) {
   const t = (en,vi) => language === 'vi' ? vi : en;
   const progress = examProgress(events), record = progress.history.find(e => e.id === state.record);
-  if (record) return reviewView(record,t,{conditions,elapsedLabel,source:paper=>source(paper)+credits(paper,true),progress,state});
+  if (record) return reviewView(record,t,{conditions,elapsedLabel,source:paper=>paperSource(paper,record.workspace?.marks??[],t,true)+credits(paper,true),
+    sourceTools:highlightSummary(record.result.set,record.workspace?.marks??[],t),progress,state});
   const set = lookupSet(state.set);
   if (set) return paperView(set,state,events,t);
   if (isAcademicTrack(state.track)) return trackView(state.track,progress,state,t,language);

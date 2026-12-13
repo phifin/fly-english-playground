@@ -3,6 +3,17 @@
 const stop = (id, selector, title, copy) => ({id, selector, title, copy});
 
 const tours = {
+  'path-room':[
+    stop('pick','.path-tabs',['Your study tools','Công cụ học'],['Choose a route, explore a skill, find a practice set or take on a project.','Chọn lộ trình, luyện kỹ năng, tìm bài tập hoặc thử sức với dự án.']),
+    stop('path','.path-overview .path-options',['Find a goal','Tìm mục tiêu'],['Pick an area, then a path. You can return here whenever your goal changes.','Chọn lĩnh vực rồi chọn lộ trình. Bạn có thể quay lại đây khi đổi mục tiêu.']),
+    stop('mode','.path-choice, .path-settings summary',['Choose your pace','Chọn cách học'],['Start with instruction, skip familiar material or go directly to practice.','Học từ đầu, bỏ qua bài đã biết hoặc vào thẳng phần tự luyện.']),
+    stop('next','.path-next h2',['A suggestion','Gợi ý cho bạn'],['Choose any step. This one takes your earlier work and available time into account.','Bạn được chọn mọi chặng. Gợi ý này dựa trên bài đã làm và thời gian bạn có.']),
+    stop('map','.path-node summary',['Explore a skill','Tìm hiểu kỹ năng'],['Open a row to see evidence and supporting lessons.','Mở một dòng để xem kết quả và bài bổ trợ.']),
+    stop('find','.field-search',['Narrow the results','Lọc bài luyện'],['Try a phrase or a topic and choose a skill.','Thử tìm cụm từ hoặc chủ đề rồi chọn kỹ năng.']),
+    stop('source','.field-source summary',['Look at the source','Xem bản gốc'],['Check the wording before deciding. This is open-book practice.','Xem lại cách diễn đạt trước khi trả lời. Bạn có thể tra cứu bản gốc khi luyện.']),
+    stop('try','.path-example strong',['Learn by example','Học qua ví dụ'],['Compare the example with its explanation, then try one with a clue.','Đối chiếu ví dụ với lời giải thích rồi thử một câu có gợi ý.']),
+    stop('step','.path-list .path-line',['Open a lesson','Mở bài học'],['You can revisit this item at any time.','Bạn có thể quay lại học bất cứ lúc nào.'])
+  ],
   'level-options': [
     stop('basics','[data-action="entry-beginner"]',['New to English?', 'Bạn mới học tiếng Anh?'],
       ['Begin with greetings and short sentences. No test is needed. You can change your level in My study plan.',

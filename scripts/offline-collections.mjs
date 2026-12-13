@@ -19,6 +19,7 @@ export function offlineCollections(files){
  };
  const core=closure(['src/main.js','src/app.js','src/check-ins.js']);
  const study=closure(['src/course.js','src/reading-library.js','src/grammar-notes.js']);
+ const paths=closure(['src/path-session.js']);
  const exams=closure(['src/academic.js']);
  const studio=closure([...files.keys()].filter(path=>path.startsWith('src/studio-')));
  const groups=new Map();
@@ -27,6 +28,7 @@ export function offlineCollections(files){
   if(core.has(path)||path==='assets/picture-readers/0009/0.webp')continue;
   const packs=[];
   if(study.has(path))packs.push('lessons','dictionary','stories','books');
+  if(paths.has(path)||path.startsWith('data/published/fields/'))packs.push('paths');
   if(exams.has(path))packs.push('exams');
   if(studio.has(path))packs.push('audio','stories');
   if(path.startsWith('data/published/reference/'))packs.push('dictionary');

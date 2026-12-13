@@ -1,0 +1,58 @@
+import {anotherExample,practiceFor,purposeTopic} from './path-support.js';
+import {units,route,planModes,learnerPlan,track,projects} from './path-model.js';
+import {fieldAction,loadFields} from './field-library.js';
+export {pathView,pathChoice,pathSuggestion} from './path-view.js';
+
+export async function visitPath(s,name,el,{events,history,level,write,speak,paper}){
+ const value=el.dataset.value;
+ const {p,proof}=learnerPlan(events,level,history,s.path);
+ const view=(page,change={})=>({owner:s.owner,path:p.id,page,...change});
+ if(name==='path-open'){
+  return value?view('program',{path:route(value)?.id??p.id,skill:el.dataset.skill}):view('overview');
+ }
+ if(name==='path-tab'){
+  if(value==='fields')return loadFields(view('fields'));
+  if(value==='map')return view('map',{allSkills:el.dataset.all==='yes'});
+  return view(value==='projects'?'projects':'overview');
+ }
+ if(name==='path-related'){
+  const strand=practiceFor[value];
+  return loadFields(view('fields',{filter:strand?{strand}:{q:purposeTopic[value]??''}}));
+ }
+ if(name==='path-area')return view('overview',{area:value});
+ if(name==='path-group')return view('projects',{group:value});
+ if(name==='path-lab')return view('map',{allSkills:value==='all'});
+ if(name==='path-plan'&&planModes.includes(value)){
+  await write('mission',{experience:'path-plan-v1',path:p.id,mode:value});
+  return {...s,page:'program',path:p.id};
+ }
+ if(name==='path-return')return s.from??view('program');
+ if(name==='path-evidence')return view('map',{expand:value,allSkills:!p.lessons.some(u=>u.id===value)&&!projects.some(u=>u.id===value)});
+ if(name==='path-unit'){
+  const u=units.get(value);
+  if(!u)return;
+  const path=u.path??p.id;
+  const alternative=!!anotherExample[value]&&el.dataset.again==='yes';
+  if(alternative)await write('mission',{experience:'path-revisit-v1',unit:value});
+  if(!proof.rows.get(value)?.intro)await write('mission',{experience:'path-study-v1',unit:value});
+  return view('lesson',{path,unit:u.id,alternative,from:s.page==='lesson'?s.from:s});
+ }
+ if(s.page==='fields')return fieldAction(s,name,el,{events,write,speak});
+ const u=units.get(s.unit);
+ if(!u)return;
+ if(name==='path-listen'){speak(Array.isArray(u.example)?u.example[0]:u.example);return;}
+ if(name==='path-paper'){await paper(track(p),value);return;}
+ if(name==='path-begin'){
+  const index=Number(value),pending=proof.rows.get(u.id)?.pending;
+  if(!Number.isInteger(index)||!u.tasks[index])return;
+  const resumed=pending?.index===index;
+  const turn=resumed?pending.turn:crypto.randomUUID();
+  if(!resumed)await write('mission',{experience:'path-open-v1',unit:u.id,index,turn});
+  return {...s,index,turn,resumed};
+ }
+ if(name==='path-answer'){
+  if(![1,2].includes(+value)||!s.turn||proof.rows.get(u.id)?.all.some(x=>x.turn===s.turn))return;
+  await write('mission',{experience:'path-answer-v1',unit:u.id,index:s.index,turn:s.turn,resumed:s.resumed,answer:+value});
+  return {...s};
+ }
+}

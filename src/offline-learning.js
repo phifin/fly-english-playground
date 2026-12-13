@@ -4,6 +4,7 @@ const collections={
  lessons:['Lessons, readers & grammar','Bài học, bài đọc và ngữ pháp'],exams:['Exam preparation','Bài luyện thi'],
  audio:['Listening lessons & recorded sentences','Bài luyện nghe và câu ghi âm'],stories:['Narrated stories & conversations','Truyện kể có thu âm và hội thoại'],
  books:['Picture books with audio','Truyện tranh có lời đọc'],
+ paths:['Study paths, skill lab & practice library','Lộ trình, kỹ năng và kho bài luyện'],
  workshops:['English in context · texts & exercises','Tiếng Anh theo ngữ cảnh · bài đọc và bài tập'],
  dictionary:['English dictionary & vocabulary tools','Từ điển tiếng Anh và công cụ học từ']
 };

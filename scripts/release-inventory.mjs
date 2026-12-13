@@ -1,3 +1,4 @@
+import {verifyPaths} from './check-paths.mjs';
 import {readFile} from 'node:fs/promises';
 import {resolve} from 'node:path';
 import {fileURLToPath} from 'node:url';
@@ -14,10 +15,10 @@ import {workshopBriefs} from '../src/workshop-content.js';
 import {checkForms} from '../src/check-ins.js';
 import {placementItems} from '../src/placement-content.js';
 
-// December 9 published edition. The placement pool, pages, words and activities
+// Production 488b3e20ecfb6a5fa2f2 (3ec9849), 13 December 2026. The placement pool, pages, words and activities
 // are supporting counts. Replaying a different mode on a text counts once.
-const baseline={written:49,listening:15,readers:6,dialogues:6,narrations:3,checks:12,
- missions:24,pictureTopics:8,construction:9,placement:1,exams:31,context:0};
+const baseline={written:109,listening:15,readers:38,dialogues:30,narrations:3,checks:12,
+ missions:24,pictureTopics:8,construction:9,placement:1,exams:311,context:1117,pathOriginals:0,fields:0};
 const total=rows=>Object.values(rows).reduce((n,r)=>n+r,0);
 const sum=(arr,fn)=>arr.reduce((n,r)=>n+fn(r),0);
 const distinct=words=>new Set(words.map(w=>w.normalize('NFC').replace(/’/g,"'").trim().toLowerCase())).size;
@@ -25,18 +26,19 @@ const counts=keys=>Object.fromEntries([...new Set(keys)].sort().map(k=>[k,keys.f
 const unitsByLevel=arr=>counts(arr.map(x=>x.level));
 export async function inventory(){
  const units=await verifyContext();
+ const {original,fields}=await verifyPaths();
  const {missions}=JSON.parse(await readFile(new URL('../data/published/atlas.json',import.meta.url)));
  const written=courseUnits.concat(expressionUnits);
  const current={written:written.length,listening:listeningUnits.length,readers:readingBooks.length,
   dialogues:dialogues.length,narrations:narrations.length,checks:checkForms.size,missions:missions.length,
   pictureTopics:pictureTopics.length,construction:workshopBriefs.length,placement:placementItems.length?1:0,
-  exams:academicSets.length,context:units.length};
+  exams:academicSets.length,context:units.length,pathOriginals:original.count,fields:fields.count};
  const examCounts=rows=>({sets:rows.length,items:sum(rows,s=>s.items.length)});
  const exams=Object.fromEntries(['ielts','toeic','toefl','school'].map(track=>{
   const sets=academicSets.filter(x=>x.track===track);
   return [track,{practice:examCounts(sets.filter(x=>!x.checkpoint)),reserved:examCounts(sets.filter(x=>x.checkpoint))}];
  }));
- return {baseline,current,before:total(baseline),now:total(current),factor:total(current)/total(baseline),
+ return {baseline,current,original,fields,before:total(baseline),now:total(current),factor:total(current)/total(baseline),
   levels:{written:unitsByLevel(written),listening:unitsByLevel(listeningUnits),readers:unitsByLevel(readingBooks),
    dialogues:unitsByLevel(dialogues),context:unitsByLevel(units),missions:unitsByLevel(missions),checks:unitsByLevel([...checkForms.values()])},
   written:{kinds:counts(written.map(u=>u.kind)),items:sum(written,u=>u.items.length),examples:sum(written,u=>u.examples.length),

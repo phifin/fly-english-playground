@@ -1,0 +1,141 @@
+import assert from 'node:assert/strict';
+import {fileURLToPath} from 'node:url';
+import {revealStudyAction} from './browser-study-path.mjs';
+
+export async function verifyExamWorkspace({newContext,observe,ready,noError,axe,base,directory,check}) {
+  const ctx=await newContext({viewport:{width:1280,height:820},hasTouch:true,reducedMotion:'reduce'});
+  const page=await ctx.newPage();
+  observe(page);
+  const at=s=>page.locator(s);
+  const go=async(action,value)=>{
+    await revealStudyAction(page,action,value);
+    await at('[data-action="'+action+'"]'+(value===undefined?'':'[data-value="'+value+'"]')+':visible').first().click();
+    await ready(page);await noError(page);
+  };
+  const shoot=name=>page.screenshot({path:fileURLToPath(new URL('release-exam-workspace-'+name+'.png',directory))});
+  const rehearsal=async id=>{
+    await at('[data-action="academic-rehearse"][data-value="'+id+'"]').click();
+    await at('.atlas-dialog[open] button.primary').click();await ready(page);
+    await at('exam-workspace[data-rehearsal]').waitFor();
+    assert.equal(await at('[data-from-selection],.exam-word-dialog,.exam-explanation,[data-action="academic-word-menu"]').count(),0);
+  };
+  try {
+    await page.goto(base.href);await ready(page);
+    await go('discover-start','academic');
+    await at('#traveler-name').fill('Reading candidate');
+    await at('[data-form="create-profile"] button[type=submit]').first().click();await ready(page);
+    await go('entry-beginner');
+    if(await at('[data-action="guide-skip"]').isVisible())await go('guide-skip');
+    await go('academic-track','ielts');await go('academic-start','roof-v1');
+    await page.evaluate(()=>document.fonts.ready);
+    const point=await at('[data-prose]').first().evaluate(el=>{
+      const r=document.createRange(),node=el.firstChild;
+      const i=node.textContent.indexOf('West Lane');
+      r.setStart(node,i);r.setEnd(node,i+9);
+      return Array.from(r.getClientRects(),rect=>[rect.x+1,rect.y+rect.height/2,rect.right-1])[0];
+    });
+    await page.mouse.move(point[0],point[1]);await page.mouse.down();
+    await page.mouse.move(point[2],point[1],{steps:10});await page.mouse.up();
+    await at('[data-highlight]').click();
+    const mark=at('.paper-mark').first();
+    assert.equal(await mark.innerText(),'West Lane');
+    await mark.press('Enter');
+    await at('[data-annotation] textarea').fill('Which library? <first location>');
+    await at('[data-note-save]').click();
+    assert.ok(await at('[data-annotation] textarea:invalid').isVisible());
+    await at('[data-annotation] textarea').fill('Which library? First location');
+    await at('[data-note-save]').click();
+    await at('[name=q0][value=TRUE]').check();
+    await at('[data-paper-flag="0"]').click();
+    await at('[data-step="1"]').click();
+    assert.equal(await at('[data-paper-position]').innerText(),'2 / 5');
+    await at('[data-paper-overview]').click();
+    assert.match(await at('[data-position="0"]').innerText(),/Answered · Marked/);
+    await at('[data-position="3"]').click();
+    await at('[name=q3]').fill('gravel');
+    await go('academic-track','ielts');await go('academic-start','roof-v1');
+    assert.equal(await at('[name=q3]').inputValue(),'gravel');
+    assert.equal(await at('[data-paper-flag="0"]').getAttribute('aria-pressed'),'true');
+    assert.equal(await mark.innerText(),'West Lane');
+    await axe('Restored highlights, flags and answers',page);
+    await shoot('draft');
+    await go('guidance-language','vi');
+    await page.setViewportSize({width:360,height:640});
+    await go('academic-source-at','3');await mark.tap();
+    assert.equal(await at('[data-annotation] textarea').inputValue(),'Which library? First location');
+    await shoot('annotation');
+    await at('[data-note-remove]').tap();
+    assert.equal(await mark.count(),0);
+    // Set a native Range, then use touch controls. Physical long-press menus
+    // remain an OS/device check.
+    await at('[data-prose]').first().evaluate(el=>{
+      const r=document.createRange();r.setStart(el.firstChild,0);r.setEnd(el.firstChild,9);
+      const selection=document.getSelection();selection.removeAllRanges();selection.addRange(r);
+    });
+    await at('[data-highlight]').tap();
+    assert.equal(await mark.innerText(),'For years');
+    await mark.tap();await at('[data-annotation] textarea').fill('Mốc thời gian');await at('[data-note-save]').tap();
+    await go('academic-return-question');
+    await at('[name=q1][value="NOT GIVEN"]').check();await at('[name=q2][value=TRUE]').check();await at('[name=q4]').fill('meter');
+    await at('[data-paper-overview]').tap();await shoot('review');
+    await at('[data-paper-finish]').tap();await ready(page);
+    await at('.correction-detail[open] [data-read-source]').first().tap();
+    assert.equal(await mark.innerText(),'For years');
+    await at('.mark-legend summary').tap();
+    assert.match(await at('.mark-legend').innerText(),/Mốc thời gian/);
+    assert.ok(await at('[data-related]').count());
+    await shoot('source');await page.keyboard.press('Escape');
+    await go('academic-track','ielts');await go('academic-start','roof-v1');
+    assert.equal(await mark.count(),0,'A new attempt starts clean');
+    await go('library');await go('course-readings');await go('course-book','red-box-v1');
+    const paragraph=at('.reader-prose [data-prose]').first();
+    await paragraph.evaluate(el=>{
+      const r=document.createRange();r.setStart(el.firstChild,0);r.setEnd(el.querySelector('button').firstChild,3);
+      const s=document.getSelection();s.removeAllRanges();s.addRange(r);
+    });
+    await go('course-mark');
+    await at('.reader-mark-list').waitFor();
+    assert.match(await at('.reader-mark-list q').textContent(),/Nim opens the door.*red box/);
+    await go('course-read-gloss','box');await go('course-gloss-close');
+    await go('course-read-turn','1');assert.equal(await at('.reader-mark-list').count(),0);
+    await go('course-read-turn','0');
+    await at('.reader-mark-list summary').tap();
+    await shoot('book');await axe('Reading page with highlighted words',page);
+    await go('course-unmark');assert.equal(await at('.reader-mark-list').count(),0);
+    await paragraph.locator('button').evaluate(el=>{
+      const r=document.createRange();r.selectNodeContents(el.firstChild);
+      const s=document.getSelection();s.removeAllRanges();s.addRange(r);
+    });
+    await go('course-selected-lookup');
+    assert.equal(await at('.reading-gloss h2').innerText(),'box');
+    await go('library');await go('academic-track','ielts');await go('guidance-language','en');
+    await page.setViewportSize({width:1280,height:820});
+    await rehearsal('canal-tiles-check-v1');
+    assert.equal(await at('[data-highlight]').count(),1);
+    await at('[name=q0][value=FALSE]').check();
+    await at('[data-paper-flag="1"]').click();
+    await shoot('rehearsal');await at('[data-paper-overview]').click();
+    await at('[data-paper-finish]').click();await ready(page);
+    assert.match(await at('.correction-heading').innerText(),/1 \/ 14/);
+    assert.equal(await at('[data-correction=unanswered]').count(),13);
+    await go('academic-track','ielts');await go('academic-home');await go('academic-track','toeic');
+    await rehearsal('print-room-check-v1');
+    assert.equal(await at('[data-highlight]').count(),0);assert.ok(await at('[data-paper-flag="0"]').isVisible());
+    await at('[data-step="1"]').click();assert.ok(await at('#exam-question-1').isVisible());
+    await go('academic-track','toeic');await go('academic-home');await go('academic-track','toefl');
+    await rehearsal('replica-check-v1');
+    assert.equal(await at('[data-highlight],[data-paper-flag]').count(),0);
+    await at('[name=q0]').nth(2).check();
+    await at('[data-step="1"]').click();await at('[data-step="-1"]').click();
+    assert.ok(await at('[name=q0]').nth(2).isChecked());
+    await page.setViewportSize({width:320,height:560});
+    await page.evaluate(()=>{document.documentElement.style.fontSize='125%';});
+    assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
+    await shoot('small');await axe('Narrow TOEFL rehearsal',page);
+    await page.clock.setFixedTime(new Date(Number(await at('exam-workspace').getAttribute('data-deadline'))+100));
+    await at('.correction-room').waitFor();await noError(page);
+    assert.match(await at('.correction-heading').innerText(),/time up/);
+    assert.equal(await at('[data-correction=unanswered]').count(),11);
+    check('Highlighted a passage with a mouse, annotated by keyboard, restored the draft and edited it in the phone sheet. Submitted a marked IELTS answer and compared notes with the source. Checked TOEIC and TOEFL restrictions, changed questions, submitted with blanks and verified expiry using a shifted browser clock.');
+  } finally {await ctx.close();}
+}

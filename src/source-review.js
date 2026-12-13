@@ -7,10 +7,11 @@ export function sourceLink(label, anchors = []) {
   return `<button type="button" class="full-source-link" aria-haspopup="dialog" aria-controls="full-source" data-read-source="${ids}">${esc(label)} <span aria-hidden="true">↗</span></button>`;
 }
 
-export function sourceReview(body,title,content,t) {
+export function sourceReview(body,title,content,t,tools='') {
   return `<source-review>${body}<dialog id="full-source" aria-labelledby="source-title">
     <header><h2 id="source-title" lang="en" translate="no">${esc(title)}</h2>
       <button type="button" data-close-source>${t('Close','Đóng')}</button></header>
+    ${tools}
     <div class="source-scroll" tabindex="0" role="region" aria-labelledby="source-title">${content}</div>
   </dialog></source-review>`;
 }

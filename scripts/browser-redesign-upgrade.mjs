@@ -55,7 +55,9 @@ try {
  const before=await snapshot(),record=before.events.find(e=>e.payload?.experience==='academic-practice-v1');
  assert.ok(record&&record.payload.supported,'Baseline recorded a supported attempt');
  assert.ok(before.events.some(e=>e.payload?.experience==='word-collection-v1'),'Baseline recorded a saved word');
- await page.unroute(scope);await page.reload();await ready();
+ // The original screen can still be fetching optional assets. Let its last
+ // response finish before replacing the document on the same origin.
+ await page.unrouteAll({behavior:'wait'});await page.reload();await ready();
  const candidateRelease=await version();assert.notEqual(candidateRelease,previousRelease);
  assert.equal(await page.locator('html').getAttribute('lang'),'vi');
  const after=await snapshot();

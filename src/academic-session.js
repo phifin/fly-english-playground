@@ -1,3 +1,4 @@
+import {paperState,supportsRehearsal} from './academic-paper.js';
 import {academicSets} from './academic-content.js';
 import {currentAcademicPlan} from './academic-plan.js';
 
@@ -11,8 +12,11 @@ export function academicResult(payload) {
   const set = lookupSet(payload?.setId);
   if (!set || payload.experience !== 'academic-practice-v1' || !Array.isArray(payload.answers)
     || payload.answers.length !== set.items.length) return null;
+  const rehearsal = supportsRehearsal(set) && payload.rehearsal === true && payload.conditionsVersion === 1
+    && payload.supported === false && validSession(payload.sessionId) && Number.isSafeInteger(payload.elapsedMs)
+    && payload.elapsedMs >= 0 && payload.elapsedMs <= set.targetMinutes * 60000;
   for (const answer of payload.answers) {
-    if (typeof answer !== 'string' || answer.length > 160 || !answer.trim()) return null;
+    if (typeof answer !== 'string' || answer.length > 160 || (!answer.trim() && !rehearsal)) return null;
   }
   const correct = set.items.map((item, i) => item.keys.some(key => normalize(key) === normalize(payload.answers[i])));
   const elapsedMs = set.checkpoint && Number.isSafeInteger(payload.elapsedMs) && payload.elapsedMs >= 0 ? payload.elapsedMs : null;
@@ -22,6 +26,7 @@ export function academicResult(payload) {
 export function academicDraft(state) {
   return {
     activityId: 'academic-paper:' + state.set, experience: 'academic-draft-v1', setId: state.set,
+    ...(state.workspace ? {workspace:structuredClone(state.workspace)} : {}),
     sessionId: state.sessionId, answers: [...state.answers], supported: state.supported, resumed: state.resumed
   };
 }
@@ -42,7 +47,8 @@ export function examProgress(events) {
     }
     if (event.kind !== 'mission') continue;
     if (p.experience === 'academic-open-v1' && validSession(p.sessionId) && !openings.has(p.sessionId)) {
-      const paper = {set, sessionId: p.sessionId, at: event.at, timed: Boolean(set.checkpoint && p.timed), familiar: seen.has(set.id)};
+      const paper = {set, sessionId: p.sessionId, at: event.at, timed: Boolean(set.checkpoint && p.timed),
+        rehearsal:Boolean(supportsRehearsal(set) && p.timed && p.rehearsal === true), familiar: seen.has(set.id)};
       openings.set(p.sessionId, paper);
       active.set(set.id, paper);
       seen.add(set.id);
@@ -51,17 +57,22 @@ export function examProgress(events) {
     if (opening?.set === set && p.experience === 'academic-help-v1') opening.supported = true;
     if (opening?.set === set && p.experience === 'academic-resume-v1') opening.resumed = true;
     const result = academicResult(p);
-    if (!result) continue;
+    if (!result || (p.rehearsal && (opening?.set !== set || !opening.rehearsal))) continue;
     const recordedConditions = opening?.set === set && p.conditionsVersion === 1
       && typeof p.supported === 'boolean' && typeof p.resumed === 'boolean';
     const evidence = !recordedConditions ? 'legacy' : (p.supported || opening.supported) ? 'supported' :
       set.checkpoint ? 'checkpoint' : 'practice';
     history.push({id: event.id, at: event.at, sessionId: p.sessionId, result, evidence,
+      rehearsal: Boolean(recordedConditions && opening.rehearsal),
+      workspace: recordedConditions && p.workspace ? paperState(set,p.workspace,opening.rehearsal) : null,
       familiar: recordedConditions ? opening.familiar : null, resumed: Boolean(recordedConditions && (p.resumed || opening.resumed))});
     seen.add(set.id);
     if (active.get(set.id)?.sessionId === p.sessionId) active.delete(set.id);
   }
-  for (const [id, opening] of active) active.set(id, {...opening, draft: drafts.get(opening.sessionId)});
+  for (const [id, opening] of active) {
+    const draft = drafts.get(opening.sessionId);
+    if (draft?.setId === id) active.set(id, {...opening, draft});
+  }
   cachedEvents = events;
   cachedProgress = {history: history.reverse(), seen, active, plan: currentAcademicPlan(events)};
   return cachedProgress;
@@ -72,6 +83,7 @@ export const academicHistory = events => examProgress(events).history;
 export function restorePaper(owner, opening, resumed) {
   const {set, sessionId, timed, draft} = opening;
   return {owner, track: set.track, set: set.id, sessionId, startedAt: timed ? Date.parse(opening.at) : null,
+    rehearsal: Boolean(opening.rehearsal), workspace: paperState(set,draft?.workspace,opening.rehearsal),
     answers: draft ? [...draft.answers] : Array(set.items.length).fill(''), supported: Boolean(opening.supported || draft?.supported),
     resumed: Boolean(resumed || draft?.resumed), familiar: opening.familiar, gloss: null};
 }
@@ -85,6 +97,7 @@ export function trackSkills(records) {
     if (visited.has(set.id)) continue;
     visited.add(set.id);
     set.items.forEach((item, index) => {
+      if (!record.result.answers[index].trim()) return;
       const row = skills.get(item.skill) ?? {skill: item.skill, total: 0, missed: 0, supported: 0, firstCheck: 0};
       row.total++;
       if (!correct[index]) row.missed++;

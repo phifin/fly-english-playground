@@ -1,3 +1,4 @@
+import {verifyPaths} from './check-paths.mjs';
 import {verifyContext} from './check-context.mjs';
 import { mkdir, readdir, readFile, writeFile, lstat, rm } from 'node:fs/promises';
 import { gzipSync } from 'node:zlib';
@@ -60,6 +61,7 @@ export async function build({ sourceRoot = defaultRoot, config = null } = {}) {
   if(sourceRoot===resolve(defaultRoot)){
     await checkPracticeRelease();
     await verifyContext();
+    await verifyPaths();
     await checkWorkshop();
     await checkPlacement();
     await checkLittle();

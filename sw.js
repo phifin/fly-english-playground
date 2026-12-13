@@ -5,7 +5,7 @@ const CACHE_PREFIX = `atlas-static:${encodeURIComponent(SCOPE.pathname)}:`;
 const CACHE_NAME = `${CACHE_PREFIX}${RELEASE_ID}`;
 const MANIFEST_URL = new URL('offline-manifest.json', SCOPE).href;
 let manifestPromise;
-const COLLECTIONS=['lessons','exams','audio','stories','books','dictionary','workshops'];
+const COLLECTIONS=['lessons','exams','audio','stories','books','dictionary','workshops','paths'];
 
 function safePublicPath(path) {
   if (typeof path !== 'string' || path.includes('\\') || path.includes('?') || path.includes('#')

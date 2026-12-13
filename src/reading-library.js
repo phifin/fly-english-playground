@@ -1,5 +1,7 @@
 import {foldTerms,lessonMatcher,collectionSearch} from './lesson-search.js';
 import {sourceReview,sourceLink} from './source-review.js';
+import {pageHighlights, changeHighlight, markList, selectionTools} from './book-highlights.js';
+import {markedText} from './passage-marks.js';
 import {readingBooks} from './reading-books.js';
 import {grammarNotes} from './grammar-notes.js';
 import {readingProgress, vocabularyProgress, wordKey} from './reading-progress.js';
@@ -83,14 +85,14 @@ function contextFor(page, term) {
   return '';
 }
 
-function readerParagraph(text, selected, paragraph) {
+function readerParagraph(text, selected, paragraph, part) {
   let html = '', cursor = 0, occurrence = 0;
   for (const match of text.matchAll(marker)) {
     const anchor = paragraph + '-' + occurrence++;
-    html += escape(text.slice(cursor,match.index)) + button(match[1],'course-read-gloss',match[1],'reading-word','data-reader-word="'+anchor+'" aria-expanded="'+(selected===anchor)+'"');
+    html += part(text.slice(cursor,match.index))+`<button type="button" class="reading-word" data-action="course-read-gloss" data-value="${escape(match[1])}" data-reader-word="${anchor}" aria-expanded="${selected===anchor}">${part(match[1])}</button>`;
     cursor = match.index + match[0].length;
   }
-  return html + escape(text.slice(cursor));
+  return html + part(text.slice(cursor));
 }
 
 export function readingChecks(events) {
@@ -151,6 +153,38 @@ export async function libraryAction(name, value, ctx) {
     return newPage;
   }
   const book = books.get(state.book), page = book?.pages[state.section];
+  if (state.page==='reader' && page && ['course-mark','course-unmark'].includes(name)) {
+    const current=pageHighlights(book,state.section,events);
+    const marks=changeHighlight(current,value,name==='course-unmark');
+    if (!marks) return {render:false};
+    await save({experience:'reading-highlights-v1',book:book.id,section:state.section,key:current.key,marks});
+    if (active() && typeof document!=='undefined') {
+      // Keep the current recording, expression and inline dictionary in place.
+      const sheet=document.querySelector('.reader-sheet');
+      if (sheet) {
+        const t=(en,vi)=>sheet.querySelector('reader-selection').lang==='vi'?vi:en;
+        const part=markedText(marks,t,true);
+        const list=sheet.querySelector('[data-reader-marks]');
+        const expanded=list.querySelector('details')?.open;
+        const focused=list.contains(document.activeElement);
+        document.getSelection()?.removeAllRanges();
+        sheet.querySelectorAll('[data-prose]').forEach((p,i)=>{
+          p.innerHTML=readerParagraph(page.paragraphs[i],state.gloss?state.glossAnchor:null,i,part);
+        });
+        sheet.querySelector('reader-selection').dataset.marks=JSON.stringify(marks);
+        sheet.querySelector('[data-selection-tools]').hidden=true;
+        list.innerHTML=markList({...current,marks},t);
+        if (expanded && marks.length) list.querySelector('details').open=true;
+        if (focused) (list.querySelector('summary')??list).focus({preventScroll:true});
+      }
+    }
+    return {render:false};
+  }
+  if (state.page==='reader' && page && name==='course-selected-lookup') {
+    const data=new FormData();
+    data.set('term',value);
+    return libraryForm('reader-lookup',data,ctx);
+  }
   if (name === 'course-read-gloss' && state.page === 'reader') {
     const word = book?.words.find(word => word.term === value);
     if (word) Object.assign(state,{gloss:wordEntry(word,'reader',book.title,contextFor(page,word.term)),glossTrigger:value,lookupMissing:false});
@@ -264,11 +298,16 @@ function correctionSources(book,evidence,t){
     ${book.code?storyPlayer(book,page+1,t):''}</figure>`).join('');
 }
 
-function readingCorrections(book,state,t){
+function readingCorrections(book,state,t,events){
   const correct=book.checks.map((q,i)=>state.checkAnswers[i]===q.options[q.key]);
   const missed=correct.filter(ok=>!ok).length,onlyMisses=state.bookFilter==='misses'&&missed>0;
   const filters=missed&&missed<correct.length?`<div class="course-filters" role="group" aria-label="${t('Show answers','Hiện câu trả lời')}">${button(t('All answers','Tất cả'),'course-book-corrections','all','',`aria-pressed="${!onlyMisses}"`)}${button(t('To revisit','Cần ôn')+' · '+missed,'course-book-corrections','misses','',`aria-pressed="${onlyMisses}"`)}</div>`:'';
-  const text=book.pages.map((page,i)=>`<section lang="en" translate="no" data-source-block="${i}"><h3>${i+1} · ${escape(page.title||book.title)}</h3>${page.paragraphs.map(p=>`<p>${escape(plain(p))}</p>`).join('')}</section>`).join('');
+  const text=book.pages.map((page,i)=>{
+    const {marks}=pageHighlights(book,i,events),part=markedText(marks,t,true);
+    return `<section lang="en" translate="no" data-source-block="${i}"><h3>${i+1} · ${escape(page.title||book.title)}</h3>
+      ${marks.length?`<small class="mark-legend" lang="${t('en','vi')}">${t('Your current highlights in yellow','Phần bạn đang tô sáng có màu vàng')}</small>`:''}
+      ${page.paragraphs.map(p=>`<p>${part(plain(p))}</p>`).join('')}</section>`;
+  }).join('');
   const rows=filters+'<ol class="academic-review course-review-list">'+book.checks.map((q,i)=>{
     if(onlyMisses&&correct[i])return '';
     const evidence=readerEvidence(book,i);
@@ -321,10 +360,12 @@ export function libraryView({state,language,events,units,unit}) {
     const gloss = state.gloss;
     const definition = gloss ? `<aside class="reading-gloss" tabindex="-1" aria-label="${t('Word help','Giải nghĩa từ')}"><h2 lang="en" translate="no">${escape(gloss.term)}</h2><p lang="${vi && gloss.vi ? 'vi' : 'en'}">${escape(vi && gloss.vi ? gloss.vi : gloss.meaning)}</p>${gloss.example ? `<p lang="en" translate="no">${escape(gloss.example)}</p>` : ''}${gloss.source === 'wordnet' ? '<small>Princeton WordNet 3.0</small>' : ''}<div class="word-tools">${wordControl(gloss,'gloss',vocabulary,t)}${button(t('Hear word','Nghe từ'),'course-speak',gloss.term,'text-button')}${button(t('Close','Đóng'),'course-gloss-close','','text-button')}</div></aside>` : '';
     const anchor = gloss && state.glossTrigger ? state.glossAnchor : null;
-    const prose=page.paragraphs.map((text,i)=>`<p lang="en" translate="no">${readerParagraph(text,anchor,i)}</p>${anchor?.startsWith(i+'-') ? definition : ''}`).join('');
+    const highlights=pageHighlights(book,state.section,events),part=markedText(highlights.marks,t,true);
+    const prose=page.paragraphs.map((text,i)=>`<p lang="en" translate="no" data-prose>${readerParagraph(text,anchor,i,part)}</p>${anchor?.startsWith(i+'-') ? definition : ''}`).join('');
     return section(`${shelf}<article class="reader-sheet${book.code?' illustrated-reader':''}">${book.code?`<p class="book-meta">${book.level} · ${t('Page','Trang')} ${state.section+1}/${book.pages.length}</p><h1 lang="en" translate="no">${escape(book.title)}</h1>${storySpread(book,state.section,prose,t)}`:`<header class="reader-chapter"><div class="reader-chapter-title"><p class="book-meta">${book.level} · ${en(book.title)} · ${t('Page','Trang')} ${state.section+1}/${book.pages.length}</p><h1 lang="en" translate="no">${escape(page.title)}</h1></div>${bookCover(book.id)}</header>
       <div class="reader-prose">${prose}</div>`}
       ${anchor ? '' : definition}
+      ${selectionTools(highlights,t)}<div data-reader-marks tabindex="-1">${markList(highlights,t)}</div>
 
       ${state.lookupMissing ? `<p class="reading-lookup-status" tabindex="-1">${state.lookupUnavailable ? t('This dictionary letter is unavailable offline.','Chữ cái này chưa tải về để tra ngoại tuyến.') : t('No exact entry here. Try the base form, such as “walk” for “walking”.','Chưa tìm được mục từ chính xác. Thử dạng gốc, chẳng hạn “walk” cho “walking”.')}</p>` : ''}
       <details class="reader-tools"><summary>${t('Look up another word','Tra từ khác')}</summary><form data-form="reader-lookup"><label>${t('Word or expression','Từ hoặc cụm từ')}<input lang="en" name="term" maxlength="60" required value="${escape(state.lookupQuery)}" autocapitalize="none"></label><button>${t('Look up','Tra từ')}</button></form></details>
@@ -333,7 +374,7 @@ export function libraryView({state,language,events,units,unit}) {
   }
   if (state.page === 'book-end' && book) return section(`${shelf}${title('celebrate',t('You finished','Bạn đã đọc xong')+' '+en(book.title),t('Your reading is saved. You can revisit the story or try two questions about it.','Bài đọc đã được lưu. Bạn có thể đọc lại truyện hoặc thử hai câu hỏi về nội dung.'))}<div class="button-row">${button(t('Try the reading check','Thử câu hỏi đọc hiểu'),'course-read-check','','primary')}${myWords}${button(t('Choose another book','Chọn bài đọc khác'),'course-readings')}</div>${book.code?storyReplay(book,t):''}`);
   if (state.page === 'book-check' && book) return section(`${shelf}<h1>${t('Reading check','Kiểm tra đọc hiểu')} · ${en(book.title)}</h1><p>${t('Open-book practice','Luyện tập có thể xem lại bài đọc')}</p>
-    ${state.checkAnswers ? `${readingCorrections(book,state,t)}${button(t('Choose another book','Chọn bài đọc khác'),'course-readings','','primary')}` : `<details><summary>${t('Read the story again','Xem lại bài đọc')}</summary><div class="reader-prose" lang="en" translate="no">${book.pages.flatMap(page=>page.paragraphs.map(p=>`<p>${escape(plain(p))}</p>`)).join('')}</div></details><form data-form="reading-check" class="course-paper">${book.checks.map((q,i)=>`<fieldset><legend>${en(q.prompt)}</legend>${q.options.map(o=>`<label><input type="radio" name="check-${i}" value="${escape(o)}" required>${en(o)}</label>`).join('')}</fieldset>`).join('')}<button class="primary">${t('Check my answers','Kiểm tra câu trả lời')}</button></form>`}`);
+    ${state.checkAnswers ? `${readingCorrections(book,state,t,events)}${button(t('Choose another book','Chọn bài đọc khác'),'course-readings','','primary')}` : `<details><summary>${t('Read the story again','Xem lại bài đọc')}</summary><div class="reader-prose" lang="en" translate="no">${book.pages.flatMap(page=>page.paragraphs.map(p=>`<p>${escape(plain(p))}</p>`)).join('')}</div></details><form data-form="reading-check" class="course-paper">${book.checks.map((q,i)=>`<fieldset><legend>${en(q.prompt)}</legend>${q.options.map(o=>`<label><input type="radio" name="check-${i}" value="${escape(o)}" required>${en(o)}</label>`).join('')}</fieldset>`).join('')}<button class="primary">${t('Check my answers','Kiểm tra câu trả lời')}</button></form>`}`);
   if (state.page === 'vocabulary') {
     const list=vocabulary.saved,match=lessonMatcher(state.vocabularyQuery);
     const found=state.vocabularyQuery?list.filter(c=>match(foldTerms([c.term,c.vi,c.meaning,c.origin,c.example,c.context].join(' ')))):list;
