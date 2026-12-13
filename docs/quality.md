@@ -2,7 +2,7 @@
 
 13 December 2026 · [Open Atlas](https://phifin.github.io/fly-english-playground/) · [Publication and production checks](https://github.com/phifin/fly-english-playground/actions/workflows/pages.yml)
 
-The comparison starts at [cff53ba](https://github.com/phifin/fly-english-playground/tree/cff53ba00f0c0f241d65cf52e772089335b50871), identified on the live site as `31f1baa75c25ed10431d`. The release under review is `c93a874741afebb861ab`. The [preceding report](education-release.md) used 17,183 learning resources. A course lesson, a set of exercises and an entire reader each occupied one row in that inventory.
+The comparison starts at [cff53ba](https://github.com/phifin/fly-english-playground/tree/cff53ba00f0c0f241d65cf52e772089335b50871), identified on the live site as `31f1baa75c25ed10431d`. The release under review is `c7c5a768a8604dbc8e5c`. The [preceding report](education-release.md) used 17,183 learning resources. A course lesson, a set of exercises and an entire reader each occupied one row in that inventory.
 
 **85,638 → 432,289** distinct assessed targets under the convention below. The exact ratio is **432,289 / 85,638**, approximately **5.047864×**. The gain is 346,651. Most of the growth is supported sentence practice. Separately, the release adds 22 complete Atlas Original units, 12 listening lessons and four reserved papers. It expands all 16 paths.
 
@@ -94,7 +94,7 @@ The [academic corrections](../src/academic-revisions.js) replace 95 sets coverin
 - **Reading and scope.** Across 1,844 source meaning questions a targeted phrase search marked 119 for attention. Context-sensitive bilingual notes now apply to 298 questions. “Nothing but” limits a statement to one thing. “Twice as much” gives a ratio. “Not always” permits exceptions. Three repeated anchor cases needed a clearer indication of which gap to fill. The task now masks the actual position in its sentence. Three unsuitable or ambiguous sets were removed from new choices. [Field practice](../src/field-library.js)
 - **English in Context.** All 1,216 sense questions now supply a masked quotation. Repeated cues can point to the paragraph, and the 87 fable tasks ground a moral in the author's ending. Comparing normalized cues and keys gave 80 repeats earlier. Adding the actual quotations leaves at most two. The inventory keeps the original deduction. [Context tasks](../src/language-workshops.js)
 - **Predictable answers.** Among 45,066 adjacent three-choice pairs across the old source bank, 40,368 advanced by one position in a cycle. A stable shuffle reduces that to 15,130, close to one third. Saved responses use values. The 324 revised TOEIC answers occupy positions 1–4 respectively 79, 76, 88 and 81 times. The 52,820 new meaning answers occupy positions 1–3 respectively 17,708, 17,597 and 17,515 times. Position balance alone cannot establish useful distractors.
-- **Listening.** All 12 new three-question messages initially used each position exactly once, making the last answer predictable. Stable shuffling and a regression check now prevent that pattern across the batch. The 60 scripted checks have verifiable quotations and highlighted transcript evidence. Recorded tasks retain clip references.
+- **Listening.** All 12 new three-question messages initially used each position exactly once, making the last answer predictable. Stable shuffling and a regression check now prevent that pattern across the batch. The 60 scripted checks have verifiable quotations and highlighted transcript evidence. The four Skill lab dictation decisions have their own playback and optional transcripts. The answer history distinguishes transcript use before submission from review afterwards. Recorded tasks retain clip references.
 - **Exams.** Revisions address competing completions in IELTS notes, British spelling variants in school work, ambiguous extraction, missing scope in “no longer” and the relation between linked documents. In the new papers the invoice calculation uses the changed quantity, retained order and delivery charge. Both “café” and “cafe” work. The six missing letters of “headphones” have six slots. The build checks 1,741 active items with source or anchor information for evidence actually present in the specified document. [Review evidence](../src/academic-review-evidence.js)
 
 ## Review depth and acceptance
@@ -106,6 +106,7 @@ The entire collection was inventoried and checked by collection-specific code, i
 | Second AI reader, earlier Atlas Original | [333 randomized decisions](../data/reviews/path-blind.json), three per unit across all 111. 328 agreements and five abstentions. Three decisions were rewritten. The two remaining questions concerned TOEIC Parts 5 and 7 and were resolved against [ETS's test description](https://www.ets.org/toeic/about/listening-reading.html). |
 | Second AI reader, earlier papers | [426 answers across 51 papers](../data/reviews/academic-blind.json), including all 12 previous reserved papers. All score against their respective historical keys. Matching a key can coexist with ambiguity. These responses do not constitute a second full solve of the revised editions. |
 | Additional earlier course and adventure sample | 21 written and five adventure responses. Key concealment was not independently established for this sample, so it is excluded from second-reader totals. |
+| Implementing AI, second pass on new Original lessons | Checked 88 decisions across the 22 additions with shuffled choices. Four depended on supplied message transcripts. All intended choices matched. This pass still identified wording that allowed other readings and 11 prompts were clarified before publication. For example, a shop that closed on Sunday might have opened earlier that day. The corrected evidence says it remained closed all day. The check also exposed a missing way to play the four messages from the question screen. Playback dispatch and supported transcript review are now covered in unit and browser tests. |
 | Implementing AI, prompt before key | [62 answers across all four new papers](../data/reviews/extended-blind.json) and [36 transcript-based answers](../tests/education.test.mjs) matched. The listening check used text. It cannot establish speech quality. |
 | Implementing AI, new sentence sample | 77 of the initial 78 form and meaning prompts resolved as intended. “Set me apart from the crowd” failed the offered interpretation of “apart from”. The family was withheld and compound filters tightened. Eight changed prompts were read again. The [final 78 answers](../data/reviews/focus-blind.json) match. This is a stratified diagnostic sample across 12 modes, levels and meaning groups. |
 | Independent computational challenges | The morphology, dictionary and construction checks covered 165,929 candidate rows across 12 modes and flagged 284. A separate dependency parse evaluated 130,312 selected relations and flagged 5,746. The union excluded 6,015 rows. These methods can share errors with initial tagging. |
@@ -145,46 +146,46 @@ Keep the existing versioned static app on GitHub Pages. Publish only accepted te
 
 | Action | 360 × 760 before → after | 1280 × 800 before → after | Slow 360 × 760 before → after |
 |---|---:|---:|---:|
-| Page ready | 174 → 139 | 157 → 142 | 3,677 → 3,717 |
-| First path view | 55 → 69 | 52 → 52 | 1,084 → 1,293 |
-| Open existing library | 126 → 138 | 134 → 140 | 2,321 → 2,325 |
-| Search existing library | 11 → 12 | 14 → 14 | 39 → 44 |
-| Open source set cold | 64 → 60 | 60 → 67 | 278 → 283 |
-| Reopen same source set | 67 → 48 | 57 → 48 | 271 → 56 |
-| Next question in source set | 59 → 45 | 61 → 51 | 58 → 56 |
-| New directory / apply a filter | 46 / 39 | 47 / 44 | 248 / 60 |
-| New round cold / reopen | 60 / 35 | 59 / 35 | 250 / 46 |
+| Page ready | 151 → 132 | 151 → 137 | 3,670 → 3,709 |
+| First path view | 72 → 69 | 74 → 51 | 1,122 → 1,280 |
+| Open existing library | 120 → 136 | 130 → 138 | 2,322 → 2,304 |
+| Search existing library | 12 → 10 | 14 → 15 | 38 → 42 |
+| Open source set cold | 56 → 62 | 56 → 56 | 284 → 281 |
+| Reopen same source set | 57 → 57 | 60 → 46 | 275 → 48 |
+| Next question in source set | 58 → 53 | 62 → 56 | 63 → 50 |
+| New directory / apply a filter | 48 / 46 | 55 / 45 | 241 / 60 |
+| New round cold / reopen | 60 / 34 | 63 / 34 | 261 / 46 |
 
 **Transfer and parsing.** By entry to Study, the 360 px local run recorded 79 resource entries in both builds and 1,607,903 → 1,610,964 decoded bytes. Desktop recorded 79 each and 1,695,577 → 1,698,638 bytes. Zero practice bank requests had occurred. These are resource timing entries at that point, excluding navigation, worker installation and later background requests. They measure decoded bodies, not billed network traffic. The selected new directory and book used two requests and 88,138 decoded bytes. The old catalog and selected book used 903,819 and 57,722 bytes. Reopening now avoids a repeat book request in both libraries. The baseline fetched the old book twice. The lab server uses `no-store`, so deployed cache behavior can differ.
 
-Over 15 parses per file per run the new directory and sample book each took about 0.1 ms on the small unthrottled profile and 0.5 and 0.4 ms respectively when throttled. The old catalog took 2.6 → 2.3 ms and 11.1 → 12.6 ms respectively. Catalog transfer, building the folded search index and rendering dominate the full cold open. First path loading also has more authored JavaScript and shared logic. The slower profile shows a 209 ms cost there. Additional large lesson collections should be split by path.
+Over 15 parses per file per run the new directory and sample book each took about 0.1 ms on the small unthrottled profile and 0.5 ms each when throttled. The old catalog took 2.3 → 2.4 ms and 10.4 → 10.9 ms respectively. Catalog transfer, building the folded search index and rendering dominate the full cold open. First path loading also has more authored JavaScript and shared logic. The slower profile shows a 158 ms cost there. Additional large lesson collections should be split by path.
 
-**Memory and interactions.** Chrome's post-collection JavaScript heap at 360 px was 4.35 → 4.35 MB on Study and 5.10 → 5.27 MB on Paths. The new round brought it to 5.83 MB. With the earlier catalog also open the comparison is 8.06 → 8.63 MB. This excludes native caches, GPU and process memory. A separate [390 × 844 test](../scripts/browser-performance.mjs) with motion enabled and 4× CPU slowdown measured page readiness of 403 → 469 ms. Median browser task time for nine warm navigation actions was 427 → 423 ms and for six answer selections 170 → 131 ms. Gap and writing inputs kept text, focus and editor identity. One overlapping local performance run timed out during a tour and was discarded. The sequential rerun completed. These small samples show variability and specific costs. They cannot establish field responsiveness.
+**Memory and interactions.** Chrome's post-collection JavaScript heap at 360 px was 4.38 → 4.35 MB on Study and 5.17 → 5.28 MB on Paths. The new round brought it to 5.84 MB. With the earlier catalog also open the comparison is 8.07 → 8.63 MB. This excludes native caches, GPU and process memory. A separate [390 × 844 test](../scripts/browser-performance.mjs) with motion enabled and 4× CPU slowdown measured page readiness of 395 → 414 ms. Median browser task time for nine warm navigation actions was 412 → 444 ms and for six answer selections 166 → 166 ms. Gap and writing inputs kept text, focus and editor identity. One overlapping local performance run timed out during a tour and was discarded. The sequential rerun completed. These small samples show variability and specific costs. They cannot establish field responsiveness.
 
 | Static and offline size in bytes | Before | After |
 |---|---:|---:|
-| Complete output including manifest and worker | 75,096,326 | 101,163,076 |
-| Manifest entries / their bytes | 1,140 / 74,842,020 | 1,661 / 100,787,235 |
+| Complete output including manifest and worker | 75,096,326 | 101,164,724 |
+| Manifest entries / their bytes | 1,140 / 74,842,020 | 1,661 / 100,788,883 |
 | Core offline files | 2,123,507 | 2,130,101 |
-| Manifest itself, raw / locally gzipped | 244,672 / 52,333 | 365,748 / 76,518 |
-| All JavaScript, summed local gzip | 784,776 | 863,105 |
-| Optional Study paths pack including dependencies | 11,420,468 | 11,525,005 |
-| Optional Focused practice pack including dependencies | — | 26,172,282 |
+| Manifest itself, raw / locally gzipped | 244,672 / 52,333 | 365,748 / 76,515 |
+| All JavaScript, summed local gzip | 784,776 | 863,557 |
+| Optional Study paths pack including dependencies | 11,420,468 | 11,526,653 |
+| Optional Focused practice pack including dependencies | — | 26,173,930 |
 | Focused index and 512 books only | — | 25,742,335 |
 
-**Offline trial.** A fresh installation downloaded Study paths on the earlier build and Focused practice on this build. Cached manifest entries including core totaled 13,543,975 and 28,302,383 bytes. Local download times were 817 and 1,328 ms. Disconnected reloads took 143 and 163 ms. Both opened a question and returned feedback while disconnected. These were different packs and one trial each. Optional packs share files. Browser storage overhead and eviction vary.
+**Offline trial.** A fresh installation downloaded Study paths on the earlier build and Focused practice on this build. Cached manifest entries including core totaled 13,543,975 and 28,304,031 bytes. Local download times were 824 and 1,321 ms. Disconnected reloads took 138 and 161 ms. Both opened a question and returned feedback while disconnected. These were different packs and one trial each. Optional packs share files. Browser storage overhead and eviction vary.
 
 **Capacity projections.** At 1,000 complete new-pack downloads the decoded volume is about 26.2 GB. Summing independent local gzip results gives about 8.9 GB for that scenario, before caching, headers, other traffic and actual CDN encoding. A thousand complete site transfers at raw size would reach about 101 GB. Ordinary selective study is much smaller. The immediate constraints on future growth are the project's 112 MiB and 2,000-entry guards, with about 16.65 MB and 339 entries left. Doubling the current focused files would exceed both. Before that point, evaluate larger bounded books, separate per-collection manifests and measured traffic. None of those projections is observed monthly usage.
 
 ## Verification and publication
 
-The release process uses the [existing Pages workflow](https://github.com/phifin/fly-english-playground/actions/workflows/pages.yml). The acceptance record below is for the locally built artifact. The live result belongs to the **verify-production** job for the same commit. Compare the [public build report](https://phifin.github.io/fly-english-playground/build-report.json) with `c93a874741afebb861ab`. A successful local build alone cannot certify publication.
+The release process uses the [existing Pages workflow](https://github.com/phifin/fly-english-playground/actions/workflows/pages.yml). The acceptance record below is for the locally built artifact. The live result belongs to the **verify-production** job for the same commit. Compare the [public build report](https://phifin.github.io/fly-english-playground/build-report.json) with `c7c5a768a8604dbc8e5c`. A successful local build alone cannot certify publication.
 
 | Check | Local observation |
 |---|---|
-| Content and data | Content, adventure boards, picture play, placement, workshop, practice editions, preserved scoring, sources, checks and paths passed. 538 tests passed in the main run. Four emulator-only tests were skipped there and all four passed separately with Auth and Firestore emulators. |
+| Content and data | Content, adventure boards, picture play, placement, workshop, practice editions, preserved scoring, sources, checks and paths passed. 539 tests passed in the main run. Four emulator-only tests were skipped there and all four passed separately with Auth and Firestore emulators. |
 | Public output | Verified all 1,661 manifest entries and five excluded private paths on a local server at the project base path. The build contains 1,663 files including the manifest and worker. The tracked-file credential guard passed. |
-| Browser and accessibility | 59 release checks, 17 submitted test attempts and 70 axe scans. Tested English and Vietnamese, touch, keyboard, reduced motion, text enlargement, narrow and desktop layouts. Inspected the finder, a narrow wrong answer, evidence and completion states. Chrome and WebKit each completed four mobile journeys. Targeted Firefox, Chrome and WebKit runs also covered the new paths and practice during development. |
+| Browser and accessibility | 59 release checks, 17 submitted test attempts and 71 axe scans. Tested English and Vietnamese, touch, keyboard, reduced motion, text enlargement, narrow and desktop layouts. Inspected the finder, a narrow wrong answer, evidence and completion states. Chrome and WebKit each completed four mobile journeys. Targeted Firefox, Chrome and WebKit runs also covered the new paths and practice during development. |
 | Learner behavior | Filtered by skill, entered a final round by number, resumed partial text after reload, corrected a mistake, completed a round, read the transcript, followed a relevant skill and verified source credits. Completed all four new papers and checked a timed submission and restored TOEFL response. Rechecked placement, picture play, games, tour, readers, notes, goals, assistance and backup recovery. |
 | Upgrade | A same-origin switch from the published baseline retained one profile and all six test events, including preferences, a supported exam answer and score, notebook correction and saved vocabulary. No live learner records were accessed. |
 

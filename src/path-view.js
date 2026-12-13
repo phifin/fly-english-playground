@@ -100,6 +100,7 @@ function missions(v,s,t){
 function lesson(v,s,t){
  const {proof,p}=v,u=units.get(s.unit),r=proof.rows.get(u.id),task=currentTask(u,s.index);
  const answer=r?.all.find(a=>a.turn===s.turn);
+ const supported=answer?.supported||r?.pending?.turn===s.turn&&r?.pending?.supported;
  const type=track(p);
  const paper=type&&u.id.startsWith(p.id+'-')&&u.paper?
   button('path-paper',u.paper,t('Practise this question type','Luyện dạng câu này'),'path-link'):'';
@@ -107,7 +108,7 @@ function lesson(v,s,t){
  const extra=anotherExample[u.id],related=extra?button('path-related',u.id,t('Try another context','Luyện trong ngữ cảnh khác'),'path-link'):'';
  const alternate=extra?`<details ${s.alternative?'open':''}><summary>${t('Another way to see it','Thêm một cách giải thích')}</summary><strong lang="en">${esc(extra[0])}</strong><p>${esc(t(extra[1],extra[2]))}</p>${related}</details>`:'';
  const crumb=button('path-return','',t('← Back','← Quay lại'),'back-link');
- const heading=`<p class="path-cap">Atlas Original · ${esc(u.level)} · ${s.index==null?t('Lesson','Bài học'):s.index===0?t('Guided practice','Luyện có hướng dẫn'):s.index===1?t('Independent practice','Tự luyện'):r?.last.has(s.index)&&!answer?t('Revision','Ôn tập'):t('Check','Tự kiểm tra')}</p><h1>${esc(t(...u.title))}</h1>`;
+ const heading=`<p class="path-cap">Atlas Original · ${esc(u.level)} · ${s.index==null?t('Lesson','Bài học'):supported?t('Supported practice','Luyện có hỗ trợ'):s.index===0?t('Guided practice','Luyện có hướng dẫn'):s.index===1?t('Independent practice','Tự luyện'):r?.last.has(s.index)&&!answer?t('Revision','Ôn tập'):t('Check','Tự kiểm tra')}</p><h1>${esc(t(...u.title))}</h1>`;
  const stage=i=>[t('With guidance','Có hướng dẫn'),t('On your own','Tự làm'),t('New example','Ví dụ mới')][i]??(u.scenario?t('Final decision','Quyết định cuối'):t('Recall check','Thử nhớ lại'));
  if(!task){
   const next=r?.pending?.index??u.tasks.findIndex((q,i)=>!r?.last.has(i));
@@ -125,15 +126,19 @@ function lesson(v,s,t){
  }
  const [prompt,right,other,en,vi]=task;
  const order=permute(task[5]?[1,2,3]:[1,2],s.turn);
- const question=`<p class="path-prompt" lang="en">${esc(prompt)}</p>`;
- if(!answer)return crumb+heading+source+`<div class="path-task"><small>${s.index+1} / ${u.tasks.length} · ${s.index===0?t('Use the clue below','Có gợi ý bên dưới'):t('Choose without help','Tự chọn đáp án')}</small>${question}
+ const line=u.audio?.[s.index],revealed=answer||supported;
+ const audio=line?`<div class="path-actions">${button('path-audio',s.index,t('Play device voice','Nghe giọng máy'),'primary')}
+ ${revealed?'':button('path-transcript',s.index,t('Read transcript with support','Xem lời thoại có hỗ trợ'),'text-button')}</div>
+ ${revealed?`<blockquote class="path-scenario" data-path-transcript lang="en">${esc(line)}</blockquote>`:''}`:'';
+ const question=`<p class="path-prompt" lang="en">${esc(prompt)}</p>${audio}`;
+ if(!answer)return crumb+heading+source+`<div class="path-task"><small>${s.index+1} / ${u.tasks.length} · ${supported?t('Check the transcript','Đối chiếu lời thoại'):line?t('Listen, then choose','Nghe rồi chọn'):s.index===0?t('Use the clue below','Có gợi ý bên dưới'):t('Choose without help','Tự chọn đáp án')}</small>${question}
  ${s.index===0?`<p class="path-clue">${esc(t(...u.hint))}</p>`:''}<div class="path-answers" lang="en">${order.map(n=>button('path-answer',n,answerFor(task,n))).join('')}</div></div>`;
  const last=s.index===u.tasks.length-1,delay=!u.scenario&&s.index===u.tasks.length-2;
  return crumb+heading+source+`<div class="path-task">${question}<div class="path-example" role="status">
  <h2>${answer.ok?t('That works','Chính xác'):t('Look again','Cùng xem lại')}</h2>
  <p>${t('Your answer','Bạn chọn')} · <span lang="en">${esc(answerFor(task,answer.choice))}</span></p>
  ${!answer.ok?`<p>${t('Answer','Đáp án')} · <strong lang="en">${esc(right)}</strong></p>`:''}
- <p>${esc(t(...explanationFor(task,answer.choice)))}</p><small>${answer.guided?t('With guidance','Có hướng dẫn'):!answer.fresh||answer.resumed?t('Revisited example','Ví dụ đã xem'):stageLabel(r.state,t)}</small></div>
+ <p>${esc(t(...explanationFor(task,answer.choice)))}</p><small>${answer.supported?t('With transcript support','Có xem lời thoại'):answer.guided?t('With guidance','Có hướng dẫn'):!answer.fresh||answer.resumed?t('Revisited example','Ví dụ đã xem'):stageLabel(r.state,t)}</small></div>
  ${delay?`<p>${t('Save the final example for three days from now to check what you remember. You can also try it now.','Bạn có thể để dành câu cuối và thử nhớ lại sau ba ngày, hoặc làm ngay bây giờ.')}</p>`:''}
  ${last&&u.apply?application(u,t):''}
  <div class="path-actions">${last||delay?button('path-open',p.id,t('See my next step','Xem gợi ý tiếp theo'),'primary'):''}

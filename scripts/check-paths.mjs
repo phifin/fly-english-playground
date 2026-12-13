@@ -57,6 +57,7 @@ export function verifyOriginals(accepted){
   assert.ok(levels.includes(u.level)&&[u.title,u.goal,u.teach,u.why,u.hint].every(pair),u.id);
   assert.ok(typeof u.example==='string'&&u.example.length>4||pair(u.example),u.id);
   validateLinks(u);assert.equal(u.tasks.length,4,u.id);
+  if(u.audio)assert.ok(u.audio.length===u.tasks.length&&u.audio.every(line=>typeof line==='string'&&line.trim()),u.id);
   for(const q of u.tasks){
    assert.ok((q.length===5||q.length===6&&q[5].length===3&&q[5].every(z=>typeof z==='string'&&z.trim())&&new Set([q[1],q[2],q[5][0]].map(norm)).size===3)&&q.slice(0,5).every(z=>typeof z==='string'&&z.trim())&&norm(q[1])!==norm(q[2]),u.id);
    register(prompts,norm(q[0]));
@@ -67,6 +68,10 @@ export function verifyOriginals(accepted){
    assert.ok(pathView(s,[],'A1',[],lang).includes('path-begin'));
    const question=pathView({...s,index:2,turn:'test'},[],'A1',[],lang);
    assert.ok(question.includes('path-answer')&&!/path-example|path-listen|path-clue/.test(question));
+   if(u.audio)for(const i of u.tasks.keys()){
+    const listen=pathView({...s,index:i,turn:'test'},[],'A1',[],lang);
+    assert.ok(listen.includes('data-action="path-audio"')&&listen.includes('data-action="path-transcript"')&&!listen.includes('data-path-transcript'));
+   }
   }
  }
  for(const topic of ['path-open','path-tab:map','path-tab:fields','path-tab:projects'])assert.ok(searchGuide().some(r=>r.to===topic));

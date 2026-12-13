@@ -43,6 +43,17 @@ export async function visitPath(s,name,el,{events,history,level,write,speak,pape
  if(s.page==='fields')return fieldAction(s,name,el,{events,write,speak});
  const u=units.get(s.unit);
  if(!u)return;
+ if(name==='path-audio'){
+  const line=u.audio?.[s.index];
+  if(line)speak(line);
+  return;
+ }
+ if(name==='path-transcript'){
+  const pending=proof.rows.get(u.id)?.pending;
+  if(!s.turn||pending?.turn!==s.turn||!u.audio?.[s.index]||pending.supported)return;
+  await write('mission',{experience:'path-transcript-v1',unit:u.id,index:s.index,turn:s.turn});
+  return s;
+ }
  if(name==='path-listen'){speak(Array.isArray(u.example)?u.example[0]:u.example);return;}
  if(name==='path-paper'){await paper(track(p),value);return;}
  if(name==='path-begin'){

@@ -8,6 +8,7 @@ import {task,reason} from '../src/drill-tasks.js';
 import {translate} from '../src/learning-doors.js';
 import {usageNote,fieldPrompt} from '../src/field-library.js';
 import {progressFor,units} from '../src/path-model.js';
+import {visitPath,pathView} from '../src/path-session.js';
 import {currentTask} from '../src/path-revisions.js';
 import {academicEditions,academicSets} from '../src/academic-content.js';
 import {examProgress,trackSkills,lookupSet,restorePaper} from '../src/academic-session.js';
@@ -18,6 +19,32 @@ import {permute} from '../src/practice-order.js';
 const get=async filename=>JSON.parse(await readFile(new URL(filename,import.meta.url)));
 const drill=await get('../data/published/drills/index.json'),index=practiceIndex(drill);
 const en=translate('en'),vi=translate('vi');
+test('each listening decision plays its own message and transcript use is never independent evidence',async()=>{
+ const u=units.get('dictation'),events=[],played=[];
+ const api={events,history:[],level:'B1',speak:s=>played.push(s),write:(kind,payload)=>{
+  events.push({kind,payload,id:String(events.length),at:new Date(1000*events.length).toISOString()});
+ }};
+ const choose=(s,name,value)=>visitPath(s,'path-'+name,{dataset:{value:String(value)}},api);
+ const lesson={page:'lesson',path:'travel',unit:u.id};
+ for(const i of [0,1,2,3]){
+  const s=await choose(lesson,'begin',i);
+  await choose(s,'audio',i);
+  assert.equal(played[i],u.audio[i]);
+  assert.doesNotMatch(pathView(s,events,'B1',[],'en'),/data-path-transcript/);
+  if(i===1||i===3){
+   await choose(s,'transcript',i);
+   assert.match(pathView(s,events,'B1',[],'vi'),/data-path-transcript/);
+   if(i===3)assert.match(pathView(await choose(lesson,'begin',i),events,'B1',[],'en'),/data-path-transcript/);
+  }
+  await choose(s,'answer',1);
+  const view=pathView(s,events,'B1',[],'en');
+  assert.match(view,/data-path-transcript/);
+  assert.equal(view.includes('With transcript support'),i===1||i===3);
+  assert.equal(view.includes('Supported practice'),i===1||i===3);
+ }
+ assert.deepEqual(progressFor(events).rows.get(u.id).first.map(x=>x.index),[2]);
+ assert.deepEqual(played,['We can’t stay for lunch.','She could have forgotten the meeting.','I turned the lights off before I left.','I’ll bring you a cup of tea.']);
+});
 test('every challenge in the randomized sample of the 111 earlier lessons has a resolution',async()=>{
  // Historical task index, key position in the shuffled copy, answer or abstention.
  const sample=await get('../data/reviews/path-blind.json');

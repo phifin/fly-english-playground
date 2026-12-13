@@ -65,6 +65,16 @@ export async function verifyDrills({newContext,observe,ready,noError,axe,base,di
   await go('path-drill-track');await go('path-drill-shelf');await go('path-tab','map');await go('path-lab','all');await at('.path-node:has([data-action=path-unit][data-value=particles]) summary').first().click();await go('path-unit','particles');
   await at('details:has([data-action="path-begin"]) summary').first().click();await go('path-begin',2);await go('path-answer',3);
   assert.match(await at('.path-example[role=status]').innerText(),/pronoun/i);
+  await go('path-return');
+  await at('.path-node:has([data-action=path-unit][data-value=dictation]) summary').first().click();await go('path-unit','dictation');
+  await at('details:has([data-action="path-begin"]) summary').first().click();await go('path-begin',1);
+  assert.ok(await at('[data-action=path-audio]').isVisible());
+  assert.equal(await at('[data-path-transcript]').count(),0);
+  await go('path-transcript');
+  assert.match(await at('[data-path-transcript]').innerText(),/could have forgotten/);
+  await go('path-answer',1);
+  assert.match(await at('.path-example[role=status]').innerText(),/With transcript support/);
+  await shot('dictation');await axe('Listening with a transcript',page);
   assert.deepEqual(errors,[]);
   check('Focused practice · filtered access, credits, partial drafts, corrections, last round, transcript and targeted feedback');
  }finally{await ctx.close();}

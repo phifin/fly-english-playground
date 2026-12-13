@@ -72,7 +72,7 @@ export function progressFor(events,history=[],now=Date.now()){
   if(!rows.has(id))rows.set(id,{id,state:'unseen',first:[],last:new Map(),all:[]});
   return rows.get(id);
  };
- const ordered=events.filter(e=>e.kind==='mission'&&['path-study-v1','path-revisit-v1','path-open-v1','path-answer-v1'].includes(e.payload?.experience)).sort(byDate);
+ const ordered=events.filter(e=>e.kind==='mission'&&['path-study-v1','path-revisit-v1','path-open-v1','path-answer-v1','path-transcript-v1'].includes(e.payload?.experience)).sort(byDate);
  for(const {at,payload:p} of ordered){
   const unit=units.get(p.unit);
   if(!unit)continue;
@@ -92,13 +92,21 @@ export function progressFor(events,history=[],now=Date.now()){
    continue;
   }
   const source=open.get(p.turn);
-  if(source?.key!==key||source.done||!validChoice(unit.tasks[i],p.answer))continue;
+  if(source?.key!==key||source.done)continue;
+  if(p.experience==='path-transcript-v1'){
+   if(unit.audio?.[i]){
+    source.supported=true;
+    if(r.pending?.turn===p.turn)r.pending.supported=true;
+   }
+   continue;
+  }
+  if(!validChoice(unit.tasks[i],p.answer))continue;
   source.done=true;
   if(r.pending?.turn===p.turn)delete r.pending;
   const answer={index:i,at,choice:p.answer,ok:p.answer===1,turn:p.turn,previous:source.previous,
-   guided:i===0,fresh:source.fresh,resumed:p.resumed!==false,opened:source.at};
+   guided:i===0,supported:!!source.supported,fresh:source.fresh,resumed:p.resumed!==false,opened:source.at};
   r.last.set(i,answer);r.all.push(answer);
-  if(!answer.previous&&!answer.guided&&answer.fresh&&!answer.resumed)r.first.push(answer);
+  if(!answer.previous&&!answer.guided&&!answer.supported&&answer.fresh&&!answer.resumed)r.first.push(answer);
  }
  for(const r of rows.values()){
   const u=units.get(r.id),first=r.first;

@@ -6,116 +6,21 @@
     {
      "label": "before",
      "offline": false,
-     "startMs": 221,
+     "startMs": 226,
      "release": "31f1baa75c25ed10431d",
      "startBytes": 1607903,
      "requests": 79,
      "pending": 0,
-     "baseHeap": 4341240,
-     "route": 53,
-     "routeHeap": 5099592,
-     "library": 125,
-     "search": 10,
-     "lesson": 64,
-     "warmLesson": 69,
-     "next": 74,
-     "libraryHeap": 8057244,
-     "books": [
-      {
-       "pack": "fields/catalog.json",
-       "decoded": 903819,
-       "parseMs": 2.300000000745058
-      },
-      {
-       "pack": "fields/book-30.json",
-       "decoded": 57722,
-       "parseMs": 0.10000000149011612
-      },
-      {
-       "pack": "fields/book-30.json",
-       "decoded": 57722,
-       "parseMs": 0.10000000149011612
-      }
-     ]
-    },
-    {
-     "label": "after",
-     "offline": false,
-     "startMs": 145,
-     "release": "c93a874741afebb861ab",
-     "startBytes": 1610964,
-     "requests": 79,
-     "pending": 0,
-     "baseHeap": 4348828,
-     "route": 69,
-     "routeHeap": 5274464,
-     "focus": 39,
-     "focusSearch": 39,
-     "round": 55,
-     "focusHeap": 5832044,
-     "warmRound": 34,
-     "library": 148,
-     "search": 14,
-     "lesson": 63,
-     "warmLesson": 48,
-     "next": 45,
-     "libraryHeap": 8629572,
-     "books": [
-      {
-       "pack": "drills/index.json",
-       "decoded": 38639,
-       "parseMs": 0.10000000149011612
-      },
-      {
-       "pack": "drills/324253783183df57505a.json",
-       "decoded": 49499,
-       "parseMs": 0.10000000149011612
-      },
-      {
-       "pack": "fields/catalog.json",
-       "decoded": 903819,
-       "parseMs": 2.400000002235174
-      },
-      {
-       "pack": "fields/book-30.json",
-       "decoded": 57722,
-       "parseMs": 0.10000000149011612
-      }
-     ]
-    },
-    {
-     "label": "after",
-     "offline": false,
-     "startMs": 138,
-     "release": "c93a874741afebb861ab",
-     "startBytes": 1610964,
-     "requests": 79,
-     "pending": 0,
-     "baseHeap": 4348776,
-     "route": 49,
-     "routeHeap": 5274412,
-     "focus": 46,
-     "focusSearch": 33,
-     "round": 62,
-     "focusHeap": 5831992,
-     "warmRound": 39,
-     "library": 134,
+     "baseHeap": 4376428,
+     "route": 72,
+     "routeHeap": 5174496,
+     "library": 119,
      "search": 12,
-     "lesson": 54,
-     "warmLesson": 38,
-     "next": 37,
-     "libraryHeap": 8631072,
+     "lesson": 55,
+     "warmLesson": 59,
+     "next": 73,
+     "libraryHeap": 8066340,
      "books": [
-      {
-       "pack": "drills/index.json",
-       "decoded": 38639,
-       "parseMs": 0.10000000149011612
-      },
-      {
-       "pack": "drills/324253783183df57505a.json",
-       "decoded": 49499,
-       "parseMs": 0.10000000149011612
-      },
       {
        "pack": "fields/catalog.json",
        "decoded": 903819,
@@ -124,36 +29,6 @@
       {
        "pack": "fields/book-30.json",
        "decoded": 57722,
-       "parseMs": 0.19999999925494194
-      }
-     ]
-    },
-    {
-     "label": "before",
-     "offline": false,
-     "startMs": 174,
-     "release": "31f1baa75c25ed10431d",
-     "startBytes": 1607903,
-     "requests": 79,
-     "pending": 0,
-     "baseHeap": 4376376,
-     "route": 71,
-     "routeHeap": 5174444,
-     "library": 130,
-     "search": 16,
-     "lesson": 54,
-     "warmLesson": 65,
-     "next": 59,
-     "libraryHeap": 8065964,
-     "books": [
-      {
-       "pack": "fields/catalog.json",
-       "decoded": 903819,
-       "parseMs": 2.600000001490116
-      },
-      {
-       "pack": "fields/book-30.json",
-       "decoded": 57722,
        "parseMs": 0.10000000149011612
       },
       {
@@ -164,27 +39,152 @@
      ]
     },
     {
-     "label": "before",
+     "label": "after",
      "offline": false,
-     "startMs": 147,
-     "release": "31f1baa75c25ed10431d",
-     "startBytes": 1607903,
+     "startMs": 133,
+     "release": "c7c5a768a8604dbc8e5c",
+     "startBytes": 1610964,
      "requests": 79,
      "pending": 0,
-     "baseHeap": 4345860,
-     "route": 55,
-     "routeHeap": 5104212,
-     "library": 126,
+     "baseHeap": 4344132,
+     "route": 69,
+     "routeHeap": 5271088,
+     "focus": 48,
+     "focusSearch": 49,
+     "round": 60,
+     "focusHeap": 5831168,
+     "warmRound": 34,
+     "library": 135,
      "search": 11,
      "lesson": 69,
-     "warmLesson": 67,
-     "next": 59,
-     "libraryHeap": 8062624,
+     "warmLesson": 57,
+     "next": 55,
+     "libraryHeap": 8628820,
+     "books": [
+      {
+       "pack": "drills/index.json",
+       "decoded": 38639,
+       "parseMs": 0.10000000149011612
+      },
+      {
+       "pack": "drills/324253783183df57505a.json",
+       "decoded": 49499,
+       "parseMs": 0.10000000149011612
+      },
+      {
+       "pack": "fields/catalog.json",
+       "decoded": 903819,
+       "parseMs": 2.399999998509884
+      },
+      {
+       "pack": "fields/book-30.json",
+       "decoded": 57722,
+       "parseMs": 0.09999999776482582
+      }
+     ]
+    },
+    {
+     "label": "after",
+     "offline": false,
+     "startMs": 132,
+     "release": "c7c5a768a8604dbc8e5c",
+     "startBytes": 1610964,
+     "requests": 79,
+     "pending": 0,
+     "baseHeap": 4348808,
+     "route": 46,
+     "routeHeap": 5275764,
+     "focus": 47,
+     "focusSearch": 46,
+     "round": 61,
+     "focusHeap": 5836004,
+     "warmRound": 49,
+     "library": 137,
+     "search": 10,
+     "lesson": 62,
+     "warmLesson": 57,
+     "next": 53,
+     "libraryHeap": 8633052,
+     "books": [
+      {
+       "pack": "drills/index.json",
+       "decoded": 38639,
+       "parseMs": 0.10000000149011612
+      },
+      {
+       "pack": "drills/324253783183df57505a.json",
+       "decoded": 49499,
+       "parseMs": 0.10000000149011612
+      },
+      {
+       "pack": "fields/catalog.json",
+       "decoded": 903819,
+       "parseMs": 2.399999998509884
+      },
+      {
+       "pack": "fields/book-30.json",
+       "decoded": 57722,
+       "parseMs": 0.09999999776482582
+      }
+     ]
+    },
+    {
+     "label": "before",
+     "offline": false,
+     "startMs": 151,
+     "release": "31f1baa75c25ed10431d",
+     "startBytes": 1607903,
+     "requests": 79,
+     "pending": 0,
+     "baseHeap": 4345872,
+     "route": 78,
+     "routeHeap": 5104224,
+     "library": 120,
+     "search": 14,
+     "lesson": 56,
+     "warmLesson": 56,
+     "next": 58,
+     "libraryHeap": 8062308,
      "books": [
       {
        "pack": "fields/catalog.json",
        "decoded": 903819,
-       "parseMs": 3
+       "parseMs": 2.2000000029802322
+      },
+      {
+       "pack": "fields/book-30.json",
+       "decoded": 57722,
+       "parseMs": 0.10000000149011612
+      },
+      {
+       "pack": "fields/book-30.json",
+       "decoded": 57722,
+       "parseMs": 0.10000000149011612
+      }
+     ]
+    },
+    {
+     "label": "before",
+     "offline": false,
+     "startMs": 132,
+     "release": "31f1baa75c25ed10431d",
+     "startBytes": 1607903,
+     "requests": 79,
+     "pending": 0,
+     "baseHeap": 4376416,
+     "route": 68,
+     "routeHeap": 5174660,
+     "library": 129,
+     "search": 12,
+     "lesson": 57,
+     "warmLesson": 57,
+     "next": 58,
+     "libraryHeap": 8069060,
+     "books": [
+      {
+       "pack": "fields/catalog.json",
+       "decoded": 903819,
+       "parseMs": 2.300000000745058
       },
       {
        "pack": "fields/book-30.json",
@@ -201,25 +201,25 @@
     {
      "label": "after",
      "offline": false,
-     "startMs": 139,
-     "release": "c93a874741afebb861ab",
+     "startMs": 132,
+     "release": "c7c5a768a8604dbc8e5c",
      "startBytes": 1610964,
      "requests": 79,
      "pending": 0,
-     "baseHeap": 4348740,
-     "route": 71,
-     "routeHeap": 5274376,
-     "focus": 50,
-     "focusSearch": 48,
-     "round": 60,
-     "focusHeap": 5831956,
-     "warmRound": 35,
-     "library": 138,
-     "search": 12,
-     "lesson": 60,
-     "warmLesson": 56,
-     "next": 55,
-     "libraryHeap": 8631172,
+     "baseHeap": 4348752,
+     "route": 83,
+     "routeHeap": 5275532,
+     "focus": 51,
+     "focusSearch": 38,
+     "round": 55,
+     "focusHeap": 5835772,
+     "warmRound": 33,
+     "library": 136,
+     "search": 10,
+     "lesson": 56,
+     "warmLesson": 40,
+     "next": 30,
+     "libraryHeap": 8636132,
      "books": [
       {
        "pack": "drills/index.json",
@@ -234,7 +234,7 @@
       {
        "pack": "fields/catalog.json",
        "decoded": 903819,
-       "parseMs": 2.300000000745058
+       "parseMs": 2.2000000029802322
       },
       {
        "pack": "fields/book-30.json",
@@ -246,20 +246,20 @@
     {
      "label": "before",
      "offline": true,
-     "startMs": 154,
+     "startMs": 132,
      "release": "31f1baa75c25ed10431d",
-     "download": 817,
+     "download": 824,
      "savedBytes": 13543975,
-     "offlineReload": 143
+     "offlineReload": 138
     },
     {
      "label": "after",
      "offline": true,
-     "startMs": 145,
-     "release": "c93a874741afebb861ab",
-     "download": 1328,
-     "savedBytes": 28302383,
-     "offlineReload": 163
+     "startMs": 132,
+     "release": "c7c5a768a8604dbc8e5c",
+     "download": 1321,
+     "savedBytes": 28304031,
+     "offlineReload": 161
     }
    ],
    "profile": "mobile",
@@ -274,105 +274,105 @@
     {
      "label": "before",
      "offline": false,
-     "startMs": 267,
+     "startMs": 227,
      "release": "31f1baa75c25ed10431d",
      "startBytes": 1695577,
      "requests": 79,
      "pending": 0,
-     "baseHeap": 4302264,
-     "route": 52,
-     "routeHeap": 5061020,
-     "library": 137,
-     "search": 14,
-     "lesson": 60,
-     "warmLesson": 56,
-     "next": 67,
-     "libraryHeap": 8019924,
-     "books": [
-      {
-       "pack": "fields/catalog.json",
-       "decoded": 903819,
-       "parseMs": 2.300000000745058
-      },
-      {
-       "pack": "fields/book-30.json",
-       "decoded": 57722,
-       "parseMs": 0.10000000149011612
-      },
-      {
-       "pack": "fields/book-30.json",
-       "decoded": 57722,
-       "parseMs": 0.10000000149011612
-      }
-     ]
-    },
-    {
-     "label": "after",
-     "offline": false,
-     "startMs": 142,
-     "release": "c93a874741afebb861ab",
-     "startBytes": 1698638,
-     "requests": 79,
-     "pending": 0,
-     "baseHeap": 4335628,
-     "route": 48,
-     "routeHeap": 5301524,
-     "focus": 47,
-     "focusSearch": 43,
-     "round": 54,
-     "focusHeap": 5790688,
-     "warmRound": 32,
-     "library": 140,
-     "search": 15,
-     "lesson": 64,
-     "warmLesson": 48,
-     "next": 51,
-     "libraryHeap": 8586804,
-     "books": [
-      {
-       "pack": "drills/index.json",
-       "decoded": 38639,
-       "parseMs": 0.10000000149011612
-      },
-      {
-       "pack": "drills/324253783183df57505a.json",
-       "decoded": 49499,
-       "parseMs": 0.10000000149011612
-      },
-      {
-       "pack": "fields/catalog.json",
-       "decoded": 903819,
-       "parseMs": 2.900000002235174
-      },
-      {
-       "pack": "fields/book-30.json",
-       "decoded": 57722,
-       "parseMs": 0.10000000149011612
-      }
-     ]
-    },
-    {
-     "label": "after",
-     "offline": false,
-     "startMs": 166,
-     "release": "c93a874741afebb861ab",
-     "startBytes": 1698638,
-     "requests": 79,
-     "pending": 0,
-     "baseHeap": 4305020,
-     "route": 53,
-     "routeHeap": 5230884,
-     "focus": 49,
-     "focusSearch": 44,
-     "round": 59,
-     "focusHeap": 5788332,
-     "warmRound": 35,
-     "library": 140,
-     "search": 12,
+     "baseHeap": 4332764,
+     "route": 57,
+     "routeHeap": 5131048,
+     "library": 130,
+     "search": 10,
      "lesson": 67,
-     "warmLesson": 58,
-     "next": 41,
-     "libraryHeap": 8587740,
+     "warmLesson": 60,
+     "next": 74,
+     "libraryHeap": 8022816,
+     "books": [
+      {
+       "pack": "fields/catalog.json",
+       "decoded": 903819,
+       "parseMs": 2.2999999970197678
+      },
+      {
+       "pack": "fields/book-30.json",
+       "decoded": 57722,
+       "parseMs": 0.10000000149011612
+      },
+      {
+       "pack": "fields/book-30.json",
+       "decoded": 57722,
+       "parseMs": 0.10000000149011612
+      }
+     ]
+    },
+    {
+     "label": "after",
+     "offline": false,
+     "startMs": 137,
+     "release": "c7c5a768a8604dbc8e5c",
+     "startBytes": 1698638,
+     "requests": 79,
+     "pending": 0,
+     "baseHeap": 4305084,
+     "route": 51,
+     "routeHeap": 5232092,
+     "focus": 55,
+     "focusSearch": 45,
+     "round": 58,
+     "focusHeap": 5792200,
+     "warmRound": 35,
+     "library": 138,
+     "search": 15,
+     "lesson": 55,
+     "warmLesson": 46,
+     "next": 59,
+     "libraryHeap": 8589632,
+     "books": [
+      {
+       "pack": "drills/index.json",
+       "decoded": 38639,
+       "parseMs": 0.19999999925494194
+      },
+      {
+       "pack": "drills/324253783183df57505a.json",
+       "decoded": 49499,
+       "parseMs": 0.10000000149011612
+      },
+      {
+       "pack": "fields/catalog.json",
+       "decoded": 903819,
+       "parseMs": 2.600000001490116
+      },
+      {
+       "pack": "fields/book-30.json",
+       "decoded": 57722,
+       "parseMs": 0.19999999925494194
+      }
+     ]
+    },
+    {
+     "label": "after",
+     "offline": false,
+     "startMs": 154,
+     "release": "c7c5a768a8604dbc8e5c",
+     "startBytes": 1698638,
+     "requests": 79,
+     "pending": 0,
+     "baseHeap": 4335576,
+     "route": 74,
+     "routeHeap": 5302616,
+     "focus": 42,
+     "focusSearch": 46,
+     "round": 63,
+     "focusHeap": 5794440,
+     "warmRound": 33,
+     "library": 136,
+     "search": 11,
+     "lesson": 64,
+     "warmLesson": 46,
+     "next": 56,
+     "libraryHeap": 8590856,
      "books": [
       {
        "pack": "drills/index.json",
@@ -382,8 +382,38 @@
       {
        "pack": "drills/324253783183df57505a.json",
        "decoded": 49499,
-       "parseMs": 0.10000000149011612
+       "parseMs": 0.19999999925494194
       },
+      {
+       "pack": "fields/catalog.json",
+       "decoded": 903819,
+       "parseMs": 2.199999999254942
+      },
+      {
+       "pack": "fields/book-30.json",
+       "decoded": 57722,
+       "parseMs": 0.10000000149011612
+      }
+     ]
+    },
+    {
+     "label": "before",
+     "offline": false,
+     "startMs": 138,
+     "release": "31f1baa75c25ed10431d",
+     "startBytes": 1695577,
+     "requests": 79,
+     "pending": 0,
+     "baseHeap": 4332728,
+     "route": 74,
+     "routeHeap": 5131012,
+     "library": 134,
+     "search": 15,
+     "lesson": 56,
+     "warmLesson": 55,
+     "next": 58,
+     "libraryHeap": 8023200,
+     "books": [
       {
        "pack": "fields/catalog.json",
        "decoded": 903819,
@@ -393,101 +423,71 @@
        "pack": "fields/book-30.json",
        "decoded": 57722,
        "parseMs": 0.10000000149011612
-      }
-     ]
-    },
-    {
-     "label": "before",
-     "offline": false,
-     "startMs": 153,
-     "release": "31f1baa75c25ed10431d",
-     "startBytes": 1695577,
-     "requests": 79,
-     "pending": 0,
-     "baseHeap": 4302212,
-     "route": 82,
-     "routeHeap": 5060792,
-     "library": 134,
-     "search": 16,
-     "lesson": 70,
-     "warmLesson": 57,
-     "next": 61,
-     "libraryHeap": 8019556,
-     "books": [
-      {
-       "pack": "fields/catalog.json",
-       "decoded": 903819,
-       "parseMs": 2.800000000745058
       },
       {
        "pack": "fields/book-30.json",
        "decoded": 57722,
        "parseMs": 0.10000000149011612
-      },
-      {
-       "pack": "fields/book-30.json",
-       "decoded": 57722,
-       "parseMs": 0.19999999925494194
       }
      ]
     },
     {
      "label": "before",
      "offline": false,
-     "startMs": 157,
+     "startMs": 151,
      "release": "31f1baa75c25ed10431d",
      "startBytes": 1695577,
      "requests": 79,
      "pending": 0,
-     "baseHeap": 4302212,
-     "route": 47,
-     "routeHeap": 5060792,
-     "library": 125,
-     "search": 10,
+     "baseHeap": 4302204,
+     "route": 74,
+     "routeHeap": 5060960,
+     "library": 120,
+     "search": 14,
      "lesson": 56,
-     "warmLesson": 57,
-     "next": 59,
-     "libraryHeap": 8018696,
+     "warmLesson": 60,
+     "next": 62,
+     "libraryHeap": 8018544,
      "books": [
       {
        "pack": "fields/catalog.json",
        "decoded": 903819,
-       "parseMs": 2.300000000745058
+       "parseMs": 2.399999998509884
       },
       {
        "pack": "fields/book-30.json",
        "decoded": 57722,
-       "parseMs": 0.10000000149011612
+       "parseMs": 0.09999999776482582
       },
       {
        "pack": "fields/book-30.json",
        "decoded": 57722,
-       "parseMs": 0.10000000149011612
+       "parseMs": 0.09999999776482582
       }
      ]
     },
     {
      "label": "after",
      "offline": false,
-     "startMs": 141,
-     "release": "c93a874741afebb861ab",
+     "startMs": 135,
+     "release": "c7c5a768a8604dbc8e5c",
      "startBytes": 1698638,
      "requests": 79,
      "pending": 0,
-     "baseHeap": 4305104,
-     "route": 52,
-     "routeHeap": 5231144,
-     "focus": 47,
-     "focusSearch": 44,
-     "round": 59,
-     "focusHeap": 5788592,
-     "warmRound": 36,
-     "library": 135,
-     "search": 14,
-     "lesson": 70,
-     "warmLesson": 41,
-     "next": 58,
-     "libraryHeap": 8585844,
+     "baseHeap": 4305068,
+     "route": 51,
+     "routeHeap": 5232252,
+     "focus": 61,
+     "focusSearch": 43,
+     "round": 65,
+     "focusHeap": 5792360,
+     "warmRound": 34,
+     "library": 138,
+     "search": 18,
+     "lesson": 56,
+     "warmLesson": 31,
+     "next": 39,
+     "libraryHeap": 8591016,
      "books": [
       {
        "pack": "drills/index.json",
@@ -497,17 +497,17 @@
       {
        "pack": "drills/324253783183df57505a.json",
        "decoded": 49499,
-       "parseMs": 0.10000000149011612
+       "parseMs": 0.09999999776482582
       },
       {
        "pack": "fields/catalog.json",
        "decoded": 903819,
-       "parseMs": 2.800000000745058
+       "parseMs": 2.599999997764826
       },
       {
        "pack": "fields/book-30.json",
        "decoded": 57722,
-       "parseMs": 0.19999999925494194
+       "parseMs": 0.10000000149011612
       }
      ]
     }
@@ -524,20 +524,20 @@
     {
      "label": "before",
      "offline": false,
-     "startMs": 3720,
+     "startMs": 3745,
      "release": "31f1baa75c25ed10431d",
-     "startBytes": 1607903,
-     "requests": 79,
+     "startBytes": 1473336,
+     "requests": 74,
      "pending": 0,
-     "baseHeap": 4583152,
-     "route": 1088,
-     "routeHeap": 5392172,
-     "library": 2321,
-     "search": 39,
-     "lesson": 270,
-     "warmLesson": 279,
-     "next": 68,
-     "libraryHeap": 8294680,
+     "baseHeap": 4145748,
+     "route": 1166,
+     "routeHeap": 5393116,
+     "library": 2318,
+     "search": 40,
+     "lesson": 282,
+     "warmLesson": 256,
+     "next": 63,
+     "libraryHeap": 8295996,
      "books": [
       {
        "pack": "fields/catalog.json",
@@ -552,37 +552,37 @@
       {
        "pack": "fields/book-30.json",
        "decoded": 57722,
-       "parseMs": 0.4000000022351742
+       "parseMs": 0.6000000014901161
       }
      ]
     },
     {
      "label": "after",
      "offline": false,
-     "startMs": 3718,
-     "release": "c93a874741afebb861ab",
+     "startMs": 3703,
+     "release": "c7c5a768a8604dbc8e5c",
      "startBytes": 1398785,
      "requests": 72,
      "pending": 0,
-     "baseHeap": 3992532,
-     "route": 1293,
-     "routeHeap": 5491368,
-     "focus": 250,
-     "focusSearch": 56,
-     "round": 250,
-     "focusHeap": 6051012,
-     "warmRound": 46,
-     "library": 2325,
-     "search": 48,
-     "lesson": 283,
-     "warmLesson": 56,
-     "next": 56,
-     "libraryHeap": 8868020,
+     "baseHeap": 3992500,
+     "route": 1278,
+     "routeHeap": 5492536,
+     "focus": 241,
+     "focusSearch": 60,
+     "round": 246,
+     "focusHeap": 6054840,
+     "warmRound": 43,
+     "library": 2303,
+     "search": 42,
+     "lesson": 275,
+     "warmLesson": 46,
+     "next": 53,
+     "libraryHeap": 8871908,
      "books": [
       {
        "pack": "drills/index.json",
        "decoded": 38639,
-       "parseMs": 0.4000000022351742
+       "parseMs": 0.5
       },
       {
        "pack": "drills/324253783183df57505a.json",
@@ -592,7 +592,52 @@
       {
        "pack": "fields/catalog.json",
        "decoded": 903819,
-       "parseMs": 13.400000002235174
+       "parseMs": 10.399999998509884
+      },
+      {
+       "pack": "fields/book-30.json",
+       "decoded": 57722,
+       "parseMs": 0.4000000022351742
+      }
+     ]
+    },
+    {
+     "label": "after",
+     "offline": false,
+     "startMs": 3709,
+     "release": "c7c5a768a8604dbc8e5c",
+     "startBytes": 1521436,
+     "requests": 76,
+     "pending": 0,
+     "baseHeap": 4268360,
+     "route": 1365,
+     "routeHeap": 5564664,
+     "focus": 238,
+     "focusSearch": 63,
+     "round": 261,
+     "focusHeap": 6057532,
+     "warmRound": 50,
+     "library": 2304,
+     "search": 48,
+     "lesson": 281,
+     "warmLesson": 57,
+     "next": 50,
+     "libraryHeap": 8875064,
+     "books": [
+      {
+       "pack": "drills/index.json",
+       "decoded": 38639,
+       "parseMs": 0.5
+      },
+      {
+       "pack": "drills/324253783183df57505a.json",
+       "decoded": 49499,
+       "parseMs": 0.5
+      },
+      {
+       "pack": "fields/catalog.json",
+       "decoded": 903819,
+       "parseMs": 10.899999998509884
       },
       {
        "pack": "fields/book-30.json",
@@ -602,72 +647,27 @@
      ]
     },
     {
-     "label": "after",
-     "offline": false,
-     "startMs": 3717,
-     "release": "c93a874741afebb861ab",
-     "startBytes": 1398785,
-     "requests": 72,
-     "pending": 0,
-     "baseHeap": 3992500,
-     "route": 1261,
-     "routeHeap": 5491392,
-     "focus": 248,
-     "focusSearch": 60,
-     "round": 249,
-     "focusHeap": 6051036,
-     "warmRound": 46,
-     "library": 2328,
-     "search": 40,
-     "lesson": 282,
-     "warmLesson": 56,
-     "next": 59,
-     "libraryHeap": 8868744,
-     "books": [
-      {
-       "pack": "drills/index.json",
-       "decoded": 38639,
-       "parseMs": 0.6000000014901161
-      },
-      {
-       "pack": "drills/324253783183df57505a.json",
-       "decoded": 49499,
-       "parseMs": 0.3999999985098839
-      },
-      {
-       "pack": "fields/catalog.json",
-       "decoded": 903819,
-       "parseMs": 11.400000002235174
-      },
-      {
-       "pack": "fields/book-30.json",
-       "decoded": 57722,
-       "parseMs": 0.5
-      }
-     ]
-    },
-    {
      "label": "before",
      "offline": false,
-     "startMs": 3665,
+     "startMs": 3670,
      "release": "31f1baa75c25ed10431d",
      "startBytes": 1395724,
      "requests": 72,
      "pending": 0,
-     "baseHeap": 3989580,
-     "route": 1056,
-     "routeHeap": 5321372,
-     "library": 2330,
-     "search": 47,
-     "lesson": 278,
-     "warmLesson": 262,
-     "next": 57,
-     "libraryHeap": 8293904,
+     "baseHeap": 3989692,
+     "route": 1122,
+     "routeHeap": 5321268,
+     "library": 2327,
+     "search": 38,
+     "lesson": 288,
+     "warmLesson": 278,
+     "next": 65,
+     "libraryHeap": 8293184,
      "books": [
       {
        "pack": "fields/catalog.json",
        "decoded": 903819,
-       "parseMs": 11.100000001490116
+       "parseMs": 9.599999997764826
       },
       {
        "pack": "fields/book-30.json",
@@ -684,20 +684,20 @@
     {
      "label": "before",
      "offline": false,
-     "startMs": 3677,
+     "startMs": 3666,
      "release": "31f1baa75c25ed10431d",
-     "startBytes": 1395724,
-     "requests": 72,
+     "startBytes": 1432300,
+     "requests": 73,
      "pending": 0,
-     "baseHeap": 3989676,
-     "route": 1084,
-     "routeHeap": 5321396,
-     "library": 2300,
-     "search": 39,
-     "lesson": 279,
-     "warmLesson": 271,
-     "next": 58,
-     "libraryHeap": 8293000,
+     "baseHeap": 3989692,
+     "route": 1074,
+     "routeHeap": 5321236,
+     "library": 2322,
+     "search": 37,
+     "lesson": 284,
+     "warmLesson": 275,
+     "next": 55,
+     "libraryHeap": 8293248,
      "books": [
       {
        "pack": "fields/catalog.json",
@@ -712,32 +712,32 @@
       {
        "pack": "fields/book-30.json",
        "decoded": 57722,
-       "parseMs": 0.5
+       "parseMs": 0.3999999985098839
       }
      ]
     },
     {
      "label": "after",
      "offline": false,
-     "startMs": 3694,
-     "release": "c93a874741afebb861ab",
-     "startBytes": 1564834,
-     "requests": 77,
+     "startMs": 3729,
+     "release": "c7c5a768a8604dbc8e5c",
+     "startBytes": 1435361,
+     "requests": 73,
      "pending": 0,
-     "baseHeap": 4268272,
-     "route": 1320,
-     "routeHeap": 5570160,
-     "focus": 243,
-     "focusSearch": 66,
-     "round": 269,
-     "focusHeap": 6053480,
-     "warmRound": 44,
-     "library": 2305,
-     "search": 44,
-     "lesson": 284,
-     "warmLesson": 60,
-     "next": 55,
-     "libraryHeap": 8872496,
+     "baseHeap": 3992596,
+     "route": 1280,
+     "routeHeap": 5492576,
+     "focus": 249,
+     "focusSearch": 58,
+     "round": 267,
+     "focusHeap": 6054880,
+     "warmRound": 46,
+     "library": 2335,
+     "search": 42,
+     "lesson": 294,
+     "warmLesson": 48,
+     "next": 50,
+     "libraryHeap": 8872236,
      "books": [
       {
        "pack": "drills/index.json",
@@ -747,12 +747,12 @@
       {
        "pack": "drills/324253783183df57505a.json",
        "decoded": 49499,
-       "parseMs": 1.199999999254942
+       "parseMs": 0.5999999977648258
       },
       {
        "pack": "fields/catalog.json",
        "decoded": 903819,
-       "parseMs": 12.600000001490116
+       "parseMs": 12
       },
       {
        "pack": "fields/book-30.json",
@@ -776,7 +776,7 @@
   }
  ],
  "performance": {
-  "date": "2026-12-13T10:32:43.022Z",
+  "date": "2026-12-13T10:43:18.271Z",
   "browser": "158.0.8127.107",
   "cpuSlowdown": 4,
   "viewport": {
@@ -788,83 +788,83 @@
     "label": "baseline",
     "index": 0,
     "release": "31f1baa75c25ed10431d",
-    "bootReadyMs": 518,
+    "bootReadyMs": 474,
     "tasks": [
      [
       "navigation",
-      426.8
+      411.8
      ],
      [
       "answer-selection",
-      170.4
+      165.7
      ],
      [
       "gap-typing",
-      89.3
+      75.1
      ],
      [
       "writing-typing",
-      245.7
+      253.2
      ],
      [
       "language-switch",
-      281.4
+      265.6
      ]
     ]
    },
    {
     "label": "candidate",
     "index": 0,
-    "release": "c93a874741afebb861ab",
-    "bootReadyMs": 469,
+    "release": "c7c5a768a8604dbc8e5c",
+    "bootReadyMs": 414,
     "tasks": [
      [
       "navigation",
-      423.3
+      418.8
      ],
      [
       "answer-selection",
-      158.9
+      165.7
      ],
      [
       "gap-typing",
-      89.4
+      88.9
      ],
      [
       "writing-typing",
-      230.9
+      256.5
      ],
      [
       "language-switch",
-      222.9
+      246.1
      ]
     ]
    },
    {
     "label": "candidate",
     "index": 1,
-    "release": "c93a874741afebb861ab",
-    "bootReadyMs": 472,
+    "release": "c7c5a768a8604dbc8e5c",
+    "bootReadyMs": 443,
     "tasks": [
      [
       "navigation",
-      421.6
+      499.8
      ],
      [
       "answer-selection",
-      128.8
+      154.6
      ],
      [
       "gap-typing",
-      67.8
+      75.6
      ],
      [
       "writing-typing",
-      246.3
+      286.6
      ],
      [
       "language-switch",
-      212.2
+      226.6
      ]
     ]
    },
@@ -872,39 +872,11 @@
     "label": "baseline",
     "index": 1,
     "release": "31f1baa75c25ed10431d",
-    "bootReadyMs": 391,
+    "bootReadyMs": 394,
     "tasks": [
      [
       "navigation",
-      430.9
-     ],
-     [
-      "answer-selection",
-      176.1
-     ],
-     [
-      "gap-typing",
-      104.4
-     ],
-     [
-      "writing-typing",
-      348.3
-     ],
-     [
-      "language-switch",
-      263.7
-     ]
-    ]
-   },
-   {
-    "label": "baseline",
-    "index": 2,
-    "release": "31f1baa75c25ed10431d",
-    "bootReadyMs": 403,
-    "tasks": [
-     [
-      "navigation",
-      406.4
+      404.5
      ],
      [
       "answer-selection",
@@ -912,43 +884,71 @@
      ],
      [
       "gap-typing",
-      86.9
+      74.3
      ],
      [
       "writing-typing",
-      238
+      279.5
      ],
      [
       "language-switch",
-      229.1
+      217.6
+     ]
+    ]
+   },
+   {
+    "label": "baseline",
+    "index": 2,
+    "release": "31f1baa75c25ed10431d",
+    "bootReadyMs": 395,
+    "tasks": [
+     [
+      "navigation",
+      414.8
+     ],
+     [
+      "answer-selection",
+      210.1
+     ],
+     [
+      "gap-typing",
+      81.7
+     ],
+     [
+      "writing-typing",
+      257.8
+     ],
+     [
+      "language-switch",
+      228.9
      ]
     ]
    },
    {
     "label": "candidate",
     "index": 2,
-    "release": "c93a874741afebb861ab",
-    "bootReadyMs": 404,
+    "release": "c7c5a768a8604dbc8e5c",
+    "bootReadyMs": 407,
     "tasks": [
      [
       "navigation",
-      480.9
+      444.4
      ],
      [
       "answer-selection",
-      131.1
+      166.5
      ],
      [
       "gap-typing",
-      70.6
+      81
      ],
      [
       "writing-typing",
-      278.8
+      274
      ],
      [
       "language-switch",
-      223.8
+      265.9
      ]
     ]
    }
