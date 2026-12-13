@@ -123,13 +123,16 @@ export async function verifyCurriculum({newContext,observe,ready,noError,axe,bas
   check('A1, B1 and C2 learners completed course practice, used support, reviewed a mistake, searched the reading reference and played a published recording.');
 
   await go('library');await skip();await go('academic');
-  for(const [track,id,timed] of [['ielts','canal-tiles-check-v1',true],['toeic','office-sentences-v1'],['toefl','campus-notices-v1'],['school','school-precision-v1']]){
+  const additions=[['ielts','museum-wait-check-v1',true],['toeic','linen-orders-check-v1',true],
+   ['toefl','sound-lab-check-v1',true],['school','panel-vote-check-v1',true]];
+  const previous=[['ielts','canal-tiles-check-v1',true],['toeic','office-sentences-v1'],['toefl','campus-notices-v1'],['school','school-precision-v1']];
+  for(const [track,id,timed] of [...previous,...additions]){
    const set=academicSets.find(s=>s.id===id);assert.equal(set?.track,track);
    await go('academic-track',track);await go(timed?'academic-timed':'academic-start',id);
    const form=p.locator('[data-form="academic-paper"]');
    assert.equal(await form.locator('fieldset').count(),set.items.length);
    assert.equal(await form.locator('[data-action="practice-help"],[data-action="course-help"]').count(),0);
-   if(timed)await shot('timed-reading');
+   if(timed)await shot(id==='canal-tiles-check-v1'?'timed-reading':id);
    await fill(form,set.items,'q',true);await submit(form,set.items.length);
    const record=await submission('academic-practice-v1','setId',id);
    if(timed)assert.ok(Number.isSafeInteger(record.payload.elapsedMs)&&record.payload.elapsedMs>=0,'The timed checkpoint records elapsed time');
@@ -141,6 +144,10 @@ export async function verifyCurriculum({newContext,observe,ready,noError,axe,bas
   assert.equal(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),true);
   await p.reload();await ready(p);await go('library');await skip();await go('academic');await go('academic-track','toefl');
   assert.equal(await button('academic-record').count(),1);
-  check('Four new exam papers were completed and reviewed, including a longer timed checkpoint and a saved TOEFL attempt after reload.');
+  const saved=academicSets.find(s=>s.id==='sound-lab-check-v1');
+  const result=await submission('academic-practice-v1','setId',saved.id);
+  await go('academic-record',result.id);
+  assert.ok((await p.locator('.academic-heading').innerText()).includes('17 / 18'));
+  check('Four earlier papers and all four new timed checkpoints were submitted and reviewed. A saved TOEFL result reopened after reload.');
  }finally{await adult.ctx.close();}
 }

@@ -1,7 +1,7 @@
 import {academicSets, academicTracks, academicSkills} from './academic-content.js';
 import {attachPaper, paperNavigation, paperSource, highlightSummary, flagButton, markEditor} from './academic-workspace.js';
 import {selectionMark, watchSelection} from './passage-marks.js';
-import {paperDeadline, paperState, supportsRehearsal, toolsFor} from './academic-paper.js';
+import {paperDeadline, paperState, supportsRehearsal, toolsFor, paperOptions} from './academic-paper.js';
 export {paperDeadline, paperSubmission, supportsRehearsal} from './academic-paper.js';
 import {reviewView} from './academic-review.js';
 export {handleReviewAction} from './academic-review.js';
@@ -190,7 +190,7 @@ function paperView(set, state, events, t) {
   const mobile=t('Mobile practice','Luyện trên điện thoại');
   const fields = set.items.map((item,index) => {
     const name = 'q' + index, answer = state.answers?.[index] ?? '';
-    const input = item.options ? item.options.map(option => `<label><input type="radio" name="${name}" data-academic-index="${index}" value="${escape(option)}" required ${answer === option ? 'checked' : ''}><span>${escape(option)}</span></label>`).join('') :
+    const input = item.options ? paperOptions(set,index).map(option => `<label><input type="radio" name="${name}" data-academic-index="${index}" value="${escape(option)}" required ${answer === option ? 'checked' : ''}><span>${escape(option)}</span></label>`).join('') :
       `<label class="written-answer">Your answer<input name="${name}" data-academic-index="${index}" autocomplete="off" spellcheck="false" maxlength="160" pattern=".*\\S.*" required value="${escape(answer)}"></label>`;
     return `<fieldset id="exam-question-${index}"${set.sources ? ' data-extract="'+item.doc+'"' : ''} tabindex="-1"><legend><span class="exam-question-number">${index + 1}.</span> ${escape(item.prompt)}</legend>
       ${reading ? button(t('Read source','Xem bài đọc'),'academic-source-at',index,'exam-source-link text-button') : ''}${input}${tools.flag?flagButton(index,t):''}</fieldset>`;

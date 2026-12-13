@@ -1,4 +1,13 @@
 import {sourceKey, validMarks} from './passage-marks.js';
+import {permute} from './practice-order.js';
+
+// Two independent multiple-choice sets shared the same repeating answer
+// positions. Keep the authored keys, response values and linked lists intact.
+const reorder=new Set(['school-precision-v1','linen-orders-check-v1']);
+export function paperOptions(set,index){
+  const options=set.items[index].options;
+  return options&&reorder.has(set.id)?permute(options,set.id+'-'+index):options;
+}
 
 export const supportsRehearsal = set => Boolean(set?.checkpoint && ['ielts','toeic','toefl'].includes(set.track));
 export const toolsFor = (set, rehearsal) => ({

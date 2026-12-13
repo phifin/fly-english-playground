@@ -13,12 +13,28 @@ import {currentTask} from '../src/path-revisions.js';
 import {academicEditions,academicSets} from '../src/academic-content.js';
 import {examProgress,trackSkills,lookupSet,restorePaper} from '../src/academic-session.js';
 import {academicCorrection} from '../src/academic-review-evidence.js';
-import {documentGroup} from '../src/academic-paper.js';
+import {documentGroup,paperOptions} from '../src/academic-paper.js';
 import {permute} from '../src/practice-order.js';
 
 const get=async filename=>JSON.parse(await readFile(new URL(filename,import.meta.url)));
 const drill=await get('../data/published/drills/index.json'),index=practiceIndex(drill);
 const en=translate('en'),vi=translate('vi');
+test('long four-option papers avoid repeated key cycles while preserving saved response values',()=>{
+ for(const paper of academicSets){
+  const order=[];
+  for(const [i,item] of paper.items.entries()){
+   if(item.options?.length!==4)continue;
+   const choices=paperOptions(paper,i);
+   assert.deepEqual(choices,paperOptions(paper,i));
+   assert.deepEqual(new Set(choices),new Set(item.options));
+   order.push(choices.indexOf(item.keys[0]));
+  }
+  if(order.length<6)continue;
+  for(let period=1;period<=Math.min(4,order.length/2);period++){
+   assert.ok(order.some((p,i)=>p!==order[i%period]),paper.id);
+  }
+ }
+});
 test('each listening decision plays its own message and transcript use is never independent evidence',async()=>{
  const u=units.get('dictation'),events=[],played=[];
  const api={events,history:[],level:'B1',speak:s=>played.push(s),write:(kind,payload)=>{
