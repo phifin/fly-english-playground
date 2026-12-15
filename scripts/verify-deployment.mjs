@@ -4,6 +4,7 @@ import { mkdir, writeFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { isPublicRelative } from './public-files.mjs';
+import {gunzipSync} from 'node:zlib';
 
 const LIMIT = 112 * 1024 * 1024;
 const required = ['index.html', 'observatory.html', 'atlas.css', 'public-config.js', 'src/main.js',
@@ -58,12 +59,55 @@ export async function verifyDeployment({ url, expectedRelease, fetcher = globalT
       const body = Buffer.from(await response.arrayBuffer());
       assert.equal(body.length, entry.bytes, `Deployed byte count differs: ${entry.path}`);
       assert.equal(sha256(body), entry.sha256, `Deployed content hash differs: ${entry.path}`);
-      if (required.includes(entry.path)) bodies.set(entry.path, body);
+      if (required.includes(entry.path)||entry.path==='data/published/catalogue.json') bodies.set(entry.path, body);
     }));
     for (const result of results) if (result.status === 'rejected') throw result.reason;
   }
   assert.match(bodies.get('index.html').toString('utf8'), new RegExp(`name=["']atlas-release["']\\s+content=["']${expectedRelease}["']`));
-  assert.equal(JSON.parse(bodies.get('build-report.json')).releaseId, expectedRelease);
+  const build=JSON.parse(bodies.get('build-report.json'));
+  assert.equal(build.releaseId, expectedRelease);
+  let volumes=0,volumeBytes=0;
+  if(build.catalogue){
+    const index=JSON.parse(bodies.get('data/published/catalogue.json'));
+    assert.equal(index.head,build.catalogue.head);
+    const sha=index.witness;
+    assert.match(sha,/^[a-f0-9]{64}$/);
+    const witness=await get('volumes/'+sha.slice(0,2)+'/'+sha+'.bin');
+    assert.equal(witness.status,200);
+    const data=Buffer.from(await witness.arrayBuffer());
+    assert.equal(sha256(data),sha);
+    const list=JSON.parse(gunzipSync(data,{maxOutputLength:2097152}));
+    assert.equal(list.length+1,build.catalogue.objects);
+    assert.ok(list.length<10000);
+    const hashes=new Set();
+    volumes=1;volumeBytes=data.length;
+    for(const [path,size] of list){
+      assert.ok(path.startsWith('volumes/')&&isPublicRelative(path)&&!hashes.has(path));
+      assert.ok(Number.isSafeInteger(size)&&size>0&&size<=2097152);
+      hashes.add(path);
+    }
+    async function verifyVolume(){
+      while(list.length){
+        const [path,size]=list.pop();
+        let failure;
+        for(let attempt=0;attempt<3;attempt++){
+          try{
+            const res=await get(path);
+            assert.equal(res.status,200,'Missing '+path);
+            const buf=Buffer.from(await res.arrayBuffer());
+            assert.equal(buf.length,size,path);
+            assert.equal(sha256(buf),path.split('/').at(-1).split('.')[0],path);
+            volumes++;volumeBytes+=size;failure=null;break;
+          }catch(error){failure=error;}
+        }
+        if(failure)throw failure;
+      }
+    }
+    await Promise.all(Array.from({length:8},verifyVolume));
+    assert.equal(volumes,build.catalogue.objects);
+    assert.equal(volumeBytes,build.catalogue.bytes);
+    assert.ok(totalBytes+volumeBytes<800000000);
+  }
   const worker = await get('sw.js');
   assert.equal(worker.status, 200, 'The deployed service worker must be available.');
   assert.ok((await worker.text()).includes(`const RELEASE_ID = '${expectedRelease}'`), 'The service worker belongs to a different release.');
@@ -78,6 +122,7 @@ export async function verifyDeployment({ url, expectedRelease, fetcher = globalT
   assert.ok(library.missions.every(mission => world.boards.some(board => board.missionId === mission.id && board.level === mission.level)));
   for (const path of privatePaths) assert.equal((await get(path)).status, 404, `Cannot confirm private path is absent (expected HTTP 404): ${path}`);
   return { passed: true, url: base.href, releaseId: expectedRelease, filesVerified: manifest.files.length,
+    ...(volumes?{volumes,volumeBytes,combinedBytes:totalBytes+volumeBytes}:{}),
     publicBytes: totalBytes, missions: library.missions.length, activities: library.missions.reduce((count, mission) => count + mission.activities.length, 0),
     boards: world.boards.length, privatePathsChecked: privatePaths.length, elapsedMs: Date.now() - started };
 }

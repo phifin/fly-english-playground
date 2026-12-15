@@ -1,0 +1,102 @@
+{
+  "base": "https://phifin.github.io/fly-english-playground/",
+  "release": "6fdec3a96a302c890893",
+  "samples": [
+    {
+      "path": "data/published/fields/catalog.json",
+      "ok": true,
+      "ttfb": 397,
+      "elapsed": 517,
+      "bytes": 903819,
+      "encoding": "gzip"
+    },
+    {
+      "path": "data/published/drills/index.json",
+      "ok": true,
+      "ttfb": 359,
+      "elapsed": 361,
+      "bytes": 38639,
+      "encoding": "gzip"
+    },
+    {
+      "path": "data/published/fields/catalog.json",
+      "ok": true,
+      "ttfb": 38,
+      "elapsed": 54,
+      "bytes": 903819,
+      "encoding": "gzip"
+    },
+    {
+      "path": "data/published/drills/index.json",
+      "ok": true,
+      "ttfb": 36,
+      "elapsed": 36,
+      "bytes": 38639,
+      "encoding": "gzip"
+    },
+    {
+      "path": "data/published/fields/catalog.json",
+      "ok": true,
+      "ttfb": 35,
+      "elapsed": 71,
+      "bytes": 903819,
+      "encoding": "gzip"
+    },
+    {
+      "path": "data/published/drills/index.json",
+      "ok": true,
+      "ttfb": 36,
+      "elapsed": 37,
+      "bytes": 38639,
+      "encoding": "gzip"
+    },
+    {
+      "path": "data/published/fields/catalog.json",
+      "ok": true,
+      "ttfb": 36,
+      "elapsed": 55,
+      "bytes": 903819,
+      "encoding": "gzip"
+    },
+    {
+      "path": "data/published/drills/index.json",
+      "ok": true,
+      "ttfb": 272,
+      "elapsed": 273,
+      "bytes": 38639,
+      "encoding": "gzip"
+    },
+    {
+      "path": "data/published/fields/catalog.json",
+      "ok": true,
+      "ttfb": 36,
+      "elapsed": 52,
+      "bytes": 903819,
+      "encoding": "gzip"
+    },
+    {
+      "path": "data/published/drills/index.json",
+      "ok": true,
+      "ttfb": 274,
+      "elapsed": 275,
+      "bytes": 38639,
+      "encoding": "gzip"
+    },
+    {
+      "path": "data/published/fields/catalog.json",
+      "ok": true,
+      "ttfb": 740,
+      "elapsed": 778,
+      "bytes": 903819,
+      "encoding": "gzip"
+    },
+    {
+      "path": "data/published/drills/index.json",
+      "ok": true,
+      "ttfb": 34,
+      "elapsed": 35,
+      "bytes": 38639,
+      "encoding": "gzip"
+    }
+  ]
+}

@@ -106,3 +106,41 @@
  .path-room .drill-shelf select{font-size:1rem;padding-inline:.45rem}
  .path-room .drill-prompt .path-prompt{font-size:1.12rem}
 }
+
+/* Lesson finder uses one short list with the teaching example in its own view. */
+.book-intro,.book-layout{display:grid;grid-template-columns:minmax(0,.83fr) minmax(0,1.17fr);gap:clamp(1.25rem,4vw,3.5rem);align-items:start}
+.book-intro{grid-template-columns:minmax(0,1fr) minmax(7rem,14rem);align-items:center;max-width:55rem}
+.book-intro svg{width:100%;height:auto;max-height:9.8rem}
+.book-nav{margin:.6rem 0 1.1rem;padding:.35rem;background:#e9efdf;border-radius:1rem;gap:.18rem}
+.book-nav button{min-height:44px;padding-inline:.85rem}
+.book-layout h2{margin:.1rem 0 .55rem}
+.book-layout .path-line,.book-history .path-line{padding-inline:.7rem}
+.book-filter{display:grid;grid-template-columns:1fr 1fr;gap:.85rem .65rem}
+.book-filter label{min-width:0;display:flex;flex-direction:column;justify-content:space-between;gap:.3rem;font-size:.92rem;font-weight:700}
+.book-filter select,.book-filter input{width:100%;min-height:46px;border:1px solid #779284;border-radius:.75rem;background:#fffef9;color:#203f34;padding:.6rem;font:500 1rem/1.4 Nunito,system-ui,sans-serif}
+.book-filter .book-query,.book-filter label:nth-child(3),.book-filter .path-actions{grid-column:1/-1}
+.book-filter label:nth-child(3){grid-row:3}
+.book-pick,.book-alert,.book-sound,.book-feedback{background:#edf3e7;padding:1rem 1.15rem;border-radius:1rem;margin-block:1.3rem}
+.book-pick .path-cap{margin-top:0}
+.book-pages{justify-content:space-between;margin:1rem 0}
+.book-position{max-width:7em!important}
+.book-options{display:flex;flex-direction:column;gap:.7rem;align-items:stretch;margin:.9rem 0}
+.book-options button{background:#fffdf6;border:1px solid #aabdaa;border-radius:.85rem;text-align:left;padding:.88rem 1rem;font-size:1.09rem;line-height:1.45}
+.book-options button:is(:hover,:focus-visible){background:#e8f0df;border-color:#39664d}
+.book-study .book-quote{font-size:clamp(1.12rem,2.5vw,1.35rem);line-height:1.68;padding:.35rem 0}
+.book-sound audio{width:100%;max-width:32rem;display:block;margin-bottom:.5rem}
+.book-study .book-script,.book-study blockquote{white-space:pre-wrap;border-left:3px solid #729456;padding:.45rem .95rem;margin:.7rem 0 1.05rem}
+.book-credit{display:block;margin-top:1.15rem;line-height:1.7}
+.book-study mark{background:#f9e6b7;color:#332b1f;box-decoration-break:clone;-webkit-box-decoration-break:clone;padding:.04em .14em}
+.book-study .path-actions,.book-study .field-answer{margin-top:1rem}
+.book-letters{font-size:1.18rem;letter-spacing:.08em;font-weight:750}
+.book-study .book-hint{color:#445c36}.book-feedback h2{margin-top:0}
+.book-correction+.book-correction,.book-history{border-top:1px solid #ccd9c9}
+@media (max-width:720px){
+ .book-intro{grid-template-columns:minmax(0,1fr) 5.3rem;gap:.55rem}.book-intro p:not(.path-cap){font-size:.96rem}
+ .book-layout{display:block}.book-layout>section+section{margin-top:1.45rem}
+ .book-pick,.book-feedback,.book-alert{padding:.75rem .8rem}
+ .book-filter{gap:.68rem}.book-nav button{padding-inline:.7rem;font-size:.92rem}
+ .book-study .field-answer input[name=answer]{width:100%}
+}
+@media(max-width:365px){.book-intro{display:block}.book-intro>div[aria-hidden]{display:none}.book-nav button{flex:1 auto}}

@@ -1,6 +1,7 @@
 // The index describes what learners do in each published edition. It does not
 // change its prompts, scoring, history, difficulty or availability offline.
-import {academicSets,academicSkills} from './academic-content.js';
+import {availablePapers} from './academic-catalogue.js';
+import {academicSkills} from './academic-content.js';
 import {foldTerms,lessonMatcher} from './lesson-search.js';
 
 export const examPaths = {
@@ -21,6 +22,19 @@ export const examPaths = {
     types: {formation:'Word formation in a passage', forms:'Word formation', transforms:'Sentence transformation', lexis:'Vocabulary and collocations', cloze:'Open cloze', editing:'Sentence editing', argument:'Argument and inference'}
   }
 };
+
+// Show the additional skill filter only when its catalogue is available.
+let typedPapers, ieltsTypes;
+export function questionTypes(track) {
+  if (track!=='ielts') return examPaths[track]?.types;
+  const sets=availablePapers();
+  if (typedPapers!==sets) {
+    typedPapers=sets;
+    const hasVocabulary=sets.some(s=>s.track==='ielts' && s.guide?.types.includes('vocabulary'));
+    ieltsTypes=hasVocabulary ? {...examPaths.ielts.types, vocabulary:'Vocabulary scanning · warm-up'} : examPaths.ielts.types;
+  }
+  return ieltsTypes;
+}
 
 const entries = {
   'roof-v1': ['Check claims against a garden trial', 'claims notes'],
@@ -67,6 +81,7 @@ export function paperGuide(set) {
 // These terms are only for finding a set. They never translate the question,
 // serialize responses or resolve the lazily constructed bank of scored items.
 const typeKeywords = {
+  vocabulary:'Vocabulary scanning lexical meaning từ vựng dò tìm từ',
   claims:'TFNG T F NG True False Not Given Đúng sai không có thông tin không đề cập đối chiếu nhận định',
   views:'YNNG Y N NG Yes No Not Given Ý kiến quan điểm tác giả đồng ý không đề cập',
   headings:'Main idea paragraph heading Ghép nối tiêu đề với đoạn văn chọn ý chính',
@@ -94,7 +109,7 @@ function paperIndex(set) {
     const path = examPaths[set.track], {objective,types} = paperGuide(set);
     const skills = set.skills ?? [...new Set(set.items.map(item => item.skill))];
     const labels = [path.label, path.section, ...set.title, objective,
-      ...types.flatMap(id => [path.types[id], typeKeywords[id]]),
+      ...types.flatMap(id => [questionTypes(set.track)[id], typeKeywords[id]]),
       ...skills.flatMap(id => academicSkills[id] ?? []),
       ...(set.sources ?? []).map(s => s.title),
       ...(set.notes ?? []).flatMap(([word,,vi]) => [word,vi])];
@@ -108,13 +123,13 @@ export function explorePapers(track, filters = {}, progress = {}) {
   const path = examPaths[track];
   if (!path) return {items:[],total:0,page:0,pages:0};
   const search = lessonMatcher(filters.query);
-  const type = Object.hasOwn(path.types, filters.type) ? filters.type : '';
+  const type = Object.hasOwn(questionTypes(track), filters.type) ? filters.type : '';
   const latest = new Map();
   for (const entry of progress.history ?? []) {
     const id = entry.result.set.id;
     if (!latest.has(id)) latest.set(id,entry.result);
   }
-  const matches = academicSets.filter(set => {
+  const matches = availablePapers().filter(set => {
     if (set.track !== track || set.checkpoint) return false;
     const {types} = paperGuide(set);
     if (type && !types.includes(type)) return false;

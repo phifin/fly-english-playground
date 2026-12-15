@@ -20,6 +20,7 @@ const shelves=[
     groups:[
       {name:['Lessons','Bài học'],links:[
         ['course','Browse all lessons','Xem tất cả bài học'],
+        ['path-tab','Lesson finder','Tìm bài học','books'],
         ['course-focus','Learn vocabulary','Học từ vựng','expressions'],
         ['course-focus','Practise grammar','Luyện ngữ pháp','grammar']
       ]},

@@ -1,4 +1,6 @@
 import {verifyEducation} from './check-education.mjs';
+import {publication,anchor} from './catalogue/publish.mjs';
+import {atomic} from './catalogue/register.mjs';
 import {verifyPaths} from './check-paths.mjs';
 import {verifyContext} from './check-context.mjs';
 import { mkdir, readdir, readFile, writeFile, lstat, rm } from 'node:fs/promises';
@@ -106,6 +108,17 @@ export async function build({ sourceRoot = defaultRoot, config = null } = {}) {
     if (path.endsWith('.json')) JSON.parse(body.toString('utf8'));
     files.set(path, body);
   }
+  let previous = [];
+  try { previous = await inventory(destination); } catch (error) { if (error.code !== 'ENOENT') throw error; }
+  for (const path of previous) if (!isPublicRelative(path)) throw new Error(`Unexpected file in dist: ${path}. Inspect it before building.`);
+  // Immutable objects land first. The visible catalogue is a single release-bound file.
+  if(files.has(anchor))throw new Error('Catalogue is generated from accepted receipts only');
+  const published=sourceRoot===resolve(defaultRoot)?publication({directory:destination}):null;
+  if(published){
+    files.set(anchor,published.document);
+    const module='src/catalogue.js';
+    files.set(module,Buffer.from(files.get(module).toString().replace('__ATLAS_CONTENT_DIGEST__',hash(published.document))));
+  }
   bundleInterfaceStyles(files);
   const releaseId = hash([...files].map(([path, body]) => `${path}:${hash(body)}`).join('\n')).slice(0, 20);
   for (const path of ['index.html', '404.html', 'observatory.html'].filter(path => files.has(path))) {
@@ -119,6 +132,7 @@ export async function build({ sourceRoot = defaultRoot, config = null } = {}) {
   const js = [...files].filter(([path]) => path.endsWith('.js'));
   const report = {
     format: 'atlas-static-esm-v1', releaseId,
+    ...(published?{catalogue:{head:published.head,...published.storage,questions:published.counters.total}}:{}),
     javascriptBytes: js.reduce((total, [, body]) => total + body.length, 0),
     javascriptGzipBytes: js.reduce((total, [, body]) => total + gzipSync(body).length, 0),
     publishedPacks: [...files.keys()].filter(path => path.startsWith('data/published/') && path.endsWith('.json')).length,
@@ -132,18 +146,16 @@ export async function build({ sourceRoot = defaultRoot, config = null } = {}) {
   if (bytes(cached)>112*1024*1024 || cached.length>2000) throw new Error('Offline library exceeds 112 MiB or 2,000 files.');
   files.set('offline-manifest.json', Buffer.from(JSON.stringify({ schemaVersion: 1, releaseId, files: cached }, null, 2)));
 
-  let previous = [];
-  try { previous = await inventory(destination); } catch (error) { if (error.code !== 'ENOENT') throw error; }
-  for (const path of previous) if (!isPublicRelative(path)) throw new Error(`Unexpected file in dist: ${path}. Inspect it before building.`);
   await mkdir(destination, { recursive: true });
-  for (const path of previous.filter(path => !files.has(path))) {
+  for (const [path, body] of files) {
+    await mkdir(dirname(join(destination, path)), { recursive: true });
+    if(path===anchor)atomic(join(destination,path),body);
+    else await writeFile(join(destination, path), body);
+  }
+  for (const path of previous.filter(path => !files.has(path)&&!published?.paths.has(path))) {
     const target = resolve(destination, path);
     if (!target.startsWith(destination + sep)) throw new Error('Unsafe stale output path.');
     await rm(target); // Individual verified generated files only; never recursive.
-  }
-  for (const [path, body] of files) {
-    await mkdir(dirname(join(destination, path)), { recursive: true });
-    await writeFile(join(destination, path), body);
   }
   console.log(`Static release ${releaseId}: ${files.size} files, ${report.javascriptGzipBytes} gzip JavaScript bytes. Staging/private files excluded.`);
   return report;

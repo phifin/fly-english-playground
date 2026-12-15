@@ -1,15 +1,15 @@
+import {attemptPolicy,scoredPaper} from './academic-policy.js';
 import {paperState,supportsRehearsal} from './academic-paper.js';
-import {academicSets,academicEditions} from './academic-content.js';
+import {availablePapers, lookupSet, paperGeneration} from './academic-catalogue.js';
+export {lookupSet} from './academic-catalogue.js';
 import {currentAcademicPlan} from './academic-plan.js';
 
-const byId = new Map(academicEditions.map(set => [set.id, set]));
-export const lookupSet = id => byId.get(id);
 const normalize = value => value.normalize('NFC').trim().toLowerCase().replace(/\s+/gu, ' ');
 const ordered = (a, b) => a.at.localeCompare(b.at) || a.id.localeCompare(b.id);
 const validSession = id => typeof id === 'string' && /^[a-zA-Z0-9-]{1,80}$/.test(id);
 
 export function academicResult(payload) {
-  const set = lookupSet(payload?.setId);
+  const set = scoredPaper(lookupSet(payload?.setId),payload);
   if (!set || payload.experience !== 'academic-practice-v1' || !Array.isArray(payload.answers)
     || payload.answers.length !== set.items.length) return null;
   const rehearsal = supportsRehearsal(set) && payload.rehearsal === true && payload.conditionsVersion === 1
@@ -31,9 +31,9 @@ export function academicDraft(state) {
   };
 }
 
-let cachedEvents, cachedProgress;
+let cachedEvents, cachedProgress, cachedGeneration;
 export function examProgress(events) {
-  if (events === cachedEvents) return cachedProgress;
+  if (events === cachedEvents && paperGeneration() === cachedGeneration) return cachedProgress;
   const relevant = events.filter(e => ['mission', 'draft'].includes(e.kind) && typeof e.payload?.experience === 'string'
     && e.payload.experience.startsWith('academic-')).sort(ordered);
   const history = [], seen = new Set(), active = new Map(), drafts = new Map(), openings = new Map();
@@ -47,12 +47,12 @@ export function examProgress(events) {
     }
     if (event.kind !== 'mission') continue;
     if (p.experience === 'academic-open-v1' && validSession(p.sessionId) && !openings.has(p.sessionId)) {
-      const paper = {set, sessionId: p.sessionId, at: event.at, timed: Boolean(set.checkpoint && p.timed),
+      const paper = {set, ...attemptPolicy(set,p), sessionId: p.sessionId, at: event.at, timed: Boolean(set.checkpoint && p.timed),
         rehearsal:Boolean(supportsRehearsal(set) && p.timed && p.rehearsal === true), familiar: seen.has(set.id)};
       openings.set(p.sessionId, paper);
       active.set(set.id, paper);
       seen.add(set.id);
-      if(set.supersededBy)seen.add(set.supersededBy);
+      if(typeof set.supersededBy==='string')seen.add(set.supersededBy);
     }
     const opening = openings.get(p.sessionId);
     if (opening?.set === set && p.experience === 'academic-help-v1') opening.supported = true;
@@ -68,7 +68,7 @@ export function examProgress(events) {
       workspace: recordedConditions && p.workspace ? paperState(set,p.workspace,opening.rehearsal) : null,
       familiar: recordedConditions ? opening.familiar : null, resumed: Boolean(recordedConditions && (p.resumed || opening.resumed))});
     seen.add(set.id);
-    if(set.supersededBy)seen.add(set.supersededBy);
+    if(typeof set.supersededBy==='string')seen.add(set.supersededBy);
     if (active.get(set.id)?.sessionId === p.sessionId) active.delete(set.id);
   }
   for (const [id, opening] of active) {
@@ -76,6 +76,7 @@ export function examProgress(events) {
     if (draft?.setId === id) active.set(id, {...opening, draft});
   }
   cachedEvents = events;
+  cachedGeneration = paperGeneration();
   cachedProgress = {history: history.reverse(), seen, active, plan: currentAcademicPlan(events)};
   return cachedProgress;
 }
@@ -84,7 +85,7 @@ export const academicHistory = events => examProgress(events).history;
 
 export function restorePaper(owner, opening, resumed) {
   const {set, sessionId, timed, draft} = opening;
-  return {owner, track: set.track, set: set.id, sessionId, startedAt: timed ? Date.parse(opening.at) : null,
+  return {owner, track: set.track, set: set.id, ...attemptPolicy(set,opening), sessionId, startedAt: timed ? Date.parse(opening.at) : null,
     rehearsal: Boolean(opening.rehearsal), workspace: paperState(set,draft?.workspace,opening.rehearsal),
     answers: draft ? [...draft.answers] : Array(set.items.length).fill(''), supported: Boolean(opening.supported || draft?.supported),
     resumed: Boolean(resumed || draft?.resumed), familiar: opening.familiar, gloss: null};
@@ -118,7 +119,7 @@ function daysUntil(date, now) {
 }
 
 export function nextExamStudy(track, progress, now = new Date()) {
-  const sets = academicSets.filter(set => set.track === track);
+  const sets = availablePapers().filter(set => set.track === track);
   if (!sets.length) return null;
   const draft = [...progress.active.values()].filter(paper => paper.set.track === track).sort((a,b) => b.at.localeCompare(a.at))[0];
   if (draft) return {set: draft.set, reason: 'resume'};
@@ -137,6 +138,7 @@ export function nextExamStudy(track, progress, now = new Date()) {
   const target = weak && pool.filter(s => (s.skills?.includes(weak) ?? s.items.some(item => item.skill === weak)));
   const candidates = target?.length ? target : pool;
   function distance(set) {
+    if (set.indexed) return Math.max(0,set.guide.minutes - minutes);
     const words = set.docs.join(' ').split(/\s+/u).length;
     // A planning aid only. Short sessions favour short stimuli and fewer items.
     return Math.max(0, Math.ceil(words / 100 + (set.count ?? set.items.length)) - minutes);

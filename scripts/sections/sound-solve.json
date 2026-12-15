@@ -1,0 +1,140 @@
+[
+  {
+    "id": "read-ielts-86f01c50f73f-v1",
+    "edition": "0ccce698baf5dc791a94b2b7000556ced553413522dd9bb4958d366a96643428",
+    "answers": {
+      "1": "easily",
+      "2": "original",
+      "3": "closely",
+      "4": "extremely"
+    }
+  },
+  {
+    "id": "read-ielts-34f0136a8f8a-v1",
+    "edition": "0e599ccd1e7911c739bf7720de8c54a0c9b302afb7ff742a6717e3fd297441c5",
+    "answers": {
+      "1": "significant",
+      "2": "consumers",
+      "3": "independent"
+    }
+  },
+  {
+    "id": "read-ielts-0f84591b8b25-v1",
+    "edition": "127762b0b38b465563aa8f369b3d35e4cadc146c17e6c2cd09785116a1bc25d0",
+    "answers": {
+      "1": "choice",
+      "2": "readers",
+      "3": "closely"
+    }
+  },
+  {
+    "id": "read-school-b0b63be389ca-v1",
+    "edition": "02599ff685557975d80ca3432e53347c0d35623c63c8412598973791324e924b",
+    "answers": {
+      "1": "typically",
+      "2": "production",
+      "3": "price"
+    }
+  },
+  {
+    "id": "read-school-ce0f69786132-v1",
+    "edition": "02d5ad76ee962e72fb73556f53ddba26534e86c92107f569f899b1f076b6ba9f",
+    "answers": {
+      "1": "countries",
+      "2": "technology",
+      "3": "behavior",
+      "4": "society",
+      "5": "slightly",
+      "6": "organizations"
+    }
+  },
+  {
+    "id": "read-school-addbfa26d0c1-v1",
+    "edition": "040bec371d91de27cdfdb825a2f41e2677c1879decdb92b5bb028d96fafc9b5f",
+    "answers": {
+      "1": "valuable",
+      "2": "individually",
+      "3": "various",
+      "4": "creative",
+      "5": "briefly",
+      "6": "opportunity"
+    }
+  },
+  {
+    "id": "read-toefl-538374001867-v1",
+    "edition": "0183df4742879f1c8b077ce8241a7c8315a4ca4e9b23ddb06ec5a652fa0ddb41",
+    "answers": {
+      "1": "nt",
+      "2": "en",
+      "3": "er",
+      "4": "ute",
+      "5": "ght",
+      "6": "ted",
+      "7": "le",
+      "8": "uce",
+      "9": "in",
+      "10": "ite"
+    }
+  },
+  {
+    "id": "read-toefl-eb32f22c5008-v1",
+    "edition": "01899ba50b2ddf0e0a93a9197c9f828e7ce93222c6fe53d8fbb36554fe6f9873",
+    "answers": {
+      "1": "tional",
+      "2": "ned",
+      "3": "ted",
+      "4": "ws",
+      "5": "ays",
+      "6": "arly"
+    }
+  },
+  {
+    "id": "read-toefl-1b2b6d768549-v1",
+    "edition": "019f3f5fb601a56cc45a167b05d22bf10a56e0139985c74c295eea3ba620ac4c",
+    "answers": {
+      "1": "ping",
+      "2": "nds",
+      "3": "ce",
+      "4": "al",
+      "5": "nts"
+    }
+  },
+  {
+    "id": "read-toeic-dac3c49c9fc9-v1",
+    "edition": "1a3c12138dac920bf466e84f71a588eca52076aab843bc31f9c36bdf152b82f3",
+    "answers": {
+      "1": 3,
+      "2": 2,
+      "3": 4,
+      "4": 4,
+      "5": 1,
+      "6": 3,
+      "7": 2
+    }
+  },
+  {
+    "id": "read-toeic-70321bcad09e-v1",
+    "edition": "1bc1503875e1bbd2d1e440d454628d404ef03ea59ee9e04003b9f181fa7eea58",
+    "answers": {
+      "1": 4,
+      "2": 1,
+      "3": 1,
+      "4": 1,
+      "5": 3,
+      "6": 2
+    }
+  },
+  {
+    "id": "read-toeic-ffbde9663b29-v1",
+    "edition": "1d5f5aee453ca6ae8dda930546893b4dca4688e693c54194c4458be2e694c2ce",
+    "answers": {
+      "1": 1,
+      "2": 2,
+      "3": 4,
+      "4": 1,
+      "5": 3,
+      "6": 2,
+      "7": 4
+    }
+  }
+]

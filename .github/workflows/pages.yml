@@ -76,6 +76,9 @@ jobs:
           node scripts/accept-placement.mjs --check
           node scripts/accept-little.mjs --check
           node scripts/education/blind.mjs data/reviews/focus-blind.json > /dev/null
+          mkdir -p artifacts
+          node scripts/catalogue/register.mjs inspect
+          node scripts/release-inventory.mjs > artifacts/inventory.json
           node scripts/build.mjs
           node -e 'const fs=require("node:fs");const {releaseId}=JSON.parse(fs.readFileSync("dist/build-report.json","utf8"));if(!/^[a-f0-9]{20}$/.test(releaseId))throw new Error("Invalid build identity");fs.appendFileSync(process.env.GITHUB_OUTPUT,"release_id="+releaseId+"\n");'
       # Preview can exercise entry UI during review; production requires accepted content.
@@ -112,12 +115,14 @@ jobs:
           done
           if [[ "$preview_ready" != true ]]; then cat artifacts/atlas-preview.log; exit 1; fi
           node scripts/verify-deployment.mjs
+          node scripts/browser-books.mjs
+          node scripts/sections/browser.mjs
           node scripts/browser-release-check.mjs
           node scripts/browser-mobile-journeys.mjs
       - name: Check out the published curriculum baseline
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
-          ref: cff53ba00f0c0f241d65cf52e772089335b50871
+          ref: 7658fa1343b825d4f05ab44ec2979c0347855a8a
           path: .performance-baseline
           persist-credentials: false
       - name: Compare interaction performance
@@ -143,9 +148,11 @@ jobs:
         with:
           name: atlas-browser-evidence
           path: |
+            artifacts/books/
             artifacts/release-browser-report.json
             artifacts/release-*.png
             artifacts/deployment-report.json
+            artifacts/inventory.json
             artifacts/atlas-preview.log
             artifacts/mobile-audit/*-journeys.json
             artifacts/mobile-audit/chromium-*.png
@@ -219,6 +226,8 @@ jobs:
           ATLAS_BROWSER_CHANNEL: chrome
           ATLAS_MOBILE_ENGINES: chromium
         run: |
+          node scripts/browser-books.mjs
+          node scripts/sections/browser.mjs
           node scripts/browser-release-check.mjs
           node scripts/browser-mobile-journeys.mjs
       - name: Preserve production verification evidence
@@ -230,6 +239,7 @@ jobs:
             artifacts/deployment-report.json
             artifacts/mobile-audit/chromium-journeys.json
             artifacts/mobile-audit/chromium-*.png
+            artifacts/books/
             artifacts/release-browser-report.json
             artifacts/release-*.png
           if-no-files-found: warn

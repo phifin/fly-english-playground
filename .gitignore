@@ -12,3 +12,6 @@ artifacts/
 !.env.example
 unfolding-atlas-*.json
 firepit-log.txt
+__pycache__/
+*.pyc
+.content-lock

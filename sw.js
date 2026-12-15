@@ -91,13 +91,15 @@ self.addEventListener('message', event => {
   // The UI may send this only after saving and an explicit update action.
   if (event.data?.type === 'ACTIVATE_UPDATE') self.skipWaiting();
   const type=event.data?.type,port=event.ports?.[0];
-  if(!port||!['COLLECTION_STATUS','DOWNLOAD_COLLECTION'].includes(type))return;
+  if(!port||!['COLLECTION_STATUS','DOWNLOAD_COLLECTION','SAVE_READER'].includes(type))return;
   event.waitUntil((async()=>{
     try{
       const manifest=await cachedManifest(),cache=await caches.open(CACHE_NAME);
-      if(type==='DOWNLOAD_COLLECTION'){
-        const id=event.data.collection;if(!COLLECTIONS.includes(id))throw Error('Unknown collection.');
-        const files=manifest.files.filter(f=>f.collections?.includes(id));
+      if(type==='DOWNLOAD_COLLECTION'||type==='SAVE_READER'){
+        const reader=type==='SAVE_READER';
+        const id=reader?'paths':event.data.collection;if(!COLLECTIONS.includes(id))throw Error('Unknown collection.');
+        const files=manifest.files.filter(f=>f.collections?.includes(id)&&(!reader||f.path.endsWith('.js')));
+        if(reader&&(!files.length||event.data.release!==RELEASE_ID))throw Error('Missing reader for this release.');
         let saved=0,cursor=0,failed=false;
         const download=async()=>{
          while(cursor<files.length&&!failed){
@@ -113,8 +115,9 @@ self.addEventListener('message', event => {
         };
         // Only these small, bounded text packs download in parallel. Drain
         // in-flight requests before the learner can resume a failed job.
-        await Promise.all(Array.from({length:id==='drills'?3:1},()=>download().catch(()=>{failed=true;})));
+        await Promise.all(Array.from({length:reader||id==='drills'?3:1},()=>download().catch(()=>{failed=true;})));
         if(failed)throw Error('Collection download interrupted.');
+        if(reader){port.postMessage({ready:true});return;}
       }
       const saved=new Set((await cache.keys()).map(r=>r.url));
       const rows=COLLECTIONS.map(id=>{

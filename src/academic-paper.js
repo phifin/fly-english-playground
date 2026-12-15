@@ -1,12 +1,13 @@
 import {sourceKey, validMarks} from './passage-marks.js';
+import {attemptPolicy, revisedOptionOrder} from './academic-policy.js';
 import {permute} from './practice-order.js';
 
 // Two independent multiple-choice sets shared the same repeating answer
 // positions. Keep the authored keys, response values and linked lists intact.
 const reorder=new Set(['school-precision-v1','linen-orders-check-v1']);
-export function paperOptions(set,index){
+export function paperOptions(set,index,state){
   const options=set.items[index].options;
-  return options&&reorder.has(set.id)?permute(options,set.id+'-'+index):options;
+  return options&&reorder.has(set.id)?permute(options,set.id+'-'+index):revisedOptionOrder(set,index,state)??options;
 }
 
 export const supportsRehearsal = set => Boolean(set?.checkpoint && ['ielts','toeic','toefl'].includes(set.track));
@@ -46,7 +47,7 @@ export function paperSubmission(state,set,data,now=Date.now()) {
   const expired = deadline !== null && now >= deadline;
   const answers = set.items.map((_,i) => (expired ? state.answers[i] : String(data.get('q'+i) ?? '')).trim());
   return {experience:'academic-practice-v1',setId:set.id,conditionsVersion:1,sessionId:state.sessionId,
-    supported:state.supported,resumed:state.resumed,answers,
+    ...attemptPolicy(set,state),supported:state.supported,resumed:state.resumed,answers,
     workspace:paperState(set,state.workspace,state.rehearsal),
     ...(deadline !== null ? {rehearsal:true} : {}),
     ...(state.startedAt != null ? {elapsedMs:Math.max(0,(expired?deadline:now)-state.startedAt)} : {})};

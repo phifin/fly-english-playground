@@ -30,7 +30,13 @@ export async function verifyExamDiscovery({newContext,observe,ready,noError,axe,
     await shoot('entrance');await axe('Illustrated exam entrance',page);
     await go('academic-track','ielts');
     assert.equal(await results.locator('.exam-shelf li').count(),4);
-    await shoot('track');await go('academic-page','1');assert.match(await results.innerText(),/5–8 \/ 57/);
+    const additional = await page.evaluate(async()=>{
+      const {catalogue}=await import('./src/catalogue.js');
+      return (await catalogue('paper')).entries.filter(e=>e.active&&e.summary.track==='ielts'&&!e.summary.checkpoint).length;
+    });
+    assert.ok(additional > 0,'The exam index includes published IELTS practice');
+    await shoot('track');await go('academic-page','1');
+    assert.ok((await results.innerText()).includes('5–8 / '+(57+additional)));
     await chooseExamType(page,'headings');assert.equal(await results.locator('li').count(),1);
     assert.match(await results.innerText(),/main idea of a paragraph/);
     await go('academic-start','repair-index-v1');assert.match(await page.locator('main h1').innerText(),/repair ledger/);

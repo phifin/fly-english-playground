@@ -1,0 +1,36 @@
+{
+  "parent": "245e866d46676f2f613efe9dfa90e3ffa1870fc7bad5513d918d893b4b74f7f3",
+  "review": "See scripts/sections and docs/sections.md for primary references, 180 reserved and 152 distinct practice decisions independently solved and 86 excluded.",
+  "files": [
+    {
+      "path": "sources/exams/checkpoints.ndjson",
+      "sha": "ec7ffaf5c6a2fff35bb98b013d01ff05a503bfaaf6a3040ed079431023b0da97",
+      "media": {}
+    },
+    {
+      "path": "sources/exams/ielts.ndjson",
+      "sha": "d5720621af933592a19c692f7e88b47d81eafeb2265416b94a4e097e2e46f21e",
+      "media": {}
+    },
+    {
+      "path": "sources/exams/reading.ndjson",
+      "sha": "026cc64a629fd4ead2f8e4b3de7c7b701c3b44a98e90071ff5b13a7f627207ff",
+      "media": {}
+    },
+    {
+      "path": "sources/exams/school.ndjson",
+      "sha": "f6636deba84511bed20922affc0794de0d99831d508f6826773e0e904f25657c",
+      "media": {}
+    },
+    {
+      "path": "sources/exams/toefl.ndjson",
+      "sha": "c5a1274f06620bbf3fcbd87c30e869883becbe7a06d3e9768b482d5f3ee3e152",
+      "media": {}
+    },
+    {
+      "path": "sources/exams/toeic.ndjson",
+      "sha": "87e3cfbbe61542b3f296f87e8109d71ded66bb5c404f95d1c5e46744b26bd5af",
+      "media": {}
+    }
+  ]
+}

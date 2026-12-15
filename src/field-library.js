@@ -13,9 +13,17 @@ export const retiredFields=new Set(['f-afcb4ff0cdb45f53','f-1c1675401aab4325','f
 const experience='field-study-v1';
 const button=(action,value,title,cls='')=>`<button type="button" data-action="path-${action}" data-value="${esc(value)}" class="${cls}">${esc(title)}</button>`;
 async function load(name){
- const response=await fetch(root+name+'.json');
- if(!response.ok)throw Error('Collection unavailable');
- return response.json();
+ for(let attempt=0;attempt<2;attempt++){
+  const controller=new AbortController(),limit=setTimeout(()=>controller.abort(),attempt?13000:7500);
+  try{
+   const response=await fetch(root+name+'.json',{signal:controller.signal,credentials:'omit'});
+   if(!response.ok)throw Error('Collection unavailable');
+   const rows=await response.json();
+   if(!Array.isArray(rows))throw Error('Incomplete book');
+   return rows;
+  }catch(error){if(attempt||globalThis.navigator?.onLine===false)throw error;}
+  finally{clearTimeout(limit);}
+ }
 }
 export async function loadFields(s){
  try{

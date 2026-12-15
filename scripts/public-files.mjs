@@ -1,6 +1,7 @@
 import { extname } from 'node:path';
 
 export const contentTypes = {
+  '.bin': 'application/octet-stream',
   '.html': 'text/html; charset=utf-8', '.css': 'text/css; charset=utf-8',
   '.js': 'text/javascript; charset=utf-8', '.json': 'application/json; charset=utf-8',
   '.webmanifest': 'application/manifest+json', '.svg': 'image/svg+xml', '.png': 'image/png', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg',
@@ -14,6 +15,7 @@ export function isPublicRelative(relative) {
   if (typeof relative !== 'string' || relative.includes('\\') || relative.includes('\0')
       || relative.split('/').some(segment => !segment || segment === '..' || segment.startsWith('.'))) return false;
   if (rootFiles.has(relative)) return true;
+  if (relative.startsWith('volumes/')) return /^volumes\/([a-f0-9]{2})\/\1[a-f0-9]{62}\.(bin|mp3)$/.test(relative);
   if (relative.startsWith('src/')) return extname(relative) === '.js';
   if (relative.startsWith('assets/')) return assetTypes.has(extname(relative).toLowerCase());
   if (relative.startsWith('data/published/')) return ['.json', '.mp3', '.ogg', '.wav'].includes(extname(relative).toLowerCase());

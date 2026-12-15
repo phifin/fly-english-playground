@@ -115,7 +115,7 @@ export function reviewView(record, t, {conditions, elapsedLabel, source, sourceT
       <h1>${english(set.title[0])}</h1><strong>${score} / ${correct.length} · ${t('correct in this set','câu đúng')}</strong>
       <p class="correction-conditions">${conditions(record,t)}${elapsedMs == null ? '' : ' · ' + elapsedLabel(elapsedMs)}</p></div>
       ${guideArt(missed ? 'practice' : 'celebrate')}</header>
-    ${set.supersededBy?button(t('Open the revised edition','Mở phiên bản đã sửa'),'academic-start',set.supersededBy,'text-button'):''}
+    ${typeof set.supersededBy==='string'?button(t('Open the revised edition','Mở phiên bản đã sửa'),'academic-start',set.supersededBy,'text-button'):''}
     <div class="correction-tools"><h2 id="correction-heading">${t('Your answers','Bài làm của bạn')}</h2>
       <div class="correction-filters" role="group" aria-label="${t('Show answers','Hiển thị câu trả lời')}">${filters}</div></div>
     ${sourceReview(`<ol class="academic-review correction-list" id="answer-corrections" aria-labelledby="correction-heading">${rows}</ol>

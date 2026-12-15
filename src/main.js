@@ -58,6 +58,13 @@ let contextModule,contextState,pathModule,pathState;
 const pathHistory=()=>academicModule?.academicHistory(events)??[];
 async function pathAction(name,el){
  if(!profile||!learningStart().readerReady){await navigate('entry');return;}
+ if(pathState?.study&&['path-book-tile','path-book-undo'].includes(name)){
+  const input=app.querySelector('[data-form="book-answer"] input');
+  if(!input)return;
+  const words=input.value.trim().split(/\s+/).filter(Boolean);
+  if(name==='path-book-tile')words.push(el.textContent);else words.pop();
+  input.value=words.join(' ').slice(0,220);input.dispatchEvent(new Event('input',{bubbles:true}));return;
+ }
  if((name==='path-drill-word'||name==='path-drill-undo')&&pathState?.round){
   const input=app.querySelector('[data-form="drill-answer"] input');
   if(!input)return;
@@ -74,13 +81,19 @@ async function pathAction(name,el){
  if(!academicModule&&events.some(e=>e.payload?.experience==='academic-practice-v1')){
   try{academicModule=await import('./academic.js');}catch{} // Open the lessons even without offline papers.
  }
+ if(academicModule)await academicModule.preparePapers(events,false);
  if(profile?.id!==owner)return;
  const next=await pathModule.visitPath(state,name,el,{events,level:profile.journey.region,history:pathHistory(),speak:speakText,
   write:async(kind,payload)=>{if(profile?.id===owner)await append(kind,payload);},
-  paper:async(track,type)=>{
+  paper:async(track,type,id,reserved)=>{
    if(profile?.id!==owner)return;
    await action('academic-track',{dataset:{value:track}});
    if(profile?.id!==owner||academic.track!==track)return;
+   if(reserved){
+    const target=app.querySelector('[data-action="academic-start"][data-value="'+id+'"]');
+    target?.focus();target?.scrollIntoView({block:'center'});return;
+   }
+   if(id){await action('academic-start',{dataset:{value:id}});return;}
    academic.catalog={type};render(true);
   }
  });
@@ -93,6 +106,10 @@ async function pathAction(name,el){
   return;
  }
  await navigate('paths');
+ if(next.page==='books'){
+  if(['path-book-filter','path-book-page'].includes(name))app.querySelector('.book-results')?.focus();
+  if(next.study&&next.answers[next.index])app.querySelector('.book-feedback')?.focus();
+ }
 }
 
 async function saveContextDraft(){
@@ -597,6 +614,18 @@ async function saveCourseDraft(){
  if(courseState===s&&profile?.id===owner){s.draftKey=key;ui.lastSaved=new Date();await refresh();}
 }
 async function saveDraft(){
+ if(ui.screen==='paths'&&pathState?.study&&pathState.owner===profile?.id&&pathState.dirty){
+  const s=pathState,owner=s.owner,data=pathModule.bookDraft(s);
+  if(!data)return;
+  const event=newEvent('draft',data);
+  const operation=draftSave.catch(()=>{}).then(()=>store.appendEvent(owner,event));
+  draftSave=operation;await operation;
+  if(profile?.id===owner&&pathState===s){
+   if(s.typed===data.typed)s.dirty=false;
+   await refresh();
+  }
+  return;
+ }
  if(ui.screen==='paths'&&pathState?.owner===profile?.id&&pathState?.round&&pathState.dirty){
   const s=pathState,owner=s.owner;
   const data=pathModule.drillDraft(s);
@@ -779,10 +808,10 @@ async function loadEvidenceModules(history){
   !studioEvidenceModule&&history.some(e=>['studio-dialogue-v1','studio-dictation-v1','studio-story-v1'].includes(e.payload?.experience))?import('./studio-practice.js').then(m=>{studioEvidenceModule=m;}):null,
   !checkModule&&has('personal-check-v1')?import('./check-ins.js').then(m=>{checkModule=m;}):null
  ].filter(Boolean);
- if(!pending.length)return true;
+ if(!pending.length)return academicModule&&has('academic-practice-v1')?academicModule.preparePapers(history,false):true;
  const loaded=await Promise.allSettled(pending);
  evidenceCache=null;
- return loaded.every(result=>result.status==='fulfilled');
+ return loaded.every(result=>result.status==='fulfilled')&&(!academicModule||await academicModule.preparePapers(history,false));
 }
 function offlineEvidenceNote(){
  return '<p role="status">'+t('Some learning records need their question collection to show the full summary. Reconnect or open Offline learning to download it.','Một số kết quả cần bộ câu hỏi để hiển thị đầy đủ. Hãy kết nối lại hoặc mở Học ngoại tuyến để tải bộ đó.')+' '+btn(t('Downloads','Bài đã tải'),'offline-learning','','text-button')+'</p>';
@@ -950,7 +979,7 @@ function viewBookmark(){
  if(ui.screen==='help')return {key:'',filter:helpFilter};
  if(ui.screen==='paths'&&pathState?.owner===profile.id){
   const s=pathState;
-  return {key:[s.page,s.path,s.unit,s.field?.id,s.drills?'focus':'',s.trackKey,s.round?.id].join('/'),path:{...s}};
+  return {key:[s.page,s.path,s.kind,s.unit,s.field?.id,s.drills?'focus':'',s.trackKey,s.round?.id].join('/'),path:{...s}};
  }
  if(ui.screen==='workshops'&&contextState?.owner===profile.id){
   const {unit,filter}=contextState;
@@ -1032,6 +1061,8 @@ async function visitHistory(state){
     studioState=s;await navigate('studio');
    }
    else if(destination==='academic'&&academicModule){
+    await academicModule.preparePapers(events);
+    if(profile?.id!==owner)return;
     const progress=academicModule.examProgress(events),paper=progress.active.get(book.set);
     academic={owner,track:book.track,catalog:book.catalog,record:book.record};
     if(paper&&paper.sessionId===book.sessionId){
@@ -1057,6 +1088,7 @@ async function visitHistory(state){
 }
 window.addEventListener('popstate',event=>visitHistory(event.state));
 function render(focusHeading=false){
+ if(ui.screen!=='paths'||!pathState?.audio)pathModule?.releaseAudio();
  clearResponseValidation();
  const visual=captureVisual(app);
  coachCleanup();coachCleanup=()=>{};
@@ -1320,6 +1352,7 @@ async function action(name,el){
  }
  if(name==='academic'||(['academic-record','academic-track'].includes(name)&&ui.screen!=='academic')){
   const learner=profile?.id;academicModule??=await import('./academic.js');
+  await academicModule.preparePapers(events);
   if(!learner||profile?.id!==learner)return;
   const record=name==='academic-record'?academicModule.academicHistory(events).find(row=>row.id===el.dataset.value):null;
   const track=record?.result.set.track??el.dataset.value;
@@ -1423,13 +1456,14 @@ async function action(name,el){
   if(name==='academic-home'){academic={owner:profile.id};}
   if(name==='academic-track'&&academicModule.isAcademicTrack(value)){academic={owner:profile.id,track:value,catalog:state.track===value?state.catalog:undefined};}
   if(['academic-start','academic-timed','academic-rehearse'].includes(name)){
-   const set=academicModule.lookupSet(value),rehearsal=name==='academic-rehearse';
+   const set=await academicModule.loadPaper(value),rehearsal=name==='academic-rehearse';
+   if(!active())return;
    if(!set||(name==='academic-timed'&&!set.checkpoint)||(rehearsal&&!academicModule.supportsRehearsal(set)))return;
    if(rehearsal){
     const minutes=set.targetMinutes;
     const begin=await showDialog({title:t('Start a timed reading set?','Bắt đầu bài đọc có giới hạn giờ?'),
-     message:t(`This partial set lasts ${minutes} minutes. Time continues while you’re away. At zero, Atlas submits your saved work here or when you return. Blank answers score zero.`,
-      `Bạn có ${minutes} phút để làm một phần bài đọc. Đồng hồ vẫn chạy khi bạn rời bài. Hết giờ, Atlas tự nộp bài đã lưu ngay tại đây hoặc khi bạn quay lại. Câu bỏ trống không được điểm.`),
+     message:t(`This reading set lasts ${minutes} minutes. Time continues while you’re away. At zero, Atlas submits your saved work here or when you return. Blank answers score zero.`,
+      `Bạn có ${minutes} phút để làm bài đọc này. Đồng hồ vẫn chạy khi bạn rời bài. Hết giờ, Atlas tự nộp bài đã lưu ngay tại đây hoặc khi bạn quay lại. Câu bỏ trống không được điểm.`),
      confirmLabel:t('Start timer','Bắt đầu tính giờ'),cancelLabel:t('Cancel','Hủy')});
     if(!begin||!active())return;
    }
@@ -1441,7 +1475,7 @@ async function action(name,el){
     if(!opening.resumed)await append('mission',{experience:'academic-resume-v1',setId:value,sessionId:opening.sessionId});
    }else{
     const sessionId=crypto.randomUUID();
-    await append('mission',{experience:'academic-open-v1',setId:value,sessionId,timed:name==='academic-timed'||rehearsal,rehearsal});
+    await append('mission',{experience:'academic-open-v1',setId:value,sessionId,timed:name==='academic-timed'||rehearsal,rehearsal,...academicModule.editionPolicy(set)});
     if(!active())return;
     opening=academicModule.examProgress(events).active.get(value);
    }
@@ -1703,6 +1737,10 @@ app.addEventListener('paper-change',e=>{
  saveExamDraft(academic).catch(reportError);
 });
 app.addEventListener('input',e=>{
+ if(ui.screen==='paths'&&pathState?.study&&e.target.closest('[data-form="book-answer"]')){
+  pathState.typed=e.target.value.slice(0,220);pathState.dirty=true;
+  if(!e.isComposing)queueDraft();return;
+ }
  if(ui.screen==='paths'&&pathState?.round&&e.target.closest('[data-form="drill-answer"]')){
   pathState.typed=e.target.value.slice(0,220);pathState.dirty=true;
   if(!e.isComposing)queueDraft();return;
@@ -1765,7 +1803,7 @@ app.addEventListener('compositionend',e=>{
  if(ui.screen==='help'&&e.target.matches('[data-guide-query]'))guideBook.handleUserGuide(e.target,helpFilter);
 });
 app.addEventListener('submit',e=>{e.preventDefault();const form=e.target,data=new FormData(form,e.submitter);run(async()=>{
- if(['field-search','field-answer','drill-answer','drill-filter','drill-number'].includes(form.dataset.form)){await pathAction('path-'+form.dataset.form,form);return;}
+ if(['field-search','field-answer','drill-answer','drill-filter','drill-number','book-answer','book-filter','book-position'].includes(form.dataset.form)){await pathAction('path-'+form.dataset.form,form);return;}
  if(form.dataset.form==='context-check'){await contextAction('context-check',form);return;}
  if(form.dataset.form==='studio-dictation'&&ui.screen==='studio'&&studioState?.page==='dictation'&&studioState.owner===profile?.id){
   const s=studioState,d=s.dictation;d.answer=String(data.get('dictation')??'');

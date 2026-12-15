@@ -2,6 +2,9 @@ import {anotherExample,practiceFor,purposeTopic} from './path-support.js';
 import {units,route,planModes,learnerPlan,track,projects} from './path-model.js';
 import {fieldAction,loadFields,loadDrills} from './field-library.js';
 import {validChoice} from './path-revisions.js';
+import {visitBook} from './book-study.js';
+export {bookDraft} from './book-study.js';
+export {releaseAudio} from './book-room.js';
 export {drillDraft} from './focused-practice.js';
 export {pathView,pathChoice,pathSuggestion} from './path-view.js';
 
@@ -9,6 +12,9 @@ export async function visitPath(s,name,el,{events,history,level,write,speak,pape
  const value=el.dataset.value;
  const {p,proof}=learnerPlan(events,level,history,s.path);
  const view=(page,change={})=>({owner:s.owner,path:p.id,page,...change});
+ if(name==='path-books'||name==='path-tab'&&value==='books'||s.page==='books'&&name.startsWith('path-book-')){
+  return visitBook({...s,path:p.id},name,el,{events,write,speak,paper});
+ }
  if(name==='path-open'){
   return value?view('program',{path:route(value)?.id??p.id,skill:el.dataset.skill}):view('overview');
  }

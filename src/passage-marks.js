@@ -40,8 +40,9 @@ export function markedText(marks,t,review=false) {
       if (m.end <= offset || m.start >= end) continue;
       const start=Math.max(offset,m.start), stop=Math.min(end,m.end);
       html+=esc(text.slice(from-offset,start-offset));
-      const action=review?'':` role="button" tabindex="0" data-mark="${m.i}" aria-label="${t('Edit highlight','Sửa phần tô sáng')} ${m.i+1}"`;
-      html+=`<mark class="paper-mark${m.note?' has-note':''}"${action}>${esc(text.slice(start-offset,stop-offset))}</mark>`;
+      const label=esc(text.slice(start-offset,stop-offset));
+      const action=review?'':` role="button" tabindex="0" data-mark="${m.i}" aria-label="${label} · ${t('Edit highlight','Sửa phần tô sáng')} ${m.i+1}"`;
+      html+=`<mark class="paper-mark${m.note?' has-note':''}"${action}>${label}</mark>`;
       from=stop;
     }
     html+=esc(text.slice(from-offset));

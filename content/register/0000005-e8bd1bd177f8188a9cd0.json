@@ -1,0 +1,10 @@
+{
+  "parent": "0ed6d8292212e789789c84af32b88e74bee726507b80ab04fb112a22146d017d",
+  "review": "See data/reviews/engine and docs/content-engine.md for attribution, source recovery, blind checks and family exclusions.",
+  "files": [
+    {
+      "path": "batches/encyclopedia.json",
+      "sha": "05e3e984ebfeef0d8b44050c45bb3e61b9b513ccb267d33d8a40ae3cd1ea4b77"
+    }
+  ]
+}

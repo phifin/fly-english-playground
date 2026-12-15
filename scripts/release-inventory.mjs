@@ -1,4 +1,5 @@
 import {verifyEducation} from './check-education.mjs';
+import {publication} from './catalogue/publish.mjs';
 import {verifyPaths} from './check-paths.mjs';
 import {readFile} from 'node:fs/promises';
 import {resolve} from 'node:path';
@@ -43,7 +44,11 @@ export async function inventory(){
  // The historical resource ledger keeps its original categories. Use the
  // dedicated question inventory for comparisons with the last public edition.
  const questionInventory=await verifyEducation(units);
- return {questionInventory:{baselineRelease:'31f1baa75c25ed10431d',...questionInventory},
+ const engine=publication();
+ const beforeRelease=432289,after=questionInventory.total+(engine?.counters.total??0);
+ return {contentRelease:{baselineRelease:'6fdec3a96a302c890893',before:beforeRelease,after,net:after-beforeRelease,
+  multiplier:after/beforeRelease,shortfall:Math.max(0,10*beforeRelease-after),counters:engine?.counters,storage:engine?.storage,head:engine?.head},
+  questionInventory:{baselineRelease:'31f1baa75c25ed10431d',...questionInventory},
   practiceSets:{source:current.fields,focused:questionInventory.drills.rounds,total:current.fields+questionInventory.drills.rounds},
   resourceLedger:'Historical 3ec9849 categories only, excluding focused rounds',
   baseline,current,original,fields,before:total(baseline),now:total(current),factor:total(current)/total(baseline),

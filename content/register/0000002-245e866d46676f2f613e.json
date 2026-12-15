@@ -1,0 +1,11 @@
+{
+  "parent": "75e09e093f74ce623d9ccc9f57141d19a6116142c73100e2e187028b1c4c22f8",
+  "review": "First bilingual foundation and contrast batch. See scripts/teaching/*.answers.json for independent solving, syntax and semantic revisions.",
+  "files": [
+    {
+      "path": "sources/teaching/contrasts.ndjson",
+      "sha": "49bde654483d8d443df4cbb8d269090ac5f93f1721077e578fbb1be6ca77d89a",
+      "media": {}
+    }
+  ]
+}

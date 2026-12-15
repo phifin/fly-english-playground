@@ -5,6 +5,7 @@ import {paths,skills,route,units,sequence,track,stageLabel,projects,needsReview,
 import {currentTask,answerFor,explanationFor} from './path-revisions.js';
 import {permute} from './practice-order.js';
 import {fieldView} from './field-library.js';
+import {bookRoom} from './book-room.js';
 export {pathSuggestion,pathChoice} from './path-model.js';
 export {loadFields,fieldAction} from './field-library.js';
 
@@ -13,7 +14,7 @@ const line=(action,id,title,detail,number='→')=>`<button class="path-line" dat
 const art=p=>track(p)?'exam':['zero','kids'].includes(p.id)?'play':['academic','advanced'].includes(p.id)?'reading':'everyday';
 const category=p=>track(p)?'exam':['business','work','interviews','it','software'].includes(p.id)?'work':['advanced','academic'].includes(p.id)?'study':'life';
 const choices=t=>({start:t('Teach me from the start','Học từ đầu'),focus:t('I know the basics','Tôi đã biết cơ bản'),free:t('Practise on my own','Tự luyện')});
-export const tabs=t=>({overview:t('Study paths','Lộ trình'),map:t('Skill map','Bản đồ kỹ năng'),fields:t('Practice library','Kho bài luyện'),projects:t('Projects','Dự án')});
+export const tabs=t=>({overview:t('Study paths','Lộ trình'),map:t('Skill map','Bản đồ kỹ năng'),books:t('Lesson finder','Tìm bài học'),fields:t('Practice library','Kho bài luyện'),projects:t('Projects','Dự án')});
 export const titleFor=(u,t)=>t(...u.title);
 const text=(pair,t)=>Array.isArray(pair)?t(...pair):pair;
 const help=(label,explanation)=>`<button type="button" class="context-help" aria-label="${esc(label)}" aria-expanded="false" data-explanation="${esc(explanation)}">?</button>`;
@@ -62,6 +63,7 @@ function program(v,s,t){
  const note=related?`<p>${t('A skill to explore after your correction','Kỹ năng gợi ý từ câu vừa chữa')}</p>${unitLine(related,proof,t,'→')}`:'';
  return intro+goal+note+`<div class="path-columns"><section class="path-next"><p class="path-cap">${t('Suggested next','Gợi ý tiếp theo')}</p>
  <h2>${esc(next.unit?t(...next.unit.title):t('Independent practice','Tự luyện'))}</h2><p>${whyNext(next.reason,t)}</p>${nextAction(v,t)}${morePractice(p.id,t)}
+ <div class="path-actions">${button('path-books',p.id,t('More lessons for this goal','Thêm bài theo mục tiêu'),'path-link')}${button('path-books',p.id,t('Listening','Luyện nghe'),'text-button','data-kind="listening"')}</div>
  <p>${button('path-tab','map',t('Explore my skill map','Xem bản đồ kỹ năng'),'text-button')}</p>${info}</section>
  <section><div class="path-count"><h2>${t('Your route','Các chặng học')}</h2><span>${complete} / ${list.length}</span></div>
  <p>${t('Choose any step. A tick means you finished the core tasks.','Bạn có thể chọn bất kỳ chặng nào. Dấu ✓ cho biết bạn đã làm các câu chính.')}</p>
@@ -75,7 +77,7 @@ function skillMap(v,s,t){
  const list=[...selected,...relevant];
  return `<header><p class="path-cap">${esc(t(...p.title))}</p><h1>${t('Your skill map','Bản đồ kỹ năng')}</h1>
  <p>${t('A tick means participation. Independent answers count once per new example. Try the last check after three days to see what you remember.','Dấu ✓ ghi nhận bạn đã làm bài. Mỗi ví dụ mới chỉ ghi nhận một lần tự trả lời. Hãy thử câu cuối sau ba ngày để xem bạn còn nhớ gì.')}</p></header>
- <div class="path-options path-map-actions">${button('path-lab','plan',t('On this path','Theo lộ trình'),'',`aria-pressed="${!s.allSkills}"`)}${button('path-lab','all',t('Skill lab','Phòng luyện kỹ năng'),'',`aria-pressed="${!!s.allSkills}"`)}${button('path-open',p.id,t('My route','Lộ trình của tôi'),'text-button')}</div>
+ <div class="path-options path-map-actions">${button('path-books','',t('New foundations','Nền tảng mới'),'','data-kind="foundation"')}${button('path-lab','plan',t('On this path','Theo lộ trình'),'',`aria-pressed="${!s.allSkills}"`)}${button('path-lab','all',t('Skill lab','Phòng luyện kỹ năng'),'',`aria-pressed="${!!s.allSkills}"`)}${button('path-open',p.id,t('My route','Lộ trình của tôi'),'text-button')}</div>
  <div class="path-map">${list.map((u,i)=>{
   const r=proof.rows.get(u.id),papers=proof.patterns.get(u.id)??[],miss=needsReview(proof,u.id);
   const deps=(u.requires??[]).map(id=>units.get(id)).filter(Boolean);
@@ -156,6 +158,10 @@ function application(u,t){
  return `<h2>${t('Your turn','Đến lượt bạn')}</h2><p>${esc(t(...u.apply))}</p><details><summary>${t('Compare with a model · self-review','So sánh với bài mẫu · tự đánh giá')}</summary><p lang="en">${esc(u.model)}</p></details>`;
 }
 export function pathView(s,events,level,history,language){
+ if(s.page==='books'){
+  const t=translate(language);
+  return `<section class="path-room ${s.study?'path-reading':''}">${s.study?'':menu(s,t)}${bookRoom(s,events,t,level)}</section>`;
+ }
  const t=translate(language),v=learnerPlan(events,level,history,s.path);
  const content=s.page==='fields'?fieldView(s,events,t):({overview:catalog,program,map:skillMap,projects:missions,lesson})[s.page](v,s,t);
  return `<section class="path-room ${s.page==='lesson'||s.field||s.round?'path-reading':''}">${s.page==='lesson'||s.field||s.round?'':menu(s,t)}${content}</section>`;

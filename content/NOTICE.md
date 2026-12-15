@@ -1,0 +1,9 @@
+# Educational material and attribution
+
+The two `extracts-v1` collections under `batches` and their compressed data under `objects` are adapted from English and Simple English **Wikipedia contributors**, [1 November 2023 snapshot](https://huggingface.co/datasets/wikimedia/wikipedia). These extracts, their annotations and the corresponding adapted exercises are distributed under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). The license permits reuse with credit, a link to the license, an indication of changes and the same license for adaptations. No endorsement is implied.
+
+Each book is gzip-compressed JSON. Every row starts with the signed page ID and source title. Use `https://en.wikipedia.org/w/index.php?curid=ID` for positive IDs. For negative IDs use the absolute value at `https://simple.wikipedia.org/w/index.php?curid=ID`. Append `&action=history` for the contributing authors and revision history. The learner view links to each article, its history and the license. The source files and SHA-256 digests are listed per collection. Article URLs can change over time.
+
+Changes include selection of single sentences, removal of markup and context, text formatting, grouping by topic and estimated difficulty, selecting non-overlapping language targets, masking, ordering, prompts and feedback. They serve as historical examples of usage. Do not treat the excerpts as current reference advice.
+
+The exam collection separately records the historical OpenStax source, edition and module for every licensed passage under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The prompts, options, notes and answer explanations are adaptations or original teaching. See [exam sources](../docs/sections.md) and [listening credits](../docs/listening.md) for their separate terms and processing. The public content contains no learner submissions.

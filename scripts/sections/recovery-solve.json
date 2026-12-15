@@ -1,0 +1,291 @@
+[
+  {
+    "id": "atlas-campus-field-notes-v1",
+    "edition": "f9f664ebfd951314be9c033dc7a3d8345552df56227c4f8390c6995fa91814fa",
+    "answers": {
+      "1": "rison",
+      "2": "ctly",
+      "3": "ant",
+      "4": "der",
+      "5": "ally",
+      "6": "ing",
+      "7": "ably",
+      "8": "ailed",
+      "9": "urn",
+      "10": "ilar",
+      "11": 1,
+      "12": 1,
+      "13": 2,
+      "14": 3,
+      "15": 2,
+      "16": 1,
+      "17": 1,
+      "18": 4,
+      "19": 4,
+      "20": 2
+    }
+  },
+  {
+    "id": "read-school-7e136c95a4d3-v1",
+    "edition": "c5326417ce956dc170437cf8d213273db694b11821d9ed22a1cab9f6a64c0486",
+    "answers": {
+      "1": "environments",
+      "2": "freedom",
+      "3": "consistently",
+      "4": "appropriate",
+      "5": "ethical",
+      "6": "companies"
+    }
+  },
+  {
+    "id": "read-school-0f2b25fa77a3-v1",
+    "edition": "15018e45670446c2734586ccf38565650a596e1bf53191845f658abfbd75705b",
+    "answers": {
+      "1": "ethical",
+      "2": "theories",
+      "3": "structures",
+      "4": "ultimately",
+      "5": "significance",
+      "6": "preference"
+    }
+  },
+  {
+    "id": "read-school-ccac050bf8b6-v1",
+    "edition": "c4802b3f6b2796e0673d2dda6a54d54a27b369ae8d10b8177864e7c8a7d8f2e9",
+    "answers": {
+      "1": "carefully",
+      "2": "industrial",
+      "3": "production",
+      "4": "cultural",
+      "5": "information",
+      "6": "leaders"
+    }
+  },
+  {
+    "id": "read-school-c185a4201a97-v1",
+    "edition": "b03f3a78c49a580eaebf0cf9ff4585c5bba49e0e9050f03298b5d3ce7f2dd60b",
+    "answers": {
+      "1": "extremely",
+      "2": "especially",
+      "3": "information",
+      "4": "cultural",
+      "5": "different",
+      "6": "cultural"
+    },
+    "firstEdition": "f444c70d686abd6187cb54a184a94a38dc8268a89e3d8fa7eb3c67d11e045b51",
+    "review": "The prompt was unchanged. The editor accepted an additional adjective for plural conditions."
+  },
+  {
+    "id": "read-school-c6e02c0c724c-v1",
+    "edition": "5d711bca73376cd9c8016af695000be3e087ec83435c23bb919177dcd794a5e3",
+    "answers": {
+      "1": "entirely",
+      "2": "elements",
+      "3": "structure",
+      "4": "systems",
+      "5": "foundation",
+      "6": "basic",
+      "7": "mutually",
+      "8": "consistent",
+      "9": "sources"
+    }
+  },
+  {
+    "id": "read-school-385e5ae5df92-v1",
+    "edition": "19c4c01df0730e1328ff475f48ac9f224edcf1da6a8fae04fffa1a5faccee7a7",
+    "answers": {
+      "1": "continuous",
+      "2": "production",
+      "3": "current",
+      "4": "internal",
+      "5": "external",
+      "6": "observation",
+      "7": "techniques",
+      "8": "problems"
+    }
+  },
+  {
+    "id": "read-toeic-70321bcad09e-v1",
+    "edition": "1bc1503875e1bbd2d1e440d454628d404ef03ea59ee9e04003b9f181fa7eea58",
+    "answers": {
+      "1": 4,
+      "2": 1,
+      "3": 1,
+      "4": 1,
+      "5": 3,
+      "6": 2
+    },
+    "firstEdition": "9f0c843ad27c732d48241f5ac5f2b66d1da36590ebd2ebaec0cbf92b476a2c7d",
+    "firstAnswers": {
+      "1": 4,
+      "2": 4,
+      "3": 1,
+      "4": 1,
+      "5": 1,
+      "6": 3,
+      "7": 2
+    },
+    "review": "Removed one ambiguous or dependent sentence. Compared answers for unchanged prompts and choices in their original order."
+  },
+  {
+    "id": "read-toeic-6af41dc517bf-v1",
+    "edition": "59d749e58f982cce073cdf282cfb5914f239ffc957d3487125b166b083316477",
+    "answers": {
+      "1": 3,
+      "2": 3,
+      "3": 4,
+      "4": 4,
+      "5": 1,
+      "6": 1
+    },
+    "firstEdition": "d6932c3209762996045a6d04d2c6a0a6ab2a5436558b8297dafa9265021a85cc",
+    "firstAnswers": {
+      "1": 3,
+      "2": 3,
+      "3": 4,
+      "4": 4,
+      "5": 1,
+      "6": 1,
+      "7": 3
+    },
+    "review": "Removed one ambiguous or dependent sentence. Compared answers for unchanged prompts and choices in their original order."
+  },
+  {
+    "id": "read-toeic-d1ed29fd87c1-v1",
+    "edition": "bdc4ccd6449fff0c9d66c53825ca25b2174ef85d4fcb703c3c6b055fbda5e310",
+    "answers": {
+      "1": 4,
+      "2": 4,
+      "3": 3,
+      "4": 4,
+      "5": 3,
+      "6": 4,
+      "7": 1
+    }
+  },
+  {
+    "id": "read-toeic-0e27275b3979-v1",
+    "edition": "072bf45c7a04090535a8532becb5f5829384117178d80086e0dbd4af5131d91d",
+    "answers": {
+      "1": 4,
+      "2": 2,
+      "3": 4,
+      "4": 3,
+      "5": 2,
+      "6": 1
+    },
+    "firstEdition": "a951d8f0d8bed0e76494175dc53f534bd91d1f4d8fc34c8dd510d4cfa5cb502e",
+    "firstAnswers": {
+      "1": 4,
+      "2": 2,
+      "3": 4,
+      "4": 3,
+      "5": 2,
+      "6": 1,
+      "7": 1
+    },
+    "review": "Removed one ambiguous or dependent sentence. Compared answers for unchanged prompts and choices in their original order."
+  },
+  {
+    "id": "read-ielts-0ae735c7e3de-v1",
+    "edition": "1adf6023b37d22cfb8cb993ac6e4708c33ce28acff74556e5ff41c88a8456d9a",
+    "answers": {
+      "1": "complexity",
+      "2": "technological",
+      "3": "environmental"
+    }
+  },
+  {
+    "id": "read-ielts-a11d538eb00e-v1",
+    "edition": "dd6f9decd46fd0626cbaf3551c523d773b4e14978efb3d9525ce334418d84cb7",
+    "answers": {
+      "1": "usually",
+      "2": "mostly",
+      "3": "evolution"
+    }
+  },
+  {
+    "id": "read-ielts-86f01c50f73f-v1",
+    "edition": "0ccce698baf5dc791a94b2b7000556ced553413522dd9bb4958d366a96643428",
+    "answers": {
+      "1": "easily",
+      "2": "original",
+      "3": "closely",
+      "4": "extremely"
+    },
+    "firstEdition": "48fb7de1a3098caaf63c566c9e284edbafdef7d1b05ece23d7f1818588414988",
+    "review": "A new reader independently recovered “original” and “closely” after the clues were restricted to one sense each."
+  },
+  {
+    "id": "read-ielts-293be941bec3-v1",
+    "edition": "6a83d058c32ca69f9b73e4ef619aecab7d67504fbd75fedd3690a19eb402c7ea",
+    "answers": {
+      "1": "essentially",
+      "2": "responsibilities",
+      "3": "companies",
+      "4": "suppliers"
+    }
+  },
+  {
+    "id": "read-toefl-26c0520860ce-v1",
+    "edition": "276b82b6d5fe5a615c6ac156032b8e830dd271be7efe79e5f2ad437841d35bac",
+    "answers": {
+      "1": "fted",
+      "2": "ed",
+      "3": "anoes"
+    }
+  },
+  {
+    "id": "read-toefl-ae7741808e9b-v1",
+    "edition": "fc630b8f7f621a40b1b96fadfec395f3b44cf6246b409f6e825b756e7de57695",
+    "answers": {
+      "1": "es",
+      "2": "irs",
+      "3": "ion"
+    }
+  },
+  {
+    "id": "read-toefl-7e5f42770589-v1",
+    "edition": "3290767a4ac702618bc838d3ac7f2cc48a5132bc5c0eae1be4c2ec4e36a3ad13",
+    "answers": {
+      "1": "ve",
+      "2": "ute",
+      "3": "de",
+      "4": "ent",
+      "5": "onships",
+      "6": "ther",
+      "7": "cts",
+      "8": "ng",
+      "9": "ntation",
+      "10": "aps"
+    }
+  },
+  {
+    "id": "atlas-debate-club-v1",
+    "edition": "9ae253bb2261429a1c96a1762046cebde76e40537d072856471afbec34f4bbbf",
+    "answers": {
+      "1": 1,
+      "2": 2,
+      "3": 1,
+      "4": 2,
+      "5": 2,
+      "6": "persuasive",
+      "7": "attendance",
+      "8": "impartially",
+      "9": "objections",
+      "10": "relevance",
+      "11": "at",
+      "12": "nor",
+      "13": "to",
+      "14": "or",
+      "15": "than",
+      "16": "despite its",
+      "17": "not until",
+      "18": "sooner had the",
+      "19": "no point in",
+      "20": "were able to"
+    },
+    "firstEdition": "777e11e09120ed75d1d84ede0301484be499624f2288d50b6bb64eb7dd781e25",
+    "review": "Clarified the exact starting time and the Friday before the event. A new reader independently recovered “at” and “nor” on the revised wording."
+  }
+]

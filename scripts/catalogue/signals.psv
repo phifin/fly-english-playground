@@ -1,0 +1,80 @@
+because|a reason|an exception|a possible alternative|một lý do
+due to|a cause|a deadline|an example|nguyên nhân
+as a result of|a cause|a comparison|a substitute|nguyên nhân
+because of|a reason|a place|a contrasting detail|một lý do
+owing to|a cause|an exception|an alternative|nguyên nhân
+leads to|an outcome or destination|an exception|a starting point|kết quả hoặc đích đến
+led to|an outcome or destination|an exception|a starting point|kết quả hoặc đích đến
+resulting in|a consequence|a cause|a restriction|kết quả
+resulted in|a consequence|an exception|a cause|kết quả
+resulted from|a cause|a later consequence|a contrast|nguyên nhân
+results in|a consequence|a cause|a contrast|kết quả
+in order to|a purpose|a comparison|a contrast|mục đích
+so as to|a purpose|an exception|an example|mục đích
+instead of|a displaced alternative|a further example|a purpose|điều được thay thế
+rather than|a contrasting alternative|a shared feature|an added example|phương án đối lập
+in contrast to|a difference|a similarity|a purpose|sự khác biệt
+unlike|a difference|a similarity|a reason|sự khác biệt
+whereas|a contrast|a result|a supporting example|sự đối lập
+although|a concession|a purpose|a sequence|một ý nhượng bộ
+even though|a concession|a purpose|an ordinary condition|một ý nhượng bộ
+despite|a potential obstacle that does not stop the main point|a cause that produces the main result|a typical example|yếu tố trái với điều thường đoán
+in spite of|a concession|a goal|a consequence|một ý nhượng bộ
+unless|an exception to a condition|an example|a consequence|ngoại lệ của một điều kiện
+including|members of a larger group|an excluded group|a reason|những phần thuộc nhóm lớn hơn
+such as|examples|a cause|a time limit|các ví dụ
+includes|parts of a larger set|a contrast|excluded cases|các thành phần trong một tập hợp
+for example|an illustration|a contrast|a cause|ví dụ minh họa
+for instance|an illustration|a contrast|a cause|ví dụ minh họa
+particularly|a point singled out for attention|an exception left out|a result|điểm được nhấn mạnh
+especially|a point singled out for attention|an exception left out|a result|điểm được nhấn mạnh
+primarily|the main focus|the only possibility|a minor exception|trọng tâm chính
+mainly|the main focus|the only possibility|a minor exception|trọng tâm chính
+mostly|the greater part|a very small part|every case without exception|phần lớn
+in addition to|an addition|a replacement|a purpose|ý bổ sung
+along with|something accompanying the main item|a replacement|a single cause|thành phần đi kèm
+also|an addition|an exception|a condition|ý bổ sung
+at least|a lower limit|an upper limit|an exact amount with no variation|giới hạn dưới
+at most|an upper limit|a lower limit|an exact amount with no variation|giới hạn trên
+approximately|an estimate|an exact minimum|an exact maximum|ước lượng
+usually|the typical case|a rare exception|a rule with no exceptions|trường hợp thông thường
+typically|the typical case|a rare exception|a rule with no exceptions|trường hợp điển hình
+often|a frequent pattern|one single instance|a rule with no exceptions|điều thường xảy ra
+sometimes|occurrence on some occasions|a requirement in every case|no occurrence at all|đôi khi
+occasionally|occurrence from time to time|a requirement in every case|no occurrence at all|thỉnh thoảng
+frequently|a frequent pattern|one single instance|a rule with no exceptions|điều thường xảy ra
+generally|a broad pattern|one isolated exception|a fixed numerical limit|xu hướng chung
+rarely|low frequency|high frequency|no occurrence at all|tần suất thấp
+seldom|low frequency|high frequency|no occurrence at all|tần suất thấp
+never|no occurrence within the stated scope|some rare occurrences|frequent occurrence|không lần nào trong phạm vi nói đến
+always|all occasions within the stated scope|some rare exceptions|one particular occasion|mọi lần trong phạm vi nói đến
+initially|the starting stage|the final stage|a recurring interval|giai đoạn đầu
+originally|an earlier state or origin|a future plan|a recurring interval|tình trạng ban đầu hoặc nguồn gốc
+eventually|the point reached after time passes|the starting stage|two simultaneous events|kết cục sau một khoảng thời gian
+previously|an earlier point in time|a later point in time|a frequency|thời điểm trước đó
+later|a point further on|the starting point|a frequency|thời điểm sau
+subsequently|a later step|an earlier step|a simultaneous step only|bước tiếp theo
+during|a time within a period|only a time before a period|only a time after a period|trong một khoảng thời gian
+prior to|a position before a reference point|a position after a reference point|a frequency|trước một mốc
+no longer|the end of an earlier state|the start of a new habit|an unchanged state|tình trạng trước đây đã chấm dứt
+similar to|a resemblance|a substitution|a contrast in every respect|nét tương đồng
+different from|a distinction|an exact equivalence|a cause|sự khác biệt
+in comparison with|a basis for comparison|a consequence|a substitute|cơ sở so sánh
+compared with|a basis for comparison|a consequence|a substitute|cơ sở so sánh
+compared to|a basis for comparison|a consequence|a substitute|cơ sở so sánh
+known as|a name or description|a cause|a condition|tên hoặc cách gọi
+referred to as|a name or description|a cause|a condition|tên hoặc cách gọi
+consists of|parts of a whole|an excluded case|an alternative name|các phần tạo nên tổng thể
+consisting of|parts of a whole|an excluded case|an alternative name|các phần tạo nên tổng thể
+composed of|parts of a whole|an excluded case|an alternative name|các phần tạo nên tổng thể
+according to|a reference point or source|an excluded case|a contrasting option|căn cứ hoặc nguồn thông tin
+among|membership or position within a group|an upper limit|an explicit cause|thành viên hoặc vị trí trong nhóm
+throughout|the whole span or area|one starting point only|one end point only|trong suốt thời gian hoặc khắp khu vực
+without|absence|addition|a direct comparison|sự vắng mặt
+located in|a location|a quantity|a cause|vị trí
+located on|a location|a quantity|a cause|vị trí
+located near|a nearby place|an exact distance|a cause|một nơi ở gần
+situated in|a location|a quantity|a cause|vị trí
+alongside|a position or role next to another|a reason|a replacement|vị trí hoặc vai trò bên cạnh
+across|a span from side to side or over a range|an exact count|a cause|phạm vi trải rộng
+within|a boundary or range|an explicit cause|an excluded example|giới hạn hoặc phạm vi

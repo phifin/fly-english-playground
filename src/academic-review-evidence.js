@@ -64,6 +64,7 @@ export function sourceExcerpts(set, index) {
   // A numbered gap is unique across the entire paper. A note is anchored to
   // the source word, while a claim (including unstated information) keeps the
   // complete short extract so that a learner can check its limits.
+  if (set.guide?.standalone) return [];
   if (set.sources) {
     const item = set.items[index], doc = item.doc, text = set.docs[doc];
     if (item.skill === 'evidence') return [{doc,text}];
@@ -108,6 +109,7 @@ const wordRoles = {
 
 function modelSentence(prompt, key) {
   const sentence = prompt.includes(' → ') ? prompt.split(' → ')[1] : prompt
+    .replace(/^[A-Z]+ · \d+ letters — /, '')
     .replace(/^[A-Z]+ — (?:Use a singular noun\. )?/, '')
     .replace(/^Extract \d+ · /, '')
     .replace(/^(?:Complete the note with ONE WORD from the passage|Use ONE WORD from the passage)\. /, '')
@@ -139,6 +141,7 @@ function restoreSourceGaps(quote, set, index, key) {
 export function documentLabel(set, doc, t) {
   const text = set.docs[doc];
   if (set.sources) return 'Extract ' + (doc + 1) + ' · OpenStax, ' + set.sources[doc].title;
+  if (set.section==='reading' && set.track==='ielts') return 'Passage ' + (doc+1);
   if (set.track === 'toeic' || set.id === 'campus-notices-v1' || set.id === 'student-exchanges-v1') {
     const lines = text.split('\n');
     const heading = /^Questions \d/.test(lines[0]) ? lines[1] : lines[0];

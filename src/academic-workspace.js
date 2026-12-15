@@ -8,10 +8,10 @@ export function sourceText(set,marks,t,review=false) {
   return set.docs.map((text,i)=>{
     const label=set.sources && set.docs.length>1?`<strong class="exam-document-title">Extract ${i+1}</strong>`:'';
     const first=text.slice(0,Math.max(0,text.indexOf('\n')));
-    const title=!set.sources && /^(?:[A-Z][A-Z ]+\s[—·]|\d+\s·\s|Questions?\s\d|Email to\s)/u.test(first);
+    const title=!set.sources && /^(?:[A-Z][A-Z ]+\s[—·]|\d+\s·\s|Questions?\s\d|Passage \d|Email to\s)/u.test(first);
     const body=title ? '<strong>'+part(first)+'</strong>'+part(text.slice(first.length)) :
       /^[A-F]\.\s/u.test(text) ? '<strong class="exam-paragraph-letter">'+part(text.slice(0,2))+'</strong>'+part(text.slice(2)) : part(text);
-    return `<p data-source-block="${i}"${set.sources?' data-extract="'+i+'"':''}>${label}<span data-prose>${body}</span></p>`;
+    return `<p data-source-block="${i}"${set.sources || set.groups?' data-extract="'+i+'"':''}>${label}<span data-prose>${body}</span></p>`;
   }).join('');
 }
 
