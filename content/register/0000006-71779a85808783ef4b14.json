@@ -1,0 +1,10 @@
+{
+  "parent": "e8bd1bd177f8188a9cd000bd836a07ebd767531723a0401477904cb13b4ba1e3",
+  "review": "Second acquisition of short historical excerpts. Blind probes and context exclusions in data/reviews/engine and docs/content-engine.md.",
+  "files": [
+    {
+      "path": "batches/brief.json",
+      "sha": "ab441f5fb33186bbbf4d95f73657db27d99f6a08ba4e36282651d243dd94f5fb"
+    }
+  ]
+}

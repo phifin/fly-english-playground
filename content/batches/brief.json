@@ -1,0 +1,4048 @@
+{
+ "format": "extracts-v1",
+ "id": "brief-nov23",
+ "source": "https://huggingface.co/datasets/wikimedia/wikipedia",
+ "license": "CC BY-SA 4.0",
+ "edition": "20231101",
+ "files": [
+  {
+   "path": "20231101.en/train-00000-of-00041.parquet",
+   "sha256": "382e7f6f09e488b24793a7f7cfc659879d5a22da2cf2efec6491665f0c019677"
+  },
+  {
+   "path": "20231101.en/train-00001-of-00041.parquet",
+   "sha256": "6cd57a5825312ca966313d4a1b614690b5c4fb53cee9b124bc0e999977eb36cf"
+  },
+  {
+   "path": "20231101.en/train-00002-of-00041.parquet",
+   "sha256": "b18674f163d4f106e43396fd58412a79b80a418c72bb728c20af439e7ca4d5b7"
+  },
+  {
+   "path": "20231101.en/train-00003-of-00041.parquet",
+   "sha256": "0b8a6f452f5ef59d0986a067f70110feb16d7c1d281ba2db0b3df32933618fcc"
+  },
+  {
+   "path": "20231101.en/train-00004-of-00041.parquet",
+   "sha256": "1424300f113c13ee022b7929185fa4f7e20c6195ba563d728e8a3dc47c8e9aba"
+  },
+  {
+   "path": "20231101.en/train-00005-of-00041.parquet",
+   "sha256": "220d31bb222ba2d449c845733622a6a2b7a89db3e28b24bfcb3a9bb3e52c6c8d"
+  },
+  {
+   "path": "20231101.en/train-00006-of-00041.parquet",
+   "sha256": "b8becbe9989a2c63f129a707a4674a84fb093c163673b1f4ce97afbf5306f04c"
+  },
+  {
+   "path": "20231101.en/train-00007-of-00041.parquet",
+   "sha256": "adebba8b075444923ba42ed6214fe205efc756c773f440d98cbdd88a33597c2c"
+  },
+  {
+   "path": "20231101.en/train-00008-of-00041.parquet",
+   "sha256": "905f959921ab8de07e7ce238d7c9ef33bd597585a17a99c3ba00163b25002bef"
+  },
+  {
+   "path": "20231101.en/train-00009-of-00041.parquet",
+   "sha256": "465bd99719b0f2d1974402b7922a7a66399675dc6218a0a40057e0512592c07b"
+  },
+  {
+   "path": "20231101.en/train-00010-of-00041.parquet",
+   "sha256": "cd8b4e9ee2506ba5f47d552c56e2a7569402a6814d9fa171c0e995e56859e51b"
+  },
+  {
+   "path": "20231101.en/train-00011-of-00041.parquet",
+   "sha256": "881e8efe6dbaddd34791fdc2158123ed344c436263b9052a0d659418fff89c3a"
+  },
+  {
+   "path": "20231101.en/train-00012-of-00041.parquet",
+   "sha256": "d33835c5e69d5f2464cab1ad70b998ec37e084ea0c0ef9f837fac4a9bb030860"
+  },
+  {
+   "path": "20231101.en/train-00013-of-00041.parquet",
+   "sha256": "9abcab8c808952dc6a4822da1591db51de980a792ed37acd3bd243ebd99d200e"
+  },
+  {
+   "path": "20231101.en/train-00014-of-00041.parquet",
+   "sha256": "7419912e150b17ce395ea039620c21a7e1cb54731c7c2fd2ccbbed56674eeccd"
+  },
+  {
+   "path": "20231101.en/train-00015-of-00041.parquet",
+   "sha256": "1d11ff44d5579dbb9e1976330cdf70ec8b04a7a5dfe4113916b71551fb3cf715"
+  },
+  {
+   "path": "20231101.en/train-00016-of-00041.parquet",
+   "sha256": "e559da89b795e365bc1d1bb87576d1a5478c346cf37eb06159caf9579fe1e54e"
+  },
+  {
+   "path": "20231101.en/train-00017-of-00041.parquet",
+   "sha256": "216cd1e4921cc884ebdaed94b61d3e15560f502f73752f3694ed05e6347a6562"
+  },
+  {
+   "path": "20231101.en/train-00018-of-00041.parquet",
+   "sha256": "64fb53939ab6aae24299cdafa2ce88e115d91930be35609b2dcfc1fc3b9f85eb"
+  },
+  {
+   "path": "20231101.en/train-00019-of-00041.parquet",
+   "sha256": "99c23125b0dd115d68f4a921376880e307bdfcbf3bfd66ae4ed90e853e1dadac"
+  },
+  {
+   "path": "20231101.en/train-00020-of-00041.parquet",
+   "sha256": "79ee06627f4ba2fec056fcd23c077a29238bbcbacc3187e8d1a0b47e663e9c7a"
+  },
+  {
+   "path": "20231101.en/train-00021-of-00041.parquet",
+   "sha256": "e9f695672d916793439d8f48893ecde94c61b0eb038a0034c4e1f1f194205979"
+  },
+  {
+   "path": "20231101.en/train-00022-of-00041.parquet",
+   "sha256": "50ba80435bf2fd0b818533a1ca3118454a3ae275dc2250e0b68dc852dd03f3d2"
+  },
+  {
+   "path": "20231101.en/train-00023-of-00041.parquet",
+   "sha256": "b722b7e4039c65382286b6aa5a35f9a4c5d3536b758c346a94af7a2a692cc6bb"
+  },
+  {
+   "path": "20231101.en/train-00024-of-00041.parquet",
+   "sha256": "eb9818bff41110829f39f8100aee5936cf6088c72a5925c2b08bcd3c37ac0170"
+  },
+  {
+   "path": "20231101.en/train-00025-of-00041.parquet",
+   "sha256": "fed7d34add9b161745dd2677ff3c5f782a471f433bae80c59933e9b68225be93"
+  },
+  {
+   "path": "20231101.en/train-00026-of-00041.parquet",
+   "sha256": "ffffb7d303ef78b47c4c835211b35f6052ffa2d5998e3f65d69bb7fe512ee69c"
+  },
+  {
+   "path": "20231101.en/train-00027-of-00041.parquet",
+   "sha256": "1f0c7bcaf2aeb9765a981c8911b95ab3a9e50456bbad64e50e722a53b8608ccc"
+  },
+  {
+   "path": "20231101.en/train-00028-of-00041.parquet",
+   "sha256": "10589a39188af404fa458da252df7dcf22c6f6395a1501d9243ef56ce4c3c148"
+  },
+  {
+   "path": "20231101.en/train-00029-of-00041.parquet",
+   "sha256": "8f24c4250d69dbee36962d587cac632098635fa78e8705db140cce68928bb9d3"
+  },
+  {
+   "path": "20231101.en/train-00030-of-00041.parquet",
+   "sha256": "1de329963a4aaed0c40d820a564487dc98ef113c8ca6b88b11d495d6a4b98774"
+  },
+  {
+   "path": "20231101.en/train-00031-of-00041.parquet",
+   "sha256": "55e58e33710b9326e1ce3aab1319377afd9ce18df089b08aba2ab9286228666e"
+  },
+  {
+   "path": "20231101.en/train-00032-of-00041.parquet",
+   "sha256": "354c4d35fa089351ed4ec1622fd8930f309dddd3dccbf411e4dd8a52eff638d4"
+  },
+  {
+   "path": "20231101.en/train-00033-of-00041.parquet",
+   "sha256": "a5140a1c80805d599b791fbd668d0f49972eecf0cd2d863cede53013f52e0900"
+  },
+  {
+   "path": "20231101.en/train-00034-of-00041.parquet",
+   "sha256": "298528554e93a3fae9f694087a7376b70be223084b2739ef9488418202a948ab"
+  },
+  {
+   "path": "20231101.en/train-00035-of-00041.parquet",
+   "sha256": "460ab2f5a2da091e310d0f86c461a73f22b189f22ac7115e4708a5da9baf4d1c"
+  },
+  {
+   "path": "20231101.en/train-00036-of-00041.parquet",
+   "sha256": "7385c9f0482cd592578c1c22c5eaaad8bc3013bec4e3bfe394b441dc728f78a9"
+  },
+  {
+   "path": "20231101.en/train-00037-of-00041.parquet",
+   "sha256": "f2f7718efc3165ed599ec0d99fef07b98ec4dd0da902ffc330dd5c75016240cb"
+  },
+  {
+   "path": "20231101.en/train-00038-of-00041.parquet",
+   "sha256": "16ff05ab829cb9c983db14b7f77a677d279f8120571e67b2793735851b71ae89"
+  },
+  {
+   "path": "20231101.en/train-00039-of-00041.parquet",
+   "sha256": "63a0be9b1b458b834428c897e37a6e2643e0c33dd4ac08a994f3b3dbeee124e1"
+  },
+  {
+   "path": "20231101.en/train-00040-of-00041.parquet",
+   "sha256": "fed6addb1da9364fcf42c6953539eecc21bbc2cf3cd33743684e6872ce6c468a"
+  },
+  {
+   "path": "20231101.simple/train-00000-of-00001.parquet",
+   "sha256": "31bded16768a47c286becd292079122f5d7d4397a17b87d4250a00ccd581e6f0"
+  }
+ ],
+ "signals": [
+  [
+   "because",
+   "a reason",
+   "an exception",
+   "a possible alternative",
+   "m\u1ed9t l\u00fd do"
+  ],
+  [
+   "due to",
+   "a cause",
+   "a deadline",
+   "an example",
+   "nguy\u00ean nh\u00e2n"
+  ],
+  [
+   "as a result of",
+   "a cause",
+   "a comparison",
+   "a substitute",
+   "nguy\u00ean nh\u00e2n"
+  ],
+  [
+   "because of",
+   "a reason",
+   "a place",
+   "a contrasting detail",
+   "m\u1ed9t l\u00fd do"
+  ],
+  [
+   "owing to",
+   "a cause",
+   "an exception",
+   "an alternative",
+   "nguy\u00ean nh\u00e2n"
+  ],
+  [
+   "leads to",
+   "an outcome or destination",
+   "an exception",
+   "a starting point",
+   "k\u1ebft qu\u1ea3 ho\u1eb7c \u0111\u00edch \u0111\u1ebfn"
+  ],
+  [
+   "led to",
+   "an outcome or destination",
+   "an exception",
+   "a starting point",
+   "k\u1ebft qu\u1ea3 ho\u1eb7c \u0111\u00edch \u0111\u1ebfn"
+  ],
+  [
+   "resulting in",
+   "a consequence",
+   "a cause",
+   "a restriction",
+   "k\u1ebft qu\u1ea3"
+  ],
+  [
+   "resulted in",
+   "a consequence",
+   "an exception",
+   "a cause",
+   "k\u1ebft qu\u1ea3"
+  ],
+  [
+   "resulted from",
+   "a cause",
+   "a later consequence",
+   "a contrast",
+   "nguy\u00ean nh\u00e2n"
+  ],
+  [
+   "results in",
+   "a consequence",
+   "a cause",
+   "a contrast",
+   "k\u1ebft qu\u1ea3"
+  ],
+  [
+   "in order to",
+   "a purpose",
+   "a comparison",
+   "a contrast",
+   "m\u1ee5c \u0111\u00edch"
+  ],
+  [
+   "so as to",
+   "a purpose",
+   "an exception",
+   "an example",
+   "m\u1ee5c \u0111\u00edch"
+  ],
+  [
+   "instead of",
+   "a displaced alternative",
+   "a further example",
+   "a purpose",
+   "\u0111i\u1ec1u \u0111\u01b0\u1ee3c thay th\u1ebf"
+  ],
+  [
+   "rather than",
+   "a contrasting alternative",
+   "a shared feature",
+   "an added example",
+   "ph\u01b0\u01a1ng \u00e1n \u0111\u1ed1i l\u1eadp"
+  ],
+  [
+   "in contrast to",
+   "a difference",
+   "a similarity",
+   "a purpose",
+   "s\u1ef1 kh\u00e1c bi\u1ec7t"
+  ],
+  [
+   "unlike",
+   "a difference",
+   "a similarity",
+   "a reason",
+   "s\u1ef1 kh\u00e1c bi\u1ec7t"
+  ],
+  [
+   "whereas",
+   "a contrast",
+   "a result",
+   "a supporting example",
+   "s\u1ef1 \u0111\u1ed1i l\u1eadp"
+  ],
+  [
+   "although",
+   "a concession",
+   "a purpose",
+   "a sequence",
+   "m\u1ed9t \u00fd nh\u01b0\u1ee3ng b\u1ed9"
+  ],
+  [
+   "even though",
+   "a concession",
+   "a purpose",
+   "an ordinary condition",
+   "m\u1ed9t \u00fd nh\u01b0\u1ee3ng b\u1ed9"
+  ],
+  [
+   "despite",
+   "a potential obstacle that does not stop the main point",
+   "a cause that produces the main result",
+   "a typical example",
+   "y\u1ebfu t\u1ed1 tr\u00e1i v\u1edbi \u0111i\u1ec1u th\u01b0\u1eddng \u0111o\u00e1n"
+  ],
+  [
+   "in spite of",
+   "a concession",
+   "a goal",
+   "a consequence",
+   "m\u1ed9t \u00fd nh\u01b0\u1ee3ng b\u1ed9"
+  ],
+  [
+   "unless",
+   "an exception to a condition",
+   "an example",
+   "a consequence",
+   "ngo\u1ea1i l\u1ec7 c\u1ee7a m\u1ed9t \u0111i\u1ec1u ki\u1ec7n"
+  ],
+  [
+   "including",
+   "members of a larger group",
+   "an excluded group",
+   "a reason",
+   "nh\u1eefng ph\u1ea7n thu\u1ed9c nh\u00f3m l\u1edbn h\u01a1n"
+  ],
+  [
+   "such as",
+   "examples",
+   "a cause",
+   "a time limit",
+   "c\u00e1c v\u00ed d\u1ee5"
+  ],
+  [
+   "includes",
+   "parts of a larger set",
+   "a contrast",
+   "excluded cases",
+   "c\u00e1c th\u00e0nh ph\u1ea7n trong m\u1ed9t t\u1eadp h\u1ee3p"
+  ],
+  [
+   "for example",
+   "an illustration",
+   "a contrast",
+   "a cause",
+   "v\u00ed d\u1ee5 minh h\u1ecda"
+  ],
+  [
+   "for instance",
+   "an illustration",
+   "a contrast",
+   "a cause",
+   "v\u00ed d\u1ee5 minh h\u1ecda"
+  ],
+  [
+   "particularly",
+   "a point singled out for attention",
+   "an exception left out",
+   "a result",
+   "\u0111i\u1ec3m \u0111\u01b0\u1ee3c nh\u1ea5n m\u1ea1nh"
+  ],
+  [
+   "especially",
+   "a point singled out for attention",
+   "an exception left out",
+   "a result",
+   "\u0111i\u1ec3m \u0111\u01b0\u1ee3c nh\u1ea5n m\u1ea1nh"
+  ],
+  [
+   "primarily",
+   "the main focus",
+   "the only possibility",
+   "a minor exception",
+   "tr\u1ecdng t\u00e2m ch\u00ednh"
+  ],
+  [
+   "mainly",
+   "the main focus",
+   "the only possibility",
+   "a minor exception",
+   "tr\u1ecdng t\u00e2m ch\u00ednh"
+  ],
+  [
+   "mostly",
+   "the greater part",
+   "a very small part",
+   "every case without exception",
+   "ph\u1ea7n l\u1edbn"
+  ],
+  [
+   "in addition to",
+   "an addition",
+   "a replacement",
+   "a purpose",
+   "\u00fd b\u1ed5 sung"
+  ],
+  [
+   "along with",
+   "something accompanying the main item",
+   "a replacement",
+   "a single cause",
+   "th\u00e0nh ph\u1ea7n \u0111i k\u00e8m"
+  ],
+  [
+   "also",
+   "an addition",
+   "an exception",
+   "a condition",
+   "\u00fd b\u1ed5 sung"
+  ],
+  [
+   "at least",
+   "a lower limit",
+   "an upper limit",
+   "an exact amount with no variation",
+   "gi\u1edbi h\u1ea1n d\u01b0\u1edbi"
+  ],
+  [
+   "at most",
+   "an upper limit",
+   "a lower limit",
+   "an exact amount with no variation",
+   "gi\u1edbi h\u1ea1n tr\u00ean"
+  ],
+  [
+   "approximately",
+   "an estimate",
+   "an exact minimum",
+   "an exact maximum",
+   "\u01b0\u1edbc l\u01b0\u1ee3ng"
+  ],
+  [
+   "usually",
+   "the typical case",
+   "a rare exception",
+   "a rule with no exceptions",
+   "tr\u01b0\u1eddng h\u1ee3p th\u00f4ng th\u01b0\u1eddng"
+  ],
+  [
+   "typically",
+   "the typical case",
+   "a rare exception",
+   "a rule with no exceptions",
+   "tr\u01b0\u1eddng h\u1ee3p \u0111i\u1ec3n h\u00ecnh"
+  ],
+  [
+   "often",
+   "a frequent pattern",
+   "one single instance",
+   "a rule with no exceptions",
+   "\u0111i\u1ec1u th\u01b0\u1eddng x\u1ea3y ra"
+  ],
+  [
+   "sometimes",
+   "occurrence on some occasions",
+   "a requirement in every case",
+   "no occurrence at all",
+   "\u0111\u00f4i khi"
+  ],
+  [
+   "occasionally",
+   "occurrence from time to time",
+   "a requirement in every case",
+   "no occurrence at all",
+   "th\u1ec9nh tho\u1ea3ng"
+  ],
+  [
+   "frequently",
+   "a frequent pattern",
+   "one single instance",
+   "a rule with no exceptions",
+   "\u0111i\u1ec1u th\u01b0\u1eddng x\u1ea3y ra"
+  ],
+  [
+   "generally",
+   "a broad pattern",
+   "one isolated exception",
+   "a fixed numerical limit",
+   "xu h\u01b0\u1edbng chung"
+  ],
+  [
+   "rarely",
+   "low frequency",
+   "high frequency",
+   "no occurrence at all",
+   "t\u1ea7n su\u1ea5t th\u1ea5p"
+  ],
+  [
+   "seldom",
+   "low frequency",
+   "high frequency",
+   "no occurrence at all",
+   "t\u1ea7n su\u1ea5t th\u1ea5p"
+  ],
+  [
+   "never",
+   "no occurrence within the stated scope",
+   "some rare occurrences",
+   "frequent occurrence",
+   "kh\u00f4ng l\u1ea7n n\u00e0o trong ph\u1ea1m vi n\u00f3i \u0111\u1ebfn"
+  ],
+  [
+   "always",
+   "all occasions within the stated scope",
+   "some rare exceptions",
+   "one particular occasion",
+   "m\u1ecdi l\u1ea7n trong ph\u1ea1m vi n\u00f3i \u0111\u1ebfn"
+  ],
+  [
+   "initially",
+   "the starting stage",
+   "the final stage",
+   "a recurring interval",
+   "giai \u0111o\u1ea1n \u0111\u1ea7u"
+  ],
+  [
+   "originally",
+   "an earlier state or origin",
+   "a future plan",
+   "a recurring interval",
+   "t\u00ecnh tr\u1ea1ng ban \u0111\u1ea7u ho\u1eb7c ngu\u1ed3n g\u1ed1c"
+  ],
+  [
+   "eventually",
+   "the point reached after time passes",
+   "the starting stage",
+   "two simultaneous events",
+   "k\u1ebft c\u1ee5c sau m\u1ed9t kho\u1ea3ng th\u1eddi gian"
+  ],
+  [
+   "previously",
+   "an earlier point in time",
+   "a later point in time",
+   "a frequency",
+   "th\u1eddi \u0111i\u1ec3m tr\u01b0\u1edbc \u0111\u00f3"
+  ],
+  [
+   "later",
+   "a point further on",
+   "the starting point",
+   "a frequency",
+   "th\u1eddi \u0111i\u1ec3m sau"
+  ],
+  [
+   "subsequently",
+   "a later step",
+   "an earlier step",
+   "a simultaneous step only",
+   "b\u01b0\u1edbc ti\u1ebfp theo"
+  ],
+  [
+   "during",
+   "a time within a period",
+   "only a time before a period",
+   "only a time after a period",
+   "trong m\u1ed9t kho\u1ea3ng th\u1eddi gian"
+  ],
+  [
+   "prior to",
+   "a position before a reference point",
+   "a position after a reference point",
+   "a frequency",
+   "tr\u01b0\u1edbc m\u1ed9t m\u1ed1c"
+  ],
+  [
+   "no longer",
+   "the end of an earlier state",
+   "the start of a new habit",
+   "an unchanged state",
+   "t\u00ecnh tr\u1ea1ng tr\u01b0\u1edbc \u0111\u00e2y \u0111\u00e3 ch\u1ea5m d\u1ee9t"
+  ],
+  [
+   "similar to",
+   "a resemblance",
+   "a substitution",
+   "a contrast in every respect",
+   "n\u00e9t t\u01b0\u01a1ng \u0111\u1ed3ng"
+  ],
+  [
+   "different from",
+   "a distinction",
+   "an exact equivalence",
+   "a cause",
+   "s\u1ef1 kh\u00e1c bi\u1ec7t"
+  ],
+  [
+   "in comparison with",
+   "a basis for comparison",
+   "a consequence",
+   "a substitute",
+   "c\u01a1 s\u1edf so s\u00e1nh"
+  ],
+  [
+   "compared with",
+   "a basis for comparison",
+   "a consequence",
+   "a substitute",
+   "c\u01a1 s\u1edf so s\u00e1nh"
+  ],
+  [
+   "compared to",
+   "a basis for comparison",
+   "a consequence",
+   "a substitute",
+   "c\u01a1 s\u1edf so s\u00e1nh"
+  ],
+  [
+   "known as",
+   "a name or description",
+   "a cause",
+   "a condition",
+   "t\u00ean ho\u1eb7c c\u00e1ch g\u1ecdi"
+  ],
+  [
+   "referred to as",
+   "a name or description",
+   "a cause",
+   "a condition",
+   "t\u00ean ho\u1eb7c c\u00e1ch g\u1ecdi"
+  ],
+  [
+   "consists of",
+   "parts of a whole",
+   "an excluded case",
+   "an alternative name",
+   "c\u00e1c ph\u1ea7n t\u1ea1o n\u00ean t\u1ed5ng th\u1ec3"
+  ],
+  [
+   "consisting of",
+   "parts of a whole",
+   "an excluded case",
+   "an alternative name",
+   "c\u00e1c ph\u1ea7n t\u1ea1o n\u00ean t\u1ed5ng th\u1ec3"
+  ],
+  [
+   "composed of",
+   "parts of a whole",
+   "an excluded case",
+   "an alternative name",
+   "c\u00e1c ph\u1ea7n t\u1ea1o n\u00ean t\u1ed5ng th\u1ec3"
+  ],
+  [
+   "according to",
+   "a reference point or source",
+   "an excluded case",
+   "a contrasting option",
+   "c\u0103n c\u1ee9 ho\u1eb7c ngu\u1ed3n th\u00f4ng tin"
+  ],
+  [
+   "among",
+   "membership or position within a group",
+   "an upper limit",
+   "an explicit cause",
+   "th\u00e0nh vi\u00ean ho\u1eb7c v\u1ecb tr\u00ed trong nh\u00f3m"
+  ],
+  [
+   "throughout",
+   "the whole span or area",
+   "one starting point only",
+   "one end point only",
+   "trong su\u1ed1t th\u1eddi gian ho\u1eb7c kh\u1eafp khu v\u1ef1c"
+  ],
+  [
+   "without",
+   "absence",
+   "addition",
+   "a direct comparison",
+   "s\u1ef1 v\u1eafng m\u1eb7t"
+  ],
+  [
+   "located in",
+   "a location",
+   "a quantity",
+   "a cause",
+   "v\u1ecb tr\u00ed"
+  ],
+  [
+   "located on",
+   "a location",
+   "a quantity",
+   "a cause",
+   "v\u1ecb tr\u00ed"
+  ],
+  [
+   "located near",
+   "a nearby place",
+   "an exact distance",
+   "a cause",
+   "m\u1ed9t n\u01a1i \u1edf g\u1ea7n"
+  ],
+  [
+   "situated in",
+   "a location",
+   "a quantity",
+   "a cause",
+   "v\u1ecb tr\u00ed"
+  ],
+  [
+   "alongside",
+   "a position or role next to another",
+   "a reason",
+   "a replacement",
+   "v\u1ecb tr\u00ed ho\u1eb7c vai tr\u00f2 b\u00ean c\u1ea1nh"
+  ],
+  [
+   "across",
+   "a span from side to side or over a range",
+   "an exact count",
+   "a cause",
+   "ph\u1ea1m vi tr\u1ea3i r\u1ed9ng"
+  ],
+  [
+   "within",
+   "a boundary or range",
+   "an explicit cause",
+   "an excluded example",
+   "gi\u1edbi h\u1ea1n ho\u1eb7c ph\u1ea1m vi"
+  ]
+ ],
+ "books": [
+  [
+   "2a8430725fa09f8f49f7c0b18b7b5494a425075c20188900cc5bcf2093993571",
+   "B1-design",
+   1345,
+   {
+    "part": 317,
+    "note": 303,
+    "perfect": 69,
+    "signal": 158,
+    "order": 643,
+    "pair": 233,
+    "build": 368,
+    "modal": 67,
+    "ing": 4
+   }
+  ],
+  [
+   "6b477617e2eab9ce9ad9747557218d3b9bcf188f66386a7dd3fae61b2ad00dac",
+   "B1-design",
+   1346,
+   {
+    "modal": 67,
+    "order": 676,
+    "part": 313,
+    "build": 346,
+    "pair": 237,
+    "note": 274,
+    "signal": 150,
+    "perfect": 69,
+    "ing": 4
+   }
+  ],
+  [
+   "6f656675313638602ebc9ab1d2c5267cf89eaa2ed2e99a288bb6c775e96ab08c",
+   "B1-design",
+   1342,
+   {
+    "modal": 69,
+    "note": 278,
+    "part": 303,
+    "order": 618,
+    "signal": 168,
+    "build": 382,
+    "pair": 241,
+    "perfect": 74,
+    "ing": 4
+   }
+  ],
+  [
+   "adf17dee14b64392279412ea0cd7d4ae82a2626c4014ef673cf6efbdd4d36edf",
+   "B1-design",
+   1347,
+   {
+    "order": 637,
+    "note": 305,
+    "pair": 237,
+    "part": 298,
+    "signal": 136,
+    "build": 399,
+    "modal": 52,
+    "perfect": 70,
+    "ing": 3
+   }
+  ],
+  [
+   "83b67cacc32783bafc3f705d6ed55737959ff15efd551beb816ed7753d475285",
+   "B1-design",
+   1347,
+   {
+    "build": 383,
+    "order": 631,
+    "part": 311,
+    "note": 297,
+    "signal": 161,
+    "perfect": 71,
+    "modal": 70,
+    "pair": 211,
+    "ing": 8
+   }
+  ],
+  [
+   "1d33e8159d27fdb9a66bf2400654454df909721283541329cff9478ba84d59f0",
+   "B1-design",
+   1345,
+   {
+    "build": 350,
+    "order": 599,
+    "note": 311,
+    "modal": 77,
+    "pair": 243,
+    "signal": 150,
+    "part": 322,
+    "ing": 9,
+    "perfect": 76
+   }
+  ],
+  [
+   "d114634621e0bc343be28ceb3ce2dfbe53095d0cedf16583a473809e348b837f",
+   "B1-design",
+   1346,
+   {
+    "build": 377,
+    "order": 637,
+    "signal": 141,
+    "pair": 232,
+    "note": 278,
+    "perfect": 98,
+    "part": 270,
+    "modal": 74,
+    "ing": 8
+   }
+  ],
+  [
+   "47fe38e55c031366c33c52a75942b63ae8d47f2bd0ef2a2f88c4214041a440d3",
+   "B1-design",
+   1342,
+   {
+    "perfect": 85,
+    "build": 351,
+    "order": 630,
+    "note": 302,
+    "modal": 67,
+    "signal": 137,
+    "part": 333,
+    "pair": 207,
+    "ing": 3
+   }
+  ],
+  [
+   "149957c7cd2b465dcf9bc1e65bbb45fd46a98bf905b82bfe1bd697e940557732",
+   "B1-design",
+   1343,
+   {
+    "part": 316,
+    "pair": 228,
+    "order": 635,
+    "build": 386,
+    "note": 271,
+    "signal": 147,
+    "modal": 93,
+    "perfect": 82
+   }
+  ],
+  [
+   "136ffcf876a32621bf21351aab23c161f2f593e93f4b3e6fc7e29fe34fe0fd90",
+   "B1-design",
+   1340,
+   {
+    "build": 326,
+    "note": 272,
+    "part": 296,
+    "order": 658,
+    "pair": 235,
+    "signal": 166,
+    "perfect": 80,
+    "modal": 68,
+    "ing": 9
+   }
+  ],
+  [
+   "fe0e40ad1deb4667828a74497e789a144c757d3cd0b4f104ae499b4212691caa",
+   "B1-design",
+   1347,
+   {
+    "part": 324,
+    "signal": 145,
+    "order": 623,
+    "build": 389,
+    "note": 313,
+    "pair": 216,
+    "modal": 65,
+    "perfect": 83,
+    "ing": 3
+   }
+  ],
+  [
+   "6cda5dd42ee3659e38075ffa438ce900efb7b2130fade7fa5b40423d84af68c2",
+   "B1-design",
+   1346,
+   {
+    "build": 349,
+    "pair": 230,
+    "order": 622,
+    "part": 323,
+    "perfect": 81,
+    "note": 286,
+    "modal": 72,
+    "signal": 146,
+    "ing": 5
+   }
+  ],
+  [
+   "1db3ed6645c20223bf868d809c637fecb1bbf30409c37bf45531958c74a2d0d8",
+   "B1-design",
+   1343,
+   {
+    "part": 342,
+    "note": 299,
+    "build": 329,
+    "order": 646,
+    "modal": 64,
+    "pair": 222,
+    "perfect": 78,
+    "signal": 117,
+    "ing": 9
+   }
+  ],
+  [
+   "ec247a3517b9147a18e0bce55af41e4c81da085ed4ccee4b52aa3152d65f119b",
+   "B1-design",
+   1350,
+   {
+    "order": 611,
+    "build": 364,
+    "note": 304,
+    "modal": 73,
+    "part": 331,
+    "pair": 232,
+    "signal": 159,
+    "perfect": 73,
+    "ing": 7
+   }
+  ],
+  [
+   "1d0039b71d864082d50eddfead939f6c6caeba8e9741b0a20dca5e008fb59f81",
+   "B1-design",
+   1347,
+   {
+    "build": 359,
+    "order": 611,
+    "ing": 9,
+    "pair": 235,
+    "note": 312,
+    "signal": 146,
+    "part": 306,
+    "modal": 84,
+    "perfect": 64
+   }
+  ],
+  [
+   "d5e00c011f62d4fa163914285e183b90edb23af33dec889fba23dc44aad31d57",
+   "B1-design",
+   1341,
+   {
+    "order": 650,
+    "signal": 137,
+    "build": 358,
+    "note": 299,
+    "perfect": 72,
+    "pair": 222,
+    "modal": 77,
+    "part": 328,
+    "ing": 6
+   }
+  ],
+  [
+   "256fff5865e3078194197f6cb737aaa2327faf9015ec60a73dbe1fef83c9e663",
+   "B1-design",
+   1345,
+   {
+    "order": 616,
+    "part": 319,
+    "build": 339,
+    "pair": 239,
+    "note": 283,
+    "signal": 160,
+    "modal": 82,
+    "perfect": 95,
+    "ing": 7
+   }
+  ],
+  [
+   "9463f227858ddf846d7731521fa314ad79c0140311cb465c5481fe2a48aec65b",
+   "B1-design",
+   978,
+   {
+    "part": 226,
+    "note": 239,
+    "pair": 163,
+    "order": 436,
+    "build": 262,
+    "perfect": 57,
+    "modal": 59,
+    "signal": 114,
+    "ing": 5
+   }
+  ],
+  [
+   "c1ca06287ef6059bec3ddb0ec8f05e0b5f326f4a5ca9ed34bdd2611bc32bc7f0",
+   "B1-nature",
+   1340,
+   {
+    "order": 690,
+    "signal": 208,
+    "pair": 175,
+    "perfect": 48,
+    "part": 221,
+    "note": 320,
+    "build": 310,
+    "modal": 93,
+    "ing": 8
+   }
+  ],
+  [
+   "758e542783dade1899350e087307d6318a68fe9c2f5d131b13f5946b019aab1b",
+   "B1-nature",
+   1337,
+   {
+    "pair": 197,
+    "note": 312,
+    "build": 323,
+    "signal": 201,
+    "part": 221,
+    "perfect": 61,
+    "order": 667,
+    "modal": 79,
+    "ing": 8
+   }
+  ],
+  [
+   "9bebd1c0b25f9b83c9a32675b9598e274d545a8a9bae6750366a9180a58f92b2",
+   "B1-nature",
+   1333,
+   {
+    "part": 213,
+    "order": 652,
+    "build": 371,
+    "perfect": 47,
+    "pair": 179,
+    "note": 324,
+    "signal": 189,
+    "modal": 87,
+    "ing": 9
+   }
+  ],
+  [
+   "4e3dd2006d12cce522d851d7bc581dc2eb6dbdb18dd127027cc7843da5968aa3",
+   "B1-nature",
+   1343,
+   {
+    "order": 676,
+    "perfect": 55,
+    "build": 346,
+    "note": 291,
+    "part": 242,
+    "signal": 204,
+    "modal": 88,
+    "pair": 181,
+    "ing": 4
+   }
+  ],
+  [
+   "c171dd7b78e6193df6fc853f785581e6b7377528ce3560d3ce1413aff706e3da",
+   "B1-nature",
+   1342,
+   {
+    "signal": 179,
+    "pair": 167,
+    "build": 338,
+    "part": 245,
+    "order": 678,
+    "perfect": 69,
+    "note": 314,
+    "modal": 85,
+    "ing": 3
+   }
+  ],
+  [
+   "efc2a46b232d7cd7f97a8a6fd89aa95f9c8068299b8035d7698b99ab38d01d06",
+   "B1-nature",
+   1338,
+   {
+    "signal": 183,
+    "order": 689,
+    "note": 318,
+    "modal": 84,
+    "pair": 187,
+    "build": 330,
+    "part": 220,
+    "ing": 9,
+    "perfect": 63
+   }
+  ],
+  [
+   "089dcda74104cd0bada787ca7df5263d13bf6534d9d0e1ea904aa2fd7ca6ab49",
+   "B1-nature",
+   1336,
+   {
+    "build": 346,
+    "note": 302,
+    "order": 658,
+    "part": 219,
+    "pair": 183,
+    "modal": 94,
+    "signal": 191,
+    "perfect": 62,
+    "ing": 11
+   }
+  ],
+  [
+   "1763ef8d8c948c07f95cea97ba065ec6e4a551ef07435a5d1066f773465e07a4",
+   "B1-nature",
+   1339,
+   {
+    "build": 327,
+    "order": 678,
+    "signal": 202,
+    "note": 314,
+    "modal": 94,
+    "pair": 175,
+    "part": 237,
+    "perfect": 66,
+    "ing": 5
+   }
+  ],
+  [
+   "ed08a970d19dda06d0bc5c0d47718be70fb412a783820659052c86fc62fa4ff1",
+   "B1-nature",
+   1347,
+   {
+    "build": 324,
+    "order": 653,
+    "pair": 206,
+    "signal": 202,
+    "perfect": 59,
+    "note": 303,
+    "modal": 90,
+    "part": 246,
+    "ing": 8
+   }
+  ],
+  [
+   "e861ddecf291d952c4b199642e7ceed6430cfb1b1a86b5b8bd5b34073b31cab0",
+   "B1-nature",
+   1343,
+   {
+    "signal": 194,
+    "perfect": 63,
+    "build": 314,
+    "order": 684,
+    "note": 313,
+    "part": 239,
+    "modal": 92,
+    "pair": 176,
+    "ing": 16
+   }
+  ],
+  [
+   "d4cf8fc3792c61b11df734b376eb74795bf4c11de6cd06eed09041139d342cf5",
+   "B1-nature",
+   1341,
+   {
+    "order": 689,
+    "part": 240,
+    "build": 335,
+    "signal": 189,
+    "pair": 207,
+    "perfect": 70,
+    "note": 295,
+    "modal": 93,
+    "ing": 11
+   }
+  ],
+  [
+   "30a3fa7e454c37234abbfc68e013a2f6a079ea1e045871081eabf756a0f5dedd",
+   "B1-nature",
+   1340,
+   {
+    "signal": 209,
+    "order": 659,
+    "build": 332,
+    "pair": 200,
+    "perfect": 44,
+    "note": 314,
+    "part": 219,
+    "modal": 101,
+    "ing": 12
+   }
+  ],
+  [
+   "4cd64e83c7a14cfc903d5fdc3da46bb68dca62973255001cdfaf950c3869bc5d",
+   "B1-nature",
+   1342,
+   {
+    "note": 304,
+    "order": 649,
+    "pair": 176,
+    "signal": 213,
+    "part": 233,
+    "build": 330,
+    "modal": 106,
+    "ing": 13,
+    "perfect": 58
+   }
+  ],
+  [
+   "4ccf60fc27e29a9a51d2667556239c409d05ad10071332cf6923521008bf3d49",
+   "B1-nature",
+   1338,
+   {
+    "part": 201,
+    "order": 666,
+    "build": 309,
+    "signal": 238,
+    "pair": 172,
+    "note": 321,
+    "modal": 107,
+    "perfect": 56,
+    "ing": 11
+   }
+  ],
+  [
+   "e8000c8459b947fca35c187d90b062e1b1790f97e2c311bb065346cb4cfad086",
+   "B1-nature",
+   583,
+   {
+    "order": 284,
+    "signal": 89,
+    "build": 124,
+    "part": 108,
+    "pair": 94,
+    "perfect": 25,
+    "modal": 37,
+    "note": 130,
+    "ing": 4
+   }
+  ],
+  [
+   "4385246d40e1f1b9d91e783ba4a6dec17670dc1b11727cacb2c6c2cc929d2761",
+   "B1-places",
+   1343,
+   {
+    "order": 627,
+    "part": 252,
+    "note": 231,
+    "signal": 202,
+    "pair": 242,
+    "build": 356,
+    "perfect": 76,
+    "modal": 55,
+    "ing": 10
+   }
+  ],
+  [
+   "6b616085c8a9fbf986ddcf766065cf13759cb02ef2326f41a8b83012448b264a",
+   "B1-places",
+   1348,
+   {
+    "build": 376,
+    "pair": 253,
+    "signal": 191,
+    "note": 252,
+    "order": 628,
+    "part": 254,
+    "modal": 47,
+    "perfect": 71,
+    "ing": 11
+   }
+  ],
+  [
+   "712211c07244fa0b46c01459e5774f18d1459af2e708e106d94fe5c4eb151f6c",
+   "B1-places",
+   1341,
+   {
+    "signal": 207,
+    "pair": 238,
+    "build": 361,
+    "order": 628,
+    "part": 294,
+    "modal": 65,
+    "note": 234,
+    "perfect": 64,
+    "ing": 9
+   }
+  ],
+  [
+   "6e345dd59d198b066000892f1d99d6f81f5b74c1461a480b4ac119324dbdd77e",
+   "B1-places",
+   1343,
+   {
+    "signal": 235,
+    "order": 610,
+    "perfect": 71,
+    "build": 357,
+    "note": 230,
+    "modal": 51,
+    "pair": 223,
+    "part": 278,
+    "ing": 14
+   }
+  ],
+  [
+   "cd0168ca8ae1ab0653dd908a670592458666fd61845fabdee2784ac769379bc8",
+   "B1-places",
+   1342,
+   {
+    "build": 364,
+    "part": 275,
+    "signal": 220,
+    "pair": 227,
+    "note": 261,
+    "order": 609,
+    "perfect": 69,
+    "modal": 46,
+    "ing": 6
+   }
+  ],
+  [
+   "b95a7981a8e40f3689137955a927e160e7514a57251e196e4d030cfbfda542f4",
+   "B1-places",
+   1345,
+   {
+    "order": 631,
+    "part": 268,
+    "note": 248,
+    "build": 369,
+    "ing": 8,
+    "pair": 233,
+    "modal": 51,
+    "signal": 215,
+    "perfect": 55
+   }
+  ],
+  [
+   "3dce09f2bb67ce0ac7f31c18100b3e68314d8a34f7c4aeb4fb2fd0487dfb33a2",
+   "B1-places",
+   1347,
+   {
+    "part": 283,
+    "pair": 268,
+    "note": 268,
+    "order": 613,
+    "build": 346,
+    "signal": 189,
+    "perfect": 71,
+    "modal": 58,
+    "ing": 11
+   }
+  ],
+  [
+   "606687e41683880d03e16d4984f49355600f6c6e913b9367a5a0aa0cd7845f82",
+   "B1-places",
+   1344,
+   {
+    "perfect": 71,
+    "build": 354,
+    "order": 601,
+    "pair": 255,
+    "signal": 189,
+    "note": 250,
+    "part": 294,
+    "modal": 49,
+    "ing": 6
+   }
+  ],
+  [
+   "6a9a202b091374625bba02d8a3accee329724b9eb0bf4ea39d8376e08fc4aa6a",
+   "B1-places",
+   1344,
+   {
+    "part": 258,
+    "note": 245,
+    "build": 368,
+    "signal": 222,
+    "modal": 49,
+    "order": 608,
+    "pair": 236,
+    "perfect": 61,
+    "ing": 11
+   }
+  ],
+  [
+   "1157242980632578c508b5302802ca73727fdf5ca590a2f4aecb5599814f0a8d",
+   "B1-places",
+   1341,
+   {
+    "note": 236,
+    "modal": 50,
+    "order": 584,
+    "part": 270,
+    "build": 371,
+    "pair": 269,
+    "perfect": 59,
+    "signal": 206,
+    "ing": 9
+   }
+  ],
+  [
+   "64922c137ba90c78623b54d14845b5597e2cc4bae5db2526bef3409db44f3f4b",
+   "B1-places",
+   1346,
+   {
+    "pair": 269,
+    "note": 241,
+    "build": 368,
+    "part": 264,
+    "order": 561,
+    "signal": 209,
+    "modal": 66,
+    "ing": 17,
+    "perfect": 65
+   }
+  ],
+  [
+   "0c723d5181c48126fb394806ffd87ae36e7459c8e7622bbb59f7f69cc8abaa63",
+   "B1-places",
+   1344,
+   {
+    "perfect": 71,
+    "pair": 277,
+    "order": 629,
+    "note": 231,
+    "signal": 213,
+    "build": 350,
+    "part": 253,
+    "modal": 39,
+    "ing": 17
+   }
+  ],
+  [
+   "c1ccbb8d0081d3777daf9cb1dd2381553704dd5a35bff9d92a2ad87d3336b5e2",
+   "B1-places",
+   1344,
+   {
+    "build": 347,
+    "part": 266,
+    "note": 257,
+    "order": 603,
+    "signal": 202,
+    "modal": 46,
+    "pair": 244,
+    "perfect": 78,
+    "ing": 12
+   }
+  ],
+  [
+   "bcb6a1d12b61f618f090e2c49cf6f1f3912c86b24acd7b9f33bff1fe7462651f",
+   "B1-places",
+   1347,
+   {
+    "build": 334,
+    "pair": 226,
+    "order": 620,
+    "part": 267,
+    "modal": 57,
+    "note": 280,
+    "signal": 215,
+    "ing": 15,
+    "perfect": 65
+   }
+  ],
+  [
+   "9071bb1dcdfb4c6682b087d41eb58efbe1077d751b1756978ec11c5bcf992b30",
+   "B1-places",
+   1348,
+   {
+    "note": 238,
+    "build": 384,
+    "order": 599,
+    "pair": 232,
+    "part": 240,
+    "signal": 246,
+    "modal": 44,
+    "perfect": 47,
+    "ing": 10
+   }
+  ],
+  [
+   "7e7da7e14d452c68a561acb55c4c30bc472d1f9760b235141c43c953908ad088",
+   "B1-places",
+   1342,
+   {
+    "order": 635,
+    "build": 354,
+    "perfect": 81,
+    "pair": 238,
+    "part": 271,
+    "note": 246,
+    "signal": 227,
+    "modal": 60,
+    "ing": 10
+   }
+  ],
+  [
+   "18f04740b471f4981d15a874be34e79c6c98f7f865bb257c28edab63676b13ca",
+   "B1-places",
+   1345,
+   {
+    "build": 382,
+    "part": 258,
+    "signal": 211,
+    "order": 615,
+    "note": 248,
+    "perfect": 76,
+    "modal": 53,
+    "pair": 215,
+    "ing": 17
+   }
+  ],
+  [
+   "1080d962b2b6e3945ade7effc38ff53d4724f1959bed829d44396de1c5f87c65",
+   "B1-places",
+   1342,
+   {
+    "signal": 208,
+    "build": 378,
+    "part": 275,
+    "order": 620,
+    "note": 242,
+    "pair": 231,
+    "modal": 33,
+    "perfect": 65,
+    "ing": 7
+   }
+  ],
+  [
+   "c7593ca9028843858ac6f704a448ac27fdf59c8c84707a888723b2aef7b652d8",
+   "B1-places",
+   1345,
+   {
+    "pair": 199,
+    "build": 370,
+    "signal": 194,
+    "part": 273,
+    "order": 656,
+    "perfect": 68,
+    "note": 274,
+    "ing": 10,
+    "modal": 48
+   }
+  ],
+  [
+   "83857fd328f07084e75633839a9300965e8b70d3dca987a5105eaa4e17c0c01d",
+   "B1-places",
+   1345,
+   {
+    "pair": 253,
+    "build": 352,
+    "order": 615,
+    "note": 238,
+    "signal": 209,
+    "perfect": 66,
+    "modal": 50,
+    "part": 234,
+    "ing": 12
+   }
+  ],
+  [
+   "97ddd832c0d486e721ec725c4dbb22ff2f0e5f4a2c6e231d5eeb7979a2217151",
+   "B1-places",
+   1346,
+   {
+    "build": 389,
+    "note": 250,
+    "signal": 209,
+    "part": 258,
+    "order": 623,
+    "perfect": 59,
+    "pair": 235,
+    "modal": 49,
+    "ing": 10
+   }
+  ],
+  [
+   "61ded4d4c28a8c2b49106cd5a16c4affce6504823663ee8246de8645839dd746",
+   "B1-places",
+   1336,
+   {
+    "signal": 207,
+    "note": 248,
+    "pair": 268,
+    "order": 572,
+    "part": 280,
+    "build": 340,
+    "perfect": 61,
+    "modal": 49,
+    "ing": 11
+   }
+  ],
+  [
+   "79e6e5c2db1d554e5cf2793d89144cd7a6b9f76ef37ef3a497e3d528592c32bc",
+   "B1-places",
+   1345,
+   {
+    "order": 601,
+    "pair": 244,
+    "build": 379,
+    "part": 275,
+    "signal": 195,
+    "modal": 51,
+    "note": 264,
+    "perfect": 68,
+    "ing": 14
+   }
+  ],
+  [
+   "2db93b62969cc6eb74201b5cfe6cf2626ea34c56d1895daeb212618e7f6dfac2",
+   "B1-places",
+   1344,
+   {
+    "order": 570,
+    "pair": 252,
+    "note": 246,
+    "part": 250,
+    "build": 352,
+    "modal": 59,
+    "signal": 214,
+    "ing": 14,
+    "perfect": 75
+   }
+  ],
+  [
+   "2961a4a253d3eb2d5715e83cbee111845886c57ba82b5de9cfb7a9980c94f543",
+   "B1-places",
+   1344,
+   {
+    "build": 370,
+    "order": 620,
+    "signal": 188,
+    "part": 279,
+    "note": 248,
+    "modal": 56,
+    "pair": 222,
+    "perfect": 56,
+    "ing": 15
+   }
+  ],
+  [
+   "e42184ad54a5ea33aba5c0c08f45bd98cf3cf773da3fdb03cc0c56183e870e7f",
+   "B1-places",
+   762,
+   {
+    "build": 197,
+    "order": 340,
+    "note": 146,
+    "signal": 128,
+    "part": 154,
+    "pair": 147,
+    "perfect": 41,
+    "modal": 33,
+    "ing": 8
+   }
+  ],
+  [
+   "94d7df99d5c846035fcbd73dfe4fb8ff540691decf8969484369d93a71ccc6cc",
+   "B1-science",
+   1340,
+   {
+    "build": 371,
+    "order": 607,
+    "pair": 264,
+    "note": 336,
+    "signal": 153,
+    "part": 240,
+    "modal": 160,
+    "perfect": 69,
+    "ing": 12
+   }
+  ],
+  [
+   "32f5b4c231a5ef608550fedb04b440c8b22322a67875062dffba593023364c69",
+   "B1-science",
+   1343,
+   {
+    "part": 238,
+    "order": 623,
+    "build": 391,
+    "note": 335,
+    "ing": 14,
+    "modal": 185,
+    "pair": 231,
+    "signal": 142,
+    "perfect": 66
+   }
+  ],
+  [
+   "2e985f4358dc4dfbb966a774cfe7e325e460f4a683ea6b455a5254209d816ff4",
+   "B1-science",
+   1346,
+   {
+    "build": 411,
+    "part": 233,
+    "order": 646,
+    "note": 284,
+    "modal": 166,
+    "pair": 251,
+    "perfect": 63,
+    "signal": 139,
+    "ing": 17
+   }
+  ],
+  [
+   "5f68198fa37fd516aee1a4042362a809f2cb7ee78f5d0a2686d94783bd80538c",
+   "B1-science",
+   1334,
+   {
+    "build": 412,
+    "note": 334,
+    "order": 589,
+    "modal": 161,
+    "signal": 166,
+    "pair": 226,
+    "part": 230,
+    "perfect": 57,
+    "ing": 10
+   }
+  ],
+  [
+   "a7f34c010376c4ba291afbdb1a8755db8c4af282f63ee50308f3af1ebccebca8",
+   "B1-science",
+   1339,
+   {
+    "pair": 236,
+    "build": 415,
+    "order": 635,
+    "part": 217,
+    "perfect": 55,
+    "note": 306,
+    "signal": 145,
+    "modal": 170,
+    "ing": 7
+   }
+  ],
+  [
+   "d8df7fe385f96c939c7326d8cebce2d5f43c8ef21ffe2109f0a247eea5cf01fe",
+   "B1-science",
+   1343,
+   {
+    "part": 239,
+    "order": 586,
+    "build": 406,
+    "pair": 246,
+    "modal": 178,
+    "note": 342,
+    "perfect": 61,
+    "signal": 160,
+    "ing": 12
+   }
+  ],
+  [
+   "aa43e1514bf50592fa9e7680552c9a93ed41a12dbcfa1a2712909d02dee8ab26",
+   "B1-science",
+   1336,
+   {
+    "signal": 139,
+    "pair": 252,
+    "modal": 175,
+    "note": 323,
+    "order": 599,
+    "build": 383,
+    "part": 247,
+    "ing": 12,
+    "perfect": 60
+   }
+  ],
+  [
+   "a7834d9dac338e9df2901392d6497ef5b80e5cc58eb5bd46d98e0532b74118a0",
+   "B1-science",
+   1345,
+   {
+    "perfect": 56,
+    "part": 249,
+    "order": 629,
+    "pair": 255,
+    "note": 323,
+    "signal": 149,
+    "build": 415,
+    "modal": 157,
+    "ing": 9
+   }
+  ],
+  [
+   "3a809b5661b26ebf66275d0c7eb057915b8c760d4c8fd85f414de25cffdf22c8",
+   "B1-science",
+   1340,
+   {
+    "part": 220,
+    "note": 328,
+    "build": 394,
+    "order": 616,
+    "signal": 161,
+    "perfect": 48,
+    "pair": 255,
+    "modal": 152,
+    "ing": 9
+   }
+  ],
+  [
+   "c5a8f3ea64ff7328e3ce8956695f56426aea14a5191248bd2c05ed65451e07bc",
+   "B1-science",
+   1343,
+   {
+    "perfect": 59,
+    "pair": 253,
+    "build": 396,
+    "part": 228,
+    "order": 630,
+    "note": 306,
+    "signal": 153,
+    "ing": 12,
+    "modal": 165
+   }
+  ],
+  [
+   "e2f23e3a161051d15b1a664a857469152f8ae6c7e72403c04ce61a616bb7d0a8",
+   "B1-science",
+   1340,
+   {
+    "order": 646,
+    "build": 374,
+    "note": 308,
+    "pair": 234,
+    "part": 258,
+    "signal": 154,
+    "modal": 172,
+    "perfect": 56,
+    "ing": 11
+   }
+  ],
+  [
+   "679027370fd4542a9f1515d3db1f5a73702b9bc1c2c48b096c1e2e8da821a6b9",
+   "B1-science",
+   1341,
+   {
+    "signal": 164,
+    "perfect": 55,
+    "pair": 245,
+    "modal": 184,
+    "note": 283,
+    "build": 437,
+    "order": 598,
+    "part": 206,
+    "ing": 9
+   }
+  ],
+  [
+   "8dd8d036e8d6c79e94719067f5fad7a4e1e78f7bf7d945b496c8ca971028f6b0",
+   "B1-science",
+   773,
+   {
+    "build": 247,
+    "order": 352,
+    "modal": 95,
+    "part": 134,
+    "note": 199,
+    "signal": 78,
+    "perfect": 30,
+    "pair": 123,
+    "ing": 2
+   }
+  ],
+  [
+   "0012a95d77d10af3524dce82c663d526f7e66d5b5e050ccc83204400d94742b2",
+   "B1-travel",
+   1346,
+   {
+    "note": 283,
+    "signal": 137,
+    "part": 319,
+    "build": 453,
+    "order": 647,
+    "pair": 180,
+    "modal": 67,
+    "ing": 12,
+    "perfect": 50
+   }
+  ],
+  [
+   "6af119ba3af3ef538bbb7b1d0c5cfafface7b45e46e63039b9a431401a172e59",
+   "B1-travel",
+   1347,
+   {
+    "modal": 66,
+    "pair": 208,
+    "order": 587,
+    "note": 294,
+    "signal": 157,
+    "build": 449,
+    "perfect": 49,
+    "part": 322,
+    "ing": 7
+   }
+  ],
+  [
+   "a9cc3d8f7890c9d1b7de717b0d0b9a02610922694f4c45d2abcf24712c1a2c66",
+   "B1-travel",
+   1341,
+   {
+    "signal": 126,
+    "pair": 184,
+    "perfect": 61,
+    "build": 446,
+    "order": 628,
+    "note": 243,
+    "modal": 92,
+    "part": 307,
+    "ing": 14
+   }
+  ],
+  [
+   "27133fa67901462cceb63e8f5d56070fe4c622453cd9aa1d1bcc5e72f797b540",
+   "B1-travel",
+   1344,
+   {
+    "build": 430,
+    "part": 329,
+    "note": 277,
+    "pair": 175,
+    "order": 622,
+    "perfect": 66,
+    "signal": 139,
+    "modal": 84,
+    "ing": 7
+   }
+  ],
+  [
+   "5f44fea3c9b76824db96cbc040d97604f2a7a9dd6587bfd0209684202e8dff5e",
+   "B1-travel",
+   1348,
+   {
+    "order": 637,
+    "build": 437,
+    "modal": 81,
+    "signal": 142,
+    "part": 306,
+    "note": 271,
+    "pair": 202,
+    "perfect": 58,
+    "ing": 9
+   }
+  ],
+  [
+   "e5b667d838d6993d6a1e6b81747a9ff70399262d6466d18a4f9fdb950f84cf0b",
+   "B1-travel",
+   1346,
+   {
+    "order": 648,
+    "build": 428,
+    "signal": 154,
+    "part": 295,
+    "note": 266,
+    "pair": 192,
+    "modal": 55,
+    "perfect": 60,
+    "ing": 10
+   }
+  ],
+  [
+   "1815e7f3724797381056da4c0e3947f750d8f5bdc1134948fc0adbc3911c973d",
+   "B1-travel",
+   1345,
+   {
+    "perfect": 59,
+    "part": 335,
+    "note": 278,
+    "order": 628,
+    "build": 421,
+    "signal": 137,
+    "modal": 82,
+    "pair": 160,
+    "ing": 18
+   }
+  ],
+  [
+   "2b98bd8a5f9a7467140293e31c2490ec3b2feed19f8cea5007f9c1088b61d32e",
+   "B1-travel",
+   1347,
+   {
+    "build": 421,
+    "note": 256,
+    "part": 338,
+    "order": 650,
+    "pair": 166,
+    "perfect": 75,
+    "signal": 148,
+    "ing": 13,
+    "modal": 61
+   }
+  ],
+  [
+   "693aeccd214b53e6cb98481e505d65c732ca76c39f0cb4ed15ae61e93707726b",
+   "B1-travel",
+   1349,
+   {
+    "build": 442,
+    "order": 631,
+    "modal": 64,
+    "part": 327,
+    "signal": 168,
+    "pair": 173,
+    "note": 291,
+    "ing": 17,
+    "perfect": 46
+   }
+  ],
+  [
+   "6c9724a9499599465ce6809c42a06eef3134e335ac159c92f9111e9f77d39ef5",
+   "B1-travel",
+   1344,
+   {
+    "build": 409,
+    "order": 643,
+    "modal": 80,
+    "note": 259,
+    "perfect": 66,
+    "pair": 194,
+    "part": 317,
+    "signal": 160,
+    "ing": 12
+   }
+  ],
+  [
+   "c34f117f7786ca6de5bb08aa1c83820ec52077810871f31f373ab2d8d451a21e",
+   "B1-travel",
+   1346,
+   {
+    "part": 286,
+    "perfect": 58,
+    "modal": 75,
+    "order": 617,
+    "pair": 189,
+    "build": 447,
+    "note": 278,
+    "signal": 164,
+    "ing": 11
+   }
+  ],
+  [
+   "aa01eae9796159b08c19d75cebc2e4eaf7a9b3fce27999fe33a5dfa7de795705",
+   "B1-travel",
+   310,
+   {
+    "build": 91,
+    "pair": 55,
+    "order": 138,
+    "part": 63,
+    "modal": 21,
+    "note": 50,
+    "signal": 42,
+    "perfect": 13
+   }
+  ],
+  [
+   "f115803be8b7d180499228942637828cfd816efc25902851deb7d810111f7fc2",
+   "B1-work",
+   1344,
+   {
+    "pair": 246,
+    "build": 432,
+    "signal": 144,
+    "order": 628,
+    "part": 253,
+    "perfect": 75,
+    "ing": 17,
+    "note": 293,
+    "modal": 86
+   }
+  ],
+  [
+   "0b65caef050783bda10148f78437ea0048a7b57325369c9495d6dd013ada9d46",
+   "B1-work",
+   1340,
+   {
+    "build": 402,
+    "order": 631,
+    "note": 283,
+    "pair": 279,
+    "part": 222,
+    "modal": 68,
+    "signal": 142,
+    "perfect": 68,
+    "ing": 15
+   }
+  ],
+  [
+   "bc766d4422daf4d49de549597f42da926e76e0dccbb874bc572004c6b938ff78",
+   "B1-work",
+   1339,
+   {
+    "note": 307,
+    "order": 583,
+    "build": 432,
+    "pair": 237,
+    "part": 246,
+    "signal": 174,
+    "perfect": 86,
+    "modal": 58,
+    "ing": 12
+   }
+  ],
+  [
+   "74035acdfafcacb4fa19ace81a10644701e1f07b91176895dbc7c48a69d63355",
+   "B1-work",
+   1342,
+   {
+    "part": 275,
+    "order": 647,
+    "build": 411,
+    "pair": 255,
+    "note": 289,
+    "signal": 146,
+    "modal": 71,
+    "perfect": 64,
+    "ing": 12
+   }
+  ],
+  [
+   "2e1f6022e78acfcba96fd510d8e366dd1ab9068e91a386bc570eaed79637d700",
+   "B1-work",
+   1341,
+   {
+    "build": 416,
+    "order": 612,
+    "note": 310,
+    "part": 247,
+    "signal": 144,
+    "pair": 246,
+    "modal": 65,
+    "perfect": 73,
+    "ing": 14
+   }
+  ],
+  [
+   "dde5c1caf6af000a5aa46e43b8e350920ed24d6ee3f205a1be0975d9c732f2a5",
+   "B1-work",
+   1336,
+   {
+    "order": 665,
+    "note": 279,
+    "build": 406,
+    "pair": 223,
+    "part": 253,
+    "ing": 15,
+    "modal": 83,
+    "signal": 168,
+    "perfect": 78
+   }
+  ],
+  [
+   "aae70da8979bfc770cccf4a2f967d68cade82f5e44ddd69719009d39eb32071b",
+   "B1-work",
+   1337,
+   {
+    "build": 396,
+    "ing": 14,
+    "order": 609,
+    "part": 247,
+    "modal": 67,
+    "signal": 158,
+    "note": 288,
+    "pair": 267,
+    "perfect": 87
+   }
+  ],
+  [
+   "988098fa3b8813e2b9aa3f70f111155bc5c0add9e2a2560347c474260de45360",
+   "B1-work",
+   1343,
+   {
+    "order": 651,
+    "modal": 74,
+    "build": 424,
+    "pair": 245,
+    "part": 263,
+    "signal": 153,
+    "note": 281,
+    "ing": 20,
+    "perfect": 70
+   }
+  ],
+  [
+   "d2566380164ae86e8c1ebe9e4cbf02919a9d4f77599684b6e7ba234339c36328",
+   "B1-work",
+   1341,
+   {
+    "pair": 216,
+    "build": 432,
+    "order": 651,
+    "note": 288,
+    "part": 251,
+    "signal": 159,
+    "perfect": 83,
+    "modal": 69,
+    "ing": 12
+   }
+  ],
+  [
+   "88e35858178a727592808a5b0d6a8ef3a2ccabd2906ee06882d3a3a51565e4b5",
+   "B1-work",
+   1343,
+   {
+    "build": 413,
+    "note": 294,
+    "order": 632,
+    "part": 241,
+    "perfect": 67,
+    "pair": 252,
+    "modal": 85,
+    "signal": 144,
+    "ing": 11
+   }
+  ],
+  [
+   "fbdfa13f1c46536d38f6ef4424786f74440605d0f8d7d105ed8faf72349d5d3e",
+   "B1-work",
+   1338,
+   {
+    "build": 431,
+    "note": 312,
+    "order": 624,
+    "perfect": 78,
+    "part": 246,
+    "pair": 229,
+    "ing": 19,
+    "signal": 152,
+    "modal": 83
+   }
+  ],
+  [
+   "8ed57463af8477cd700c0a97b6b014a67cc129e7351f65b492eb7a31fbf227eb",
+   "B1-work",
+   840,
+   {
+    "build": 276,
+    "order": 392,
+    "pair": 150,
+    "perfect": 40,
+    "part": 149,
+    "modal": 53,
+    "note": 179,
+    "signal": 97,
+    "ing": 10
+   }
+  ],
+  [
+   "d1d90a13d9bc5abd3cec67d113c5df659dd632152918f09728ae997d48c59e29",
+   "B1-world",
+   1341,
+   {
+    "modal": 108,
+    "note": 349,
+    "part": 225,
+    "pair": 219,
+    "order": 615,
+    "build": 369,
+    "signal": 194,
+    "perfect": 69,
+    "ing": 7
+   }
+  ],
+  [
+   "6cb11bd7542eab9ca774f9184acd8c5659d177ed88794eec9d5468dc378c7696",
+   "B1-world",
+   1337,
+   {
+    "order": 642,
+    "note": 340,
+    "build": 395,
+    "signal": 163,
+    "pair": 187,
+    "part": 242,
+    "perfect": 71,
+    "modal": 113,
+    "ing": 2
+   }
+  ],
+  [
+   "77f9f876915c212f8aea6dc9a131f1adb43f95e9e438c7078d342ee8d232d205",
+   "B1-world",
+   1339,
+   {
+    "part": 233,
+    "order": 667,
+    "modal": 106,
+    "signal": 167,
+    "note": 330,
+    "build": 344,
+    "pair": 203,
+    "perfect": 77,
+    "ing": 9
+   }
+  ],
+  [
+   "65661cca1538c7560c699b6593e17001d9add804e3995e1b2d7be80bd69e38c3",
+   "B1-world",
+   1338,
+   {
+    "order": 666,
+    "build": 364,
+    "signal": 185,
+    "part": 249,
+    "pair": 210,
+    "note": 316,
+    "perfect": 59,
+    "modal": 103,
+    "ing": 6
+   }
+  ],
+  [
+   "b3a5b6e5a20a5d93fb21bf27d572af5cb7f2e6315016a3f89d600b960ef6a0fc",
+   "B1-world",
+   1343,
+   {
+    "order": 661,
+    "build": 396,
+    "signal": 209,
+    "note": 368,
+    "pair": 178,
+    "part": 214,
+    "modal": 104,
+    "perfect": 57,
+    "ing": 10
+   }
+  ],
+  [
+   "5c0b97f297a604d3dcae571c996a467ddbed438061c59c206aeef70316676f9d",
+   "B1-world",
+   1337,
+   {
+    "part": 228,
+    "order": 649,
+    "note": 355,
+    "pair": 195,
+    "signal": 168,
+    "modal": 108,
+    "build": 347,
+    "perfect": 76,
+    "ing": 16
+   }
+  ],
+  [
+   "a8a27528b825f4b3f2f330917f5671c586acd31a88d8b4ff537f75c18e8dc59d",
+   "B1-world",
+   1340,
+   {
+    "modal": 109,
+    "pair": 195,
+    "signal": 201,
+    "perfect": 63,
+    "order": 660,
+    "note": 310,
+    "part": 234,
+    "build": 371,
+    "ing": 10
+   }
+  ],
+  [
+   "b2349c6d6369ba7e142c3355e028b72c69f68e46fcf7c97cad1ecbfdcab7ca90",
+   "B1-world",
+   1338,
+   {
+    "build": 368,
+    "order": 680,
+    "note": 320,
+    "part": 231,
+    "pair": 196,
+    "signal": 182,
+    "perfect": 71,
+    "modal": 108,
+    "ing": 6
+   }
+  ],
+  [
+   "7953c48fe9d948df56e3312fadb90eb62587046cea15ef86f40b76a01cef8858",
+   "B1-world",
+   1337,
+   {
+    "order": 648,
+    "part": 217,
+    "pair": 221,
+    "signal": 165,
+    "modal": 105,
+    "build": 371,
+    "note": 313,
+    "perfect": 72,
+    "ing": 6
+   }
+  ],
+  [
+   "3510bf91914d5029b8614b7ab6c88542e633406226088d6048d357e006bb9447",
+   "B1-world",
+   1341,
+   {
+    "modal": 130,
+    "pair": 194,
+    "part": 248,
+    "order": 624,
+    "signal": 184,
+    "note": 353,
+    "build": 365,
+    "perfect": 73,
+    "ing": 5
+   }
+  ],
+  [
+   "e5eefd6a91b3ebdcd704cadcfc10f7f8dd9d983fc885a3a355659dd39cedc00b",
+   "B1-world",
+   1340,
+   {
+    "order": 657,
+    "part": 219,
+    "note": 312,
+    "build": 387,
+    "pair": 196,
+    "signal": 166,
+    "modal": 130,
+    "perfect": 60,
+    "ing": 6
+   }
+  ],
+  [
+   "8b19048445cf66bbff1b5f224dc80fe420261cc507192295d1f55ef1068a7d88",
+   "B1-world",
+   1338,
+   {
+    "signal": 201,
+    "pair": 191,
+    "order": 613,
+    "note": 340,
+    "build": 385,
+    "modal": 104,
+    "part": 232,
+    "perfect": 64,
+    "ing": 4
+   }
+  ],
+  [
+   "27446ecd1c98b38afe8aa0c0826512897e1b26e6b6af2256a7cef75e05d7249b",
+   "B1-world",
+   1334,
+   {
+    "part": 260,
+    "build": 363,
+    "note": 297,
+    "signal": 183,
+    "modal": 91,
+    "perfect": 67,
+    "order": 655,
+    "pair": 210,
+    "ing": 10
+   }
+  ],
+  [
+   "d9327b72083f9beb9b0247ad1c34772ac35659d42bd3f735486308ae4a60d160",
+   "B1-world",
+   1335,
+   {
+    "order": 637,
+    "note": 317,
+    "modal": 112,
+    "signal": 199,
+    "part": 229,
+    "pair": 199,
+    "build": 370,
+    "perfect": 51,
+    "ing": 6
+   }
+  ],
+  [
+   "86e9cc15b760b82069e5340e64a11db49f2b2a1f25a2ea45d7f538769155d1f0",
+   "B1-world",
+   1340,
+   {
+    "modal": 125,
+    "order": 617,
+    "signal": 181,
+    "note": 303,
+    "build": 362,
+    "part": 239,
+    "perfect": 80,
+    "pair": 218,
+    "ing": 8
+   }
+  ],
+  [
+   "05b486eb3755321921f3373b44ac89a84e562411c65b1d0930f8c82704603ed7",
+   "B1-world",
+   1341,
+   {
+    "signal": 173,
+    "build": 389,
+    "order": 638,
+    "part": 253,
+    "note": 303,
+    "pair": 195,
+    "modal": 113,
+    "perfect": 57,
+    "ing": 10
+   }
+  ],
+  [
+   "22fd9948d4a348f31131326276dd078a94b173e45449b7b92920934903f50bba",
+   "B1-world",
+   1339,
+   {
+    "signal": 179,
+    "pair": 191,
+    "part": 231,
+    "order": 647,
+    "build": 358,
+    "note": 334,
+    "modal": 135,
+    "ing": 8,
+    "perfect": 74
+   }
+  ],
+  [
+   "8f1a8df29917561915571eb919b0a1d4836dfbf154fddd73d5fdfa67dfb736dc",
+   "B1-world",
+   1345,
+   {
+    "build": 358,
+    "pair": 204,
+    "part": 235,
+    "note": 292,
+    "order": 659,
+    "signal": 198,
+    "modal": 116,
+    "ing": 11,
+    "perfect": 59
+   }
+  ],
+  [
+   "11342236d81426a610083935f2e20ff5bb3357a609245a6327b59180224cbe7b",
+   "B1-world",
+   1339,
+   {
+    "pair": 209,
+    "order": 630,
+    "modal": 98,
+    "note": 331,
+    "build": 382,
+    "part": 212,
+    "signal": 208,
+    "perfect": 65,
+    "ing": 11
+   }
+  ],
+  [
+   "ecddea7b45b8f2d97d1d70569da4f554fc052df710d4098e2fa06e54eb7dba46",
+   "B1-world",
+   1340,
+   {
+    "pair": 200,
+    "build": 345,
+    "note": 322,
+    "perfect": 63,
+    "signal": 196,
+    "part": 263,
+    "modal": 113,
+    "order": 649,
+    "ing": 8
+   }
+  ],
+  [
+   "8d4e646913b43ddb4e5e35b89282abdf16eeaba27f0dfac09a3e5ca7e3f93090",
+   "B1-world",
+   1340,
+   {
+    "modal": 111,
+    "build": 390,
+    "order": 628,
+    "part": 247,
+    "note": 352,
+    "perfect": 61,
+    "pair": 187,
+    "signal": 198,
+    "ing": 4
+   }
+  ],
+  [
+   "a63b925e3cb98b1d1251d44946590143df01ba182ce2bb78f19a21046916b1b5",
+   "B1-world",
+   1338,
+   {
+    "modal": 116,
+    "build": 377,
+    "order": 635,
+    "part": 232,
+    "note": 335,
+    "signal": 186,
+    "pair": 206,
+    "perfect": 45,
+    "ing": 10
+   }
+  ],
+  [
+   "c91b8d3a9cb7ad49137b642541f8bfb33eb391e8f2700b7c0af313428017912c",
+   "B1-world",
+   1343,
+   {
+    "build": 348,
+    "order": 639,
+    "part": 238,
+    "modal": 111,
+    "note": 343,
+    "signal": 194,
+    "pair": 213,
+    "ing": 7,
+    "perfect": 70
+   }
+  ],
+  [
+   "ff4346df9c8066dd61e215d94b9035d77156cd41db452595d0efa73db94bee53",
+   "B1-world",
+   1340,
+   {
+    "part": 245,
+    "note": 308,
+    "pair": 221,
+    "modal": 114,
+    "build": 348,
+    "order": 660,
+    "signal": 158,
+    "perfect": 63,
+    "ing": 4
+   }
+  ],
+  [
+   "36f3b459c0bca545db2da2ded2788d88f69dd7c193dd68a79246eff18eed7c98",
+   "B1-world",
+   1335,
+   {
+    "build": 379,
+    "note": 311,
+    "modal": 124,
+    "pair": 190,
+    "order": 658,
+    "part": 242,
+    "signal": 175,
+    "perfect": 68,
+    "ing": 5
+   }
+  ],
+  [
+   "b7007d609758162cc235973f1b709a60ed6ecec0a48056e39e5f00c10cc635f6",
+   "B1-world",
+   1339,
+   {
+    "signal": 187,
+    "order": 654,
+    "part": 237,
+    "pair": 201,
+    "note": 326,
+    "modal": 116,
+    "build": 358,
+    "perfect": 60,
+    "ing": 11
+   }
+  ],
+  [
+   "cc9452ee6e82a4b285cecc60aaa91d35fedbc7439e8f2da9b1714073e766f1e6",
+   "B1-world",
+   1339,
+   {
+    "signal": 193,
+    "pair": 210,
+    "build": 363,
+    "order": 651,
+    "note": 323,
+    "modal": 108,
+    "perfect": 65,
+    "part": 228,
+    "ing": 6
+   }
+  ],
+  [
+   "6bef024d468ae6531b539d63162c862db034a036f55aa1306fbcc46e5ff20ca8",
+   "B1-world",
+   1341,
+   {
+    "pair": 227,
+    "note": 313,
+    "order": 632,
+    "signal": 181,
+    "part": 255,
+    "build": 379,
+    "modal": 109,
+    "perfect": 52,
+    "ing": 6
+   }
+  ],
+  [
+   "a1caf71873d7426330a9f2bd322a88610f18cdec7f7ab5f1f3df64125377e6e3",
+   "B1-world",
+   1336,
+   {
+    "note": 310,
+    "order": 678,
+    "signal": 189,
+    "pair": 210,
+    "part": 214,
+    "build": 355,
+    "modal": 103,
+    "perfect": 69,
+    "ing": 9
+   }
+  ],
+  [
+   "38b9e1d96baf17f20f52167feff1c44c93a0a1d368bdf23717cfb061e8f29ad9",
+   "B1-world",
+   1340,
+   {
+    "build": 366,
+    "ing": 10,
+    "modal": 106,
+    "order": 642,
+    "part": 250,
+    "note": 317,
+    "perfect": 63,
+    "signal": 189,
+    "pair": 189
+   }
+  ],
+  [
+   "7867c367efe622e156c4e1ecaf2c77afc8b869549d175c1a903aaf79c4a25f0d",
+   "B1-world",
+   1339,
+   {
+    "part": 233,
+    "pair": 197,
+    "build": 364,
+    "order": 654,
+    "modal": 118,
+    "note": 313,
+    "perfect": 67,
+    "signal": 192,
+    "ing": 7
+   }
+  ],
+  [
+   "5901a64e9f8a50aeae3949ea23a14bfd72d72ee14d4008fe26e690143166db2f",
+   "B1-world",
+   1340,
+   {
+    "note": 323,
+    "order": 643,
+    "perfect": 58,
+    "part": 240,
+    "pair": 183,
+    "build": 374,
+    "modal": 93,
+    "signal": 171,
+    "ing": 7
+   }
+  ],
+  [
+   "ab56de041595a65e03806e948d239dd4b9665382f9d657c9d11c877623ebc67d",
+   "B1-world",
+   1343,
+   {
+    "note": 307,
+    "build": 416,
+    "order": 631,
+    "pair": 208,
+    "modal": 109,
+    "signal": 207,
+    "part": 225,
+    "perfect": 67,
+    "ing": 8
+   }
+  ],
+  [
+   "681e2d7671f4bab4380d3433148892214976f822c9ed3aad5eb316431b3e89f8",
+   "B1-world",
+   1339,
+   {
+    "order": 675,
+    "signal": 181,
+    "part": 252,
+    "build": 351,
+    "note": 319,
+    "pair": 198,
+    "modal": 95,
+    "perfect": 70,
+    "ing": 6
+   }
+  ],
+  [
+   "496946d33ca976e43b972e2c0b1c14972280c5f593f33eacc2b9345a8ae869d2",
+   "B1-world",
+   1341,
+   {
+    "build": 368,
+    "note": 319,
+    "pair": 209,
+    "order": 633,
+    "signal": 196,
+    "part": 221,
+    "perfect": 71,
+    "modal": 112,
+    "ing": 6
+   }
+  ],
+  [
+   "a612eb86e12b3195162a5ed3f178f4b5a3d1872f530003c8ac6c70e874d872ff",
+   "B1-world",
+   1335,
+   {
+    "pair": 187,
+    "order": 666,
+    "signal": 164,
+    "modal": 116,
+    "build": 369,
+    "part": 225,
+    "note": 335,
+    "perfect": 52,
+    "ing": 13
+   }
+  ],
+  [
+   "b27266b0c32b1e6298cbf86a58431561873de5155f8049f35e312083343e3308",
+   "B1-world",
+   1328,
+   {
+    "perfect": 61,
+    "build": 358,
+    "order": 650,
+    "part": 217,
+    "modal": 124,
+    "pair": 200,
+    "note": 327,
+    "signal": 179,
+    "ing": 8
+   }
+  ],
+  [
+   "bb258b118a8b3e2c279ef033dda184f0f1d02077370b028a2b4f92d19878ec37",
+   "B1-world",
+   1340,
+   {
+    "pair": 203,
+    "build": 388,
+    "part": 233,
+    "order": 648,
+    "note": 316,
+    "signal": 180,
+    "perfect": 66,
+    "ing": 15,
+    "modal": 101
+   }
+  ],
+  [
+   "105af5427e935f81c4b59e3a51aedfedf970671399757ab73c7609e06f0641ae",
+   "B1-world",
+   1334,
+   {
+    "build": 356,
+    "order": 648,
+    "note": 339,
+    "part": 249,
+    "signal": 170,
+    "pair": 205,
+    "perfect": 52,
+    "modal": 120,
+    "ing": 6
+   }
+  ],
+  [
+   "efc74af8b490a5fc172222e6a1d5b0c773a6bd3ec3ad8516693253caab7916b6",
+   "B1-world",
+   1338,
+   {
+    "order": 647,
+    "modal": 125,
+    "build": 380,
+    "note": 348,
+    "part": 236,
+    "pair": 167,
+    "signal": 179,
+    "perfect": 57,
+    "ing": 10
+   }
+  ],
+  [
+   "cfe0826150083cd979edb8431c437f6861854af855dcb48e36fa880e44299c9f",
+   "B1-world",
+   1338,
+   {
+    "modal": 132,
+    "note": 307,
+    "build": 365,
+    "order": 652,
+    "part": 235,
+    "pair": 208,
+    "signal": 182,
+    "perfect": 56,
+    "ing": 11
+   }
+  ],
+  [
+   "408094b53d7fef751722dac3f81a4bde15e78b2698bed60cec41532ff1492713",
+   "B1-world",
+   1337,
+   {
+    "signal": 186,
+    "build": 361,
+    "order": 647,
+    "part": 233,
+    "note": 335,
+    "modal": 119,
+    "pair": 203,
+    "ing": 7,
+    "perfect": 59
+   }
+  ],
+  [
+   "985905feef916e943dcfee4b3ac7e14a959680921095acb6c3723a58b83b51d9",
+   "B1-world",
+   1340,
+   {
+    "order": 669,
+    "note": 341,
+    "perfect": 72,
+    "build": 361,
+    "part": 203,
+    "signal": 186,
+    "modal": 118,
+    "pair": 207,
+    "ing": 7
+   }
+  ],
+  [
+   "481f141361c17fa084cfc11d936012dd02abe4d898ee7911ab516e50f9423b16",
+   "B1-world",
+   1338,
+   {
+    "order": 670,
+    "perfect": 67,
+    "note": 345,
+    "build": 355,
+    "part": 218,
+    "pair": 204,
+    "modal": 111,
+    "signal": 173,
+    "ing": 5
+   }
+  ],
+  [
+   "a00cec3e3890e3155e140527ffc45098eeb5283ab7f1dfe86d97b5acd60d6ea3",
+   "B1-world",
+   1337,
+   {
+    "signal": 177,
+    "build": 399,
+    "note": 310,
+    "order": 643,
+    "modal": 95,
+    "pair": 209,
+    "perfect": 72,
+    "part": 218,
+    "ing": 10
+   }
+  ],
+  [
+   "6b1d7a92e3d3e56202c069f1b3dfa8fd6c4384febffc7b455cb3c499e02dda2e",
+   "B1-world",
+   1343,
+   {
+    "order": 640,
+    "note": 370,
+    "build": 364,
+    "signal": 176,
+    "part": 215,
+    "perfect": 62,
+    "pair": 184,
+    "modal": 131,
+    "ing": 7
+   }
+  ],
+  [
+   "bcaf0925ef8c086910ab9eed77055e6ff8e1cbe13c5e2d9031521cb09f48d26a",
+   "B1-world",
+   1344,
+   {
+    "build": 376,
+    "part": 250,
+    "note": 334,
+    "order": 638,
+    "signal": 176,
+    "pair": 201,
+    "modal": 105,
+    "perfect": 67,
+    "ing": 6
+   }
+  ],
+  [
+   "e27d6cc8c7064302e51a8f5655451b3ca51377487ce1d619b3e1bb110e99b2d5",
+   "B1-world",
+   1331,
+   {
+    "pair": 204,
+    "build": 334,
+    "order": 646,
+    "note": 334,
+    "part": 266,
+    "perfect": 64,
+    "signal": 173,
+    "modal": 114,
+    "ing": 8
+   }
+  ],
+  [
+   "ce43fe8dc9b98a940b729e8a5b73fc9332ed2d64af6da0fa97d8f2d5cb11f74c",
+   "B1-world",
+   1338,
+   {
+    "part": 254,
+    "signal": 169,
+    "order": 618,
+    "build": 345,
+    "note": 345,
+    "perfect": 75,
+    "pair": 225,
+    "modal": 103,
+    "ing": 14
+   }
+  ],
+  [
+   "617a3f4172d385bdd47e730b5287f326ed139301a4ab31f76259783b86d3a2ed",
+   "B1-world",
+   1341,
+   {
+    "part": 236,
+    "order": 654,
+    "note": 323,
+    "build": 378,
+    "signal": 179,
+    "pair": 192,
+    "modal": 122,
+    "perfect": 74,
+    "ing": 7
+   }
+  ],
+  [
+   "1edce5913b2ae76a3c8cae3461e5d6d8ebf07ede9f81459027c21bec09be333c",
+   "B1-world",
+   1340,
+   {
+    "order": 667,
+    "note": 318,
+    "build": 369,
+    "pair": 199,
+    "signal": 168,
+    "modal": 113,
+    "part": 236,
+    "perfect": 67,
+    "ing": 9
+   }
+  ],
+  [
+   "94b14d9b7b21c4e4a52489b062bcc7db58abbf212fcafd10ce8532a03f775475",
+   "B1-world",
+   1337,
+   {
+    "pair": 206,
+    "order": 651,
+    "build": 366,
+    "note": 320,
+    "part": 226,
+    "perfect": 56,
+    "modal": 103,
+    "signal": 188,
+    "ing": 17
+   }
+  ],
+  [
+   "57373471e30ba1834d6181bb052fc6eeda01fbbba0d99dd6160de11ee525bfd4",
+   "B1-world",
+   1342,
+   {
+    "part": 248,
+    "order": 629,
+    "pair": 224,
+    "signal": 163,
+    "build": 357,
+    "note": 334,
+    "modal": 110,
+    "ing": 12,
+    "perfect": 69
+   }
+  ],
+  [
+   "a8257174353fa29eaf208d7386489732a69df5d64f8bb6764e7304117570aba0",
+   "B1-world",
+   1336,
+   {
+    "note": 309,
+    "order": 658,
+    "build": 376,
+    "pair": 212,
+    "part": 242,
+    "signal": 186,
+    "modal": 94,
+    "perfect": 70,
+    "ing": 11
+   }
+  ],
+  [
+   "124e04b57f02ba1d7e434a6c1258a8bfda039b57384a0ae79a5b9b6657bc4a31",
+   "B1-world",
+   1335,
+   {
+    "part": 236,
+    "order": 644,
+    "build": 354,
+    "note": 327,
+    "modal": 122,
+    "perfect": 76,
+    "pair": 212,
+    "signal": 200,
+    "ing": 8
+   }
+  ],
+  [
+   "9f3197973fa5fea3c24a440779b0280a5fa02edf8c3db145f637c5630a92ee83",
+   "B1-world",
+   1333,
+   {
+    "order": 640,
+    "build": 381,
+    "pair": 192,
+    "note": 317,
+    "signal": 188,
+    "perfect": 74,
+    "modal": 111,
+    "part": 243,
+    "ing": 7
+   }
+  ],
+  [
+   "5ceeffd41731a656a9935f8ed403af96abea98b4d9ffd4c8f2422a23429ece8e",
+   "B1-world",
+   1338,
+   {
+    "signal": 190,
+    "note": 322,
+    "build": 372,
+    "order": 620,
+    "pair": 222,
+    "modal": 141,
+    "part": 240,
+    "perfect": 57,
+    "ing": 14
+   }
+  ],
+  [
+   "d5e3593e0022ea5946467c8d38d2b53d8bbc2d9d5c3213bb7f4d03e4c5c150b9",
+   "B1-world",
+   1342,
+   {
+    "build": 360,
+    "note": 324,
+    "modal": 108,
+    "pair": 213,
+    "signal": 202,
+    "part": 254,
+    "order": 608,
+    "ing": 9,
+    "perfect": 68
+   }
+  ],
+  [
+   "5110255052ef0446520536f4ec830bf8f04d6c7952f684cdd874429c0f47ae46",
+   "B1-world",
+   1340,
+   {
+    "build": 382,
+    "order": 653,
+    "signal": 197,
+    "pair": 194,
+    "part": 221,
+    "note": 320,
+    "modal": 113,
+    "perfect": 67,
+    "ing": 8
+   }
+  ],
+  [
+   "86ef253ed8f1baec4c593e86c6caa76d22d0b176b6afe427006639d7d5409b94",
+   "B1-world",
+   251,
+   {
+    "build": 71,
+    "note": 49,
+    "order": 136,
+    "modal": 18,
+    "part": 38,
+    "pair": 28,
+    "signal": 36,
+    "perfect": 16,
+    "ing": 2
+   }
+  ],
+  [
+   "0eb0191c486c9f3e7664c9df2747675ac0b430d1d42ca0070f455332d72ee84b",
+   "B2-design",
+   1346,
+   {
+    "signal": 216,
+    "note": 352,
+    "order": 661,
+    "modal": 93,
+    "part": 281,
+    "build": 552,
+    "pair": 317,
+    "perfect": 97,
+    "ing": 9
+   }
+  ],
+  [
+   "32bd4accafffdf883b83f61da9caef03468df87c67efcc88da4c0ab6b35c681d",
+   "B2-design",
+   1342,
+   {
+    "build": 577,
+    "order": 628,
+    "pair": 317,
+    "note": 339,
+    "part": 296,
+    "modal": 108,
+    "signal": 247,
+    "perfect": 74,
+    "ing": 14
+   }
+  ],
+  [
+   "b94446775cd716e232adb769a56221cd7d2e09e09a007fa15f6a8d8bfe7953c8",
+   "B2-design",
+   1341,
+   {
+    "build": 527,
+    "part": 297,
+    "pair": 309,
+    "perfect": 73,
+    "order": 639,
+    "note": 363,
+    "modal": 96,
+    "signal": 241,
+    "ing": 11
+   }
+  ],
+  [
+   "508772f51c7a58fed6f56ae00626020dd0333072a7b7c37097d4786fc11778b9",
+   "B2-design",
+   1345,
+   {
+    "pair": 313,
+    "part": 282,
+    "note": 324,
+    "order": 653,
+    "build": 574,
+    "signal": 222,
+    "perfect": 72,
+    "modal": 114,
+    "ing": 8
+   }
+  ],
+  [
+   "7b7f95ae4e96319a86e003b2e89ea95f7aa030e1442f0d0d3b1ea4f7cf07957f",
+   "B2-design",
+   460,
+   {
+    "build": 195,
+    "note": 106,
+    "signal": 91,
+    "pair": 114,
+    "order": 207,
+    "part": 110,
+    "modal": 43,
+    "perfect": 24
+   }
+  ],
+  [
+   "ce93f124507d4e0d546ac0a03004fda68692c59b64cc83bfc40db2351fddbbce",
+   "B2-nature",
+   1315,
+   {
+    "build": 545,
+    "pair": 287,
+    "order": 625,
+    "signal": 281,
+    "note": 344,
+    "modal": 106,
+    "part": 201,
+    "perfect": 80,
+    "ing": 22
+   }
+  ],
+  [
+   "2f33fd89d2ca18c874c1abf3ebc8f12bb78a08abd4ed2ceb852c80ea573a8fcd",
+   "B2-nature",
+   1322,
+   {
+    "order": 632,
+    "part": 227,
+    "modal": 99,
+    "build": 555,
+    "note": 339,
+    "signal": 294,
+    "pair": 293,
+    "perfect": 73,
+    "ing": 13
+   }
+  ],
+  [
+   "61f37510d595f4dd046c8cc58a0d008e68f4d12755f3791f90d1194ef727fe28",
+   "B2-nature",
+   237,
+   {
+    "modal": 21,
+    "build": 114,
+    "note": 60,
+    "order": 105,
+    "signal": 40,
+    "part": 36,
+    "pair": 51,
+    "perfect": 13
+   }
+  ],
+  [
+   "f6565515a49f199682f2b119895940a1b8aeb0f1ffebe90ddaa1961c6ece5c21",
+   "B2-places",
+   1334,
+   {
+    "build": 628,
+    "perfect": 71,
+    "part": 266,
+    "note": 269,
+    "signal": 229,
+    "order": 589,
+    "pair": 326,
+    "modal": 73,
+    "ing": 24
+   }
+  ],
+  [
+   "bd450db37d777df27c3ed9edd76d57bab4700d4e440ba66cf1247e99f805d906",
+   "B2-places",
+   1336,
+   {
+    "pair": 319,
+    "build": 571,
+    "part": 296,
+    "note": 285,
+    "order": 626,
+    "signal": 245,
+    "perfect": 77,
+    "modal": 69,
+    "ing": 18
+   }
+  ],
+  [
+   "540aa01525b07e26621353390bf229f920d1dea936130971b6684e904dfbb2d8",
+   "B2-places",
+   1336,
+   {
+    "order": 589,
+    "signal": 264,
+    "pair": 324,
+    "build": 584,
+    "note": 309,
+    "part": 290,
+    "perfect": 85,
+    "modal": 67,
+    "ing": 12
+   }
+  ],
+  [
+   "5ab4b0746972ffb89b97e95cb653204a37282ae14326b8037a98b0857db27efc",
+   "B2-places",
+   1337,
+   {
+    "part": 260,
+    "note": 274,
+    "signal": 281,
+    "pair": 349,
+    "order": 608,
+    "build": 576,
+    "modal": 60,
+    "perfect": 71,
+    "ing": 22
+   }
+  ],
+  [
+   "1d804aefb1a9008bb13521d54b1baa82224914a4e1fd32d8e69e80ef80efb5d6",
+   "B2-places",
+   731,
+   {
+    "part": 149,
+    "note": 161,
+    "order": 333,
+    "pair": 177,
+    "build": 311,
+    "signal": 144,
+    "perfect": 45,
+    "modal": 45,
+    "ing": 10
+   }
+  ],
+  [
+   "7c981126a68682bed9b19e12e1d23f7ceca81222b141974b82ac9bde46ecb020",
+   "B2-science",
+   1343,
+   {
+    "signal": 188,
+    "build": 645,
+    "order": 624,
+    "part": 215,
+    "note": 390,
+    "modal": 171,
+    "pair": 315,
+    "perfect": 62,
+    "ing": 16
+   }
+  ],
+  [
+   "1b4d9bd6d48a59c271a7a358ed9ea805dadc1fb4c82515781516861dbc2d4dd9",
+   "B2-science",
+   1339,
+   {
+    "build": 636,
+    "order": 601,
+    "part": 193,
+    "signal": 212,
+    "modal": 184,
+    "pair": 338,
+    "note": 337,
+    "perfect": 52,
+    "ing": 14
+   }
+  ],
+  [
+   "45ddec9d6cf407b5b60e08c69f3300c6b1162c927905b27f30c0c6bccaae3135",
+   "B2-science",
+   1337,
+   {
+    "build": 625,
+    "order": 607,
+    "signal": 220,
+    "note": 396,
+    "part": 199,
+    "pair": 336,
+    "perfect": 58,
+    "modal": 194,
+    "ing": 5
+   }
+  ],
+  [
+   "4918880852989e6ff7c2add1c41136705bb9e80c4ecff037be92932f8aeb0bdb",
+   "B2-science",
+   1340,
+   {
+    "modal": 182,
+    "order": 619,
+    "build": 678,
+    "part": 188,
+    "pair": 337,
+    "note": 377,
+    "signal": 192,
+    "perfect": 54,
+    "ing": 16
+   }
+  ],
+  [
+   "66915d5207b6d39c04a9257dbb9ac95904021ad35e9427428c2f06d5161a4ebb",
+   "B2-science",
+   1337,
+   {
+    "build": 619,
+    "perfect": 53,
+    "signal": 220,
+    "order": 633,
+    "modal": 177,
+    "pair": 323,
+    "note": 382,
+    "part": 215,
+    "ing": 12
+   }
+  ],
+  [
+   "9aae8f3bf8d279c1db82bb6a547efd925160106d123638b611683e40be672653",
+   "B2-science",
+   749,
+   {
+    "signal": 120,
+    "build": 352,
+    "part": 117,
+    "order": 351,
+    "note": 203,
+    "modal": 104,
+    "pair": 188,
+    "perfect": 32,
+    "ing": 6
+   }
+  ],
+  [
+   "10e7bdfd9db365dafe0926d340aca03d81c9cdabd5d0e9e10279521220e8d8b1",
+   "B2-travel",
+   1343,
+   {
+    "signal": 259,
+    "modal": 109,
+    "pair": 316,
+    "perfect": 87,
+    "order": 608,
+    "build": 572,
+    "note": 347,
+    "part": 320,
+    "ing": 10
+   }
+  ],
+  [
+   "e5d2b8ae1850891a743da67e4009fd638ee093c2f4e2008dccfda1b7067232e5",
+   "B2-travel",
+   1339,
+   {
+    "part": 354,
+    "order": 635,
+    "note": 329,
+    "pair": 283,
+    "build": 559,
+    "modal": 113,
+    "ing": 16,
+    "signal": 228,
+    "perfect": 62
+   }
+  ],
+  [
+   "9d1ce4c2a99513373c63b5082ca25331f6ce5d191a7c3c2498166174931bc81d",
+   "B2-travel",
+   505,
+   {
+    "signal": 77,
+    "build": 204,
+    "order": 250,
+    "part": 146,
+    "note": 132,
+    "pair": 124,
+    "perfect": 28,
+    "modal": 32,
+    "ing": 7
+   }
+  ],
+  [
+   "e524030a6b69923079027976bd55ab9759f3e5a2a4ea3a8afaf98f8d65aada8b",
+   "B2-work",
+   1340,
+   {
+    "build": 636,
+    "order": 575,
+    "note": 310,
+    "perfect": 70,
+    "part": 245,
+    "pair": 296,
+    "signal": 207,
+    "modal": 101,
+    "ing": 21
+   }
+  ],
+  [
+   "45174fec10f5578cafdff1ba8c5ffe35e6a0507d1d5073ed900926ec14f34126",
+   "B2-work",
+   1332,
+   {
+    "order": 582,
+    "modal": 92,
+    "signal": 168,
+    "build": 605,
+    "note": 323,
+    "perfect": 92,
+    "pair": 301,
+    "part": 239,
+    "ing": 24
+   }
+  ],
+  [
+   "78c356af399277049899f725b4c88073cf1436ce8aa68f7cca55dd3e313402c1",
+   "B2-work",
+   1343,
+   {
+    "part": 240,
+    "order": 609,
+    "build": 620,
+    "note": 292,
+    "modal": 84,
+    "signal": 200,
+    "pair": 293,
+    "perfect": 66,
+    "ing": 23
+   }
+  ],
+  [
+   "c4c8aa7248caa2fc3872e6017fbfd28fd5b9f530bd5c515f758f719d2e4cfb7b",
+   "B2-work",
+   1341,
+   {
+    "build": 618,
+    "order": 589,
+    "perfect": 56,
+    "note": 322,
+    "signal": 195,
+    "pair": 298,
+    "modal": 88,
+    "part": 247,
+    "ing": 32
+   }
+  ],
+  [
+   "c1cf558fe0108d613e8b997a253468e530d38e250ca49d78a552c180adac36d4",
+   "B2-work",
+   168,
+   {
+    "build": 86,
+    "part": 19,
+    "signal": 26,
+    "pair": 41,
+    "order": 65,
+    "modal": 15,
+    "note": 47,
+    "perfect": 3,
+    "ing": 4
+   }
+  ],
+  [
+   "530bff03e864fb7b4537306427e5314d9433b43d86d3f3937951fb2d7bb2e75a",
+   "B2-world",
+   1331,
+   {
+    "modal": 143,
+    "build": 557,
+    "signal": 224,
+    "note": 356,
+    "order": 610,
+    "part": 209,
+    "perfect": 71,
+    "pair": 296,
+    "ing": 15
+   }
+  ],
+  [
+   "e97909277370eab57668ff3202ed03e5e51078fb37510c5e242eca3e2a6c9444",
+   "B2-world",
+   1343,
+   {
+    "part": 217,
+    "pair": 282,
+    "order": 634,
+    "build": 589,
+    "modal": 130,
+    "note": 351,
+    "signal": 246,
+    "perfect": 79,
+    "ing": 11
+   }
+  ],
+  [
+   "09c5dd5ed3bf27b33a2c445bf4c5478169afa978524bcbb487df23827ac13189",
+   "B2-world",
+   1336,
+   {
+    "build": 572,
+    "order": 587,
+    "signal": 261,
+    "note": 363,
+    "part": 226,
+    "modal": 143,
+    "perfect": 78,
+    "pair": 265,
+    "ing": 9
+   }
+  ],
+  [
+   "dd57b39d9a7fe414f00ae7e240c1085a240dcd84d9375a5d40403db00933292e",
+   "B2-world",
+   1338,
+   {
+    "build": 581,
+    "order": 603,
+    "note": 360,
+    "modal": 139,
+    "pair": 273,
+    "signal": 236,
+    "part": 198,
+    "ing": 10,
+    "perfect": 75
+   }
+  ],
+  [
+   "7c529bc24fa3288cf1a58eb18ecf0f70131bc13d90f7a3439c672104d93d6b76",
+   "B2-world",
+   1339,
+   {
+    "build": 567,
+    "order": 594,
+    "part": 200,
+    "note": 298,
+    "signal": 257,
+    "perfect": 93,
+    "modal": 134,
+    "pair": 267,
+    "ing": 7
+   }
+  ],
+  [
+   "30573d3c22e1040bc883caaf68b4f2d8432ac2c2e615f636f723494085e12f6b",
+   "B2-world",
+   1340,
+   {
+    "build": 577,
+    "order": 578,
+    "note": 365,
+    "pair": 261,
+    "signal": 230,
+    "perfect": 78,
+    "part": 194,
+    "modal": 130,
+    "ing": 11
+   }
+  ],
+  [
+   "d06745db2b659b3ac138b1fbd26417ec1ac1588407c3190982e3a18c1a45a232",
+   "B2-world",
+   1342,
+   {
+    "pair": 291,
+    "part": 228,
+    "build": 558,
+    "order": 592,
+    "signal": 254,
+    "note": 332,
+    "perfect": 82,
+    "modal": 127,
+    "ing": 10
+   }
+  ],
+  [
+   "d319361ced1b07c63c15db7ae750c3978f35f624ce53aa05de82f97dc1f1cb3f",
+   "B2-world",
+   1342,
+   {
+    "note": 362,
+    "order": 615,
+    "part": 220,
+    "pair": 256,
+    "build": 539,
+    "perfect": 78,
+    "signal": 280,
+    "modal": 139,
+    "ing": 14
+   }
+  ],
+  [
+   "d5b667c201575b775c9f6717be23c988c088fb4b617e2ed18791e4bcea3daed1",
+   "B2-world",
+   1333,
+   {
+    "note": 323,
+    "build": 587,
+    "perfect": 85,
+    "pair": 283,
+    "order": 589,
+    "modal": 154,
+    "part": 187,
+    "signal": 234,
+    "ing": 8
+   }
+  ],
+  [
+   "06e3d33ab79a0039d487adf7cabb99db0b6e0d81317775586298f1b5b853b285",
+   "B2-world",
+   1327,
+   {
+    "note": 331,
+    "order": 606,
+    "modal": 135,
+    "part": 195,
+    "pair": 262,
+    "build": 567,
+    "signal": 234,
+    "perfect": 77,
+    "ing": 13
+   }
+  ],
+  [
+   "8defad3280e87fcdf827aa9f9ba9b97058b3c955d6b18acfef40c4c4a47658da",
+   "B2-world",
+   1339,
+   {
+    "order": 593,
+    "note": 346,
+    "build": 560,
+    "pair": 299,
+    "part": 196,
+    "signal": 237,
+    "perfect": 83,
+    "modal": 131,
+    "ing": 5
+   }
+  ],
+  [
+   "579a5663234b5b6bc4da8a328903a33df82119e5993dc2af8e27027af0d28e59",
+   "B2-world",
+   1335,
+   {
+    "order": 585,
+    "pair": 308,
+    "part": 214,
+    "note": 335,
+    "build": 569,
+    "modal": 136,
+    "signal": 231,
+    "perfect": 62,
+    "ing": 13
+   }
+  ],
+  [
+   "10b4738721e304e49c398cbed7f4d5d33dbe684cdaeffd540cee68490bf6b33d",
+   "B2-world",
+   1336,
+   {
+    "build": 607,
+    "order": 605,
+    "modal": 127,
+    "signal": 241,
+    "part": 183,
+    "note": 348,
+    "pair": 257,
+    "perfect": 75,
+    "ing": 15
+   }
+  ],
+  [
+   "169331dbebbb1529c984f0341aefe2233a49e06c2543cba7be193b5e8663bc9e",
+   "B2-world",
+   1334,
+   {
+    "signal": 227,
+    "pair": 274,
+    "order": 580,
+    "build": 583,
+    "part": 226,
+    "modal": 139,
+    "note": 329,
+    "perfect": 82,
+    "ing": 13
+   }
+  ],
+  [
+   "fd2de1860d63a7062855ae8072e3fdc7e8039dedbdd428a50a29bd571cc0ed1b",
+   "B2-world",
+   126,
+   {
+    "signal": 26,
+    "order": 58,
+    "pair": 21,
+    "build": 59,
+    "note": 26,
+    "modal": 9,
+    "part": 14,
+    "perfect": 7
+   }
+  ],
+  [
+   "517e5f127d8402bfa12394e7c4f4b78b892ef253bc1121a1b028eeedb512fb5a",
+   "C1-design",
+   867,
+   {
+    "signal": 217,
+    "pair": 319,
+    "order": 510,
+    "build": 493,
+    "note": 328,
+    "modal": 95,
+    "part": 173,
+    "perfect": 49,
+    "ing": 16
+   }
+  ],
+  [
+   "82e97c2fc3023b53290d7d484960c5265e618c70e0102c969874e1cbc27177ed",
+   "C1-nature",
+   340,
+   {
+    "signal": 107,
+    "part": 54,
+    "order": 203,
+    "build": 199,
+    "note": 114,
+    "pair": 137,
+    "perfect": 30,
+    "modal": 39,
+    "ing": 2
+   }
+  ],
+  [
+   "b5ccc754a04a6eef50bc8affc73695280eccf7db0de8bf374d3855c0f8dacacf",
+   "C1-places",
+   641,
+   {
+    "build": 345,
+    "order": 402,
+    "note": 205,
+    "signal": 160,
+    "modal": 53,
+    "pair": 254,
+    "part": 144,
+    "perfect": 51,
+    "ing": 9
+   }
+  ],
+  [
+   "1fc47a52e42fb991733a6a414520245d9f044204a3c2bc4b2f4034f3708dab47",
+   "C1-science",
+   1333,
+   {
+    "build": 823,
+    "order": 756,
+    "pair": 490,
+    "note": 495,
+    "modal": 231,
+    "perfect": 63,
+    "signal": 306,
+    "part": 173,
+    "ing": 12
+   }
+  ],
+  [
+   "5427262e8db6edcdcd9b48261df8c550aef944642d81a41ae49d56117fe53bd0",
+   "C1-science",
+   319,
+   {
+    "pair": 99,
+    "build": 211,
+    "order": 208,
+    "note": 126,
+    "signal": 55,
+    "part": 54,
+    "modal": 39,
+    "perfect": 13,
+    "ing": 1
+   }
+  ],
+  [
+   "96f28e2cd2adb3dd5e3bd56fe9a5537be46eef0457dcd21ed667027ee255bfbf",
+   "C1-travel",
+   435,
+   {
+    "build": 249,
+    "order": 253,
+    "note": 150,
+    "pair": 166,
+    "signal": 106,
+    "modal": 50,
+    "part": 117,
+    "perfect": 21,
+    "ing": 3
+   }
+  ],
+  [
+   "56c22920bcc6c01d0c4e9cd1917dcc3a7d045811a63dd28fbbab17b35d6e7d49",
+   "C1-work",
+   791,
+   {
+    "build": 488,
+    "pair": 297,
+    "order": 447,
+    "part": 127,
+    "signal": 164,
+    "note": 289,
+    "modal": 93,
+    "perfect": 48,
+    "ing": 15
+   }
+  ],
+  [
+   "a22296914dea5c62023a6ce6c4c80ed8875dcb59e5fe9dfd5c0669505a80cfd4",
+   "C1-world",
+   1336,
+   {
+    "signal": 314,
+    "build": 764,
+    "order": 768,
+    "pair": 441,
+    "note": 480,
+    "modal": 200,
+    "perfect": 60,
+    "part": 235,
+    "ing": 5
+   }
+  ],
+  [
+   "7e2cb8bd58a8b3a64056de294bc0f31c77908105d0382a4f920d7c048cae9527",
+   "C1-world",
+   700,
+   {
+    "signal": 166,
+    "pair": 232,
+    "part": 103,
+    "build": 396,
+    "order": 401,
+    "note": 230,
+    "perfect": 37,
+    "modal": 104,
+    "ing": 7
+   }
+  ]
+ ]
+}

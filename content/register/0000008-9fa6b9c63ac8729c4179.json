@@ -1,0 +1,13 @@
+{
+  "parent": "74caa8277b1e6f461691688fef3da02a1aaeb4518703f0b2bdd05177d1a2c86f",
+  "review": "See docs/listening.md, clarified printout versus first page. Earlier answer remains on the original edition.",
+  "files": [
+    {
+      "path": "sources/corrections/printout.ndjson",
+      "sha": "cada53693a1d9adb4d9c811ca93f85e3819d9fa27ad02fa0949943863bc6137f",
+      "media": {
+        "hear-a-colour-that-disappears.mp3": "6e4860232f6b1cea6ad9361d34bcedbc4478bb23dcf81945bd4c45acd922f378"
+      }
+    }
+  ]
+}

@@ -1,0 +1,71 @@
+{
+  "parent": "71779a85808783ef4b14087c47c7af6b74efe8fba4f2a12362d0bbf19386abe3",
+  "review": "See docs/listening.md and docs/teaching.md, response packets in scripts/listening and scripts/teaching, all audio decoded and wording refined.",
+  "files": [
+    {
+      "path": "sources/listening/07-voices.ndjson",
+      "sha": "198bb9e3220eae0e94f92a1a2d5a6d1fc97aa29faafab75e18c765707e3a394c",
+      "media": {
+        "hear-the-village-with-two-stations.mp3": "c665e2a81d931b2426689ec2d14019553146e95ba1f495a546066273f9238843",
+        "hear-the-day-the-caf-came-to-us.mp3": "fbee44b7ddc74dbee63d14ea6d8109a588904fb58ee6d24d234d98e0d2f31a16",
+        "hear-a-pass-for-the-whole-day.mp3": "bc948037ff29559c79491571139ce61cc97c2ff7fa573b963769b50f04e4e4b7",
+        "hear-borrowing-a-kitchen.mp3": "2da3e7dfe71aa557e6723bd9e24318acd708cb2eb601ebf09b70d080cb24305c",
+        "hear-a-postcard-from-the-train.mp3": "d9f34b23712e036766431f8126d3c433f14e66fc279b28aa87a1ccd60d1d98a3",
+        "hear-the-island-without-a-shop.mp3": "126d5a17b167abbe3a1551058a31498a1817f88c67f94fdaa19601f852521de1",
+        "hear-an-early-start-at-the-lake.mp3": "1a096095134e2597071250f1e6232e5d1f7da063cbb6315c89a259929ced789d",
+        "hear-the-coat-at-the-concert.mp3": "c7a8e06e3375ae2e1e4e29c5486697ce6e1778800eb23f200f253b2df9c81b93",
+        "hear-a-week-without-a-map.mp3": "0d0159b300ba3e92b6ebb1fd502121b32359e1b5dd05c81bcef772e656f16de4",
+        "hear-the-borrowed-suitcase.mp3": "bb8a92c2ed21c51034f6fc5f9516392300ef23e37ed3bfde0242a6bf9adff9f6",
+        "hear-rain-at-the-outdoor-cinema.mp3": "6acb8604230f9c47573f5cdaa3a669158b959cb7d0706aadaaeb3f3b7583253c",
+        "hear-the-missing-tour-guide.mp3": "ded3577f6e85b0ee5743405aa8c08886198f0d12dd4fb09561f2e5af15de1db2",
+        "hear-a-quieter-place-to-record.mp3": "6b8463a84a33368ec620047721b110095566e009d69643b60405fb1aedc39556",
+        "hear-the-first-customer-of-the-day.mp3": "1fd025fa40d270fe1f61323d17a58e85c26651e3778267f6ef96abe344a7ed64",
+        "hear-an-order-in-two-names.mp3": "e25211795e0c239ce58155a51b1025a5bce51f0541f3b619999aba694d313c8b",
+        "hear-a-place-for-the-bicycles.mp3": "0c45679b92735bb3be631d3ac3b7a78518e9525cadb918e0abfd2e5430f98b56",
+        "hear-a-training-day-for-two-teams.mp3": "56a6b9626ec4683e6bfacaa27dc03888eb505a3b8fbce20f2a8963d2ad10b2aa",
+        "hear-the-labels-on-the-shelves.mp3": "5f29af9b9230ac30bda483b0f24df6cfdf0889cee3969d6bb297da56bc869a84",
+        "hear-a-birthday-at-the-hotel.mp3": "9c20a27348c2e1cd31c727715796cf8cc6a56742dfa1deeee5d8ef09fab6deff",
+        "hear-changing-the-meeting-room.mp3": "3423f583bb83c2069c8e107548f2dcc694d5befcfb52374030b560edb9a2d966",
+        "hear-a-missing-signature.mp3": "ea4c737af6840850dd8cdf180457273752177e124c316c5bf9ca8c357f4f0b6f",
+        "hear-a-call-from-the-venue.mp3": "dc8b407743eaa566b1833ddfe89e6800e498d46091e28a28382306db8ac579c4",
+        "hear-the-spare-ticket.mp3": "3e35f5b465cf2cfee4a5703c63607fd366c6031bb0239415a66b72b2d1a4b936",
+        "hear-a-repair-or-a-replacement.mp3": "ad365ceb02f48dd89f6d80af0b8ec242c35c7dc27be3c81023f53c6bdb79d42f"
+      }
+    },
+    {
+      "path": "sources/listening/08-arguments.ndjson",
+      "sha": "1c0cd9c0c48c8c76c0a7e91ade2ba7488279ff4329b86d77477e2498d8d8225f",
+      "media": {
+        "hear-the-street-that-seemed-safer.mp3": "777af9f48e400778623e67b58708b0b9eb59f4e14d1f7f388e7084069f92127c",
+        "hear-a-century-of-complaints.mp3": "e6667e9a635ac9f0b8c5bebf066bc2d64219ee227c065866463d9ad802840f0d",
+        "hear-who-uses-the-night-bus.mp3": "0c2a153dad60f3e5ca8d4c37a541e5b3418f05c024442170d1fd5ffb8fa93521",
+        "hear-the-blue-notebook-study.mp3": "41a2a961cb462c943ed731912c0a0042dc3185548370c55f1a8c0e1c8b87a4fe",
+        "hear-an-archive-of-borrowed-clothes.mp3": "4b28f3141d5ba8fa27588afb7a100e0807debe530dc2faf8d783fba7594c6106",
+        "hear-a-faster-way-to-read.mp3": "a61bb1c3239b71538f583ef542ed0d78769fef623c3fba5fab6aa87cd87a4c02",
+        "hear-a-harvest-in-two-colours.mp3": "36c51588811a2e7a086bcfcf48ee1194aa34271c044a9bcc1cfb7d082472e62f",
+        "hear-a-successful-translation.mp3": "fcdc0865525bc9d1e18b6d0f4d5de3939cc2aff78749c8cd71525fcc994c5bd2",
+        "hear-a-pattern-in-returned-books.mp3": "54532de3439e8fad9fbd9784165969ee65c2609c5dd2cebf5544ea55b824dfc9",
+        "hear-the-disappearing-lunch-queue.mp3": "1270acbb759c57cd1edc78bc724688ae3368a4cf93a2b9d55e6a21bc4e142be8",
+        "hear-the-first-row-at-the-theatre.mp3": "ca00573ae210cf99cef61fe5cb76799d83b30d8a4763a290310e1288c50837d7",
+        "hear-a-village-in-the-visitors-book.mp3": "152b6a96b0c7648e20a8d40680a26668f1fb1fcc2cbf0ace86d34e9ae33a7cc8",
+        "hear-a-qualified-welcome.mp3": "0a8508aea443b223a6340fa7cd68eca510396a65fc4f99a5a0b64244eaf6cb96",
+        "hear-an-apology-in-the-minutes.mp3": "aae4236fde185045d284e7ec83929f0fb1e419ac80cfe62dcfee284c74660560",
+        "hear-the-expensive-free-seat.mp3": "bb5c531562a57f9b77abd239e12b8b0c0d7f608738394d70efa69ff04bc532b6",
+        "hear-the-committee-that-met-too-often.mp3": "2a6326d120173b85f736a9048b40d9da0dc402cc277a5bec6c09d1f5b6ce732e",
+        "hear-a-taste-for-silence.mp3": "47a1719490d818d8ec6b90f3256d1eabf92c9efab15dfd1efda3df0c872c121a",
+        "hear-the-second-opening-night.mp3": "57e2a2533ddd5760ff497f108681683cebb190f1cbff22a52fef024731524a9f",
+        "hear-the-inconvenient-footnote.mp3": "dfc17145f6deae4d37007626d079d43a91483ca1c46cbeafc42ea12f5630b806",
+        "hear-a-portrait-of-patience.mp3": "51f4543292fed4f0f1cd17a4d45b269ff976194811a5cbb921c8cbaaf67f1231",
+        "hear-the-case-for-an-untidy-index.mp3": "ab10418be36b007d7099f8e562b34c6aa090ddace875429967258d34eb8797ca",
+        "hear-when-a-correction-travels.mp3": "05bd76f20240b28dcaf3e66703847bb873fe99360922b0254d9157181967baa7",
+        "hear-a-faithful-reconstruction.mp3": "642545b00b326f5118ba76c5728ef3c9485a7f86668ecbd8cf176068d8718467",
+        "hear-a-reluctant-award-winner.mp3": "0192a0fd41b0fbf89b0e208ebf5ba12fdfa5025cce0c31921661d1c431d5e28f"
+      }
+    },
+    {
+      "path": "sources/teaching/applications.ndjson",
+      "sha": "65a7e8c05db4b94da18d84e91ccd8aece168c21d08820148f2867df1786327f3",
+      "media": {}
+    }
+  ]
+}
