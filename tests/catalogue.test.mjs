@@ -7,7 +7,7 @@ import {gunzipSync} from 'node:zlib';
 import {root,apply,state,assemble,hash} from '../scripts/catalogue/register.mjs';
 import {publication,volumePath} from '../scripts/catalogue/publish.mjs';
 import {objectPath} from '../scripts/catalogue/volumes.mjs';
-import {roundCount,sliceRound} from '../src/extract-tasks.js';
+import {editionRows,roundCount,sliceRound} from '../src/extract-tasks.js';
 import {bookHistory,bookDraft,visitBook,results} from '../src/book-study.js';
 const why='Exercise editorial controls with an isolated, nonpublished test directory.';
 function fixture(t){
@@ -172,4 +172,44 @@ test('Only completed finder work adds a study date. Revisits do not multiply evi
  assert.deepEqual(report.dates,[event(2).at,event(3).at]);
  assert.deepEqual(report.finder,{completed:1,assisted:1,own:1});
  assert.equal(report.topics.length,0);
+});
+
+test('A sparse revision keeps the original book available but omits held passages from the new rounds',t=>{
+ const {base,work}=fixture(t);
+ const a=JSON.parse(readFileSync(join(root,'batches/encyclopedia.json')));
+ a.books=a.books.slice(0,1);
+ const [sha,subject,n]=a.books[0];
+ const rows=JSON.parse(gunzipSync(readFileSync(join(root,objectPath(sha)))));
+ const omit=[0,2,n-1];
+ const filtered=editionRows(rows,omit);
+ assert.equal(editionRows(rows).length,n);
+ assert.equal(filtered.length,n-3);
+ assert.equal(filtered[0],rows[1]);
+ assert.equal(filtered[1],rows[3]);
+ for(const invalid of [[-1],[1,1],[n],[2,0],[0.5],['1'],null])assert.throws(()=>editionRows(rows,invalid),/exclusions/);
+ const counts={};
+ for(const row of filtered)for(const [mode] of row[3])counts[mode]=(counts[mode]??0)+1;
+ const next={...a,id:'reviewed-r2',supersedes:a.id,books:[[sha,subject,filtered.length,counts,omit]]};
+ mkdirSync(join(base,'objects',sha.slice(0,2)),{recursive:true});
+ copyFileSync(join(root,objectPath(sha)),join(base,objectPath(sha)));
+ mkdirSync(join(base,'batches'));
+ const attempt=(name,data)=>{
+  const file=join(base,'batches',name+'.json');
+  writeFileSync(file,JSON.stringify(data));
+  return apply(base,'accept',[file],why);
+ };
+ assert.throws(()=>attempt('initial',{...a,books:next.books}),/predecessor book/);
+ attempt('initial',a);
+ assert.throws(()=>attempt('revised',{...next,books:[[sha,subject,filtered.length,counts,[0,2,n]]]}),/exclusions/);
+ attempt('revised',next);
+ const directory=join(work,'preview');
+ const {document,counters,paths}=publication({base,directory});
+ const groups=JSON.parse(document).extracts;
+ assert.equal(groups.length,2);
+ const books=active=>JSON.parse(gunzipSync(readFileSync(join(directory,volumePath(groups.find(g=>g.active===active).volumes)))));
+ assert.deepEqual(books(true),[[sha,counts,omit]]);
+ assert.deepEqual(books(false),[[sha,a.books[0][3]]]);
+ assert(paths.has(volumePath(sha)));
+ assert.equal(counters.excerpts,n-3);
+ assert.equal(counters.exercises,Object.values(counts).reduce((a,b)=>a+b,0));
 });

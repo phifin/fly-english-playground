@@ -51,6 +51,15 @@ function formClue(word,mode){
   word.endsWith('ly')?['Note the -ly ending in this description.','Chú ý đuôi -ly trong cách diễn đạt này.']:
   ['Read the words on both sides to check the form in context.','Đọc các từ hai bên để kiểm tra dạng từ trong câu.']};
 }
+// An editorial exclusion belongs to one edition. A saved earlier round still
+// indexes the original immutable rows, even when both editions share this book.
+export function editionRows(rows,omit=[]){
+ if(!Array.isArray(omit)||!omit.every((i,n)=>Number.isSafeInteger(i)&&i>=0&&i<rows.length&&(!n||i>omit[n-1])))
+  throw Error('Invalid row exclusions');
+ if(!omit.length)return rows;
+ const held=new Set(omit);
+ return rows.filter((_,i)=>!held.has(i));
+}
 export const roundCount=n=>n?Math.max(1,Math.floor((n+4)/10)):0;
 export function sliceRound(items,i){
  const n=roundCount(items.length);

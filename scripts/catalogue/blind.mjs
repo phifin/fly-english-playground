@@ -1,6 +1,6 @@
 import {readFileSync} from 'node:fs';
 import {gunzipSync} from 'node:zlib';
-import {extractTask,modes} from '../../src/extract-tasks.js';
+import {editionRows,extractTask,modes} from '../../src/extract-tasks.js';
 import {hash,root,read} from './register.mjs';
 import {objectPath} from './volumes.mjs';
 const [filename,salt='1',turns='3',answers]=process.argv.slice(2);
@@ -13,8 +13,8 @@ for(let i=0;i<+turns;i++)for(const mode of Object.keys(modes)){
  const groups=batch.books.filter(book=>book[1].startsWith(levels[i%levels.length])&&book[3][mode]);
  if(!groups.length)continue;
  const seed=mode+i+salt;
- const [sha]=groups[index(seed,groups.length)];
- const rows=JSON.parse(gunzipSync(read(root,objectPath(sha)))).filter(r=>r[3].some(t=>t[0]===mode));
+ const [sha,,,,omit]=groups[index(seed,groups.length)];
+ const rows=editionRows(JSON.parse(gunzipSync(read(root,objectPath(sha)))),omit).filter(r=>r[3].some(t=>t[0]===mode));
  const row=rows[index(sha+seed,rows.length)],task=row[3].find(t=>t[0]===mode);
  const q=extractTask(row,task,map);
  const item=[hash(sha+JSON.stringify(task)+row[2]).slice(0,16),mode,q.left+(mode==='signal'?'['+q.bit+']':(q.prefix??'')+'___')+q.right,q.options??q.letters??q.tiles??[q.base]];

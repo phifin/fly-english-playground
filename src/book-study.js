@@ -1,5 +1,5 @@
 import {catalogue,directoryInfo,material,recorded,referenceBooks,readExcerpts,downloadBooks,clearDownloads} from './catalogue.js';
-import {modes,themes,roundCount,sliceRound,extractTask,cleanAnswer} from './extract-tasks.js';
+import {modes,themes,editionRows,roundCount,sliceRound,extractTask,cleanAnswer} from './extract-tasks.js';
 import {foldTerms,lessonMatcher} from './lesson-search.js';
 import {paths,units,skills} from './path-model.js';
 import {permute} from './practice-order.js';
@@ -101,12 +101,12 @@ function lessonTasks(body,entry){
 export async function extractRound(entry,position=1){
  if(!Number.isInteger(position)||position<1||position>entry.summary.rounds)throw Error('Unknown round');
  let cursor=position-1;
- for(const [sha,counts] of await referenceBooks(entry.group)){
+ for(const [sha,counts,omit] of await referenceBooks(entry.group)){
   const count=roundCount(counts[entry.mode]);
   if(cursor>=count){cursor-=count;continue;}
   const {rows,signals}=await readExcerpts(sha,entry.group.signals);
   const indices=[];
-  for(const row of rows){
+  for(const row of editionRows(rows,omit)){
    const task=row[3].find(t=>t[0]===entry.mode);
    if(task)indices.push([row,task]);
   }

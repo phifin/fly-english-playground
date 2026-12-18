@@ -85,7 +85,8 @@ try{
  await check('lesson','who saw the error','apply-who-saw-the-error');
  await go('path-book-kind','extract');await search('brief-nov23');
  const target=await el('.path-list [data-action=path-book-open]').first().getAttribute('data-value');
- assert.match(target,/^brief-nov23:/);
+ const current=read(latest,index).extracts.find(g=>g.id.startsWith('brief-nov23')&&g.active);
+ assert(current && target.startsWith(current.id+':'));
  const corrupt=route=>route.fulfill({status:200,body:'invalid'});
  await page.route('**/volumes/**',corrupt);
  await go('path-book-open',target);

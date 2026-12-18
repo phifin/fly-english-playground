@@ -95,9 +95,9 @@ export function publication({base=root,directory=null,hook}={}){
  for(const {books,id,signals,edition,license} of archives){
   if(withdrawn.has(id))continue;
   const active=!held.has(id),subjects={};
-  for(const [sha,subject,n,counts] of books){
+  for(const [sha,subject,n,counts,omit] of books){
    put(sha,readBook(base,sha));
-   (subjects[subject]??=[]).push([sha,counts]);
+   (subjects[subject]??=[]).push(omit?[sha,counts,omit]:[sha,counts]);
    if(!active)continue;
    counters.books++;counters.excerpts+=n;
    for(const [mode,count] of Object.entries(counts)){

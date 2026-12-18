@@ -3,7 +3,7 @@ import {join} from 'node:path';
 import assert from 'node:assert/strict';
 import {gunzipSync} from 'node:zlib';
 import {read,hash,atomic} from './register.mjs';
-import {extractTask,cleanAnswer,roundCount,sliceRound,modes,themes} from '../../src/extract-tasks.js';
+import {editionRows,extractTask,cleanAnswer,roundCount,sliceRound,modes,themes} from '../../src/extract-tasks.js';
 import {assertNoCredentials} from '../check-credentials.mjs';
 
 export const objectPath=sha=>'objects/'+sha.slice(0,2)+'/'+sha+'.bin';
@@ -15,7 +15,7 @@ export function readBook(base,sha){
  return packed;
 }
 export function auditBooks({base,archives,held=new Set()},{checkpoint=false,hook}={}){
- const seen=new Set(),books=new Set();
+ const seen=new Set(),books=new Set(),prior=new Map();
  let audited=0;
  const rules=hash(readFileSync(import.meta.filename,'utf8')+readFileSync(new URL('../../src/extract-tasks.js',import.meta.url),'utf8'));
  for(const a of archives){
@@ -28,8 +28,12 @@ export function auditBooks({base,archives,held=new Set()},{checkpoint=false,hook
   const signals=new Map(a.signals.map(row=>[row[0],row]));
   for(const row of signals.values())assert(row.length===5&&new Set(row).size===5&&row.every(v=>typeof v==='string'&&v.trim()));
   const prefix=hash(JSON.stringify([rules,a.signals]));
+  const parents=prior.get(a.supersedes);
+  prior.set(a.id,new Map(a.books.map(([sha,group])=>[sha,group])));
   for(const info of a.books){
-   const [sha,group,n,counts]=info;
+   const [sha,group,n,counts,omit]=info;
+   assert(info.length===4 || (info.length===5 && Array.isArray(omit) && omit.length &&
+    parents?.get(sha)===group),'Exclusions require an accepted predecessor book');
    assert(!included.has(sha),'Duplicate book');included.add(sha);
    const [level,theme]=group.split('-');
    assert(/^[ABC][12]$/.test(level)&&Object.hasOwn(themes,theme)&&group===level+'-'+theme);
@@ -43,7 +47,7 @@ export function auditBooks({base,archives,held=new Set()},{checkpoint=false,hook
    if(!fingerprints){
     const data=gunzipSync(packed,{maxOutputLength:2097152});
     assertNoCredentials(sha,data);
-    const rows=JSON.parse(data);
+    const rows=editionRows(JSON.parse(data),omit);
     assert(rows.length===n&&n>0);
     fingerprints=Buffer.alloc(32+8*n);
     const actual={};
