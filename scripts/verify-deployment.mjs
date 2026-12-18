@@ -4,7 +4,8 @@ import { mkdir, writeFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { isPublicRelative } from './public-files.mjs';
-import {gunzipSync} from 'node:zlib';
+import { gunzipSync } from 'node:zlib';
+import { setTimeout as wait } from 'node:timers/promises';
 
 const LIMIT = 112 * 1024 * 1024;
 const required = ['index.html', 'observatory.html', 'atlas.css', 'public-config.js', 'src/main.js',
@@ -24,20 +25,70 @@ export function deploymentUrl(value) {
   return url;
 }
 
+// Keep a shared request budget across all workers. A throttled response pauses
+// the entire reader, including a worker already waiting for its next slot.
+const temporary = new Set([408, 429, 500, 502, 503, 504]);
+function retryDelay(status, attempt, header, now) {
+  const fallback = (status === 429 ? 10000 : 750) * 2 ** attempt;
+  if (!header) return fallback;
+  const requested = /^\d+$/.test(header) ? Number(header) * 1000 : Date.parse(header) - now;
+  return Math.max(fallback, requested || 0);
+}
+
+async function checkFiles(entries, check) {
+  for (let i = 0; i < entries.length; i += 4) {
+    const results = await Promise.allSettled(entries.slice(i, i + 4).map(check));
+    for (const result of results) if (result.status === 'rejected') throw result.reason;
+  }
+}
+
 /** GET-only public-release verification. No authentication or learner records. */
-export async function verifyDeployment({ url, expectedRelease, fetcher = globalThis.fetch } = {}) {
+export async function verifyDeployment({ url, expectedRelease, fetcher = globalThis.fetch,
+  now = Date.now, pause = wait, pollManifest = false } = {}) {
   const base = deploymentUrl(url);
   assert.match(expectedRelease ?? '', /^[a-f0-9]{20}$/, 'Supply the expected built release ID.');
-  const started = Date.now();
+  const started = now();
+  const interval = base.protocol === 'https:' ? 65 : 0;
+  const retries = {};
+  let next = started;
   const get = async path => {
     const target = new URL(path, base);
     assert.ok(target.origin === base.origin && target.pathname.startsWith(base.pathname), 'Verification must stay within the deployment directory.');
-    return fetcher(target, { method: 'GET', redirect: 'error', credentials: 'omit', cache: 'no-store',
-      signal: AbortSignal.timeout(15000) });
+    for (let attempt = 0; ; attempt++) {
+      while (next > now()) await pause(Math.max(1, next - now()));
+      next = now() + interval;
+      let status, header;
+      try {
+        const response = await fetcher(target, { method: 'GET', redirect: 'error', credentials: 'omit', cache: 'no-store',
+          signal: AbortSignal.timeout(15000) });
+        status = response.status;
+        if (status === 200 && !privatePaths.includes(path)) return { status, body: Buffer.from(await response.arrayBuffer()) };
+        header = response.headers.get('retry-after');
+        await response.body?.cancel();
+        if (!temporary.has(status) || attempt >= 4) return { status };
+      } catch (error) {
+        if (attempt >= 4 || !['TypeError', 'TimeoutError', 'AbortError'].includes(error.name)) throw error;
+        status = 'network';
+      }
+      const delay = retryDelay(status, attempt, header, now());
+      assert.ok(delay <= 120000, `Retry-After exceeds the verification window for ${path} (${status}).`);
+      retries[status] = (retries[status] || 0) + 1;
+      next = Math.max(next, now() + delay);
+    }
   };
-  const manifestResponse = await get('offline-manifest.json');
-  assert.equal(manifestResponse.status, 200, 'The deployed offline manifest must be available.');
-  const manifest = await manifestResponse.json();
+  // Only poll the small manifest during CDN propagation. Never replay completed
+  // downloads merely because an unrelated request failed.
+  let manifest;
+  for (let attempt = 0; ; attempt++) {
+    const response = await get('offline-manifest.json');
+    if (response.status === 200) manifest = JSON.parse(response.body);
+    if (manifest?.releaseId === expectedRelease) break;
+    if (!pollManifest || attempt >= 5 || ![200, 404].includes(response.status)) {
+      assert.equal(response.status, 200, 'The deployed offline manifest must be available.');
+      assert.equal(manifest?.releaseId, expectedRelease, 'Pages is not yet serving the expected build.');
+    }
+    await pause(5000);
+  }
   assert.equal(manifest.schemaVersion, 1);
   assert.equal(manifest.releaseId, expectedRelease, 'Pages is not yet serving the expected build.');
   assert.ok(Array.isArray(manifest.files) && manifest.files.length > 0 && manifest.files.length <= 2000, 'Invalid release file inventory.');
@@ -52,17 +103,13 @@ export async function verifyDeployment({ url, expectedRelease, fetcher = globalT
   assert.ok(totalBytes <= LIMIT, 'The deployed offline library exceeds its size budget.');
   for (const path of required) assert.ok(seen.has(path), `The deployment is missing ${path}.`);
   const bodies = new Map();
-  for (let index = 0; index < manifest.files.length; index += 4) {
-    const results = await Promise.allSettled(manifest.files.slice(index, index + 4).map(async entry => {
-      const response = await get(entry.path);
-      assert.equal(response.status, 200, `Deployed file is unavailable: ${entry.path}`);
-      const body = Buffer.from(await response.arrayBuffer());
-      assert.equal(body.length, entry.bytes, `Deployed byte count differs: ${entry.path}`);
-      assert.equal(sha256(body), entry.sha256, `Deployed content hash differs: ${entry.path}`);
-      if (required.includes(entry.path)||entry.path==='data/published/catalogue.json') bodies.set(entry.path, body);
-    }));
-    for (const result of results) if (result.status === 'rejected') throw result.reason;
-  }
+  await checkFiles(manifest.files, async entry => {
+    const { status, body } = await get(entry.path);
+    assert.equal(status, 200, `Deployed file is unavailable: ${entry.path}`);
+    assert.equal(body.length, entry.bytes, `Deployed byte count differs: ${entry.path}`);
+    assert.equal(sha256(body), entry.sha256, `Deployed content hash differs: ${entry.path}`);
+    if (required.includes(entry.path) || entry.path === 'data/published/catalogue.json') bodies.set(entry.path, body);
+  });
   assert.match(bodies.get('index.html').toString('utf8'), new RegExp(`name=["']atlas-release["']\\s+content=["']${expectedRelease}["']`));
   const build=JSON.parse(bodies.get('build-report.json'));
   assert.equal(build.releaseId, expectedRelease);
@@ -74,7 +121,7 @@ export async function verifyDeployment({ url, expectedRelease, fetcher = globalT
     assert.match(sha,/^[a-f0-9]{64}$/);
     const witness=await get('volumes/'+sha.slice(0,2)+'/'+sha+'.bin');
     assert.equal(witness.status,200);
-    const data=Buffer.from(await witness.arrayBuffer());
+    const data=witness.body;
     assert.equal(sha256(data),sha);
     const list=JSON.parse(gunzipSync(data,{maxOutputLength:2097152}));
     assert.equal(list.length+1,build.catalogue.objects);
@@ -86,31 +133,21 @@ export async function verifyDeployment({ url, expectedRelease, fetcher = globalT
       assert.ok(Number.isSafeInteger(size)&&size>0&&size<=2097152);
       hashes.add(path);
     }
-    async function verifyVolume(){
-      while(list.length){
-        const [path,size]=list.pop();
-        let failure;
-        for(let attempt=0;attempt<3;attempt++){
-          try{
-            const res=await get(path);
-            assert.equal(res.status,200,'Missing '+path);
-            const buf=Buffer.from(await res.arrayBuffer());
-            assert.equal(buf.length,size,path);
-            assert.equal(sha256(buf),path.split('/').at(-1).split('.')[0],path);
-            volumes++;volumeBytes+=size;failure=null;break;
-          }catch(error){failure=error;}
-        }
-        if(failure)throw failure;
-      }
-    }
-    await Promise.all(Array.from({length:8},verifyVolume));
+    await checkFiles(list, async ([path, size]) => {
+      const { status, body } = await get(path);
+      assert.equal(status, 200, 'Missing ' + path);
+      assert.equal(body.length, size, path);
+      assert.equal(sha256(body), path.split('/').at(-1).split('.')[0], path);
+      volumes++;
+      volumeBytes += size;
+    });
     assert.equal(volumes,build.catalogue.objects);
     assert.equal(volumeBytes,build.catalogue.bytes);
     assert.ok(totalBytes+volumeBytes<800000000);
   }
   const worker = await get('sw.js');
   assert.equal(worker.status, 200, 'The deployed service worker must be available.');
-  assert.ok((await worker.text()).includes(`const RELEASE_ID = '${expectedRelease}'`), 'The service worker belongs to a different release.');
+  assert.ok((worker.body.toString()).includes(`const RELEASE_ID = '${expectedRelease}'`), 'The service worker belongs to a different release.');
   const library = JSON.parse(bodies.get('data/published/atlas.json'));
   const world = JSON.parse(bodies.get('data/published/boards.json'));
   assert.equal(library.schemaVersion, 1); assert.equal(world.schemaVersion, 1);
@@ -124,7 +161,7 @@ export async function verifyDeployment({ url, expectedRelease, fetcher = globalT
   return { passed: true, url: base.href, releaseId: expectedRelease, filesVerified: manifest.files.length,
     ...(volumes?{volumes,volumeBytes,combinedBytes:totalBytes+volumeBytes}:{}),
     publicBytes: totalBytes, missions: library.missions.length, activities: library.missions.reduce((count, mission) => count + mission.activities.length, 0),
-    boards: world.boards.length, privatePathsChecked: privatePaths.length, elapsedMs: Date.now() - started };
+    boards: world.boards.length, privatePathsChecked: privatePaths.length, retries, elapsedMs: now() - started };
 }
 
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
@@ -134,7 +171,7 @@ if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.ur
     const args = process.argv.slice(2), allowed = new Set(['--url', '--expected-release']);
     assert.ok(args.length % 2 === 0 && args.every((value, index) => index % 2 !== 0 || allowed.has(value)), 'Use --url URL --expected-release ID.');
     const options = Object.fromEntries(Array.from({ length: args.length / 2 }, (_, index) => [args[index * 2], args[index * 2 + 1]]));
-    report = await verifyDeployment({ url: options['--url'] || process.env.ATLAS_URL,
+    report = await verifyDeployment({ pollManifest: true, url: options['--url'] || process.env.ATLAS_URL,
       expectedRelease: options['--expected-release'] || process.env.ATLAS_EXPECTED_RELEASE });
     console.log(JSON.stringify(report, null, 2));
   } catch (error) {

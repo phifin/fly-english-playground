@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
+import { gzipSync } from 'node:zlib';
 import { deploymentUrl, verifyDeployment } from '../scripts/verify-deployment.mjs';
 
 const release = '1234567890abcdef1234';
@@ -84,4 +85,67 @@ test('deployed missions and expedition boards cannot come from different publish
   worlds.boards[0].missionId = 'different-mission';
   siteData.files.set('data/published/boards.json', JSON.stringify(worlds)); siteData.refreshManifest();
   await assert.rejects(verifyDeployment({ url: site, expectedRelease: release, fetcher: siteData.fetcher }));
+});
+
+function clock() {
+  let time = 0;
+  return { now: () => time, pause: async delay => { time += delay; } };
+}
+
+test('Pages retries individual transient reads and keeps its slot and Retry-After budget across workers', async () => {
+  const data = deployment(), time = clock();
+  const body = Buffer.from('a verified book');
+  const key = digest(body);
+  const path = `volumes/${key.slice(0, 2)}/${key}.bin`;
+  const witness = gzipSync(JSON.stringify([[path, body.length]]));
+  const sha = digest(witness);
+  data.files.set('data/published/catalogue.json', JSON.stringify({ head: key, witness: sha }));
+  data.files.set('build-report.json', JSON.stringify({ releaseId: release,
+    catalogue: { head: key, bytes: body.length + witness.length, objects: 2 } }));
+  data.refreshManifest();
+  data.files.set(`volumes/${sha.slice(0, 2)}/${sha}.bin`, witness);
+  data.files.set(path, body);
+  const hits = new Map(), slots = [];
+  const fetcher = async (url, options) => {
+    const name = url.pathname.slice(prefix.length);
+    const count = (hits.get(name) || 0) + 1;
+    hits.set(name, count);
+    slots.push(time.now());
+    if (name === 'offline-manifest.json' && count === 1) return Response.json({ releaseId: 'previous' });
+    if (name === 'index.html' && count === 1) return new Response('', { status: 503 });
+    if (name === 'atlas.css' && count === 1) throw new TypeError('connection lost');
+    if (name === path && count === 1) return new Response('', { status: 429, headers: { 'Retry-After': '23' } });
+    return data.fetcher(url, options);
+  };
+  const report = await verifyDeployment({ url: site, expectedRelease: release, fetcher, pollManifest: true, ...time });
+  assert.equal(report.passed, true);
+  assert.equal(report.volumes, 2);
+  assert.deepEqual(report.retries, { 429: 1, 503: 1, network: 1 });
+  assert.equal(hits.get(path), 2);
+  assert.equal(hits.get('offline-manifest.json'), 2);
+  assert.equal(hits.get('src/main.js'), 1);
+  assert.equal(hits.get('index.html'), 2);
+  assert.equal(hits.get('atlas.css'), 2);
+  assert.ok(slots.slice(1).every((slot, i) => slot - slots[i] >= 65));
+  assert.ok(slots[1] - slots[0] >= 5000);
+  assert.ok(slots.slice(1).some((slot, i) => slot - slots[i] >= 23000));
+});
+
+test('a transient status cannot mask corruption, replay a completed batch or allow unbounded retries', async () => {
+  for (const corrupt of [true, false]) {
+    const data = deployment();
+    let calls = 0;
+    const fetcher = (url, options) => {
+      if (url.pathname.endsWith('/src/main.js')) {
+        calls++;
+        if (corrupt && calls > 1) return new Response('export const atlas = null;');
+        return new Response('', { status: 503 });
+      }
+      return data.fetcher(url, options);
+    };
+    await assert.rejects(verifyDeployment({ url: site, expectedRelease: release, fetcher, ...clock() }),
+      corrupt ? /content hash differs/ : /unavailable/);
+    assert.equal(calls, corrupt ? 2 : 5);
+    assert.equal(data.calls.filter(url => url.endsWith('/index.html')).length, 1);
+  }
 });

@@ -215,12 +215,7 @@ jobs:
           node-version: '24'
           package-manager-cache: false
       - name: Verify the actual deployed release and public-file integrity
-        run: |
-          for attempt in {1..6}; do
-            if node scripts/verify-deployment.mjs; then exit 0; fi
-            if [[ "$attempt" -lt 6 ]]; then sleep 5; fi
-          done
-          exit 1
+        run: node scripts/verify-deployment.mjs
       - name: Install isolated browser verification tooling
         run: |
           npm install --prefix "$RUNNER_TEMP/atlas-browser" --no-save --package-lock=false --ignore-scripts @playwright/test@1.64.1 axe-core@4.14.0
