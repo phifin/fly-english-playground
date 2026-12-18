@@ -111,6 +111,29 @@ test('Restart a real compressed import after interruption. A corrupted object ne
  assert.equal(restarted.checkedBooks,1);
  assert(publication({base,directory:join(work,'public')}).counters.exercises>1000);
  assert.equal(apply(base,'accept',[file],why).checkedBooks,0);
+ const version=join(base,'batches/revised.json');
+ writeFileSync(version,JSON.stringify({...a,id:'another-archive'}));
+ assert.throws(()=>apply(base,'accept',[version],why),/Duplicate book/);
+ writeFileSync(version,JSON.stringify({...a,id:'revised-archive',supersedes:a.id,books:a.books.slice(1)}));
+ apply(base,'accept',[version],why);
+ assert.throws(()=>apply(base,'resume',[a.id],why),/Multiple live/);
+ const before=publication({base});
+ assert.equal(before.counters.books,3);
+ assert(before.paths.has(volumePath(a.books[0][0])));
+ apply(base,'withdraw',[a.id],why);
+ assert(!publication({base}).paths.has(volumePath(a.books[0][0])));
+ assert.throws(()=>apply(base,'resume',[a.id],why),/restorable/);
+ apply(base,'restore',[restarted.head],why);
+ assert.equal(publication({base}).counters.books,0);
+});
+test('Withdrawal excludes an edition from the public build and survives a restore',t=>{
+ const {base,source,accept}=fixture(t);
+ const first=accept(source);
+ apply(base,'withdraw',[assemble(base).records[0].id],why);
+ apply(base,'restore',[first.head],why);
+ const result=publication({base});
+ assert.equal(result.counters.total,0);
+ assert.deepEqual(JSON.parse(result.document).directory.lesson,[]);
 });
 test('Round boundaries include every reference exactly once and discovery filters do not count archived material',()=>{
  for(let n=1;n<100;n++){

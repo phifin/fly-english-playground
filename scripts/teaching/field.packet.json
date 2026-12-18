@@ -1,0 +1,162 @@
+[
+ {
+  "item": "018010c836ad",
+  "id": "use-check-in-check-out",
+  "prompt": "Can I ___ now and pay the final hotel bill?",
+  "choices": [
+   "check out",
+   "check in"
+  ],
+  "right": "check out"
+ },
+ {
+  "item": "0387a89fab5f",
+  "id": "use-across-along",
+  "prompt": "Go ___ the square from east to west.",
+  "choices": [
+   "across",
+   "along"
+  ],
+  "right": "across"
+ },
+ {
+  "item": "039179ed927c",
+  "id": "use-board-land",
+  "prompt": "Have your pass ready to ___ the train.",
+  "choices": [
+   "board",
+   "land"
+  ],
+  "right": "board"
+ },
+ {
+  "item": "007d63cd3056",
+  "id": "use-raw-cooked",
+  "prompt": "Do you eat cabbage raw or boil it?  What does “raw” express here?",
+  "choices": [
+   "not heated for eating",
+   "prepared with heat"
+  ],
+  "right": "not heated for eating"
+ },
+ {
+  "item": "07697d6ad98f",
+  "id": "use-copy-move",
+  "prompt": "I’ll ___ the file to keep a duplicate.",
+  "choices": [
+   "copy",
+   "move"
+  ],
+  "right": "copy"
+ },
+ {
+  "item": "08beecf2820f",
+  "id": "use-manual-automatic",
+  "prompt": "We use a manual count. Each person counts by hand.  What does “manual” express here?",
+  "choices": [
+   "done by a person",
+   "done without a person starting each step"
+  ],
+  "right": "done by a person"
+ },
+ {
+  "item": "01c7d0458327",
+  "id": "use-inclusive-exclusive",
+  "prompt": "Use an ___ start date to begin the day after it.",
+  "choices": [
+   "exclusive",
+   "inclusive"
+  ],
+  "right": "exclusive"
+ },
+ {
+  "item": "013ff2d79cb1",
+  "id": "use-log-in-log-out",
+  "prompt": "Please log in to start your session.  What does “log in” express here?",
+  "choices": [
+   "end an account session",
+   "start an account session"
+  ],
+  "right": "start an account session"
+ },
+ {
+  "item": "1146ab8c6e79",
+  "id": "use-within-scope-outside-scope",
+  "prompt": "Only mobile layouts are covered. Where does a desktop redesign fall?",
+  "choices": [
+   "Outside scope",
+   "Within scope"
+  ],
+  "right": "Outside scope"
+ },
+ {
+  "item": "0c4ab96dbb27",
+  "id": "use-expand-collapse",
+  "prompt": "Please collapse the details to save space.  What does “collapse” express here?",
+  "choices": [
+   "show hidden details",
+   "hide the details"
+  ],
+  "right": "hide the details"
+ },
+ {
+  "item": "030993a3f80e",
+  "id": "use-parallel-sequential",
+  "prompt": "The steps are ___. Each waits for the previous one to finish.",
+  "choices": [
+   "sequential",
+   "parallel"
+  ],
+  "right": "sequential"
+ },
+ {
+  "item": "09e993c1bfef",
+  "id": "use-maximise-minimise",
+  "prompt": "How can I maximise this window to see more at once?  What does “maximise” express here?",
+  "choices": [
+   "minify a window to its taskbar entry",
+   "make a window fill the screen"
+  ],
+  "right": "make a window fill the screen"
+ },
+ {
+  "item": "005b951b456e",
+  "id": "use-produce-production",
+  "prompt": "This farm can ___ more rice.",
+  "choices": [
+   "production",
+   "produce"
+  ],
+  "right": "produce"
+ },
+ {
+  "item": "072fc7f14d91",
+  "id": "use-respond-response",
+  "prompt": "In ___ to your request",
+  "choices": [
+   "respond",
+   "response"
+  ],
+  "right": "response"
+ },
+ {
+  "item": "0427a9a16f95",
+  "id": "use-explain-explanation",
+  "prompt": "His ___ made sense.",
+  "choices": [
+   "explain",
+   "explanation"
+  ],
+  "right": "explanation"
+ },
+ {
+  "item": "02cc4bb90696",
+  "id": "use-identify-identification",
+  "prompt": "Plant identification requires care.  What does “identification” express here?",
+  "choices": [
+   "name for a thing or idea (‘act of recognising’)",
+   "action in the base form (‘establish what it is’)"
+  ],
+  "right": "name for a thing or idea (‘act of recognising’)"
+ }
+]

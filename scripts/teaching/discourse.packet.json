@@ -1,0 +1,182 @@
+[
+ {
+  "item": "d7aad2c17978",
+  "id": "apply-a-concession-before-a-reply",
+  "prompt": "Critics are right to flag the delay. A later start may still be worth it. How is the criticism treated?",
+  "choices": [
+   "Dismisses an objection",
+   "Acknowledges an objection"
+  ],
+  "right": "Acknowledges an objection"
+ },
+ {
+  "item": "a7d34946b979",
+  "id": "apply-praise-with-a-sting",
+  "prompt": "An elegant solution. It removed the delay without adding a single step. How does the reviewer mean elegant?",
+  "choices": [
+   "Sincere approval",
+   "Ironic criticism"
+  ],
+  "right": "Sincere approval"
+ },
+ {
+  "item": "42c46c510aee",
+  "id": "apply-reporting-a-disputed-view",
+  "prompt": "The organiser describes this as decisive. I remain unconvinced. Identify the writer’s stance.",
+  "choices": [
+   "Endorsement of the claim",
+   "Distance from the claim"
+  ],
+  "right": "Distance from the claim"
+ },
+ {
+  "item": "cb4fb0e81e7f",
+  "id": "apply-an-understated-verdict",
+  "prompt": "The reviewer writes, “It is no small achievement to make this clear.” What is the judgement?",
+  "choices": [
+   "Positive judgement",
+   "Negative judgement"
+  ],
+  "right": "Positive judgement"
+ },
+ {
+  "item": "ef0ea06613e5",
+  "id": "apply-return-to-an-idea-or-set-it-aside",
+  "prompt": "I shall come back to timing in the last section. First, consider distance. How is timing handled?",
+  "choices": [
+   "Defers the earlier thread",
+   "Resumes the earlier thread"
+  ],
+  "right": "Defers the earlier thread"
+ },
+ {
+  "item": "951bab5c7c3e",
+  "id": "apply-examples-that-test-a-rule",
+  "prompt": "Each copy is signed. One copy bears no signature. How does this affect the claim?",
+  "choices": [
+   "Supports the proposed rule",
+   "Challenges the proposed rule"
+  ],
+  "right": "Challenges the proposed rule"
+ },
+ {
+  "item": "6838b5b4162e",
+  "id": "apply-the-second-half-of-a-comparison",
+  "prompt": "I enjoyed the play more than my companion did. Which comparison is intended?",
+  "choices": [
+   "Compares two people",
+   "Compares two objects"
+  ],
+  "right": "Compares two people"
+ },
+ {
+  "item": "c6b37f3954ca",
+  "id": "apply-looking-forward-or-back",
+  "prompt": "Two groups left early. That fact weakened the comparison. Where does the content come from?",
+  "choices": [
+   "Points back",
+   "Points ahead"
+  ],
+  "right": "Points back"
+ },
+ {
+  "item": "0571e70f63c9",
+  "id": "apply-which-source-is-the-latter",
+  "prompt": "I consulted the 2022 guide and the 1997 map. The former had an index. Which had it?",
+  "choices": [
+   "First named source",
+   "Second named source"
+  ],
+  "right": "First named source"
+ },
+ {
+  "item": "4b015dd44618",
+  "id": "apply-is-an-argument-circular",
+  "prompt": "The queue moves faster now. We timed twenty customers before and after the change. The mean wait fell. Which account of the reasoning fits?",
+  "choices": [
+   "Restates the claim",
+   "Provides separate grounds"
+  ],
+  "right": "Provides separate grounds"
+ },
+ {
+  "item": "82ca229603d0",
+  "id": "apply-strength-of-a-counterfactual",
+  "prompt": "Had we left earlier, we might or might not have arrived in time. How is the outcome framed?",
+  "choices": [
+   "Outcome presented as certain",
+   "Outcome left open"
+  ],
+  "right": "Outcome left open"
+ },
+ {
+  "item": "6dc2d3605f6f",
+  "id": "apply-what-follows-from-a-conditional",
+  "prompt": "If it rains, the match moves indoors. It moved indoors. Must rain be the reason?",
+  "choices": [
+   "Does not follow",
+   "Follows from the rule"
+  ],
+  "right": "Does not follow"
+ },
+ {
+  "item": "bb3703fb62d8",
+  "id": "apply-concession-or-consequence",
+  "prompt": "They combined the trips, ___ saving a day. State what this achieved.",
+  "choices": [
+   "thereby",
+   "albeit"
+  ],
+  "right": "thereby"
+ },
+ {
+  "item": "39b452454a48",
+  "id": "apply-a-condition-in-formal-prose",
+  "prompt": "Please use the other hall ___ overcrowding.",
+  "choices": [
+   "provided that",
+   "in the event of"
+  ],
+  "right": "in the event of"
+ },
+ {
+  "item": "9c3f4bd39f20",
+  "id": "apply-a-formal-recommendation",
+  "prompt": "The report states as fact that the room ___ empty.",
+  "choices": [
+   "be",
+   "is"
+  ],
+  "right": "is"
+ },
+ {
+  "item": "9e2cfb30ab6d",
+  "id": "apply-an-omitted-repeated-verb",
+  "prompt": "Linh wrote a reply but nobody else ___.",
+  "choices": [
+   "was",
+   "did"
+  ],
+  "right": "did"
+ },
+ {
+  "item": "e07bdf175b12",
+  "id": "apply-two-readings-of-an-obligation",
+  "prompt": "Visitors are under an obligation to leave the displays untouched. What applies to handling them?",
+  "choices": [
+   "Requirement to avoid",
+   "Absence of a requirement"
+  ],
+  "right": "Requirement to avoid"
+ },
+ {
+  "item": "42ebf795d8f5",
+  "id": "apply-when-two-negatives-combine",
+  "prompt": "The theory is entirely without supporting examples. What about support?",
+  "choices": [
+   "Denies the property",
+   "Affirms the property"
+  ],
+  "right": "Denies the property"
+ }
+]

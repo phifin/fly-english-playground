@@ -1,0 +1,23 @@
+{
+  "modules": 145,
+  "sourceDigest": "dbb8fc327cb7ba32bb387075686ddd048c52ec2d4f406057b4f26e9c74c2a407",
+  "before": {
+    "releaseId": "d692a029a250bf387a77",
+    "head": "e8bd1bd177f8188a9cd000bd836a07ebd767531723a0401477904cb13b4ba1e3",
+    "questions": 3508797
+  },
+  "after": {
+    "releaseId": "a6f80ed9855535bcb2f3",
+    "head": "9fa6b9c63ac8729c417979c1831816b463ab48ac34efa5ff1a9683617a7387cf",
+    "questions": 3944628
+  },
+  "delta": 435831,
+  "priorAnswerAndDraft": true,
+  "discovered": [
+    "lesson",
+    "listening",
+    "correction",
+    "brief-nov23:B1-design:part"
+  ],
+  "rejectedCorruptionAndRetried": true
+}

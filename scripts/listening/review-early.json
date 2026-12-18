@@ -1,0 +1,7 @@
+{
+  "packetFile": "reviews.ndjson",
+  "batch": "early",
+  "reader": "integration",
+  "questionCount": 36,
+  "verification": "python3 scripts/listening/verify_reviews.py"
+}

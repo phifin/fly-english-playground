@@ -43,6 +43,8 @@ function source(base,path){
  if(path.startsWith('batches/')){
   const archive=JSON.parse(text);
   assert(archive.format==='extracts-v1'&&/^[a-z0-9-]+$/.test(archive.id)&&archive.books.length&&archive.files.length,'Invalid extract edition');
+  assert(Object.keys(archive).every(k=>'id format source license edition files signals books supersedes'.split(' ').includes(k)),'Unsupported extract field');
+  assert(!('supersedes' in archive)||typeof archive.supersedes==='string'&&archive.supersedes.length>0,'Missing archive predecessor');
   return {path,sha,archive};
  }
  const rows=[],media={};
@@ -63,6 +65,7 @@ function source(base,path){
 }
 export function assemble(base=root,commits=state(base)){
  const files=new Map(),held=new Set(),records=[],archives=[],ids=new Set(),snapshots=new Map();
+ const family=new Map(),kinds=new Map(),withdrawn=new Set();
  for(const receipt of commits){
   for(const entry of receipt.files){
    assert(!files.has(entry.path),'Duplicate receipt');
@@ -74,28 +77,37 @@ export function assemble(base=root,commits=state(base)){
    else records.push(...item.rows);
    for(const r of item.rows??[item.archive]){
     assert(!ids.has(r.id),'Duplicate id '+r.id);
-    ids.add(r.id);
+    const kind=r.kind??r.format;
     if(r.supersedes){
+     assert(kinds.get(r.supersedes)===kind,'Missing predecessor of the same kind');
      assert(!held.has(r.supersedes),'Prior edition inactive');
      held.add(r.supersedes);
     }
+    family.set(r.id,family.get(r.supersedes)??r.id);
+    kinds.set(r.id,kind);ids.add(r.id);
    }
   }
   if(receipt.restore){
    const active=snapshots.get(receipt.restore);
    assert(active,'Unknown earlier release');
-   for(const k of ids)if(active.has(k))held.delete(k);else held.add(k);
+   for(const k of ids)if(active.has(k)&&!withdrawn.has(k))held.delete(k);else held.add(k);
   }
   for(const k of receipt.retire??[]){
    assert(ids.has(k)&&!held.has(k),'Unknown or inactive '+k);held.add(k);
   }
   for(const k of receipt.resume??[]){
-   assert(held.has(k),'Expected an inactive ID');held.delete(k);
+   assert(held.has(k)&&!withdrawn.has(k),'Expected an inactive, restorable ID');held.delete(k);
   }
-  snapshots.set(receipt.hash,new Set([...ids].filter(k=>!held.has(k))));
+  for(const k of receipt.withdraw??[]){
+   assert(ids.has(k)&&!withdrawn.has(k),'Unknown or withdrawn '+k);
+   withdrawn.add(k);held.add(k);
+  }
+  const active=new Set([...ids].filter(k=>!held.has(k)));
+  assert.equal(new Set([...active].map(k=>family.get(k))).size,active.size,'Multiple live editions of one work');
+  snapshots.set(receipt.hash,active);
  }
  const questions=validateGraph(records,held);
- return {base,files,records,archives,held,questions,head:commits.at(-1)?.hash??null};
+ return {base,files,records,archives,held,withdrawn,questions,head:commits.at(-1)?.hash??null};
 }
 export function apply(base,op,args=[],review='',hook=null){
  const t=performance.now(),history=state(base),parent=history.at(-1)?.hash??null;
@@ -113,10 +125,10 @@ export function apply(base,op,args=[],review='',hook=null){
  }else if(op==='restore'){
   assert(args.length===1&&history.some(c=>c.hash===args[0]),'Specify the exact release receipt');
   next.restore=args[0];
- }else if(['retire','resume'].includes(op)){
+ }else if(['retire','resume','withdraw'].includes(op)){
   assert(args.length,'Specify one or more immutable IDs');next[op]=args;
- }else assert(op==='status','Commands: status, inspect, accept, retire, restore, resume');
- const changed=next.files.length||next.retire||next.restore||next.resume;
+ }else assert(op==='status','Commands: status, inspect, accept, retire, restore, resume, withdraw');
+ const changed=next.files.length||next.retire||next.restore||next.resume||next.withdraw;
  const bytes=JSON.stringify(next,null,2)+'\n';
  const sha=hash(bytes);
  const current=assemble(base,changed?[...history,{...next,hash:sha}]:history);
@@ -136,7 +148,7 @@ export function apply(base,op,args=[],review='',hook=null){
   }finally{rmSync(lock,{recursive:true});}
  }
  return {committed:!!shouldWrite,head:shouldWrite?sha:parent,pending,repeated,added:next.files.length,
-  records:current.records.length,inactive:current.held.size,activeAuthoredQuestions:current.questions,
+  records:current.records.length,inactive:current.held.size,withdrawn:current.withdrawn.size,activeAuthoredQuestions:current.questions,
   archives:current.archives.length,checkedBooks:checked,ms:Math.round(performance.now()-t)};
 }
 if(process.argv[1]===fileURLToPath(import.meta.url)){

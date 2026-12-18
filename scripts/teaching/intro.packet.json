@@ -1,0 +1,142 @@
+[
+ {
+  "item": "5efa66a49a27",
+  "id": "learn-agreement",
+  "prompt": "A duck swims. Now there are four. Four ___.",
+  "choices": [
+   "ducks swims",
+   "ducks swim"
+  ],
+  "right": "ducks swim"
+ },
+ {
+  "item": "59d39219bcdd",
+  "id": "learn-turns",
+  "prompt": "At three? — Yes. But where?",
+  "choices": [
+   "In the park.",
+   "In an hour."
+  ],
+  "right": "In the park."
+ },
+ {
+  "item": "29d6a1c2b8d1",
+  "id": "learn-timeform",
+  "prompt": "At noon he was painting the gate. Was the gate finished by one?",
+  "choices": [
+   "Yes, definitely.",
+   "We cannot tell."
+  ],
+  "right": "We cannot tell."
+ },
+ {
+  "item": "17ba8ca2977c",
+  "id": "learn-quantity",
+  "prompt": "How much luggage can we take? Ask about individual cases.",
+  "choices": [
+   "How many cases can we take?",
+   "How much cases can we take?"
+  ],
+  "right": "How many cases can we take?"
+ },
+ {
+  "item": "192e6c5e724f",
+  "id": "learn-patterns",
+  "prompt": "What did the group decide ___ next?",
+  "choices": [
+   "to study",
+   "studying"
+  ],
+  "right": "to study"
+ },
+ {
+  "item": "1b774bf8604c",
+  "id": "learn-reasoning",
+  "prompt": "A shop adds seats to attract walkers. Which finding tests the proposed mechanism directly?",
+  "choices": [
+   "Walkers say a place to rest would draw them in.",
+   "The shop already sells maps."
+  ],
+  "right": "Walkers say a place to rest would draw them in."
+ },
+ {
+  "item": "02fe04893d04",
+  "id": "use-wake-up-fall-asleep",
+  "prompt": "I ___ and start to dream.",
+  "choices": [
+   "fall asleep",
+   "wake up"
+  ],
+  "right": "fall asleep"
+ },
+ {
+  "item": "03b7b51d23ad",
+  "id": "use-above-below",
+  "prompt": "The sky is ___ the trees.",
+  "choices": [
+   "below",
+   "above"
+  ],
+  "right": "above"
+ },
+ {
+  "item": "045500b3417a",
+  "id": "use-tall-short",
+  "prompt": "Our ___ tree goes above the roof.",
+  "choices": [
+   "short",
+   "tall"
+  ],
+  "right": "tall"
+ },
+ {
+  "item": "15cc4219a140",
+  "id": "use-open-close",
+  "prompt": "The box is open. Can you ___ it again?",
+  "choices": [
+   "close",
+   "open"
+  ],
+  "right": "close"
+ },
+ {
+  "item": "06cb954ffb07",
+  "id": "use-when-what",
+  "prompt": "___ do you see? A bee.",
+  "choices": [
+   "What",
+   "When"
+  ],
+  "right": "What"
+ },
+ {
+  "item": "0e6879bb8e47",
+  "id": "use-wet-dry",
+  "prompt": "Use a dry towel. This one is soaked.  What does “dry” express here?",
+  "choices": [
+   "without water",
+   "with water on it"
+  ],
+  "right": "without water"
+ },
+ {
+  "item": "058a52797528",
+  "id": "use-i-we",
+  "prompt": "___ live alone. No one lives with me.",
+  "choices": [
+   "We",
+   "I"
+  ],
+  "right": "I"
+ },
+ {
+  "item": "17764eff6c87",
+  "id": "use-has-have",
+  "prompt": "It ___ four legs.",
+  "choices": [
+   "have",
+   "has"
+  ],
+  "right": "has"
+ }
+]

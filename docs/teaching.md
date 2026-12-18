@@ -1,0 +1,23 @@
+# Teaching a distinction
+
+A traveler who wants to give a useful update can choose **Study → Study paths → Lesson finder → Lessons**, filter for work or software, then search for “Who saw the error?” The lesson asks who actually observed the problem. “I saw an empty list” gives first-hand evidence. “According to the help desk” attributes a different person's observation. The learner can explain the difference and write a status update with an appropriate source.
+
+The two text editions add 472 and 135 instructional units. They include 16 shared foundations and 2,428 checked decisions. A worked example, a guided try, further examples, bilingual feedback and a model for a new situation belong together in a unit. A model for self-review earns no score. A support request and a guided introduction stay distinct from independent work. The [EEF review of comprehension instruction](https://educationendowmentfoundation.org.uk/education-evidence/teaching-learning-toolkit/reading-comprehension-strategies) informed the explicit reading model. The [review of metacognition](https://educationendowmentfoundation.org.uk/education-evidence/teaching-learning-toolkit/metacognition-and-self-regulation) informed asking the learner to identify a clue, test the competing reading and explain the decision. These are design influences. The results of these particular bilingual lessons have not been studied.
+
+**Beginner route.** Match the word to an object or action, then choose an article or quantity, a subject and an agreeing verb. Read “One bell rings. Two bells ring.” Change the number and check which word carries the ending. Other foundations address ownership, time, verb patterns, participles, connectors, conversational turns and repair, updates, evidence, reasoning, modality, scope and synthesis. A prerequisite is a suggested place to learn the concept. A fluent reader can go directly to an example. Reading level says little about familiarity with test conventions or a workplace. The text lessons for children assume reading or adult assistance. Picture play remains available for pre-readers.
+
+## Authoring
+
+For a new independent batch, model the first row of `content/sources/teaching/contrasts.ndjson`. Choose a fresh file, ID and title. Use the [register procedure](content-engine.md). Existing editions are immutable. A separate batch can introduce a skill in `body.skill`, refer to its ID in `skills` and link the owning lesson from `body.requires`. Never duplicate another owner. Select one or several existing paths. Keep level, required domain knowledge and supported versus independent tasks explicit.
+
+The two shipped text collections can be reconstructed from `scripts/teaching`. The numbered `.lesson` files express contrasts. A `.cases` header selects a decision, reply or editing task, a level, paths and skill IDs. A row names a bilingual topic, two readings, their bilingual senses, the strategy and six cases. Brackets mark the clue and a single asterisk marks a gap. One example and one transfer case are held outside the four questions. Keep these files as edition sources. To author more with this notation, use a new output file in an isolated authoring checkout, retain only new IDs and run the canonical validator against all prior receipts.
+
+```sh
+node scripts/teaching/compile.mjs --check
+node scripts/teaching/applications.mjs --check
+node scripts/teaching/blind.mjs score
+```
+
+For a fresh review run `node scripts/teaching/blind.mjs make reviewname B1/6 work/5 skills/4` with unused units present in the teaching directory. Pass only its printed prompts to the reader. Replay with `show reviewname`. Save the zero-based choices indexed by the opaque IDs in `reviewname.answers.json` beside the packet. Preserve abstentions as JSON null. Never let review keys enter the public app.
+
+**Evidence.** Eight saved packets contain 137 key-hidden responses on 133 distinct questions. 105 distinct prompts and their choices match the final edition exactly. There were no recorded disagreements in those packets. Revisions to question wording break the match and receive no automatic credit. Readers flagged the possibility of drawing a square around a coin, unnatural props and an ambiguous participial clause. The revised tasks ask for tracing the edge, use a natural pair of objects, and name the perfect form when that is the lesson objective. The last ten case studies were checked by their author. The sample is not an independent review of every case. Binary alternatives can still make guessing easy. A self-written follow-up is a practical way to test whether the distinction transfers.

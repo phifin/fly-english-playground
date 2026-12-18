@@ -1,0 +1,161 @@
+{
+  "release": "a6f80ed9855535bcb2f3",
+  "site": 249352205,
+  "extractBytes": 122872915,
+  "paths": {
+    "kids": {
+      "teaching": 72,
+      "listening": 32,
+      "exams": 0
+    },
+    "zero": {
+      "teaching": 93,
+      "listening": 24,
+      "exams": 0
+    },
+    "everyday": {
+      "teaching": 148,
+      "listening": 44,
+      "exams": 0
+    },
+    "travel": {
+      "teaching": 81,
+      "listening": 44,
+      "exams": 0
+    },
+    "work": {
+      "teaching": 149,
+      "listening": 44,
+      "exams": 0
+    },
+    "it": {
+      "teaching": 66,
+      "listening": 24,
+      "exams": 0
+    },
+    "interviews": {
+      "teaching": 74,
+      "listening": 16,
+      "exams": 0
+    },
+    "business": {
+      "teaching": 53,
+      "listening": 24,
+      "exams": 0
+    },
+    "software": {
+      "teaching": 80,
+      "listening": 24,
+      "exams": 0
+    },
+    "toeic": {
+      "teaching": 137,
+      "listening": 36,
+      "exams": 47
+    },
+    "toefl": {
+      "teaching": 85,
+      "listening": 36,
+      "exams": 917
+    },
+    "school": {
+      "teaching": 202,
+      "listening": 40,
+      "exams": 344
+    },
+    "specialist": {
+      "teaching": 214,
+      "listening": 24,
+      "exams": 0
+    },
+    "academic": {
+      "teaching": 173,
+      "listening": 50,
+      "exams": 0
+    },
+    "ielts": {
+      "teaching": 88,
+      "listening": 38,
+      "exams": 69
+    },
+    "advanced": {
+      "teaching": 108,
+      "listening": 28,
+      "exams": 0
+    }
+  },
+  "scenarios": [
+    {
+      "target": 4376917,
+      "modeled": false,
+      "bytes": 249352205,
+      "objects": 2105,
+      "rows": 378,
+      "metadata": 23091,
+      "gzip": 5689,
+      "prepareMs": [
+        7.976,
+        9.56
+      ],
+      "filterMs": [
+        0.261,
+        0.812
+      ],
+      "withinCurrentStorageGuard": true
+    },
+    {
+      "target": 10000000,
+      "modeled": true,
+      "bytes": 425037816,
+      "objects": 4549,
+      "rows": 927,
+      "metadata": 54137,
+      "gzip": 8838,
+      "prepareMs": [
+        12.805,
+        17.665
+      ],
+      "filterMs": [
+        0.247,
+        0.933
+      ],
+      "withinCurrentStorageGuard": true
+    },
+    {
+      "target": 20000000,
+      "modeled": true,
+      "bytes": 737474269,
+      "objects": 8895,
+      "rows": 1881,
+      "metadata": 107515,
+      "gzip": 14105,
+      "prepareMs": [
+        24.132,
+        30.2
+      ],
+      "filterMs": [
+        0.635,
+        3.069
+      ],
+      "withinCurrentStorageGuard": true
+    },
+    {
+      "target": 50000000,
+      "modeled": true,
+      "bytes": 1674783629,
+      "objects": 21931,
+      "rows": 4770,
+      "metadata": 270104,
+      "gzip": 29593,
+      "prepareMs": [
+        64.735,
+        100.4
+      ],
+      "filterMs": [
+        1.233,
+        3.37
+      ],
+      "withinCurrentStorageGuard": false
+    }
+  ]
+}

@@ -1,0 +1,242 @@
+[
+ {
+  "item": "41048070f6e0",
+  "id": "use-lie-lay",
+  "prompt": "Can you ___ the map flat?",
+  "choices": [
+   "lay",
+   "lie"
+  ],
+  "right": "lay"
+ },
+ {
+  "item": "861437d392d1",
+  "id": "use-to-travel-travelling",
+  "prompt": "I hope ___ alone.",
+  "choices": [
+   "travelling",
+   "to travel"
+  ],
+  "right": "to travel"
+ },
+ {
+  "item": "5253600a2396",
+  "id": "use-neither-nor",
+  "prompt": "He speaks ___ French nor German.",
+  "choices": [
+   "nor",
+   "neither"
+  ],
+  "right": "neither"
+ },
+ {
+  "item": "77aaa66ffd7f",
+  "id": "use-has-been-have-been",
+  "prompt": "One of the rooms ___ booked.",
+  "choices": [
+   "has been",
+   "have been"
+  ],
+  "right": "has been"
+ },
+ {
+  "item": "8ded4c011f8c",
+  "id": "use-compliment-complement",
+  "prompt": "I took her praise as a ___.",
+  "choices": [
+   "compliment",
+   "complement"
+  ],
+  "right": "compliment"
+ },
+ {
+  "item": "72c21af4cd88",
+  "id": "use-persecute-prosecute",
+  "prompt": "The narrator uses persecute to mean harass and oppress. What does “persecute” express here?",
+  "choices": [
+   "bring a legal case against",
+   "mistreat repeatedly because of identity or views"
+  ],
+  "right": "mistreat repeatedly because of identity or views"
+ },
+ {
+  "item": "c8b377516b29",
+  "id": "use-hard-hardly",
+  "prompt": "She trains ___ every day, putting in real effort.",
+  "choices": [
+   "hard",
+   "hardly"
+  ],
+  "right": "hard"
+ },
+ {
+  "item": "b71383e9fa77",
+  "id": "use-to-pay-paying",
+  "prompt": "She insists on ___ for everyone.",
+  "choices": [
+   "to pay",
+   "paying"
+  ],
+  "right": "paying"
+ },
+ {
+  "item": "90b857311008",
+  "id": "use-during-while",
+  "prompt": "Call me ___ you’re waiting.",
+  "choices": [
+   "during",
+   "while"
+  ],
+  "right": "while"
+ },
+ {
+  "item": "8962476dd1ee",
+  "id": "use-since-for",
+  "prompt": "She’s lived there ___ ten years.",
+  "choices": [
+   "for",
+   "since"
+  ],
+  "right": "for"
+ },
+ {
+  "item": "fa8aa525c6b6",
+  "id": "use-respectful-respectable",
+  "prompt": "The savings produced a ___ return, a reasonably good amount.",
+  "choices": [
+   "respectful",
+   "respectable"
+  ],
+  "right": "respectable"
+ },
+ {
+  "item": "cb9baecf6cce",
+  "id": "use-prescribe-proscribe",
+  "prompt": "The regulations ___ a form everyone must use.",
+  "choices": [
+   "prescribe",
+   "proscribe"
+  ],
+  "right": "prescribe"
+ },
+ {
+  "item": "c6831ab2dddb",
+  "id": "use-before-until",
+  "prompt": "She called just ___ the show began.",
+  "choices": [
+   "before",
+   "until"
+  ],
+  "right": "before"
+ },
+ {
+  "item": "ea6356bae820",
+  "id": "use-includes-include",
+  "prompt": "Each of these plans ___ calls.",
+  "choices": [
+   "include",
+   "includes"
+  ],
+  "right": "includes"
+ },
+ {
+  "item": "67cc34f01f60",
+  "id": "use-such-so",
+  "prompt": "The talk was ___ interesting that we stayed.",
+  "choices": [
+   "such",
+   "so"
+  ],
+  "right": "so"
+ },
+ {
+  "item": "75e8f89cfad6",
+  "id": "use-unanimous-majority",
+  "prompt": "The narrow majority view prevailed by six votes to five. What does “majority” express here?",
+  "choices": [
+   "agreed by everyone who voted",
+   "supported by more than half"
+  ],
+  "right": "supported by more than half"
+ },
+ {
+  "item": "75096aa0b108",
+  "id": "use-consequently-previously",
+  "prompt": "Fees doubled. ___, some members quit because they couldn’t pay the new price.",
+  "choices": [
+   "Previously",
+   "Consequently"
+  ],
+  "right": "Consequently"
+ },
+ {
+  "item": "3242d0028548",
+  "id": "use-to-wait-waiting",
+  "prompt": "She asked me ___ here.",
+  "choices": [
+   "waiting",
+   "to wait"
+  ],
+  "right": "to wait"
+ },
+ {
+  "item": "c9018993bed3",
+  "id": "use-initially-eventually",
+  "prompt": "___ we had two rooms. Then we expanded.",
+  "choices": [
+   "Initially",
+   "Eventually"
+  ],
+  "right": "Initially"
+ },
+ {
+  "item": "7aa0be7eb101",
+  "id": "use-chiefly-solely",
+  "prompt": "There was one cause alone. Say so explicitly. The loss was ___ due to theft.",
+  "choices": [
+   "chiefly",
+   "solely"
+  ],
+  "right": "solely"
+ },
+ {
+  "item": "8d0462c2aa40",
+  "id": "use-most-most-of",
+  "prompt": "___ them agreed.",
+  "choices": [
+   "Most",
+   "Most of"
+  ],
+  "right": "Most of"
+ },
+ {
+  "item": "ba444307ebc5",
+  "id": "use-did-done",
+  "prompt": "Have you ___ the laundry?",
+  "choices": [
+   "done",
+   "did"
+  ],
+  "right": "done"
+ },
+ {
+  "item": "8eb6c0dffb9d",
+  "id": "use-went-gone",
+  "prompt": "Everyone had ___ by noon.",
+  "choices": [
+   "went",
+   "gone"
+  ],
+  "right": "gone"
+ },
+ {
+  "item": "1270d28e209b",
+  "id": "use-took-taken",
+  "prompt": "I ___ a break at noon yesterday.",
+  "choices": [
+   "taken",
+   "took"
+  ],
+  "right": "took"
+ }
+]

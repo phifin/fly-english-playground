@@ -80,7 +80,7 @@ def main():
         if num % 150 == 0:
             print(num, rejected, totals, flush=True)
     source["books"] = books
-    target = home / "content/batches/encyclopedia.json"
+    target = cache / "staged/refined.json"
     target.with_suffix(".tmp").write_text(json.dumps(source, indent=1) + "\n")
     target.with_suffix(".tmp").replace(target)
     print("DONE", rejected, totals, sum(totals.values()), flush=True)

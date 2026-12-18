@@ -12,7 +12,7 @@ const plus=(bag,key,n=1)=>bag[key]=(bag[key]??0)+n;
 const raw=v=>Buffer.from(JSON.stringify(v));
 const ceiling=192*1024;
 export function publication({base=root,directory=null,hook}={}){
- const {files,archives,held,questions,head}=assemble(base);
+ const {files,archives,held,withdrawn,questions,head}=assemble(base);
  if(!head)return;
  const paths=new Map(),listings={lesson:[],listening:[],paper:[]};
  const counters={modes:{},levels:{},subjects:{},paths:{},exams:{},types:{},kinds:{},checkpoints:0,reserved:0,sections:0,seconds:0,skills:0,books:0,excerpts:0,rounds:0,exercises:0,authored:questions,authoredPractice:0,examples:0,guided:0,teaching:0,assessment:0,passages:0};
@@ -86,12 +86,14 @@ export function publication({base=root,directory=null,hook}={}){
     }
    }
   };
-  for(const group of split(rows.filter(r=>!r.body.checkpoint),100000))publish(group);
-  for(const r of rows.filter(r=>r.body.checkpoint))publish([r]);
+  const retained=rows.filter(r=>!withdrawn.has(r.id));
+  for(const group of split(retained.filter(r=>!r.body.checkpoint),100000))publish(group);
+  for(const r of retained.filter(r=>r.body.checkpoint))publish([r]);
  }
  const directoryIndex=Object.fromEntries(Object.entries(listings).map(([k,rows])=>[k,split(rows,750000).map(group=>pack(group,'index'))]));
  const extracts=[];
  for(const {books,id,signals,edition,license} of archives){
+  if(withdrawn.has(id))continue;
   const active=!held.has(id),subjects={};
   for(const [sha,subject,n,counts] of books){
    put(sha,readBook(base,sha));

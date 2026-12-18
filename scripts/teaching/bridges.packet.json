@@ -1,0 +1,52 @@
+[
+ {
+  "item": "949c0fa9baa5",
+  "id": "learn-connectors",
+  "prompt": "We waited outside ___ the hall was full.",
+  "choices": [
+   "because of",
+   "because"
+  ],
+  "right": "because"
+ },
+ {
+  "item": "427c05ae26d4",
+  "id": "learn-firstwords",
+  "prompt": "My box has two stars. Your box has one star. The box with one star is ___.",
+  "choices": [
+   "yours",
+   "mine"
+  ],
+  "right": "yours"
+ },
+ {
+  "item": "220e7f0d9925",
+  "id": "learn-possession",
+  "prompt": "Kim and I share a kite. We fly ___ kite.",
+  "choices": [
+   "our",
+   "their"
+  ],
+  "right": "our"
+ },
+ {
+  "item": "3f545ad43a51",
+  "id": "learn-participles",
+  "prompt": "Choose, chose, chosen. By the time we arrived, they had already ___ a name.",
+  "choices": [
+   "chosen",
+   "chose"
+  ],
+  "right": "chosen"
+ },
+ {
+  "item": "deda1839323c",
+  "id": "learn-articles",
+  "prompt": "I want ___ red apple.",
+  "choices": [
+   "an",
+   "a"
+  ],
+  "right": "a"
+ }
+]

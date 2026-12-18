@@ -77,9 +77,14 @@ jobs:
           node scripts/accept-little.mjs --check
           node scripts/education/blind.mjs data/reviews/focus-blind.json > /dev/null
           mkdir -p artifacts
+          node scripts/teaching/compile.mjs --check
+          node scripts/teaching/applications.mjs --check
+          node scripts/teaching/blind.mjs score
+          python3 scripts/listening/verify_reviews.py
           node scripts/catalogue/register.mjs inspect
           node scripts/release-inventory.mjs > artifacts/inventory.json
           node scripts/build.mjs
+          node scripts/catalogue/capacity.mjs > artifacts/capacity.json
           node -e 'const fs=require("node:fs");const {releaseId}=JSON.parse(fs.readFileSync("dist/build-report.json","utf8"));if(!/^[a-f0-9]{20}$/.test(releaseId))throw new Error("Invalid build identity");fs.appendFileSync(process.env.GITHUB_OUTPUT,"release_id="+releaseId+"\n");'
       # Preview can exercise entry UI during review; production requires accepted content.
       - name: Require reviewed practice edition before production
@@ -153,6 +158,7 @@ jobs:
             artifacts/release-*.png
             artifacts/deployment-report.json
             artifacts/inventory.json
+            artifacts/capacity.json
             artifacts/atlas-preview.log
             artifacts/mobile-audit/*-journeys.json
             artifacts/mobile-audit/chromium-*.png

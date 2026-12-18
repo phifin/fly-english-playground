@@ -45,12 +45,17 @@ async function visit(engine,width,language,offline){
   log.release=await at('meta[name=atlas-release]').getAttribute('content');
   if(process.env.ATLAS_EXPECTED_RELEASE)assert.equal(log.release,process.env.ATLAS_EXPECTED_RELEASE);
   if(language==='vi')await go('guidance-language','vi');
-  await go('start-traveler');await at('#traveler-name').fill('Atlas learner');
+  await go('start-traveler');await at('#traveler-name').fill(width===320?'Trần Nguyễn Khánh Linh '.padEnd(40,'W'):'Atlas learner');
   await at('button[value=play]').click();await ready();await go('entry-beginner');await skip();
   assert.equal(seen.length,0,'Volumes fetched at startup');
   await library();
   if(!quick){
    await shot('finder',true);
+   if(width===320){
+    await page.evaluate(()=>document.documentElement.style.fontSize='125%');
+    await shot('finder-large');
+    await page.evaluate(()=>document.documentElement.style.removeProperty('font-size'));
+   }
    const q=at('.book-filter input');
    await q.fill('zzzwontmatch');await q.press('Enter');await ready();
    assert.equal(await at('.path-list [data-action=path-book-open]').count(),0);
@@ -108,6 +113,14 @@ async function visit(engine,width,language,offline){
   assert.equal(await at('.atlas-dialog.error[open]').count(),0);
   log.volumeRequests=seen.length;
   assert.equal(new Set(seen).size,seen.length,'Repeated volume '+seen.find((url,i)=>seen.indexOf(url)!==i));
+  if(width===320){
+   await go('journal');await skip();
+   assert.equal(await at('.week-strip > li').count(),7);
+   await at('.week-strip').scrollIntoViewIfNeeded();
+   await shot('week');
+   await button('account').focus();
+   await shot('long-name');
+  }
  }catch(error){await page.screenshot({path:dir+'/'+tag+'-failure.png'}).catch(()=>{});throw error;}
  finally{
   await browser.close();

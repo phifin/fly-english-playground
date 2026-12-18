@@ -1,0 +1,202 @@
+[
+ {
+  "item": "f88bc700ea91",
+  "id": "apply-words-and-volume",
+  "prompt": "You can hear her. You need more time between words. — ___",
+  "choices": [
+   "More slowly, please.",
+   "Louder, please."
+  ],
+  "right": "More slowly, please."
+ },
+ {
+  "item": "21c31fb71e17",
+  "id": "apply-arriving-in-town",
+  "prompt": "The drivers should ___ the main gate soon.",
+  "choices": [
+   "arrive at",
+   "arrive in"
+  ],
+  "right": "arrive at"
+ },
+ {
+  "item": "ac3539261a66",
+  "id": "apply-a-toy-parade",
+  "prompt": "The dog follows the cat. It runs ___ the cat.",
+  "choices": [
+   "behind",
+   "in front of"
+  ],
+  "right": "behind"
+ },
+ {
+  "item": "1e628e64e6ba",
+  "id": "apply-last-orders",
+  "prompt": "Kitchen accepts orders before nine. I order at 8.50. How does that fit?",
+  "choices": [
+   "Order accepted",
+   "Too late"
+  ],
+  "right": "Order accepted"
+ },
+ {
+  "item": "873a73016d73",
+  "id": "apply-a-single-toy-or-a-pair",
+  "prompt": "Give me ___ drums, one for each hand.",
+  "choices": [
+   "one",
+   "two"
+  ],
+  "right": "two"
+ },
+ {
+  "item": "04e355583fd9",
+  "id": "apply-a-promise-or-an-offer",
+  "prompt": "Check whether a call would help. Ask for a decision. — ___",
+  "choices": [
+   "Shall I call you?",
+   "I’ll call you."
+  ],
+  "right": "Shall I call you?"
+ },
+ {
+  "item": "ca2acc23a702",
+  "id": "apply-before-or-after-a-lesson",
+  "prompt": "Say hello before breakfast. — ___",
+  "choices": [
+   "See you tomorrow!",
+   "Good morning!"
+  ],
+  "right": "Good morning!"
+ },
+ {
+  "item": "de2dcc3d54d4",
+  "id": "apply-find-the-right-name",
+  "prompt": "You hear a name. Ask how to write it. — ___",
+  "choices": [
+   "How do you spell it?",
+   "Which Anna?"
+  ],
+  "right": "How do you spell it?"
+ },
+ {
+  "item": "03a4a874fa32",
+  "id": "apply-small-costs",
+  "prompt": "We spend very little ___ travel.",
+  "choices": [
+   "on",
+   "for"
+  ],
+  "right": "on"
+ },
+ {
+  "item": "d5767f9b3872",
+  "id": "apply-change-the-booking",
+  "prompt": "Ask for the same tour next week instead. — ___",
+  "choices": [
+   "Could we cancel it?",
+   "Could we move it?"
+  ],
+  "right": "Could we move it?"
+ },
+ {
+  "item": "095c8568ce53",
+  "id": "learn-repair",
+  "prompt": "Bring … cups. You know what to bring. Ask for the number.",
+  "choices": [
+   "What do I bring?",
+   "How many cups?"
+  ],
+  "right": "How many cups?"
+ },
+ {
+  "item": "0d77035fe0fe",
+  "id": "apply-a-break-in-the-journey",
+  "prompt": "Boat at noon. We arrive at 11.50 and need twenty minutes to check in. Is it possible?",
+  "choices": [
+   "Enough time",
+   "Not enough time"
+  ],
+  "right": "Not enough time"
+ },
+ {
+  "item": "81bb81ebfe79",
+  "id": "apply-a-price-you-missed",
+  "prompt": "You know the price. Check whether that is for two people. — ___",
+  "choices": [
+   "Did you say fifteen?",
+   "Is that for both?"
+  ],
+  "right": "Is that for both?"
+ },
+ {
+  "item": "6f97ac0262b4",
+  "id": "apply-a-round-shape-or-a-square",
+  "prompt": "A coin is round. Draw a ___ around it.",
+  "choices": [
+   "square",
+   "circle"
+  ],
+  "right": "circle"
+ },
+ {
+  "item": "cbdd8008382b",
+  "id": "learn-updates",
+  "prompt": "We planned lunch at one. Now lunch is cancelled. What should your diary show?",
+  "choices": [
+   "lunch at one",
+   "no lunch meeting"
+  ],
+  "right": "no lunch meeting"
+ },
+ {
+  "item": "20ac93ad3054",
+  "id": "apply-a-later-train",
+  "prompt": "Our bus moves from noon to 1 pm. What should we do?",
+  "choices": [
+   "Leave later",
+   "Leave earlier"
+  ],
+  "right": "Leave later"
+ },
+ {
+  "item": "4bf6aea4e25e",
+  "id": "learn-synthesis",
+  "prompt": "A logs 80 calls. B records 50 callers on the same day. Must one be wrong?",
+  "choices": [
+   "No, a caller may ring again.",
+   "Yes, both numbers must match."
+  ],
+  "right": "No, a caller may ring again."
+ },
+ {
+  "item": "aabe9aa72328",
+  "id": "apply-offer-help-or-ask-for-it",
+  "prompt": "You need both hands. Ask a friend to hold the bag. — ___",
+  "choices": [
+   "Could you carry this?",
+   "Shall I carry that?"
+  ],
+  "right": "Could you carry this?"
+ },
+ {
+  "item": "6fbf22bfcb06",
+  "id": "apply-play-in-turns",
+  "prompt": "You want to play now. Say it’s your own turn. — ___",
+  "choices": [
+   "My turn.",
+   "Your turn."
+  ],
+  "right": "My turn."
+ },
+ {
+  "item": "8171796e5a5b",
+  "id": "apply-a-hotel-stay",
+  "prompt": "Check in today. Leave tomorrow after breakfast. How many nights?",
+  "choices": [
+   "One night",
+   "Two nights"
+  ],
+  "right": "One night"
+ }
+]

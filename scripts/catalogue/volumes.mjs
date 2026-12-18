@@ -14,11 +14,15 @@ export function readBook(base,sha){
  assert(packed.length<=524288,'Split this volume');
  return packed;
 }
-export function auditBooks({base,archives},{checkpoint=false,hook}={}){
+export function auditBooks({base,archives,held=new Set()},{checkpoint=false,hook}={}){
  const seen=new Set(),books=new Set();
  let audited=0;
  const rules=hash(readFileSync(import.meta.filename,'utf8')+readFileSync(new URL('../../src/extract-tasks.js',import.meta.url),'utf8'));
  for(const a of archives){
+  // A revision may reference unchanged objects from an earlier edition.
+  // Compare every pair of live collections, and each historical edition internally.
+  const current=held.has(a.id)?new Set():seen;
+  const included=held.has(a.id)?new Set():books;
   assert(a.source==='https://huggingface.co/datasets/wikimedia/wikipedia'&&a.license==='CC BY-SA 4.0'&&/^\d{8}$/.test(a.edition),'Unapproved rights');
   for(const raw of a.files)assert(raw.path.startsWith(a.edition+'.')&&/^[a-f0-9]{64}$/.test(raw.sha256),'Source digest missing');
   const signals=new Map(a.signals.map(row=>[row[0],row]));
@@ -26,7 +30,7 @@ export function auditBooks({base,archives},{checkpoint=false,hook}={}){
   const prefix=hash(JSON.stringify([rules,a.signals]));
   for(const info of a.books){
    const [sha,group,n,counts]=info;
-   assert(!books.has(sha),'Duplicate book');books.add(sha);
+   assert(!included.has(sha),'Duplicate book');included.add(sha);
    const [level,theme]=group.split('-');
    assert(/^[ABC][12]$/.test(level)&&Object.hasOwn(themes,theme)&&group===level+'-'+theme);
    const packed=readBook(base,sha);
@@ -77,8 +81,8 @@ export function auditBooks({base,archives},{checkpoint=false,hook}={}){
    }
    for(let offset=32;offset<fingerprints.length;offset+=8){
     const key=fingerprints.readBigUInt64BE(offset);
-    assert(!seen.has(key),'Repeated passage in '+sha);
-    seen.add(key);
+    assert(!current.has(key),'Repeated passage in '+sha);
+    current.add(key);
    }
    hook?.('checked-book',sha);
   }

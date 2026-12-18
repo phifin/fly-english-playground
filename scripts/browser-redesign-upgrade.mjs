@@ -29,8 +29,10 @@ try {
  const scope=site.href+'**';
  await page.route(scope,async route=>{
   const url=new URL(route.request().url()),path=url.pathname.slice(site.pathname.length);
-  const response=await route.fetch({url:new URL(path+url.search,oldSite).href});
-  await route.fulfill({response});
+  const response=await fetch(new URL(path+url.search,oldSite),{credentials:'omit',redirect:'error'});
+  const headers=Object.fromEntries(response.headers);
+  for(const h of ['content-encoding','content-length','transfer-encoding','connection'])delete headers[h];
+  await route.fulfill({status:response.status,headers,body:Buffer.from(await response.arrayBuffer())});
  });
  await page.goto(site.href);await ready();
  const previousRelease=await version();
@@ -57,6 +59,7 @@ try {
  assert.ok(before.events.some(e=>e.payload?.experience==='word-collection-v1'),'Baseline recorded a saved word');
  // The original screen can still be fetching optional assets. Let its last
  // response finish before replacing the document on the same origin.
+ await page.waitForLoadState('networkidle');
  await page.unrouteAll({behavior:'wait'});await page.reload();await ready();
  const candidateRelease=await version();assert.notEqual(candidateRelease,previousRelease);
  assert.equal(await page.locator('html').getAttribute('lang'),'vi');

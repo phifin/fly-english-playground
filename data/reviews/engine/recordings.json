@@ -1,0 +1,45 @@
+{
+  "lessons": 284,
+  "questions": 1136,
+  "seconds": 5795.999,
+  "bytes": 23379659,
+  "levels": {
+    "A1": 36,
+    "A2": 40,
+    "B1": 84,
+    "B2": 84,
+    "C1": 34,
+    "C2": 6
+  },
+  "routes": {
+    "zero": 24,
+    "kids": 32,
+    "travel": 44,
+    "ielts": 38,
+    "everyday": 44,
+    "school": 40,
+    "work": 44,
+    "toeic": 36,
+    "interviews": 16,
+    "business": 24,
+    "it": 24,
+    "software": 24,
+    "specialist": 24,
+    "advanced": 28,
+    "toefl": 36,
+    "academic": 50
+  },
+  "recordings_by_voice": {
+    "LJ": 171,
+    "p226": 90,
+    "p225": 62,
+    "p227": 68
+  },
+  "dialogues": 107,
+  "max_shingle_containment": [
+    0.06666666666666667,
+    "hear-a-song-for-the-show",
+    "hear-my-noisy-neighbour"
+  ],
+  "full_decode": true
+}

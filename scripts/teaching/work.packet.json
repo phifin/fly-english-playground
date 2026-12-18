@@ -1,0 +1,202 @@
+[
+ {
+  "item": "0252c91b6f12",
+  "id": "use-shipment-delivery-address",
+  "prompt": "Our ___ is where the driver should bring the boxes.",
+  "choices": [
+   "delivery address",
+   "shipment"
+  ],
+  "right": "delivery address"
+ },
+ {
+  "item": "0eec3731e450",
+  "id": "use-included-charge-additional-charge",
+  "prompt": "The fee excludes postage and we charge it separately. What about postage?",
+  "choices": [
+   "Additional charge",
+   "Included charge"
+  ],
+  "right": "Additional charge"
+ },
+ {
+  "item": "00a765378c9a",
+  "id": "use-firm-order-request-for-information",
+  "prompt": "Go ahead with the order for ten. What is this?",
+  "choices": [
+   "Firm order",
+   "Request for information"
+  ],
+  "right": "Firm order"
+ },
+ {
+  "item": "033cd81ed785",
+  "id": "use-binding-promise-tentative-plan",
+  "prompt": "We commit to supplying ten. Classify this language.",
+  "choices": [
+   "Tentative plan",
+   "Binding promise"
+  ],
+  "right": "Binding promise"
+ },
+ {
+  "item": "005b951b456e",
+  "id": "use-produce-production",
+  "prompt": "This farm can ___ more rice.",
+  "choices": [
+   "production",
+   "produce"
+  ],
+  "right": "produce"
+ },
+ {
+  "item": "0104ea47aa2e",
+  "id": "use-salary-hourly-rate",
+  "prompt": "The ___ is what I earn in sixty minutes.",
+  "choices": [
+   "hourly rate",
+   "salary"
+  ],
+  "right": "hourly rate"
+ },
+ {
+  "item": "030993a3f80e",
+  "id": "use-parallel-sequential",
+  "prompt": "The steps are ___. Each waits for the previous one to finish.",
+  "choices": [
+   "sequential",
+   "parallel"
+  ],
+  "right": "sequential"
+ },
+ {
+  "item": "04d1e6603358",
+  "id": "use-report-to-report-on",
+  "prompt": "Please ___ your progress at the meeting.",
+  "choices": [
+   "report on",
+   "report to"
+  ],
+  "right": "report on"
+ },
+ {
+  "item": "01d7b9115ba6",
+  "id": "use-claim-example",
+  "prompt": "At the fair I drew a map for a lost visitor. What sort of support is that?",
+  "choices": [
+   "Claim",
+   "Example"
+  ],
+  "right": "Example"
+ },
+ {
+  "item": "02ba71521885",
+  "id": "use-full-time-part-time",
+  "prompt": "The ad says full-time means the full standard week.  What does “full-time” express here?",
+  "choices": [
+   "all standard working hours",
+   "fewer than standard hours"
+  ],
+  "right": "all standard working hours"
+ },
+ {
+  "item": "033b972232ba",
+  "id": "use-to-go-going",
+  "prompt": "How about going tomorrow?  What does “going” express here?",
+  "choices": [
+   "infinitive after a decision or wish",
+   "action after suggest or a preposition"
+  ],
+  "right": "action after suggest or a preposition"
+ },
+ {
+  "item": "0a0db5c76b78",
+  "id": "use-help-helping",
+  "prompt": "You should ___ your friend.",
+  "choices": [
+   "helping",
+   "help"
+  ],
+  "right": "help"
+ },
+ {
+  "item": "0481ae6cc0f8",
+  "id": "use-prepare-preparation",
+  "prompt": "In ___ for winter",
+  "choices": [
+   "prepare",
+   "preparation"
+  ],
+  "right": "preparation"
+ },
+ {
+  "item": "0626df52acdb",
+  "id": "use-work-as-work-for",
+  "prompt": "Both of us work for the same employer.  What does “work for” express here?",
+  "choices": [
+   "state a role",
+   "state an employer"
+  ],
+  "right": "state an employer"
+ },
+ {
+  "item": "0427a9a16f95",
+  "id": "use-explain-explanation",
+  "prompt": "His ___ made sense.",
+  "choices": [
+   "explain",
+   "explanation"
+  ],
+  "right": "explanation"
+ },
+ {
+  "item": "073df86cee9d",
+  "id": "use-renew-cancel",
+  "prompt": "I’d like to cancel my plan so it ends today.  What does “cancel” express here?",
+  "choices": [
+   "call off or terminate",
+   "extend for another period"
+  ],
+  "right": "call off or terminate"
+ },
+ {
+  "item": "0002913b5a79",
+  "id": "use-valid-validity",
+  "prompt": "The ___ of that claim",
+  "choices": [
+   "validity",
+   "valid"
+  ],
+  "right": "validity"
+ },
+ {
+  "item": "072fc7f14d91",
+  "id": "use-respond-response",
+  "prompt": "In ___ to your request",
+  "choices": [
+   "respond",
+   "response"
+  ],
+  "right": "response"
+ },
+ {
+  "item": "0476ff5c5aec",
+  "id": "use-successful-success",
+  "prompt": "Highly ___ students",
+  "choices": [
+   "success",
+   "successful"
+  ],
+  "right": "successful"
+ },
+ {
+  "item": "034c38a57aaf",
+  "id": "use-conclude-conclusion",
+  "prompt": "My ___ follows from this.",
+  "choices": [
+   "conclude",
+   "conclusion"
+  ],
+  "right": "conclusion"
+ }
+]

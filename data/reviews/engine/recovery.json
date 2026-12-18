@@ -1,0 +1,37 @@
+{
+  "interrupted": {
+    "ms": 21679,
+    "passed": 876,
+    "books": 1460,
+    "unchanged": true
+  },
+  "resume": {
+    "ms": 16609,
+    "checked": 584,
+    "reused": 876
+  },
+  "repeat": {
+    "ms": 2069,
+    "repeated": 1
+  },
+  "increment": {
+    "ms": 6905,
+    "checked": 207
+  },
+  "interruptedPublication": {
+    "ms": 2075,
+    "objectsVisited": 1822,
+    "priorIntact": true
+  },
+  "republish": {
+    "ms": 1985,
+    "objects": 2047,
+    "added": 435099
+  },
+  "restore": {
+    "ms": 3202,
+    "exercises": 0,
+    "retainedObjects": 2047
+  },
+  "rssKiB": 533664
+}

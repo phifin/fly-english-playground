@@ -1,0 +1,202 @@
+[
+ {
+  "item": "858ec4957da4",
+  "id": "apply-two-helpers-at-school",
+  "prompt": "I ___ read a little.",
+  "choices": [
+   "am",
+   "can"
+  ],
+  "right": "can"
+ },
+ {
+  "item": "31445088e835",
+  "id": "use-that-those",
+  "prompt": "Can you see those three lights? Which description fits “those” here?",
+  "choices": [
+   "one thing there",
+   "several things there"
+  ],
+  "right": "several things there"
+ },
+ {
+  "item": "d28ee27f0464",
+  "id": "use-was-were",
+  "prompt": "They ___ here yesterday.",
+  "choices": [
+   "were",
+   "was"
+  ],
+  "right": "were"
+ },
+ {
+  "item": "52f4f7317f25",
+  "id": "use-which-whose",
+  "prompt": "The report, ___ arrived late, was useful.",
+  "choices": [
+   "which",
+   "whose"
+  ],
+  "right": "which"
+ },
+ {
+  "item": "9c786423d557",
+  "id": "apply-relative-position-in-time",
+  "prompt": "___ the essay an hour earlier, Mai was free to leave.",
+  "choices": [
+   "Having finished",
+   "Finishing"
+  ],
+  "right": "Having finished"
+ },
+ {
+  "item": "1f6b28015b4a",
+  "id": "use-who-whom",
+  "prompt": "In formal prose, the colleague with whom I travel arrived. Which description fits “whom” here?",
+  "choices": [
+   "subject of a relative clause",
+   "object immediately after a preposition"
+  ],
+  "right": "object immediately after a preposition"
+ },
+ {
+  "item": "14a37613ab60",
+  "id": "apply-a-pronoun-in-a-request",
+  "prompt": "Here is an empty jug. Fill ___ with water.",
+  "choices": [
+   "it up",
+   "up to it"
+  ],
+  "right": "it up"
+ },
+ {
+  "item": "f0be029f0347",
+  "id": "apply-two-kinds-of-care",
+  "prompt": "The lamp is on. Please switch ___.",
+  "choices": [
+   "after it",
+   "it off"
+  ],
+  "right": "it off"
+ },
+ {
+  "item": "80b891905255",
+  "id": "use-stay-to-stay",
+  "prompt": "Let him ___ longer.",
+  "choices": [
+   "to stay",
+   "stay"
+  ],
+  "right": "stay"
+ },
+ {
+  "item": "66067452f512",
+  "id": "apply-stopping-for-a-break",
+  "prompt": "The runners stopped ___ because they needed a break.",
+  "choices": [
+   "resting",
+   "to rest"
+  ],
+  "right": "to rest"
+ },
+ {
+  "item": "7f97d71e50d2",
+  "id": "apply-a-purpose-or-a-use",
+  "prompt": "They borrowed scissors in order ___ paper.",
+  "choices": [
+   "for cutting",
+   "to cut"
+  ],
+  "right": "to cut"
+ },
+ {
+  "item": "eab49d6f7e15",
+  "id": "use-doing-to-do",
+  "prompt": "We avoided ___ extra work.",
+  "choices": [
+   "to do",
+   "doing"
+  ],
+  "right": "doing"
+ },
+ {
+  "item": "6d0ad6fa7fb5",
+  "id": "use-deal-with-rely-on",
+  "prompt": "We ___ delays by rearranging appointments.",
+  "choices": [
+   "rely on",
+   "deal with"
+  ],
+  "right": "deal with"
+ },
+ {
+  "item": "5e4adfb51f4b",
+  "id": "use-in-charge-of-involved-in",
+  "prompt": "I was ___ the discussions as a participant only.",
+  "choices": [
+   "involved in",
+   "in charge of"
+  ],
+  "right": "involved in"
+ },
+ {
+  "item": "4862b28b5aec",
+  "id": "use-unlike-whereas",
+  "prompt": "Last year was wet, ___ this year was dry.",
+  "choices": [
+   "whereas",
+   "unlike"
+  ],
+  "right": "whereas"
+ },
+ {
+  "item": "da8242485f1a",
+  "id": "apply-a-choice-of-purpose",
+  "prompt": "They moved apart ___ we could pass.",
+  "choices": [
+   "so as to",
+   "so that"
+  ],
+  "right": "so that"
+ },
+ {
+  "item": "72415e3dc12b",
+  "id": "learn-scope",
+  "prompt": "Read literally. Not every visitor replied. Could all ten visitors have stayed silent?",
+  "choices": [
+   "No, someone must have replied.",
+   "Yes, that is possible."
+  ],
+  "right": "Yes, that is possible."
+ },
+ {
+  "item": "b3aa0c30a931",
+  "id": "apply-read-a-partial-negative",
+  "prompt": "The hall is almost always open. Can it ever close?",
+  "choices": [
+   "No exceptions allowed",
+   "Some exceptions possible"
+  ],
+  "right": "Some exceptions possible"
+ },
+ {
+  "item": "f0da63d9cf1e",
+  "id": "apply-follow-the-new-platform",
+  "prompt": "Platform five as planned. Only the time changed. What do we do?",
+  "choices": [
+   "Change platforms",
+   "Use the old platform"
+  ],
+  "right": "Use the old platform"
+ },
+ {
+  "item": "196eb7283d42",
+  "id": "apply-an-invitation-and-its-reply",
+  "prompt": "Mai hasn’t replied to the new date. We still need her answer. What now?",
+  "choices": [
+   "Waiting for a decision",
+   "Attendance confirmed"
+  ],
+  "right": "Waiting for a decision"
+ }
+]
