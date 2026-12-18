@@ -1,0 +1,19 @@
+{
+  "before": {
+    "releaseId": "674181d89676461776a9",
+    "head": "9fa6b9c63ac8729c417979c1831816b463ab48ac34efa5ff1a9683617a7387cf",
+    "questions": 3944628
+  },
+  "after": {
+    "releaseId": "732bad841eb278220159",
+    "head": "ecad96199f3ed37914c3d4ef8dee394eba66f9bd8752ee70d5efc038cf50c027",
+    "questions": 3933521
+  },
+  "delta": -11107,
+  "entry": "encyclopedia-nov23:B1-design:order",
+  "oldWorkerStillActive": true,
+  "newWorkerAfterClose": true,
+  "newEntry": "encyclopedia-nov23-r2:B1-design:order",
+  "savedTextAndOriginalPrompt": true,
+  "newWorkIsSeparate": true
+}

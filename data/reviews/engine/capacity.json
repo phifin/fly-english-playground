@@ -1,21 +1,16 @@
 {
-  "release": "674181d89676461776a9",
-  "site": 249353715,
+  "release": "732bad841eb278220159",
+  "site": 249495495,
   "extractBytes": 122872915,
   "paths": {
-    "kids": {
-      "teaching": 72,
-      "listening": 32,
-      "exams": 0
-    },
     "zero": {
       "teaching": 93,
       "listening": 24,
       "exams": 0
     },
-    "everyday": {
-      "teaching": 148,
-      "listening": 44,
+    "kids": {
+      "teaching": 72,
+      "listening": 32,
       "exams": 0
     },
     "travel": {
@@ -23,15 +18,30 @@
       "listening": 44,
       "exams": 0
     },
+    "ielts": {
+      "teaching": 88,
+      "listening": 38,
+      "exams": 69
+    },
+    "everyday": {
+      "teaching": 148,
+      "listening": 44,
+      "exams": 0
+    },
+    "school": {
+      "teaching": 202,
+      "listening": 40,
+      "exams": 344
+    },
     "work": {
       "teaching": 149,
       "listening": 44,
       "exams": 0
     },
-    "it": {
-      "teaching": 66,
-      "listening": 24,
-      "exams": 0
+    "toeic": {
+      "teaching": 137,
+      "listening": 36,
+      "exams": 47
     },
     "interviews": {
       "teaching": 74,
@@ -43,25 +53,15 @@
       "listening": 24,
       "exams": 0
     },
+    "it": {
+      "teaching": 66,
+      "listening": 24,
+      "exams": 0
+    },
     "software": {
       "teaching": 80,
       "listening": 24,
       "exams": 0
-    },
-    "toeic": {
-      "teaching": 137,
-      "listening": 36,
-      "exams": 47
-    },
-    "toefl": {
-      "teaching": 85,
-      "listening": 36,
-      "exams": 917
-    },
-    "school": {
-      "teaching": 202,
-      "listening": 40,
-      "exams": 344
     },
     "specialist": {
       "teaching": 214,
@@ -73,87 +73,87 @@
       "listening": 50,
       "exams": 0
     },
-    "ielts": {
-      "teaching": 88,
-      "listening": 38,
-      "exams": 69
-    },
     "advanced": {
       "teaching": 108,
       "listening": 28,
       "exams": 0
+    },
+    "toefl": {
+      "teaching": 85,
+      "listening": 36,
+      "exams": 917
     }
   },
   "scenarios": [
     {
-      "target": 4376917,
+      "target": 4365810,
       "modeled": false,
-      "bytes": 249353715,
-      "objects": 2105,
-      "rows": 378,
-      "metadata": 23091,
-      "gzip": 5689,
+      "bytes": 249495495,
+      "objects": 2143,
+      "rows": 756,
+      "metadata": 44333,
+      "gzip": 9422,
       "prepareMs": [
-        3.537,
-        4.323
+        5.508,
+        9.917
       ],
       "filterMs": [
-        0.079,
-        0.184
+        0.073,
+        0.224
       ],
       "withinCurrentStorageGuard": true
     },
     {
       "target": 10000000,
       "modeled": true,
-      "bytes": 425039326,
-      "objects": 4549,
-      "rows": 927,
-      "metadata": 54137,
-      "gzip": 8838,
+      "bytes": 426026696,
+      "objects": 4599,
+      "rows": 1305,
+      "metadata": 75549,
+      "gzip": 12539,
       "prepareMs": [
-        7.56,
-        8.199
+        9.325,
+        11.744
       ],
       "filterMs": [
-        0.165,
-        0.251
+        0.154,
+        0.284
       ],
       "withinCurrentStorageGuard": true
     },
     {
       "target": 20000000,
       "modeled": true,
-      "bytes": 737475779,
-      "objects": 8895,
-      "rows": 1881,
-      "metadata": 107515,
-      "gzip": 14105,
+      "bytes": 739348046,
+      "objects": 8957,
+      "rows": 2268,
+      "metadata": 129695,
+      "gzip": 17839,
       "prepareMs": [
-        16.168,
-        19.232
+        15.981,
+        19.743
       ],
       "filterMs": [
-        0.443,
-        1.552
+        0.33,
+        0.991
       ],
       "withinCurrentStorageGuard": true
     },
     {
       "target": 50000000,
       "modeled": true,
-      "bytes": 1674785139,
-      "objects": 21931,
-      "rows": 4770,
-      "metadata": 270104,
-      "gzip": 29593,
+      "bytes": 1679312094,
+      "objects": 22030,
+      "rows": 5157,
+      "metadata": 293257,
+      "gzip": 33416,
       "prepareMs": [
-        45.397,
-        57.037
+        46.817,
+        63.216
       ],
       "filterMs": [
-        0.983,
-        2.88
+        1.149,
+        1.974
       ],
       "withinCurrentStorageGuard": false
     }
