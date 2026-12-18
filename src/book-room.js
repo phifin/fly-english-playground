@@ -119,7 +119,7 @@ function question(s,t){
  ${!b&&q.mode!=='signal'?original(q):''}${q.evidence?`<blockquote lang="en">${esc(q.evidence)}</blockquote>`:''}
  <p>${why(q,a,t)}</p>${a[2]?`<small>${t('Guided practice','Có hỗ trợ')}</small>`:''}
  <div class="path-actions">${btn('next',finish?t('Review this round','Xem lại lượt học'):t('Next question','Câu tiếp theo'),'','primary')}</div></section>`:'';
- return `${returnToList(t)}<p class="path-cap">${i+1} / ${questions.length} · ${b&&!i?t('Guided try','Thử có hướng dẫn'):t('Your turn','Bạn tự làm')}</p>
+ return `${returnToList(t)}<p class="path-cap">${i+1} / ${questions.length} · ${s.support?t('With support','Có hỗ trợ'):b&&!i?t('Guided try','Thử có hướng dẫn'):t('Your turn','Bạn tự làm')}</p>
  <h1>${title(entry,t)}</h1>${recording(s,t)}
  ${hint}${prompt}
  ${a?feedback:`${inputs}${!s.support&&(!b||b.script||i>0)&&q.mode!=='signal'?btn('help',help,'','text-button'):''}${support}`}

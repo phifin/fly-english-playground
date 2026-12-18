@@ -116,10 +116,13 @@ async function visit(engine,width,language,offline){
   if(width===320){
    await go('journal');await skip();
    assert.equal(await at('.week-strip > li').count(),7);
+   assert.equal(await at('.week-strip .studied').count(),1);
+   assert.match(await at('[data-finder-summary]').innerText(),/Có hỗ trợ 3 .*Không dùng gợi ý 5/);
    await at('.week-strip').scrollIntoViewIfNeeded();
    await shot('week');
    await button('account').focus();
    await shot('long-name');
+   await go('path-books');await skip();await at('.book-filter').waitFor();
   }
  }catch(error){await page.screenshot({path:dir+'/'+tag+'-failure.png'}).catch(()=>{});throw error;}
  finally{

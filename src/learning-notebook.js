@@ -33,6 +33,9 @@ export function learningEvidence({events,progress,activities,course,academic,che
  const topic=(id,name)=>{if(!topics.has(id))topics.set(id,{name,seen:new Set(),independent:new Set(),spaced:new Set()});return topics.get(id);};
  const text=a=>a?.[language]??a?.en??'';
  const pair=a=>a?.[language==='vi'?1:0]??a?.[0]??'';
+ // A journal records participation even when an old edition is offline or
+ // retired. Its answer flags are never converted to mastery or a level.
+ const completedBooks=new Map();
  const sorted=[...events].sort((a,b)=>a.at.localeCompare(b.at)||a.id.localeCompare(b.id));
  const familiarity=new Set(sorted.flatMap(e=>e.kind==='placement'?(e.payload?.responses??[]).map?.(r=>r?.activityId)??[]:[]));
  for(const e of sorted){
@@ -59,6 +62,13 @@ export function learningEvidence({events,progress,activities,course,academic,che
    addMiss(misses,'guided:'+a.id,{kind:'guided',ref:a.id,at:date,name:a.focus.replace(/^[a-z]\d-/,'').replaceAll('-',' '),prompt:a.prompt,answer:shownAnswer(a,p.answer),key:solution(a),why:text(a.explanation),supported:p.supported,activity:a},result.correct);
   }
   if(e.kind!=='mission')continue;
+  if(p.experience==='book-study-v1'&&p.finished===true&&typeof p.unit==='string'&&p.activityId==='book:'+p.unit&&
+    ['lesson','listening','extract'].includes(p.kind)&&Number.isInteger(p.index)&&Array.isArray(p.answers)&&
+    p.answers.length===p.index+1&&p.answers.length>0&&p.answers.length<=32&&p.answers.every(a=>
+      Array.isArray(a)&&a.length===3&&typeof a[0]==='string'&&a[0].length<=220&&typeof a[1]==='boolean'&&typeof a[2]==='boolean')){
+   dates.push(date);
+   completedBooks.set(p.unit,p.answers);
+  }
   if(p.experience==='course-session-v1'){
    const r=course?.courseResult(p);if(!r)continue;dates.push(date);courseUnits.add(r.unit.id);
    const id=r.unit.kind,row=topic('course-'+id,({grammar:t('Lesson grammar','Ngữ pháp trong bài'),reading:t('Lesson reading','Đọc hiểu trong bài'),communication:t('Everyday communication','Giao tiếp hằng ngày'),listening:t('Listening questions','Câu hỏi nghe hiểu'),expressions:t('Words and expressions','Từ và cụm từ'),expression:t('Words and expressions','Từ và cụm từ')})[id]??t('Everyday language use','Cách dùng tiếng Anh hằng ngày'));
@@ -119,13 +129,18 @@ export function learningEvidence({events,progress,activities,course,academic,che
   if(other)m.alternative=other.id;
  }
  const weekStart=new Date(now);weekStart.setHours(0,0,0,0);weekStart.setDate(weekStart.getDate()-6);
- return {conversations,dictations,storyQuestions,dates,topics:[...topics.values()],mistakes,courseUnits,examRecords,books,words,checksDone,studySeconds:observedStudySeconds(events,weekStart.getTime(),now)};
+ let assisted=0,own=0;
+ for(const answers of completedBooks.values())for(const [, ,support] of answers){if(support)assisted++;else own++;}
+ return {finder:{completed:completedBooks.size,assisted,own},conversations,dictations,storyQuestions,dates,topics:[...topics.values()],mistakes,courseUnits,examRecords,books,words,checksDone,studySeconds:observedStudySeconds(events,weekStart.getTime(),now)};
 }
 export function evidenceView(report,{events,readerReady,language}){
  const t=translate(language),goal=learningGoal(events,readerReady);
  const {topics,courseUnits,examRecords,books,words,checksDone}=report;
  const completed=contextHistory(events).completed.size;
+ const finder=report.finder;
+ const participation=finder?.completed?'<p data-finder-summary>'+t('Latest answers in each completed lesson or round','Câu trả lời gần nhất trong từng bài hoặc lượt đã hoàn thành')+' · '+t('With guidance','Có hỗ trợ')+' '+finder.assisted+' · '+t('Without hints','Không dùng gợi ý')+' '+finder.own+'</p>':'';
  const counts=[
+  ...(finder?.completed?[[finder.completed,t('lessons or rounds completed in Lesson finder','bài hoặc lượt đã hoàn thành trong Tìm bài học'),'path-books']]:[]),
   ...(completed?[[completed,t('context lessons completed','bài theo ngữ cảnh đã học'),'language-workshops']]:[]),
   [courseUnits.size,t('everyday lessons practised','bài tiếng Anh hằng ngày đã luyện'),'course'],
   [books.finished.length,t('readings finished','bài đọc đã đọc xong'),'course-readings'],
@@ -138,7 +153,7 @@ export function evidenceView(report,{events,readerReady,language}){
  const duration=report.studySeconds<60?t('under one minute','dưới một phút'):Math.floor(report.studySeconds/60)+t(' min',' phút');
  const activityTime=goal.trackTime||report.studySeconds?'<p data-study-time>'+t('Active study time in the last seven days','Thời gian học trong bảy ngày qua')+' · '+(report.studySeconds?duration:t('No time recorded yet','Chưa ghi nhận'))+'</p>':'';
  return (goal.experience||goal.direction==='exam'?planLine(goal,null,language):'')+weekView(report.dates,goal.weekly,language)+activityTime+'<section class="progress-section"><div class="shelf-heading"><h2>'+t('Learning across the Atlas','Bài đã học')+'</h2>'+button('goals',t('My learning goal','Mục tiêu học'))+'</div><div class="companion-actions">'+counts.filter(([n])=>n).map(([n,label,action])=>button(action,n+' '+label)).join('')+'</div>'+
- (topics.length?'<h3>'+t('Skills you have practised','Kỹ năng đã luyện')+'</h3><ul class="evidence-list">'+topics.map(row=>'<li><strong>'+esc(row.name)+'</strong>'+t('Distinct questions','Câu đã gặp')+' · '+row.seen.size+' &nbsp; '+t('Correct without help','Đúng khi tự làm')+' · '+row.independent.size+' &nbsp; '+t('Recalled across days','Nhớ lại qua nhiều ngày')+' · '+row.spaced.size+'</li>').join('')+'</ul>':'<p>'+t('Your lesson responses will build a record of reading, grammar and listening practice here.','Làm bài đầu tiên để xem các kỹ năng đã luyện.')+'</p>')+
+ participation+(topics.length?'<h3>'+t('Skills you have practised','Kỹ năng đã luyện')+'</h3><ul class="evidence-list">'+topics.map(row=>'<li><strong>'+esc(row.name)+'</strong>'+t('Distinct questions','Câu đã gặp')+' · '+row.seen.size+' &nbsp; '+t('Correct without help','Đúng khi tự làm')+' · '+row.independent.size+' &nbsp; '+t('Recalled across days','Nhớ lại qua nhiều ngày')+' · '+row.spaced.size+'</li>').join('')+'</ul>':participation?'':'<p>'+t('Your lesson responses will build a record of reading, grammar and listening practice here.','Làm bài đầu tiên để xem các kỹ năng đã luyện.')+'</p>')+
  (readerReady?'<div class="companion-actions">'+button('review',t('Mistake notebook','Sổ tay ôn tập'))+button('check-ins',t('Reading & language check-in','Kiểm tra ngắn'))+'</div>':'')+
  (checksDone.length?'<p>'+t('Completed check-ins','Bài kiểm tra đã hoàn thành')+' · '+checksDone.length+'</p>':'')+'</section>';
 }

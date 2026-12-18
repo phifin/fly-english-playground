@@ -161,3 +161,15 @@ test('Guidance, typed draft and submitted answer survive the same turn without m
  assert.equal(history.ongoing.size,0);assert.equal(history.done.get('test-book').finished,true);
  assert.equal(bookHistory([]).done.size,0);
 });
+
+test('Only completed finder work adds a study date. Revisits do not multiply evidence or grant mastery',async()=>{
+ const {learningEvidence}=await import('../src/learning-notebook.js');
+ const event=(id,kind='mission',answers=[['sample',false,true],['other',true,false]])=>({
+  at:new Date(1700000000000+id*86400000).toISOString(),id:String(id),kind,
+  payload:{activityId:'book:one',experience:'book-study-v1',unit:'one',kind:'lesson',index:1,finished:kind==='mission',answers}
+ });
+ const report=learningEvidence({events:[event(1,'draft'),event(2),event(3),event(4,'mission',[])],activities:new Map(),progress:{records:{}}});
+ assert.deepEqual(report.dates,[event(2).at,event(3).at]);
+ assert.deepEqual(report.finder,{completed:1,assisted:1,own:1});
+ assert.equal(report.topics.length,0);
+});
