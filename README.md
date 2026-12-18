@@ -1,6 +1,8 @@
 # The Unfolding Atlas
 
-See the [study paths and curriculum report](docs/education-release.md) for the current inventory, assessment boundaries, sources and release checks. The [earlier curriculum review](docs/atlas-release.md) covers the previous expansion.
+See the [current inventory, verification and limits](docs/content-release.md) and the [content authoring and recovery guide](docs/content-engine.md). Open **Study → Study paths → Lesson finder** for lessons, recordings, foundations, exam papers and language practice. Save individual lessons for offline use. Use the built preview below for the complete catalogue.
+
+See the [earlier study paths and curriculum report](docs/education-release.md) for the previous inventory, assessment boundaries, sources and release checks. The [earlier curriculum review](docs/atlas-release.md) covers the previous expansion.
 
 For learner-facing changes, start with [project instructions](AGENTS.md) and the [product design and browser verification standard](docs/product-design.md).
 

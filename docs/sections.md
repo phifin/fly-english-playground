@@ -1,0 +1,44 @@
+# Reading practice and timed sections
+
+Choose **Study → Lesson finder → Exam papers** or the exam room. Select the track and a reading task. Practice includes voluntary help and evidence. Reserved papers require the separate assessment route. The timer uses an absolute deadline across reload, submissions keep blanks and support use, and review links questions, sources and saved marks. Texts and questions stay English-first. Repeating a reserved edition or its successor cannot establish unseen performance.
+
+| Track | New practice sets | Practice items | Reserved items | Scope |
+|---|---:|---:|---:|---|
+| IELTS | 68 | 197 | 40 | One full 60-minute Academic Reading rehearsal |
+| TOEIC | 46 | 307 | 100 | One full 75-minute Reading rehearsal |
+| TOEFL | 916 | 6,074 | 20 | Word completion and a shorter fixed checkpoint |
+| School | 343 | 1,573 | 20 | Language and reading, general checkpoint |
+
+The [IELTS Academic Reading specification](https://ielts.org/take-a-test/test-types/ielts-academic-test/ielts-academic-format-reading) and [ETS TOEIC description](https://www.ets.org/toeic/about/listening-reading.html) inform section length, timing and task mix. Full here means the reading section's timing and item count. These are original rehearsals without official scaling, equating, proctoring or a complete multi-skill examination. [ETS describes the 2026 TOEFL tasks](https://www.ets.org/toefl/test-takers/ibt/about/content.html?version=after-jan-2026) including everyday and academic reading and word completion. The Atlas checkpoint has fixed routing. The school track does not claim alignment to a particular national paper. See the [earlier comparison](education-release.md) for established interface and language rules.
+
+## Review and maintenance
+
+The new item count is 8,331. The four reserved papers have 180 items. All 180 and 152 distinct ordinary items received independent key-hidden review. There were 342 independent responses on 332 targets. Author checks add 38 distinct targets after overlap. The recorded 370 individually examined targets include several stages of revision. See [independent responses](../scripts/sections/independent.json) and the additional response sets in the same directory. The IELTS passage on flooring needed a more precise description of the requested part. Alternative answers and tighter wording address plausible completions. Held-out or withdrawn examples stay outside the learner inventory.
+
+The [edition policy](../src/academic-policy.js) also preserves existing drafts and results. Eight earlier school prompts accept an additional adjective for new openings. A reserved clue clarifies the sense of distinct people, and two earlier continuation patterns use a stable new option order. Reopening an older session preserves its scoring rules.
+
+Run `node scripts/sections/check.mjs` to unpack, validate evidence, score, review, resume, and exercise the separate practice and checkpoint catalogues. Run `node scripts/sections/editions.mjs` to test multiple corrections. Use `node scripts/sections/browser.mjs` in the release browser environment. Stage fresh data through the [register](content-engine.md). Before adding reserved work, check older and superseded editions for passage reuse, test every key with an independent reader, and verify restriction, resumption, expiry, keyboard and touch behavior. A static client ships data and keys to the device. The rehearsal boundary is instructional.
+
+## Licensed works
+
+OpenStax contributors are credited per source. The selections below are tied to historical revisions under CC BY 4.0. Changes include excerpting, selecting sentences, introducing gaps, question wording, evidence, glosses and feedback. Each record retains the original module and paragraph. The four new reserved papers are original. The other 1,373 sets use 2,105 paragraph locators including 873 standalone sentence sources. Run `node scripts/sections/sources.mjs STAGE`, `python3 scripts/sections/sources.py STAGE` and `python3 scripts/sections/attest.py STAGE` in an external staging directory with the English dictionaries installed. The source check reconstructs the evidence and checks the historical licenses.
+
+| Work and revision | Terms at revision | Paragraphs |
+|---|---|---:|
+| [Astronomy 2e](https://github.com/openstax/osbooks-astronomy/blob/24525b635c93fbc556d9a109b2ff75538d42e603/README.md) | [CC BY 4.0](https://github.com/openstax/osbooks-astronomy/blob/24525b635c93fbc556d9a109b2ff75538d42e603/LICENSE) | 170 |
+| [Business Ethics](https://github.com/openstax/osbooks-business-ethics/blob/46d9af65717f01f416f588f70cbc39989f7d6801/README.md) | [CC BY 4.0](https://github.com/openstax/osbooks-business-ethics/blob/46d9af65717f01f416f588f70cbc39989f7d6801/LICENSE) | 43 |
+| [College Physics 2e and College Physics for AP® Courses 2e](https://github.com/openstax/osbooks-college-physics/blob/84147e8ddbb1a7d2689e235630b230e6b4f20480/README.md) | [CC BY 4.0](https://github.com/openstax/osbooks-college-physics/blob/84147e8ddbb1a7d2689e235630b230e6b4f20480/LICENSE) | 16 |
+| [College Success](https://github.com/openstax/osbooks-college-success/blob/071f8d764413dbc82fc2bcb3913ae9c22de606c5/README.md) | [CC BY 4.0](https://github.com/openstax/osbooks-college-success/blob/071f8d764413dbc82fc2bcb3913ae9c22de606c5/LICENSE) | 130 |
+| [Entrepreneurship](https://github.com/openstax/osbooks-entrepreneurship/blob/9c67d18c5faaa4cdb4cd087ce684c742e14f4005/README.md) | [CC BY 4.0](https://github.com/openstax/osbooks-entrepreneurship/blob/9c67d18c5faaa4cdb4cd087ce684c742e14f4005/LICENSE) | 203 |
+| [Introduction to Anthropology](https://github.com/openstax/osbooks-introduction-anthropology/blob/418eedd9bef21ec1a6fa1b472c0d82c084e35c70/README.md) | [CC BY 4.0](https://github.com/openstax/osbooks-introduction-anthropology/blob/418eedd9bef21ec1a6fa1b472c0d82c084e35c70/LICENSE) | 81 |
+| [Introduction to Business](https://github.com/openstax/osbooks-introduction-business/blob/9d3b8c44e4567d207424bc92d4f7ceffb1a9dcd5/README.md) | [CC BY 4.0](https://github.com/openstax/osbooks-introduction-business/blob/9d3b8c44e4567d207424bc92d4f7ceffb1a9dcd5/LICENSE) | 197 |
+| [Introduction to Philosophy](https://github.com/openstax/osbooks-introduction-philosophy/blob/ec2804507cf93609bcdd72cc2f2f5aea054a8ae5/README.md) | [CC BY 4.0](https://github.com/openstax/osbooks-introduction-philosophy/blob/ec2804507cf93609bcdd72cc2f2f5aea054a8ae5/LICENSE) | 90 |
+| [Introduction to Sociology 3e](https://github.com/openstax/osbooks-introduction-sociology/blob/385b43479971ddfd1a110befca857510e5aa47e3/README.md) | [CC BY 4.0](https://github.com/openstax/osbooks-introduction-sociology/blob/385b43479971ddfd1a110befca857510e5aa47e3/LICENSE) | 77 |
+| [Principles of Economics bundle](https://github.com/openstax/osbooks-principles-economics-bundle/blob/d0e5fcf6df9363727b71970378671fb7a804fce3/README.md) | [CC BY 4.0](https://github.com/openstax/osbooks-principles-economics-bundle/blob/d0e5fcf6df9363727b71970378671fb7a804fce3/LICENSE) | 111 |
+| [Principles of Finance](https://github.com/openstax/osbooks-principles-finance/blob/e1283a2ffc060e7eef593151de3642ed79e12466/README.md) | [CC BY 4.0](https://github.com/openstax/osbooks-principles-finance/blob/e1283a2ffc060e7eef593151de3642ed79e12466/LICENSE) | 35 |
+| [Principles of Marketing](https://github.com/openstax/osbooks-principles-marketing/blob/b01a1387d73a663aa52b8311eea2853933a4a735/README.md) | [CC BY 4.0](https://github.com/openstax/osbooks-principles-marketing/blob/b01a1387d73a663aa52b8311eea2853933a4a735/LICENSE) | 376 |
+| [Principles of Management and Organizational Behavior](https://github.com/openstax/osbooks-principles-of-management/blob/54660e7c5d6b4495a796032457a70a94708f3eeb/README.md) | [CC BY 4.0](https://github.com/openstax/osbooks-principles-of-management/blob/54660e7c5d6b4495a796032457a70a94708f3eeb/LICENSE) | 317 |
+| [Psychology 2e](https://github.com/openstax/osbooks-psychology/blob/af16d4cc06cddffd8d7bd54ca0cf09eb356f2d7f/README.md) | [CC BY 4.0](https://github.com/openstax/osbooks-psychology/blob/af16d4cc06cddffd8d7bd54ca0cf09eb356f2d7f/LICENSE) | 49 |
+| [Statistics](https://github.com/openstax/osbooks-statistics/blob/2762445d71879a11499032d004a5b666754ac1c6/README.md) | [CC BY 4.0](https://github.com/openstax/osbooks-statistics/blob/2762445d71879a11499032d004a5b666754ac1c6/LICENSE) | 35 |
+| [University Physics, volumes 1–3](https://github.com/openstax/osbooks-university-physics/blob/9364cbc32511afea3d4695e70a88687ffc1a3696/README.md) | [CC BY 4.0](https://github.com/openstax/osbooks-university-physics/blob/9364cbc32511afea3d4695e70a88687ffc1a3696/LICENSE) | 24 |
+| [Writing Guide with Handbook](https://github.com/openstax/osbooks-writing-guide/blob/2d632aff1ed192e43398ddf7a7b3cc51f9f265cd/README.md) | [CC BY 4.0](https://github.com/openstax/osbooks-writing-guide/blob/2d632aff1ed192e43398ddf7a7b3cc51f9f265cd/LICENSE) | 151 |
