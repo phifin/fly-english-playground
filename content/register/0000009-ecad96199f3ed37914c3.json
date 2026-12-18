@@ -1,0 +1,14 @@
+{
+  "parent": "9fa6b9c63ac8729c417979c1831816b463ab48ac34efa5ff1a9683617a7387cf",
+  "review": "See data/reviews/engine/editorial.json. Replayed two key-hidden samples, retained archived attempts and excluded 5,860 excerpts after checking for abbreviation splits, weak context and grammar throughout both editions.",
+  "files": [
+    {
+      "path": "batches/encyclopedia-reviewed.json",
+      "sha": "323c56080e108c6ed4eda5b504a5d56c13bb5f53aee78e769494f23849882780"
+    },
+    {
+      "path": "batches/brief-reviewed.json",
+      "sha": "9264b5aabcdac191a5741096c86062797315b1d10cdba8f0d9ed47cc736e1101"
+    }
+  ]
+}
