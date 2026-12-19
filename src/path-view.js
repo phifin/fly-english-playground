@@ -1,3 +1,5 @@
+import {shelfPager,exampleText} from './lesson-shelf.js';
+import {foldTerms,lessonMatcher} from './lesson-search.js';
 import {questionSteps,answerComparison} from './practice-feedback.js';
 import {methodFor,hintFor,readingExample,readingFormat,spokenModel} from './lesson-coaching.js';
 import {anotherExample} from './path-support.js';
@@ -48,6 +50,21 @@ function nextAction(v,t){
  if(next.reason==='alternative')return button('path-unit',next.unit.id,t('See another example','Xem ví dụ khác'),'primary','data-again="yes"');
  return next.unit?button('path-unit',next.unit.id,next.reason==='due'?t('Try a fresh check','Thử câu mới'):next.reason==='start'?t('Open first lesson','Mở bài đầu tiên'):t('Continue','Học tiếp'),'primary'):exerciseLink(p,t);
 }
+function routeWindow(items,s,t){
+ const query=s.routeQuery??'',match=lessonMatcher(query),size=5;
+ const rows=query?items.filter(u=>match(foldTerms([...u.title,...u.goal,titleFor(u,t),u.level].join(' ')))):items;
+ const pages=Math.ceil(rows.length/size);
+ const initial=Math.floor(Math.max(0,rows.findIndex(u=>u.id===s.expand))/size);
+ const page=Math.max(0,Math.min(s.routePage??initial,pages-1)),start=page*size;
+ const label=t('Search these lessons','Tìm trong các bài này');
+ const tools=`<form class="route-search" data-form="route-search" role="search">
+ <input type="search" name="q" value="${esc(query)}" maxlength="80" placeholder="${label}" aria-label="${label}">
+ <button class="primary">${t('Search','Tìm')}</button>
+ ${query?button('path-clear-search','',t('Clear','Xóa'),'text-button'):''}</form>
+ <p role="status" tabindex="-1" class="route-range">${rows.length?t(`Lessons ${start+1}–${Math.min(start+size,rows.length)} of ${rows.length}`,`Bài ${start+1}–${Math.min(start+size,rows.length)} trong ${rows.length} bài`):
+ query?t('No matches. Try a shorter phrase.','Chưa tìm thấy. Hãy thử cụm từ ngắn hơn.'):t('No unfinished lessons here.','Bạn đã hoàn thành các bài trong nhóm này.')}</p>`;
+ return {rows:rows.slice(start,start+size),tools,pager:shelfPager('path-route-page',page,pages,t)};
+}
 function program(v,s,t){
  const {p,next,choice,proof,options,plan}=v,list=sequence(p);
  const active=choice?.path===p.id;
@@ -60,7 +77,7 @@ function program(v,s,t){
   unfinished:[t('Unfinished','Chưa xong'),u=>!proof.rows.get(u.id)?.finished]
  };
  const filter=Object.hasOwn(filters,s.filterBy)?s.filterBy:'all';
- const visible=list.filter(filters[filter][1]);
+ const view=routeWindow(list.filter(filters[filter][1]),s,t);
  const labels=choices(t);
  const modes=`<div class="path-options">${Object.entries(labels).map(([id,label])=>button('path-plan',id,label,'',`aria-pressed="${active&&id===choice.mode}"`)).join('')}</div>`;
  const settings=`<div class="path-level"><span>${t('English level','Trình độ tiếng Anh')} · ${esc(options.level)}</span>${button('start-placement','',t('Change','Đổi'),'text-button')}${help(t('Starting point','Điểm bắt đầu'),t('Your level and your experience with this goal are separate. Choosing an approach sets the daily suggestion without changing your level.','Trình độ tiếng Anh và kinh nghiệm với mục tiêu này là hai điều riêng biệt. Cách học bạn chọn sẽ thay đổi gợi ý hằng ngày và giữ nguyên trình độ.'))}</div>`;
@@ -78,19 +95,21 @@ function program(v,s,t){
  <section><div class="path-count"><h2>${t('Your route','Các chặng học')}</h2><span>${complete} / ${list.length}</span></div>
  <progress class="route-meter" aria-label="${t('Lessons completed','Số bài đã hoàn thành')}" value="${complete}" max="${list.length}"></progress>
  <div class="route-filter" role="group" aria-label="${t('Show lessons','Lọc bài học')}">${Object.entries(filters).map(([id,[label]])=>button('path-filter',id,label,'',`aria-pressed="${filter===id}"`)).join('')}</div>
- <p role="status">${visible.length?t(`Showing ${visible.length} steps. Choose any lesson.`,`Có ${visible.length} bài. Bạn có thể chọn bài bất kỳ.`):t('No lessons left in this group.','Bạn đã học xong các bài trong nhóm này.')}</p>
- <div class="path-list">${visible.map(u=>unitLine(u,proof,t,list.indexOf(u)+1,next.unit===u)).join('')}</div>
+ ${view.tools}
+ <div class="path-list route-list">${view.rows.map(u=>unitLine(u,proof,t,list.indexOf(u)+1,next.unit===u)).join('')}</div>
+ ${view.pager}
  </section></div>`;
 }
 function skillMap(v,s,t){
  const {p,proof}=v;
  const selected=s.allSkills?skills:sequence(p);
  const relevant=skills.filter(u=>!selected.includes(u)&&proof.patterns.get(u.id)?.length);
- const list=[...selected,...relevant];
+ const list=[...selected,...relevant],view=routeWindow(list,s,t);
  return `<header><p class="path-cap">${esc(t(...p.title))}</p><h1>${t('Your skill map','Bản đồ kỹ năng')}</h1>
  <p>${t('A tick means participation. Independent answers count once per new example. Try the last check after three days to see what you remember.','Dấu ✓ ghi nhận bạn đã làm bài. Mỗi ví dụ mới chỉ ghi nhận một lần tự trả lời. Hãy thử câu cuối sau ba ngày để xem bạn còn nhớ gì.')}</p></header>
  <div class="path-options path-map-actions">${button('path-books','',t('New foundations','Nền tảng mới'),'','data-kind="foundation"')}${button('path-lab','plan',t('On this path','Theo lộ trình'),'',`aria-pressed="${!s.allSkills}"`)}${button('path-lab','all',t('Skill lab','Phòng luyện kỹ năng'),'',`aria-pressed="${!!s.allSkills}"`)}${button('path-open',p.id,t('My route','Lộ trình của tôi'),'text-button')}</div>
- <div class="path-map">${list.map((u,i)=>{
+ ${view.tools}<div class="path-map">${view.rows.map(u=>{
+  const i=list.indexOf(u);
   const r=proof.rows.get(u.id),papers=proof.patterns.get(u.id)??[],miss=needsReview(proof,u.id);
   const deps=(u.requires??[]).map(id=>units.get(id)).filter(Boolean);
   const links=skills.includes(u)?paths.filter(other=>other!==p&&sequence(other).includes(u)).map(x=>t(...x.title)):[];
@@ -103,7 +122,7 @@ function skillMap(v,s,t){
   ${button('path-unit',u.id,r?.due?t('Check recall','Ôn lại sau'):t('Study this skill','Luyện kỹ năng này'),'primary')}
   ${skills.includes(u)?morePractice(u.id,t):''}
   ${anotherExample[u.id]?button('path-related',u.id,t('Try another context','Đổi ngữ cảnh luyện tập'),'text-button'):''}</div></details>`;
- }).join('')}</div>`;
+ }).join('')}</div>${view.pager}`;
 }
 function missions(v,s,t){
  const list=projects.filter(u=>category(route(u.path))===(s.group??(track(v.p)?'study':category(v.p))));
@@ -130,7 +149,7 @@ function lesson(v,s,t){
   const next=r?.pending?.index??u.tasks.findIndex((q,i)=>!r?.last.has(i));
   const j=next<0?0:next;
   const visual=['kids','zero'].includes(p.id)?`<div class="path-guide-art" aria-hidden="true">${guideArt(p.id==='kids'?'pictures':'beginner',{compact:true})}</div>`:'';
-  const model=intro?readingExample(t):`<p lang="en"><strong>${esc(spokenModel(u))}</strong></p>
+  const model=intro?readingExample(t):`<p lang="en"><strong>${exampleText(spokenModel(u))}</strong></p>
   ${Array.isArray(u.example)&&t(...u.example)!==u.example[0]?`<p>${esc(t(...u.example))}</p>`:''}<p>${esc(t(...u.why))}</p>`;
   const begin=r?.pending?t('Resume question','Làm tiếp câu'):r?.finished&&j===0?t('Revisit question','Ôn lại câu'):t('Try question','Làm câu');
   return crumb+visual+heading+`<div class="path-lesson-body">

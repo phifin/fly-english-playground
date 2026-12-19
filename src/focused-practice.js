@@ -1,3 +1,4 @@
+import {shelfPager,shelfSizes,collectionHeading} from './lesson-shelf.js';
 import {questionSteps,answerComparison} from './practice-feedback.js';
 import {escapeText as esc} from './learning-doors.js';
 import {areas,contexts,levels,goals,task,prompt,reason} from './drill-tasks.js';
@@ -126,27 +127,45 @@ export async function drillAction(s,name,el,{events,write,speak}){
  await write(answers.length===size?'attempt':'draft',payload(s,answers));
  return {...s,answers,dirty:false,typed:'',savedKey:null};
 }
+// Each situation has one title. Its original level-specific keys still open
+// exactly the same practice rounds and saved work.
+export function practiceGroups(tracks,filter={}){
+ const groups=new Map();
+ for(const row of tracks){
+  if(['area','level','context'].some(key=>filter[key]&&filter[key]!==row[key]))continue;
+  const key=row.area+'-'+row.context;
+  if(!groups.has(key))groups.set(key,{area:row.area,context:row.context,tracks:[]});
+  groups.get(key).tracks.push(row);
+ }
+ return [...groups.values()];
+}
 function shelf(s,t,records){
- const {focus:f}=s;
- const rows=directory.tracks.filter(r=>(!f.area||f.area===r.area)&&(!f.level||f.level===r.level)&&(!f.context||f.context===r.context));
- const per=6,offset=s.offset||0;
+ const {focus:f}=s,rows=practiceGroups(directory.tracks,f);
+ const per=shelfSizes.drills,offset=Math.max(0,Math.min(Math.floor((s.offset||0)/per),Math.ceil(rows.length/per)-1))*per;
+ const visible=rows.slice(offset,offset+per);
+ const common=visible.length&&visible.every(r=>r.area===visible[0].area)?visible[0].area:'';
  const dropdown=(key,title,dict)=>`<label>${title}<select name="${key}">${pick('',t('All','Tất cả'),f[key])}${Object.keys(dict).map(k=>pick(k,label(dict,k,t),f[key])).join('')}</select></label>`;
- const row=r=>`<button type="button" class="path-line" data-action="path-drill-track" data-value="${r.key}"><span>${r.level}</span>
- <span><strong>${label(areas,r.area,t)} · ${label(contexts,r.context,t)}</strong>
- <small>${t(`${r.count} rounds`,`${r.count} lượt`)} · ${t(...goals[r.area])}</small></span><b aria-hidden="true">›</b></button>`;
+ const row=({area,context,tracks})=>{
+  const skill=label(areas,area,t),topic=label(contexts,context,t);
+  return `<section class="drill-group">${common?'':`<small>${skill}</small>`}
+  <h3>${topic}</h3>${common?'':`<p>${t(...goals[area])}</p>`}
+  <div class="drill-levels">${tracks.map(r=>{
+   const count=t(`${r.count} ${r.count===1?'round':'rounds'}`,`${r.count} lượt`);
+   return `<button type="button" data-action="path-drill-track" data-value="${r.key}" aria-label="${esc(`${r.level} ${count} · ${topic} · ${skill}`)}"><strong>${r.level}</strong> <small>${count}</small></button>`;
+  }).join('')}</div></section>`;
+ };
  const recent=[...records.drafts.keys()].at(-1),resume=recent&&directory.locate(recent);
  const track=resume&&directory.lookup.get(resume.key);
- return `<h1>${t('Focused practice','Luyện theo kỹ năng')}</h1>
- <p>${t('Ten questions at a time for independent readers. The level reflects sentence length and structure.','Mỗi lượt mười câu, dành cho người đã tự đọc được. Mức gợi ý dựa trên độ dài và cấu trúc câu.')}</p>
+ return `${collectionHeading(t('Focused practice','Luyện theo kỹ năng'),t('Choose a situation, then a level for ten questions. Levels reflect sentence length and structure.','Chọn tình huống rồi bấm vào trình độ để luyện 10 câu. Mức gợi ý dựa trên độ dài và cấu trúc câu.'),'everyday')}
  ${resume?`<div class="path-resume">${button('drill-open',recent,t('Continue','Tiếp tục')+' · '+label(areas,track.area,t)+' · '+track.level+' · '+resume.number,'text-button')}</div>`:''}
  <form class="field-search drill-shelf" data-form="drill-filter" role="search">
  ${dropdown('area',t('Skill','Kỹ năng'),areas)}${dropdown('context',t('Situation','Tình huống'),contexts)}
  <label>${t('Level','Mức học')}<select name="level">${pick('',t('All','Tất cả'),f.level)}${levels.map(k=>pick(k,k,f.level)).join('')}</select></label>
  <button class="primary">${t('Find rounds','Tìm bài')}</button></form>
- <div class="path-count"><span role="status">${rows.length?`${offset+1}–${Math.min(rows.length,offset+per)} / ${rows.length}`:t('Try a different level or topic.','Thử mức khác hoặc đổi chủ đề.')}</span>${button('drill-reset','',t('Clear filters','Bỏ bộ lọc'),'text-button')}</div>
- <div class="path-list">${rows.slice(offset,offset+per).map(row).join('')}</div>
- <div class="path-actions">${offset?button('drill-page',offset-per,t('← Previous','← Trang trước')):''}${offset+per<rows.length?button('drill-page',offset+per,t('Next →','Trang sau →')):''}
- ${button('tab','fields',t('Text library','Kho văn bản'),'text-button')}</div>`;
+ <div class="path-count"><span class="shelf-results" tabindex="-1" role="status">${rows.length?`${offset+1}–${Math.min(rows.length,offset+per)} / ${rows.length} ${t(rows.length===1?'group':'groups','nhóm')}`:t('Try a different level or topic.','Thử mức khác hoặc đổi chủ đề.')}</span>${button('drill-reset','',t('Clear filters','Bỏ bộ lọc'),'text-button')}</div>
+ ${common?`<div class="drill-theme"><h2>${label(areas,common,t)}</h2><p>${t(...goals[common])}</p></div>`:''}
+ <div class="path-list shelf-list wide-shelf">${visible.map(row).join('')}</div>
+ ${shelfPager('path-drill-page',offset/per,Math.ceil(rows.length/per),t)} ${button('tab','fields',t('Text library','Kho văn bản'),'text-button')}`;
 }
 function choose(track,records,t){
  const next=suggested(track,records),n=directory.locate(next).number;

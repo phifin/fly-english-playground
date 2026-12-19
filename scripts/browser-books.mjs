@@ -57,6 +57,10 @@ async function visit(engine,width,language,offline){
     await page.evaluate(()=>document.documentElement.style.removeProperty('font-size'));
    }
    const q=at('.book-filter input');
+   const jump=at('.shelf-pager input');
+   await jump.fill('3');await at('.shelf-pager [type=submit]').click();await ready();
+   assert.equal(await jump.inputValue(),'3');
+   await go('path-book-page',7);assert.equal(await jump.inputValue(),'2');
    await q.fill('zzzwontmatch');await q.press('Enter');await ready();
    assert.equal(await at('.path-list [data-action=path-book-open]').count(),0);
    await go('path-book-clear');await go('path-book-kind','foundation');
@@ -64,6 +68,11 @@ async function visit(engine,width,language,offline){
    await go('path-book-start');await go('path-book-choice',0);
    await shot('guided',true);await go('path-book-next');await go('path-book-help');await choose();
    await choose();await choose();await shot('review',true);await go('path-book-list');
+   if(!await at('.book-refine').evaluate(e=>e.open))await at('.book-refine summary').click();
+   await at('.book-filter [name=progress]').selectOption('done');
+   await at('.book-filter .primary').click();await ready();
+   assert.equal(await at('.shelf-list [data-progress=done][data-value=learn-agreement]').count(),1);
+   assert.equal(await at('.shelf-list [data-progress=new]').count(),0);
   }
   await go('path-book-kind','listening');await shot('listening-index');
   await go('path-book-open','hear-our-breakfast-table');await shot('listen');

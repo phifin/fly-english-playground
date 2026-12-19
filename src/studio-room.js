@@ -1,3 +1,4 @@
+import {shelfPager} from './lesson-shelf.js';
 import {storyCredits} from './picture-library-view.js';
 import {studioView} from './studio-view.js';
 import {guideArt} from './guide-art.js';
@@ -82,7 +83,7 @@ function conversationMenu(state, language, events) {
     `<div class="scene-tools"><label>${t('Level or progress','Trình độ hoặc tiến độ')}<select data-scene-filter>${shelves.map(([key,name])=>`<option value="${key}" ${current===key?'selected':''}>${name}</option>`).join('')}</select></label>
     <span role="status">${scenes.length?t(scenes.length===1?'1 scene':scenes.length+' scenes',scenes.length+' tình huống'):t('No conversations here yet. Try another filter.','Chưa có bài phù hợp. Hãy đổi bộ lọc.')}</span></div>
     <div class="scene-list">${scenes.slice(page*perPage,(page+1)*perPage).map(line).join('')}</div>
-    ${total>1?`<nav class="course-pagination" aria-label="${t('Conversation pages','Các trang hội thoại')}">${page>0?button('studio-scene-page','← '+t('Back','Trước'),page-1):''}<span>${page+1} / ${total}</span>${page+1<total?button('studio-scene-page',t('Next','Tiếp')+' →',page+1):''}</nav>`:''}`;
+    ${shelfPager('studio-scene-page',page,total,t)}`;
 }
 function dialogueView(state, language) {
   const t = tFor(language), loc = textFor(language), s = dialogueFor(state.scenarioId), path = dialoguePath(s, state.choices);

@@ -1,3 +1,4 @@
+import {shelfPager,collectionHeading} from './lesson-shelf.js';
 import {questionSteps,answerComparison} from './practice-feedback.js';
 import {escapeText as esc,translate} from './learning-doors.js';
 import {contextExperience,contextHistory} from './context-progress.js';
@@ -67,15 +68,15 @@ export function contextResults({catalog,filter},events,t){
   const terms=r.terms.split('|').filter(term=>term.length>=3&&!fold(r.title).includes(fold(term)));
   return terms.length>=2?t('Words to learn','Từ trong bài')+' · '+esc(terms.slice(0,3).join(', ')):purpose(r.strand,t);
  };
- const card=r=>`<button class="context-row" data-action="context-open" data-value="${r.id}">
+ const card=r=>`<button class="context-row" data-topic="${r.strand}" data-action="context-open" data-value="${r.id}">
   <span><small>${r.level} · ${label(r.strand,t)}${statusLabel(r)?' · '+statusLabel(r):''}</small>
   <strong lang="en">${esc(r.title)}</strong><span>${focus(r)}</span></span>
   <small>${r.seconds?t('Audio ','Nghe ')+duration(r.seconds):Math.max(1,Math.ceil(r.words/115))+t(' min read',' phút đọc')} <b aria-hidden="true">→</b></small></button>`;
  return `${next&&!query&&!strand&&!level&&!status&&!page?button('open',t('Continue · ','Học tiếp · ')+next.title,next.id,'context-resume'):''}
-  <div class="context-summary"><strong role="status">${count?((page*pageSize+1)+'–'+(page*pageSize+rows.length)+t(' of ',' / ')+count):t('No matching lessons','Không tìm thấy bài phù hợp')}</strong>
+  <div class="context-summary"><strong tabindex="-1" role="status">${count?((page*pageSize+1)+'–'+(page*pageSize+rows.length)+t(' of ',' / ')+count):t('No matching lessons','Không tìm thấy bài phù hợp')}</strong>
   ${level||strand||query||status?button('clear',t('Clear filters','Bỏ bộ lọc'),'','text-button'):''}</div>
   <div class="context-rows">${rows.map(card).join('')}</div>
-  ${max?`<div class="context-nav">${page?button('page',t('← Previous','← Trang trước'),page-1):''}${page<max?button('page',t('Next →','Trang sau →'),page+1):''}</div>`:''}`;
+  ${shelfPager('context-page',page,max+1,t)}`;
 }
 const duration=n=>Math.floor(n/60)+':'+String(n%60).padStart(2,'0');
 function shelf(state,events,t){
@@ -83,7 +84,7 @@ function shelf(state,events,t){
  const select=(name,title,options)=>`<label>${title}<select data-context-filter="${name}">${options.map(([v,msg])=>`<option value="${v}"${f[name]===v?' selected':''}>${msg}</option>`).join('')}</select></label>`;
  return `<section class="context-shelf">
  <button class="back-link" data-action="library">← ${t('Study','Học tiếng Anh')}</button>
- <h1>${t('English in context','Tiếng Anh theo ngữ cảnh')}</h1>
+ ${collectionHeading(t('English in context','Tiếng Anh theo ngữ cảnh'),t('Find a conversation, a story or an expression. Choose “With audio” to listen as you read.','Tìm hội thoại, truyện hoặc cách dùng từ. Chọn “Có bản thu” để vừa đọc vừa nghe.'),'reading')}
  <div class="context-filters"><label>${t('Find a topic or word','Tìm chủ đề hoặc từ')}<input type="search" maxlength="90" data-context-filter="query" value="${esc(f.query)}" placeholder="${t('Try “travel”','Ví dụ “travel”')}"></label>
  ${select('strand',t('Focus','Chủ đề'),[['',t('All topics','Tất cả')],...Object.keys(topics).map(s=>[s,label(s,t)])])}
  ${select('level',t('Level','Trình độ'),[['',t('Any','Tất cả')],...['A1','A2','B1','B2','C1'].map(v=>[v,v])])}

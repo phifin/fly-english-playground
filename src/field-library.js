@@ -1,3 +1,4 @@
+import {shelfPager,shelfSizes,collectionHeading} from './lesson-shelf.js';
 import {questionSteps,answerComparison} from './practice-feedback.js';
 import {sourceKey,validMarks,markedText,watchSelection,selectionMark,maxMarks} from './passage-marks.js';
 import {escapeText as esc} from './learning-doors.js';
@@ -100,24 +101,24 @@ export async function fieldAction(s,name,el,{events,write,speak}){
  return {...s,answers};
 }
 function shelf(s,events,t){
- const filter=s.filter??{},rows=matching(catalog,filter).filter(r=>!retiredFields.has(r.id)),start=Math.min(Math.max(0,s.offset||0),Math.max(0,rows.length-1)),perPage=6;
+ const filter=s.filter??{},rows=matching(catalog,filter).filter(r=>!retiredFields.has(r.id)),perPage=shelfSizes.fields,start=Math.max(0,Math.min(Math.floor((s.offset||0)/perPage),Math.ceil(rows.length/perPage)-1))*perPage;
  const {drafts,done}=records(events);
  if(filter.strand)rows.sort((a,b)=>Number(done.has(a.id))-Number(done.has(b.id)));
  const recentId=[...drafts.keys()].at(-1),recent=catalog.find(x=>x.id===recentId);
  const option=(k,label,value)=>`<option value="${k}" ${value===k?'selected':''}>${esc(label)}</option>`;
- const row=r=>`<button class="path-line" data-action="path-field-open" data-value="${r.id}"><span>${r.level}</span><span><strong lang="en">${esc(r.title)}</strong><small>${t(...strands[fieldKinds[r.kind].strand])} · ${drafts.has(r.id)?t('In progress','Đang làm'):done.has(r.id)?t('Completed','Đã làm'):t('5 activities','5 hoạt động')}</small></span><b aria-hidden="true">›</b></button>`;
- return `<h1>${t('Practice library','Kho bài luyện')}</h1>
+ const row=r=>`<button class="path-line" data-progress="${drafts.has(r.id)?'started':done.has(r.id)?'done':'new'}" data-action="path-field-open"  data-value="${r.id}"><span>${r.level}</span><span><strong lang="en">${esc(r.title)}</strong><small>${t(...strands[fieldKinds[r.kind].strand])} · ${drafts.has(r.id)?t('In progress','Đang làm'):done.has(r.id)?t('Completed','Đã làm'):t('5 activities','5 hoạt động')}</small></span><b aria-hidden="true">›</b></button>`;
+ return `${collectionHeading(t('Practice library','Kho bài luyện'),t('Choose a topic and practise using words in the original passage. You can look back at the text.','Chọn chủ đề rồi luyện dùng từ trong đoạn văn gốc. Bạn có thể xem lại đoạn văn khi làm bài.'),'reading')}
  <div class="path-count">${button('deepen','',t('Focused practice →','Luyện theo kỹ năng →'),'primary')}<small>${t('10 questions per round','Mỗi lượt 10 câu')}</small></div>
- <p>${t('Compare real examples and rebuild the wording. Open-book practice for independent readers.','So sánh cách dùng rồi khôi phục lời văn gốc. Dành cho người đã tự đọc được, có thể xem lại văn bản.')}</p>
+
  ${recent?`<div class="path-resume">${button('field-open',recent.id,t('Continue','Tiếp tục')+' · '+recent.title,'text-button')}</div>`:''}
  <form class="field-search" role="search" data-form="field-search">
- <label>${t('Word, phrase or topic','Từ, cụm từ hoặc chủ đề')}<input type="search" maxlength="80" name="q" placeholder="e.g. airport" value="${esc(filter.q||'')}"></label>
+ <label>${t('Word, phrase or topic','Từ, cụm từ hoặc chủ đề')}<input type="search" maxlength="80" name="q" placeholder="${t('e.g. airport','Ví dụ như airport')}" value="${esc(filter.q||'')}"></label>
  <label>${t('Focus','Kỹ năng')}<select name="strand">${option('',t('All skills','Mọi kỹ năng'))}${Object.entries(strands).map(([k,label])=>option(k,t(...label),filter.strand)).join('')}</select></label>
  <label>${t('Level','Mức học')}<select name="level">${option('',t('All','Tất cả'))}${['A2','B1','B2','C1'].map(x=>option(x,x,filter.level)).join('')}</select></label>
  <button class="primary">${t('Search','Tìm')}</button></form>
- <div class="path-count"><span role="status">${rows.length?`${start+1}–${Math.min(start+perPage,rows.length)} / ${rows.length}`:t('No results. Try fewer words.','Chưa có kết quả. Thử tìm bằng ít từ hơn.')}</span>${button('field-clear','',t('Clear filters','Bỏ bộ lọc'),'text-button')}</div>
- <div class="path-list">${rows.slice(start,start+perPage).map(row).join('')}</div>
- <div class="path-actions">${start?button('field-page',start-perPage,t('← Previous','← Trang trước')):''}${rows.length>start+perPage?button('field-page',start+perPage,t('Next →','Trang sau →')):''}</div>`;
+ <div class="path-count"><span class="shelf-results" tabindex="-1" role="status">${rows.length?`${start+1}–${Math.min(start+perPage,rows.length)} / ${rows.length}`:t('No results. Try fewer words.','Chưa có kết quả. Thử tìm bằng ít từ hơn.')}</span>${button('field-clear','',t('Clear filters','Bỏ bộ lọc'),'text-button')}</div>
+ <div class="path-list shelf-list wide-shelf">${rows.slice(start,start+perPage).map(row).join('')}</div>
+ ${shelfPager('path-field-page',start/perPage,Math.ceil(rows.length/perPage),t)}`;
 }
 const mark=(line,word)=>esc(line).replace(esc(word),m=>'<mark>'+m+'</mark>');
 function credit(u,t){

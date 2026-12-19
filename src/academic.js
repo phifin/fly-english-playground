@@ -1,3 +1,4 @@
+import {shelfPager} from './lesson-shelf.js';
 import {availablePapers} from './academic-catalogue.js';
 export {editionPolicy} from './academic-policy.js';
 import {scoredPaper} from './academic-policy.js';
@@ -286,7 +287,8 @@ function practiceLibrary(track, progress, state, records, t) {
     <button type="submit">${t('Find sets','Tìm bài')}</button></form>
     <div class="exam-results" tabindex="-1" id="exam-results"><p role="status">${results.total ? `${results.page * examPageSize + 1}–${Math.min((results.page+1)*examPageSize,results.total)} / ${results.total} ${t('sets','bài')}` : t('No sets match this search.','Không tìm thấy bài phù hợp.')}${results.type ? ' · ' + english(kinds[results.type]) : ''}</p>
       ${results.total ? `<ul class="exam-shelf">${results.items.map(set => setRow(set,progress,records,t)).join('')}</ul>` : ''}
-      <div class="exam-controls">${results.page ? button('← ' + t('Previous','Trước'),'academic-page',results.page-1) : ''}${results.page+1 < results.pages ? button(t('Next sets','Trang sau') + ' →','academic-page',results.page+1) : ''}
+      ${shelfPager('academic-page',results.page,results.pages,t)}
+      <div class="exam-controls">
       ${filters.query || results.type || filters.status ? button(t('Clear filters','Xóa bộ lọc'),'academic-filter-clear','','text-button') : ''}</div></div>
   </section>`;
 }

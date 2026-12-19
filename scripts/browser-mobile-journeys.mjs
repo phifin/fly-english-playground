@@ -45,7 +45,58 @@ for(const engine of (process.env.ATLAS_MOBILE_ENGINES||'chromium,webkit').split(
   await p.goBack();await p.waitForFunction(()=>!!document.querySelector('.study-area[open] summary[data-study-category=exam]'));await ready();
   assert.ok(Math.abs(await p.evaluate(()=>scrollY)-openTop)<8,'Browser Back restores the open area and its reading position');
   checks.push('Slow foreground exam opening, focus release, English exam entry, Back to the selected shelf at its previous position');
-  await tap('guidance-language','en');await details('reading').tap();await tap('course-readings');await skip();await tap('course-book','red-box-v1');await skip();
+  // Hold real requests until the wait is visible, including a failed first attempt.
+  const slow=async(pattern,action,word,fail=false,value)=>{
+   let resume;
+   const gate=new Promise(resolve=>{resume=resolve;});
+   await p.route(pattern,async route=>{
+    await gate;
+    if(fail)await route.fulfill({status:503,body:'offline'});else await route.continue();
+   },{times:1});
+   const modal=p.locator('dialog.atlas-wait[open]');
+   try{
+    await button(action,value).tap();await modal.waitFor();
+    assert.ok((await modal.innerText()).includes(word));
+    assert.equal(await modal.locator('h2:focus').count(),1);
+    await shot(action+'-wait');
+   }finally{resume();}
+   await ready();await modal.waitFor({state:'detached'});await skip();
+  };
+  await details('reading').tap();
+  await slow('**/workshops/index.json','language-workshops','tìm bài');
+  const jump=p.locator('.shelf-pager input');
+  await jump.fill(await jump.getAttribute('max'));await p.locator('.shelf-pager button[type=submit]').tap();await ready();
+  assert.equal(await jump.inputValue(),await jump.getAttribute('max'));await fits();
+  const title=await button('context-open').locator('strong').innerText();
+  await slow('**/workshops/book-*.json','context-open','mở bài',true);
+  await slow('**/workshops/book-*.json','context-retry','mở bài');
+  assert.ok((await p.locator('.context-lesson').innerText()).includes(title));
+  checks.push('Last page of the context collection, visible loading for the index and lesson, retry of a failed request');
+  await tap('home');await tap('course');await skip();await tap('course-band','A2');await tap('course-focus','grammar');
+  await tap('course-unit','course-a2-last-weekend-v1');await skip();
+  for(const width of [1320,360,320]){
+   await p.setViewportSize({width,height:700});
+   await p.evaluate(large=>document.documentElement.style.fontSize=large?'125%':'',width===320);
+   const example=p.locator('.word-change').filter({hasText:'come → came'}).first();
+   await example.waitFor();await fits();
+   assert.ok(await example.evaluate(el=>{
+    const text=document.createRange();text.selectNodeContents(el);
+    const lines=Array.from(text.getClientRects());
+    return lines.every(rect=>Math.abs(rect.y-lines[0].y)<3&&rect.left>=0&&rect.right<=innerWidth);
+   }),'The transformation stays on one line');
+   await shot('grammar-'+width);
+  }
+  await p.evaluate(()=>document.documentElement.style.removeProperty('font-size'));
+  await p.setViewportSize({width:360,height:640});
+  checks.push('Vietnamese grammar example stays intact on desktop, mobile and at 125% text');
+  await tap('library');await skip();
+  await tap('path-open');await skip();
+  await slow('**/fields/catalog.json','path-tab','kho bài',false,'fields');
+  await slow('**/fields/book-*.json','path-field-open','mở bài');
+  await button('path-field-next').waitFor();
+  checks.push('Separate waits on the first practice library visit and first text download');
+  await tap('library');await skip();
+  await tap('guidance-language','en');if(!await button('course-readings').isVisible())await details('reading').tap();await tap('course-readings');await skip();await tap('course-book','red-box-v1');await skip();
   await tap('course-read-turn','1');await p.goBack();await button('course-book','red-box-v1').waitFor();await ready();
   await p.goForward();await button('course-read-turn').waitFor();await ready();await shot('returned-reader');
   checks.push('Reader to shelf with native Back, Forward to the previously open book');

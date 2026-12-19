@@ -1,0 +1,33 @@
+import {escapeText as esc} from './learning-doors.js';
+
+// Some catalogues keep offsets in history, others keep zero-based pages.
+export const shelfSizes={books:7,fields:6,drills:6};
+const steps={'academic-page':1,'studio-scene-page':1,'course-page':1,'course-shelf-page':1,'course-audio-page':1,'course-collection-page':1,
+ 'path-route-page':1,'path-book-page':shelfSizes.books,'path-field-page':shelfSizes.fields,'path-drill-page':shelfSizes.drills,'context-page':1};
+export function pageTarget(action,number,pages){
+ if(!Object.hasOwn(steps,action)||!Number.isInteger(number)||number<1||number>pages||!Number.isSafeInteger(pages))return null;
+ return String((number-1)*steps[action]);
+}
+export function shelfPager(action,page,pages,t){
+ if(pages<=1)return '';
+ const current=page+1;
+ const button=(n,label,glyph)=>n<1||n>pages?'<span></span>':
+  `<button type="button" aria-label="${label}" data-action="${action}" data-value="${pageTarget(action,n,pages)}">${glyph}</button>`;
+ const jump=t('Page number','Số trang');
+ return `<nav class="shelf-pager" aria-label="${t('Results pages','Các trang kết quả')}">
+ ${button(current-1,t('Previous page','Trang trước'),'←')}
+ <form data-form="shelf-page" data-destination="${action}">
+ <label>${t('Page','Trang')} <input name="page" type="number" inputmode="numeric" required min="1" max="${pages}" value="${current}" aria-label="${jump}"></label>
+ <span>/ ${pages}</span><button type="submit" aria-label="${t('Go to page','Đi đến trang')}">${t('Go','Đi')}</button>
+ </form>${button(current+1,t('Next page','Trang sau'),'→')}</nav>`;
+}
+
+// Short transformations should travel together. Keep arbitrary prose wrappable.
+export function exampleText(value){
+ return esc(value).replace(/\b([a-zA-Z]{1,14}) → ([a-zA-Z]{1,14})\b/g,
+  '<span lang="en" class="word-change">$1 → $2</span>');
+}
+export function collectionHeading(title,description,scene,credit=''){
+ return `<header class="collection-heading"><div><h1>${esc(title)}</h1><p>${esc(description)}</p>${credit?'<small>'+esc(credit)+'</small>':''}</div>
+ <img src="./assets/atlas-scenes/${scene}.webp" alt="" decoding="async" width="560" height="373"></header>`;
+}

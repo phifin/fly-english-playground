@@ -1,3 +1,4 @@
+import {shelfPager} from './lesson-shelf.js';
 import {foldTerms,lessonMatcher,collectionSearch} from './lesson-search.js';
 import {grammarNotes} from './grammar-notes.js';
 
@@ -14,7 +15,7 @@ const handbook = new Set(grammarNotes.map(note=>note.unit));
 const objectives = {
   introductions:['Use am, is and are','Dùng am, is và are'], family:['Show who something belongs to','Chỉ người sở hữu'], rooms:['Describe where things are','Miêu tả vị trí đồ vật'],
   breakfast:['Talk about food and amounts','Nói về đồ ăn và số lượng'], routine:['Describe a daily routine','Kể về lịch sinh hoạt'], time:['Give a day and time','Nói ngày và giờ'],
-  directions:['Give street directions','Chỉ đường'], shopping:['Ask how much or how many','Hỏi số lượng'], 'last-weekend':['Tell a story in the past','Kể chuyện đã qua'],
+  directions:['Give street directions','Chỉ đường'], shopping:['Ask how much or how many','Hỏi số lượng'], 'last-weekend':['Tell a story in the past','Kể lại một việc trong quá khứ'],
   plans:['Make plans with going to','Nêu kế hoạch với going to'], invites:['Accept or decline an invitation','Nhận hoặc từ chối lời mời'], travel:['Compare two ways to travel','So sánh hai cách đi lại'],
   'lost-property':['Describe an interrupted action','Kể về hành động đang xảy ra thì bị gián đoạn'], 'staying-in-touch':['Use since and for','Dùng since và for'], repairs:['State a condition with if or unless','Nêu điều kiện với if hoặc unless'],
   enquiries:['Ask polite indirect questions','Đặt câu hỏi gián tiếp lịch sự'], recommendations:['Describe people and places using relative clauses','Dùng mệnh đề quan hệ để miêu tả'], messages:['Find what changed in a message','Nhận ra thay đổi trong lời nhắn'],
@@ -72,12 +73,7 @@ export function pageSlice(rows,requested,size=pageSize){
   return {items:rows.slice(page*size,(page+1)*size),page,pages};
 }
 export function pager(view,action,t){
-  if(view.pages<2)return '';
-  function direction(label,symbol,step){
-    const target=view.page+step;
-    return button(symbol,action,target,'',`aria-label="${label}" title="${label}" ${target<0||target>=view.pages?'disabled':''}`);
-  }
-  return `<nav class="course-pagination" aria-label="${t('Results pages','Các trang kết quả')}">${direction(t('Previous page','Trang trước'),'←',-1)}<span>${t('Page','Trang')} ${view.page+1} / ${view.pages}</span>${direction(t('Next page','Trang sau'),'→',1)}</nav>`;
+  return shelfPager(action,view.page,view.pages,t);
 }
 function studyTool(action,title,description,strand){
   return `<button type="button" data-action="${action}"${strand?' data-strand="'+strand+'"':''} class="course-tool"><span><strong>${title}</strong><small>${description}</small></span><span aria-hidden="true">↗</span></button>`;
@@ -98,9 +94,10 @@ function filters(state,t){
 }
 function lessonRow(unit,progress,t,loc){
   const done=progress.last.has(unit.id);
-  const detail=[loc(unit.title),unit.items.length+' '+t('questions','câu')].join(' · ');
-  return `<li><span class="course-audio-level">${unit.level}</span><div>
-    ${button(courseObjective(unit,t),'course-unit',unit.id,'course-lesson-name')}
+  const detail=courseObjective(unit,t);
+  return `<li data-subject="${unit.kind}"><span class="course-audio-level">${icon(unit.kind)}${unit.level}</span><div>
+    <small>${skillName(unit,t)} · ${unit.items.length} ${t('questions','câu hỏi')}</small>
+    ${button(loc(unit.title),'course-unit',unit.id,'course-lesson-name')}
     <p>${esc(detail)}</p>
     ${done?button(t('See last answers','Xem bài làm gần nhất'),'course-last',unit.id,'course-last'):''}
   </div><span class="course-arrow" aria-hidden="true">→</span></li>`;

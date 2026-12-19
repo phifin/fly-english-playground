@@ -1,3 +1,4 @@
+import {pageTarget} from './lesson-shelf.js';
 import {guideArt} from './guide-art.js';
 import {adventureLibrary} from './adventure-library.js';
 import {learningHome,studyPath} from './learning-home.js';
@@ -99,6 +100,13 @@ async function pathAction(name,el){
  });
  if(!next||profile?.id!==owner)return;
  pathState=next;
+ if(['path-route-page','path-clear-search','path-route-search'].includes(name)){
+  render();
+  const range=app.querySelector('.route-range');
+  range?.focus({preventScroll:true});
+  range?.scrollIntoView({block:name==='path-route-page'?'start':'nearest'});
+  return;
+ }
  if(name==='path-filter'){
   render();
   app.querySelector('.route-filter [aria-pressed=true]')?.focus({preventScroll:true});
@@ -111,8 +119,11 @@ async function pathAction(name,el){
   return;
  }
  await navigate('paths');
+ if(['path-field-page','path-drill-page','path-book-page','path-book-filter','path-field-search','path-drill-filter'].includes(name)){
+  const range=app.querySelector('.shelf-results,.book-results');
+  range?.focus({preventScroll:true});range?.scrollIntoView({block:'start'});
+ }
  if(next.page==='books'){
-  if(['path-book-filter','path-book-page'].includes(name))app.querySelector('.book-results')?.focus();
   if(next.study&&next.answers[next.index])app.querySelector('.book-feedback')?.focus();
  }
 }
@@ -148,7 +159,11 @@ async function contextAction(name,el){
  }
  if(ui.screen!=='workshops'||s?.owner!==profile?.id)return;
  const value=el.dataset.value;
- if(name==='context-page'){await visitContext({...s.filter,page:Number(value)});return;}
+ if(name==='context-page'){
+  await visitContext({...s.filter,page:Number(value)});
+  const range=app.querySelector('.context-summary strong');
+  range?.focus({preventScroll:true});range?.scrollIntoView({block:'start'});return;
+ }
  if(name==='context-clear'){await visitContext();return;}
  if(name==='context-shelf'){await visitContext(s.filter);return;}
  if(name==='context-open'){await visitContext(s.filter,value);return;}
@@ -1167,9 +1182,20 @@ async function visitHistory(state){
     scrollTo({top:saved.top,behavior:'instant'});
    }
   }finally{restoringHistory=false;}
- },null);
+ },{dataset:{action:'history-restore'}});
 }
 window.addEventListener('popstate',event=>visitHistory(event.state));
+// A background redraw can restore unfinished typing. A new result page or
+// a cleared search must instead show the newly committed value.
+function formIdentity(form){
+ const {form:name,destination}=form.dataset;
+ if(name==='shelf-page'){
+  const page=form.elements.namedItem('page');
+  return [name,destination,page.defaultValue,page.max].join(':');
+ }
+ if(name==='route-search')return name+':'+form.elements.namedItem('q').defaultValue;
+ return name;
+}
 function render(focusHeading=false){
  if(ui.screen!=='paths'||!pathState?.audio)pathModule?.releaseAudio();
  clearResponseValidation();
@@ -1187,7 +1213,7 @@ function render(focusHeading=false){
  // Keep transient profile forms only within the same view and learner. Explicit
  // navigation and successful create/delete flows render with focusHeading=true.
  const forms=!focusHeading&&context===renderedContext?[...app.querySelectorAll('form[data-form]')].map(form=>({
-  name:form.dataset.form,open:form.closest('details')?.open,
+  name:formIdentity(form),open:form.closest('details')?.open,
   disclosures:[...form.querySelectorAll('details')].map(detail=>detail.open),
   controls:[...form.elements].filter(el=>el.name&&el.type!=='file').map(el=>({name:el.name,type:el.type,value:el.value,checked:el.checked})),
  })):[];
@@ -1200,7 +1226,7 @@ function render(focusHeading=false){
  mountHelp();
  for(const detail of app.querySelectorAll('details')){const key=disclosureKey(detail);if(disclosures.has(key))detail.open=disclosures.get(key);}
  for(const saved of forms){
-  const form=[...app.querySelectorAll('form[data-form]')].find(el=>el.dataset.form===saved.name);if(!form)continue;
+  const form=[...app.querySelectorAll('form[data-form]')].find(el=>formIdentity(el)===saved.name);if(!form)continue;
   const controls=[...form.elements].filter(el=>el.name&&el.type!=='file');
   saved.controls.forEach((value,index)=>{const el=controls[index];if(!el||el.name!==value.name||el.type!==value.type)return;
    if(el.tagName==='SELECT'&&![...el.options].some(option=>option.value===value.value))return;
@@ -1906,6 +1932,13 @@ app.addEventListener('compositionend',e=>{
  if(ui.screen==='help'&&e.target.matches('[data-guide-query]'))guideBook.handleUserGuide(e.target,helpFilter);
 });
 app.addEventListener('submit',e=>{e.preventDefault();const form=e.target,data=new FormData(form,e.submitter);run(async()=>{
+ if(form.dataset.form==='shelf-page'){
+  const {destination}=form.dataset,input=form.elements.namedItem('page');
+  const value=pageTarget(destination,input.valueAsNumber,Number(input.max));
+  if(value!==null)await action(destination,{dataset:{value}});
+  return;
+ }
+ if(form.dataset.form==='route-search'){await pathAction('path-route-search',form);return;}
  if(['field-search','field-answer','drill-answer','drill-filter','drill-number','book-answer','book-filter','book-position'].includes(form.dataset.form)){await pathAction('path-'+form.dataset.form,form);return;}
  if(form.dataset.form==='context-check'){await contextAction('context-check',form);return;}
  if(form.dataset.form==='studio-dictation'&&ui.screen==='studio'&&studioState?.page==='dictation'&&studioState.owner===profile?.id){
@@ -2002,7 +2035,7 @@ app.addEventListener('submit',e=>{e.preventDefault();const form=e.target,data=ne
  if(form.dataset.form==='family-invite'){await cloud.inviteFamilyMember(String(data.get('email')??'').trim());render();return;}
  if(form.dataset.form==='rename'){profile=await store.updateProfile(profile.id,{name:data.get('name')});await refresh();ui.notice=t('Name saved.','Đã lưu tên.');render();}
  if(form.dataset.form==='delete'){if(data.get('confirm')!==profile.name)throw new Error(t('The name does not match.','Tên chưa khớp.'));await store.deleteProfile(profile.id);storeReminder(profile.id,null);rememberStop(profile.id,null);profile=null;setActive('');setPreferences();await refresh();ui.screen='profiles';render(true);}
-});});
+},form);});
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&profile)saveDraft().catch(reportError);if(!document.hidden&&profile)refresh().then(()=>{if(!ui.entering)renderBackground();}).catch(reportError);});
 for(const type of ['pointerdown','keydown','scroll','timeupdate'])document.addEventListener(type,event=>{
  if(!timingOwner||document.hidden||!event.isTrusted)return;

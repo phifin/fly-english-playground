@@ -29,7 +29,12 @@ export async function visitPath(s,name,el,{events,history,level,write,speak,pape
   return loadFields(view('fields',{filter:strand?{strand}:{q:purposeTopic[value]??''}}));
  }
  if(name==='path-deepen')return loadDrills(view('fields'),value);
- if(name==='path-filter'&&['all','skills','lessons','unfinished'].includes(value))return {...s,filterBy:value};
+ if(name==='path-filter'&&['all','skills','lessons','unfinished'].includes(value))return {...s,filterBy:value,routePage:0};
+ if(['program','map'].includes(s.page)){
+  if(name==='path-route-page'&&/^\d+$/.test(value))return {...s,routePage:Number(value)};
+  if(name==='path-clear-search')return {...s,routeQuery:'',routePage:0};
+  if(name==='path-route-search')return {...s,routeQuery:String(new FormData(el).get('q')??'').trim().slice(0,80),routePage:0};
+ }
  if(name==='path-area')return view('overview',{area:value});
  if(name==='path-group')return view('projects',{group:value});
  if(name==='path-lab')return view('map',{allSkills:value==='all'});

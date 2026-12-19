@@ -30,7 +30,13 @@ export async function verifyDrills({newContext,observe,ready,noError,axe,base,di
   assert.equal(requests.length,0);
   await go('path-deepen');await skip();
   assert.ok(requests.every(url=>url.endsWith('/drills/index.json')));
-  assert.ok(await at('[data-action=path-drill-track]').count()<=6);
+  const groups=at('.drill-group');
+  assert.equal(await groups.count(),6);
+  assert.ok(await groups.evaluateAll(rows=>rows.every(row=>{
+   const levels=[...row.querySelectorAll('[data-action=path-drill-track] strong')].map(el=>el.textContent);
+   return levels.length>0&&levels.length<=4&&new Set(levels).size===levels.length;
+  })));
+  await shot('situations');await axe('Skill groups with level choices',page);
   await go('path-drill-page');await go('path-drill-reset');
   await filter('writing','work','B1');await shot('find');
   await go('path-drill-track');await go('path-drill-open');
@@ -62,10 +68,16 @@ export async function verifyDrills({newContext,observe,ready,noError,axe,base,di
   await go('path-drill-track');await go('path-drill-shelf');await filter('listen','life','A2');
   await go('path-drill-track');await go('path-drill-open');await go('path-drill-reveal');
   assert.ok(await at('.drill-source mark').innerText());
-  await go('path-drill-track');await go('path-drill-shelf');await go('path-tab','map');await go('path-lab','all');await at('.path-node:has([data-action=path-unit][data-value=particles]) summary').first().click();await go('path-unit','particles');
+  await go('path-drill-track');await go('path-drill-shelf');await go('path-tab','map');await go('path-lab','all');
+  const search=async query=>{
+   await at('.route-search input').fill(query);
+   await at('.route-search input').press('Enter');await complete();
+  };
+  await search('where does');
+  await at('.path-node:has([data-action=path-unit][data-value=particles]) summary').first().click();await go('path-unit','particles');
   await at('details:has([data-action="path-begin"]) summary').first().click();await go('path-begin',2);await go('path-answer',3);
   assert.match(await at('.path-example[role=status]').innerText(),/pronoun/i);
-  await go('path-return');
+  await go('path-return');await search('between beats');
   await at('.path-node:has([data-action=path-unit][data-value=dictation]) summary').first().click();await go('path-unit','dictation');
   await at('details:has([data-action="path-begin"]) summary').first().click();await go('path-begin',1);
   assert.ok(await at('[data-action=path-audio]').isVisible());

@@ -4,22 +4,24 @@ const stop = (id, selector, title, copy) => ({id, selector, title, copy});
 
 const tours = {
   'path-room':[
-    stop('books','.book-filter',['Find a lesson','Tìm bài học'],['Choose a path, a skill or a short phrase. Open a result to see a worked example.','Chọn lộ trình, kỹ năng hoặc cụm ngắn. Mở một kết quả để xem ví dụ có lời giải.']),
+    stop('books','.book-query',['Find a lesson','Tìm bài học'],['Enter a topic. Open More filters to choose a path or level, then select Search.','Nhập chủ đề. Mở Bộ lọc nếu muốn chọn lộ trình hoặc mức học, rồi bấm Tìm bài.']),
     stop('book-work','.book-study .book-quote',['Try it in context','Thử trong ngữ cảnh'],['Use the whole line and check the evidence after answering.','Đọc cả câu rồi đối chiếu dẫn chứng sau khi trả lời.']),
     stop('round','.drill-prompt',['Work with the whole sentence','Đọc trọn câu'],['Use the context, then check the highlighted evidence. Each answer is saved on this device.','Dựa vào ngữ cảnh rồi đối chiếu phần tô sáng. Mỗi câu trả lời được lưu trên máy.']),
-    stop('focus','.drill-shelf',['Pick a focus','Chọn nội dung luyện'],['Choose a skill, situation and approximate level. You can resume a round later.','Chọn kỹ năng, tình huống và mức độ gợi ý. Bạn có thể tiếp tục lượt luyện sau.']),
+    stop('focus','.drill-shelf',['Pick a focus','Chọn nội dung luyện'],['Choose a skill and select Find rounds. Under a situation, tap a level to open its rounds.','Chọn kỹ năng rồi bấm Tìm bài. Dưới mỗi tình huống, chọn một trình độ để xem các lượt luyện.']),
     stop('pick','.path-tabs',['Your study tools','Công cụ học'],['Choose a route, explore a skill, find a practice set or take on a project.','Chọn lộ trình, luyện kỹ năng, tìm bài tập hoặc thử sức với dự án.']),
     stop('path','.path-overview .path-options',['Find a goal','Tìm mục tiêu'],['Pick an area, then a path. You can return here whenever your goal changes.','Chọn lĩnh vực rồi chọn lộ trình. Bạn có thể quay lại đây khi đổi mục tiêu.']),
     stop('mode','.path-choice, .path-settings summary',['Choose your pace','Chọn cách học'],['Start with instruction, skip familiar material or go directly to practice.','Học từ đầu, bỏ qua bài đã biết hoặc vào thẳng phần tự luyện.']),
     stop('next','.path-next h2',['A suggestion','Gợi ý cho bạn'],['Choose any step. This one takes your earlier work and available time into account.','Bạn được chọn mọi chặng. Gợi ý này dựa trên bài đã làm và thời gian bạn có.']),
     stop('filter','.route-filter',['Find a step','Lọc bài trong lộ trình'],['Use Core skills for a foundation or Unfinished to return to lessons you still need to complete.','Chọn Kỹ năng nền để ôn kiến thức cơ bản. Chọn Chưa xong để tìm bài đang học dở hoặc chưa học.']),
+    stop('search','.route-search',['Search this list','Tìm theo từ khóa'],['Type a word from the lesson name or goal and press Search. You can search in English or Vietnamese.','Nhập từ trong tên bài hoặc mục tiêu rồi bấm Tìm. Bạn có thể dùng tiếng Anh hoặc tiếng Việt không dấu.']),
     stop('map','.path-node summary',['Explore a skill','Tìm hiểu kỹ năng'],['Open a row to see evidence and supporting lessons.','Chọn một kỹ năng để xem các câu đã làm và bài nên luyện thêm.']),
     stop('find','.field-search',['Narrow the results','Lọc bài luyện'],['Try a phrase or a topic and choose a skill.','Thử tìm cụm từ hoặc chủ đề rồi chọn kỹ năng.']),
     stop('source','.field-source summary',['Look at the source','Xem bản gốc'],['Check the wording before deciding. This is open-book practice.','Xem lại cách diễn đạt trước khi trả lời. Bạn có thể tra cứu bản gốc khi luyện.']),
     stop('method','.lesson-method',['Read the method','Đọc cách làm'],['Look for the detail you will need to check in the example.','Đọc hướng dẫn rồi tìm chi tiết cần chú ý trong ví dụ.']),
     stop('try','.path-example',['Learn by example','Học qua ví dụ'],['Compare the example with its explanation, then try one with a clue.','Đối chiếu ví dụ với lời giải thích rồi thử một câu có gợi ý.']),
     stop('begin','.lesson-start .primary',['Try a question','Thử làm một câu'],['Choose an answer to see the explanation. You can return to the example after a mistake.','Chọn đáp án để xem lời giải. Nếu trả lời sai, bạn có thể quay lại xem ví dụ.']),
-    stop('step','.path-list .path-line',['Open a lesson','Mở bài học'],['You can revisit this item at any time.','Bạn có thể quay lại học bất cứ lúc nào.'])
+    stop('step','.path-list .path-line',['Open a lesson','Mở bài học'],['Read the title and goal. Select a lesson whenever you are ready.','Đọc tên bài và mục tiêu. Chọn bài bạn muốn học để bắt đầu.']),
+    stop('page','.shelf-pager',['Jump to a page','Đến trang bạn muốn'],['Use the arrows or enter a page number and choose Go. Your filters stay in place.','Bấm mũi tên để chuyển trang. Bạn cũng có thể nhập số trang rồi bấm Đi. Atlas giữ nguyên các bộ lọc.'])
   ],
   'level-options': [
     stop('basics','[data-action="entry-beginner"]',['New to English?', 'Bạn mới học tiếng Anh?'],
