@@ -93,3 +93,61 @@ html[data-motion=reduced] .workshop *,html[data-quality=eco] .workshop *{animati
  .workshop-request-tools button { padding:.25rem .45rem; }
 }
 .workshop-result[hidden] { display:none; }
+
+.workshop .workshop-kicker { display:block; font-weight:700; font-size:.88rem; color:#76501d }
+.workshop .workshop-request { max-width:none; background:#e7eedf; border:0; padding:.6rem .9rem; gap:.8rem }
+.workshop .workshop-brief { font-size:1.15rem; font-weight:600; line-height:1.45 }
+.workshop .workshop-request-tools { gap:.25rem .65rem; margin:0 }
+.workshop .workshop-request-tools button { font-size:.9rem; font-weight:700; padding:.3rem .45rem; border-radius:.6rem }
+.workshop .workshop-request-tools button:is(:hover,:focus-visible) { background:#fffdf3 }
+.workshop .request-count { font-size:.9rem; font-weight:700; margin-left:auto; color:#2a5648 }
+.workshop .workshop-toy { position:relative }
+.toy-in-scene { position:absolute; left:0; top:0; padding:.12rem .34rem; border-radius:.55rem; background:#306453; color:white; font-style:normal; font-size:.8rem }
+.workshop .workshop-status { text-wrap:pretty }
+.workshop-result[data-feedback=try-again], .workshop.is-finished .workshop-result { padding:.6rem .9rem; background:#f8ebcd; border-radius:1rem; margin:.5rem 0 }
+.workshop.is-finished .workshop-result { background:#e5efdb }
+.workshop .workshop-result[hidden] { display:none }
+.workshop .workshop-status:not(:empty) { font-weight:650 }
+.workshop .workshop-scene-spark { left:56%; top:62%; color:#99671c }
+.workshop .workshop-hand { margin-top:.8rem }
+#app .coach-popover .coach-request { margin:.25rem 0; font-weight:650; color:#784b19 }
+@media(min-width:900px){
+ .workshop .workshop-scene { align-self:center }
+ .workshop .workshop-status { font-size:1rem }
+ .workshop .workshop-spot-label { padding:.3rem }
+ .workshop .workshop-spot-label small { font-size:.78rem }
+ .workshop .workshop-toy > span { font-size:.93rem }
+}
+@media(max-width:650px){
+ .workshop .workshop-brief { font-size:1rem }
+ .workshop .workshop-request-tools { gap:.1rem }
+ .workshop .workshop-request-tools button { font-size:.83rem }
+ .workshop .request-count { font-size:.8rem }
+ .workshop .workshop-request { padding:.4rem .6rem; gap:.45rem }
+ .workshop .workshop-spot { width:27%; height:37% }
+ .workshop .workshop-spot-tree { left:69% }
+ .workshop .workshop-spot-sand { left:69%; top:58% }
+ .workshop .workshop-spot-water { top:58% }
+ .workshop .workshop-toy>span { font-size:.74rem; overflow-wrap:anywhere }
+ .workshop .workshop-place { min-width:44px }
+ .workshop .workshop-spot-label { overflow-wrap:anywhere }
+ .workshop .workshop-spot-label>span { font-size:.76rem }
+ .workshop .workshop-spot-label small { font-size:.7rem }
+}
+@media(max-width:480px){
+ .workshop .workshop-tray { grid-template-columns:repeat(3,minmax(0,1fr)); gap:.35rem; padding:.45rem }
+ .workshop .workshop-toy { flex-direction:row; gap:.1rem; min-height:3.45rem }
+ .workshop .workshop-toy svg { width:43%; height:auto; flex:none }
+}
+@media(prefers-reduced-motion:no-preference){
+ html:not([data-quality=eco],[data-motion=reduced]) .workshop.has-selection .workshop-empty-spot { animation:place-invite .4s ease-out }
+ html:not([data-quality=eco],[data-motion=reduced]) .workshop.is-finished .workshop-scene-spark { animation:harbor-success .55s ease-out }
+ @keyframes place-invite { from{opacity:.35;transform:scale(.7)} 65%{transform:scale(1.12)} }
+ @keyframes harbor-success { from{opacity:0;transform:translateY(18px) rotate(-40deg)} 65%{transform:translateY(-6px) scale(1.2)} }
+}
+
+.workshop.is-finished:not(.has-selection) .workshop-hand { display:none }
+@media(orientation:landscape) and (max-height:500px) {
+ .workshop .workshop-scene { max-height:56dvh }
+ .workshop .workshop-spot { min-height:4.5rem }
+}

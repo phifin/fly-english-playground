@@ -1,3 +1,4 @@
+import {spokenModel} from './lesson-coaching.js';
 import {anotherExample,practiceFor,purposeTopic} from './path-support.js';
 import {units,route,planModes,learnerPlan,track,projects} from './path-model.js';
 import {fieldAction,loadFields,loadDrills} from './field-library.js';
@@ -28,6 +29,7 @@ export async function visitPath(s,name,el,{events,history,level,write,speak,pape
   return loadFields(view('fields',{filter:strand?{strand}:{q:purposeTopic[value]??''}}));
  }
  if(name==='path-deepen')return loadDrills(view('fields'),value);
+ if(name==='path-filter'&&['all','skills','lessons','unfinished'].includes(value))return {...s,filterBy:value};
  if(name==='path-area')return view('overview',{area:value});
  if(name==='path-group')return view('projects',{group:value});
  if(name==='path-lab')return view('map',{allSkills:value==='all'});
@@ -60,7 +62,7 @@ export async function visitPath(s,name,el,{events,history,level,write,speak,pape
   await write('mission',{experience:'path-transcript-v1',unit:u.id,index:s.index,turn:s.turn});
   return s;
  }
- if(name==='path-listen'){speak(Array.isArray(u.example)?u.example[0]:u.example);return;}
+ if(name==='path-listen'){speak(spokenModel(u));return;}
  if(name==='path-paper'){await paper(track(p),value);return;}
  if(name==='path-begin'){
   const index=Number(value),pending=proof.rows.get(u.id)?.pending;

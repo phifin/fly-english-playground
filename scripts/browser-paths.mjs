@@ -38,7 +38,14 @@ export async function verifyPaths({newContext,observe,ready,noError,axe,base,dir
   await go('path-evidence');assert.ok(await at('.path-node[open]').count());
   await shot('map');await axe('Skill evidence in Vietnamese',page);
   await go('path-tab','overview');await go('path-area','exam');await go('path-open','ielts');await go('path-plan','start');
-  await go('path-unit','ielts-intro');await step(0);await step(1);await step(2);await go('path-open','ielts');
+  await go('path-filter','skills');
+  assert.equal(await at('.path-list [data-value="ielts-intro"]').count(),0);
+  await go('path-filter','lessons');
+  await go('path-unit','ielts-intro');
+  assert.deepEqual(await at('.reading-example mark').allTextContents(),['on weekdays','every day']);
+  await shot('ielts-model-vi');
+  await step(0,2);await at('.lesson-result.revise').waitFor();
+  await step(0);await step(1);await step(2);await go('path-open','ielts');
   await go('path-unit','meaning');await step(0);await step(1,2);await step(2,2);await go('path-evidence');
   assert.match(await at('.path-node[open]').innerText(),/Nên thử luyện thêm/);
   await go('path-tab','overview');await go('path-open','ielts');

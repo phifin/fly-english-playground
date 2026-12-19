@@ -322,3 +322,19 @@
 @media(max-width:350px){
  .course-levels {grid-template-columns:repeat(3,minmax(0,1fr))}
 }
+
+.course-tracker { display:flex; align-items:center; flex-wrap:wrap; gap:.3rem .85rem; background:#e6eddf; padding:.45rem .85rem; border-radius:1rem; margin:0 0 1.3rem; font-size:.94rem; font-weight:650 }
+.course-tracker progress { flex:1 1 6rem; height:.6rem; min-width:3rem; max-width:100%; accent-color:#32604f }
+.course-tracker button { border:none; background:#fffdf6; color:#225442; border-radius:.65rem; min-height:44px; padding:.5rem .75rem; font-weight:700 }
+.course-tracker button:hover { background:#f8e9c5 }
+.course-paper .course-tracker+fieldset { margin-top:0 }
+.course-paper fieldset:focus-within legend { color:#235d43 }
+@media(min-height:580px) and (min-width:520px){
+ .course-tracker { position:sticky; top:.4rem; z-index:3; box-shadow:0 3px 12px #223b2812 }
+ .course-paper fieldset,.course-paper input { scroll-margin-top:6rem }
+}
+@media(max-width:519px){
+ .course-tracker { gap:.2rem .5rem; font-size:.88rem }
+ .course-tracker progress { order:3; flex:1 0 100% }
+ .course-tracker button { margin-left:auto; padding:.35rem .55rem }
+}

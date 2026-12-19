@@ -140,7 +140,14 @@ export async function verifyLayout({newContext,observe,ready,noError,axe,base,di
    }
    else if(a.type==='match')for(const [index,pair] of a.pairs.entries()){
     await guided('pair-'+index);assert.equal(await page.locator('[data-guide-target]').getAttribute('data-match'),pair.id);await page.locator(`[data-match="${pair.id}"]`).selectOption(pair.id);await ready(page);
-    if(index===0){await page.evaluate(()=>window.dispatchEvent(new Event('online')));await ready(page);await guided('pair-1');await coachContract();await shot('matching-next-line-coach');}
+    if(index===0){
+     await page.evaluate(()=>window.dispatchEvent(new Event('online')));await ready(page);
+     await guided('pair-1');await coachContract();
+     const notice=page.locator('.practice-response .alert.notice');
+     await notice.waitFor();
+     assert.ok(await notice.evaluate(node=>node.getBoundingClientRect().top>=document.querySelector('[data-guide-target]').getBoundingClientRect().bottom),'Connection feedback leaves the next choice clear');
+     await shot('matching-next-line-coach');
+    }
    }
    else if(a.type==='order'){
     for(let index=0;index<a.answer.length;index++){
@@ -172,7 +179,13 @@ export async function verifyLayout({newContext,observe,ready,noError,axe,base,di
    return boxes.every((a,i)=>boxes.slice(i+1).every(b=>a.right<=b.left+1||b.right<=a.left+1||a.bottom<=b.top+1||b.bottom<=a.top+1));
   }),true,'Enlarged-text header controls must not collide, even when the document itself does not overflow');
   assert.ok(await page.locator('.skip-link').evaluate(el=>el.getBoundingClientRect().bottom<0),'Unfocused skip link stays offscreen at enlarged text size');
-  await page.locator('.skip-link').focus();assert.ok(await page.locator('.skip-link').evaluate(el=>el.getBoundingClientRect().top>=0),'Keyboard skip link remains available');
+  const skipLink=page.locator('.skip-link');
+  assert.equal(await skipLink.evaluate(el=>getComputedStyle(el).clipPath),'inset(50%)','Keep the hidden link out of scrolled full-page captures');
+  await skipLink.focus();
+  assert.ok(await skipLink.evaluate(el=>{
+   const r=el.getBoundingClientRect();
+   return r.top>=0&&document.elementFromPoint(r.left+r.width/2,r.top+r.height/2)===el;
+  }),'Keyboard skip link is visible and usable at 200%');
   await page.evaluate(()=>document.documentElement.style.fontSize='');
   // Native family controls remain available when adding another learner.
   await play('account');await play('start-traveler');

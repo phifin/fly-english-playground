@@ -19,7 +19,7 @@ const guidance={
  pictures:['Tap a picture. Listen together, then try the next one.','Chạm vào hình. Cùng nghe rồi thử hình tiếp theo.'],
  workshop:['Choose a toy, then tap a glowing place to put it there.','Chọn đồ chơi rồi chạm vào một chỗ được đánh dấu để đặt vào.'],
 };
-export function guideView({topic,language='en',complete=false,help=false,variant=null,step=null}={}){
+export function guideView({topic,language='en',complete=false,help=false,variant=null,request=null,step=null}={}){
  const t=(en,vi)=>language==='vi'?vi:en;
  if(step?.tour){
   const advance=step.index===step.total-1?'guide-complete':'guide-next';
@@ -34,5 +34,5 @@ export function guideView({topic,language='en',complete=false,help=false,variant
  const pictureGuidance={explore:['Tap the big picture to hear its name. Say it together, then go to the next picture.','Chạm vào tranh lớn để nghe tên gọi. Cùng đọc rồi xem tranh tiếp theo.'],find:['Tap the speaker to hear a word, then choose its picture.','Chạm loa để nghe một từ rồi chọn bức tranh phù hợp.'],match:['Look at the big picture. Tap the small picture that looks the same.','Nhìn tranh lớn rồi chạm vào hình nhỏ giống tranh mẫu.']};
  const pictureVariant=topic.startsWith('picture-')?topic.slice(8):variant;
  const copy=step?.copy??((topic==='pictures'||topic.startsWith('picture-'))&&pictureGuidance[pictureVariant]?pictureGuidance[pictureVariant]:guidance[topic]);if(!copy)return '';
- return `<aside class="guide-bubble" aria-label="${t('Nim’s guide','Nim hướng dẫn')}" data-guide-topic="${topic}">${guidePortrait(complete)}<div><strong>${complete?t('You did it!','Bạn làm được rồi!'):t('Let’s try it together','Cùng thử nhé')}</strong><p>${complete?t('Your response is saved. Read the feedback, then continue when you’re ready.','Câu trả lời đã được lưu. Xem giải thích rồi tiếp tục nhé.'):t(...copy)}</p><div class="guide-actions">${complete?`<button data-action="guide-complete" data-value="${topic}">${t('Got it','Mình hiểu rồi')}</button>`:`<button class="text-button" data-action="guide-skip" data-value="${topic}">${help?t('Close help','Đóng hướng dẫn'):t('I can try on my own','Để mình tự thử')}</button>`}</div></div></aside>`;
+ return `<aside class="guide-bubble" aria-label="${t('Nim’s guide','Nim hướng dẫn')}" data-guide-topic="${topic}">${guidePortrait(complete)}<div><strong>${complete?t('You did it!','Bạn làm được rồi!'):t('Let’s try it together','Cùng thử nhé')}</strong>${request?`<p class="coach-request" lang="en">${esc(request)}</p>`:''}<p>${complete?t('Your response is saved. Read the feedback, then continue when you’re ready.','Câu trả lời đã được lưu. Xem giải thích rồi tiếp tục nhé.'):t(...copy)}</p><div class="guide-actions">${complete?`<button data-action="guide-complete" data-value="${topic}">${t('Got it','Mình hiểu rồi')}</button>`:`<button class="text-button" data-action="guide-skip" data-value="${topic}">${help?t('Close help','Đóng hướng dẫn'):t('I can try on my own','Để mình tự thử')}</button>`}</div></div></aside>`;
 }

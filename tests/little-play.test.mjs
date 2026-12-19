@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {createLittleSession,restoreLittleSession,littleAction,littleCurrent,littleOptions,littlePlayView,littleArt,LITTLE_WORD_IDS} from '../src/little-play.js';
+import {createLittleSession,restoreLittleSession,littleAction,littleCurrent,littleOptions,littlePlayView,littleArt,LITTLE_WORD_IDS,playSpeech,pictureCount} from '../src/little-play.js';
 const words=LITTLE_WORD_IDS.map(id=>({id,word:{en:id,vi:'tranh '+id},cue:{en:'Find the '+id,vi:'Tìm tranh '+id},parentTip:{en:'Say the word together.',vi:'Cùng gọi tên.'}}));
 test('little rounds use four known distinct pictures and cycle through the full collection',()=>{
  const rounds=[0,4,8].map(offset=>createLittleSession(words,{offset}));
@@ -43,7 +43,7 @@ test('corrupt imported state is rejected rather than used as unchecked rendering
 });
 test('bilingual views provide labelled buttons, audio fallback, concise help and stable route hooks',()=>{
  for(const language of ['en','vi']){
-  const menu=littlePlayView({words,language});assert.match(menu,/data-little-mode="menu"/);assert.equal((menu.match(/data-action="little-start"/g)||[]).length,3);assert.match(menu,/data-action="home"/);
+  const menu=littlePlayView({words,language});assert.match(menu,/data-little-mode="menu"/);assert.equal((menu.match(/data-action="little-start"/g)||[]).length,5);assert.match(menu,/data-action="home"/);
   for(const mode of ['explore','find','match']){
    const session=createLittleSession(words,{mode}),html=littlePlayView({words,session,language,audioAvailable:false});
    assert.match(html,/class="little-play"/);assert.match(html,/data-little-complete="false"/);assert.match(html,/role="status"/);assert.match(html,/<template class="little-grownup" data-context-help=/);assert.match(html,/aria-label=/);assert.equal(html,html.normalize('NFC'));
@@ -59,4 +59,51 @@ test('authored labels remain escaped and play snapshots do not mutate caller dat
  const s=createLittleSession(custom),html=littlePlayView({words:custom,session:s});
  assert.doesNotMatch(html,/<script>/);assert.match(html,/&lt;script&gt;/);
  const backup=structuredClone(s);littleAction(s,{type:'listen'},custom);assert.deepEqual(s,backup);
+});
+
+test('missing pictures require a preview and can be uncovered again without an answer',()=>{
+ const start=createLittleSession(words,{mode:'missing'});
+ const act=(s,type,value)=>littleAction(s,{type,value},words);
+ const first=littleCurrent(start,words);
+ assert.deepEqual(act(start,'pick',first.id),start);
+ const hide=act(start,'hide');
+ assert.equal(hide.covered,true);
+ assert.doesNotMatch(playSpeech(hide,words),/cat/);
+ const wrong=act(hide,'pick','dog');
+ assert.equal(wrong.feedback,'again');
+ assert.deepEqual(restoreLittleSession(wrong,words),wrong);
+ assert.deepEqual(act(wrong,'peek'),start);
+ assert.equal(restoreLittleSession({...wrong,covered:false},words),null);
+ const success=act(hide,'pick',first.id);
+ assert.equal(playSpeech(success,words),first.word.en);
+ assert.equal(act(success,'next').covered,false);
+});
+test('counting and hidden pictures retain four turns across reload and never issue scores',()=>{
+ for(const mode of ['count','missing']){
+  let state=createLittleSession(words,{mode,offset:4});
+  const quantities=new Set();
+  while(littleCurrent(state,words)){
+   const update=(type,value)=>state=littleAction(state,{type,value},words);
+   if(mode==='missing')update('hide');
+   const n=pictureCount(state);
+   quantities.add(n);
+   if(mode==='count'){
+    const html=littlePlayView({words,session:state,language:'vi',audioAvailable:false});
+    assert.equal((html.match(/class="play-piece"/g)??[]).length,n);
+    assert.equal(playSpeech(state,words).split(',').length,n);
+    assert.doesNotMatch(html,/data-action="little-listen"/);
+    assert.equal(restoreLittleSession({...state,feedback:'again',lastPick:'cat'},words),null);
+    update('pick',String(n%3+1));
+    assert.equal(update('next').feedback,'again');
+   }
+   state=restoreLittleSession(JSON.parse(JSON.stringify(state)),words);
+   update('pick',mode==='count'?String(n):littleCurrent(state,words).id);
+   assert.equal(state.feedback,'found');
+   update('next');
+  }
+  assert.equal(quantities.size,3);
+  assert.deepEqual(state.found,state.deck);
+  assert.deepEqual(restoreLittleSession(state,words),state);
+  assert.doesNotMatch(JSON.stringify(state),/score|level|mastery/);
+ }
 });

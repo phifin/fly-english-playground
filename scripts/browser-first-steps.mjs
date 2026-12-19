@@ -33,6 +33,37 @@ export async function verifyFirstSteps({newContext,observe,ready,noError,axe,bas
    assert.equal(await homeGuide.getAttribute('data-guide-step'),step);
    assert.equal(await page.locator('main h1').innerText(),title);
    assert.equal(await page.locator('[data-guide-target]').count(),1);
+   if(step==='paths'||step==='play'){
+    await page.waitForFunction(selector=>{
+     const target=document.querySelector('[data-guide-target]');
+     const bubble=document.querySelector('.coach-popover')?.getBoundingClientRect();
+     const shade=document.querySelector('.coach-shade')?.getBoundingClientRect();
+     const card=target?.matches(selector)?target:target?.querySelector(selector);
+     if(!card||!bubble||!shade)return false;
+     const r=card.getBoundingClientRect();
+     return shade.top<=r.top&&shade.bottom>=r.bottom&&bubble.top>=0&&bubble.bottom<=innerHeight+1&&
+      (bubble.bottom<=shade.top||bubble.top>=shade.bottom);
+    },step==='paths'?'.study-door':'.game-choice');
+    const gap=await page.locator('.play-choices').evaluate(el=>el.querySelector('h2').getBoundingClientRect().left-el.querySelector('svg').getBoundingClientRect().right);
+    assert.ok(gap>=0&&gap<32,'Nim stays next to the games heading');
+    if(step==='play'){
+     await page.setViewportSize({width:740,height:360});
+     await page.locator('.game-choice[data-guide-target]').waitFor();
+     await page.evaluate(()=>document.documentElement.style.fontSize='125%');
+     await page.waitForFunction(()=>{
+      const card=document.querySelector('.game-choice[data-guide-target]')?.getBoundingClientRect();
+      const bubble=document.querySelector('.coach-popover:not([hidden])')?.getBoundingClientRect();
+      const copy=document.querySelector('#guide-tour-copy')?.getBoundingClientRect();
+      const controls=document.querySelector('.tour-actions')?.getBoundingClientRect();
+      return card&&copy&&controls&&bubble&&card.top>=0&&card.bottom<=innerHeight+1&&
+       bubble.left>=card.right&&bubble.bottom<=innerHeight+1&&copy.bottom<=controls.top+1;
+     });
+     await page.evaluate(()=>document.documentElement.style.fontSize='');
+     await page.setViewportSize({width:390,height:844});
+     await page.locator('.play-doors[data-guide-target]').waitFor();
+     assert.equal(await page.locator('[data-guide-target]').count(),1);
+    }
+   }
   }
   await play('guide-complete','home');
   assert.equal(await page.locator('.coach-popover,.coach-shade').count(),0);

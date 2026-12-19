@@ -40,6 +40,23 @@ export async function verifyCurriculum({newContext,observe,ready,noError,axe,bas
   }
   await p.locator('[data-little-complete="true"]').waitFor();
   assert.equal((await snapshot()).events.filter(e=>e.kind==='attempt'||e.kind==='placement').length,0);
+  await go('little-menu');await topic.selectOption('12');
+  await go('little-start','count');
+  const count=await p.locator('.play-stage .play-piece').count();
+  await go('little-pick',String(count%3+1));
+  assert.equal(await button('little-next').count(),0);
+  await button('little-pick',String(count)).press('Enter');await ready(p);
+  await go('little-next');await go('little-menu');await go('little-start','missing');
+  await go('little-hide');await go('little-peek');await go('little-hide');
+  await p.setViewportSize({width:320,height:640});
+  await go('guidance-language','vi');await shot('hidden-vi');
+  assert.equal(await p.locator('.play-piece.covered').count(),1);
+  await go('home');await p.reload();await ready(p);await go('little-open');
+  assert.equal(await p.locator('.play-piece.covered').count(),1);
+  const hidden=await p.locator('[data-little-word]').getAttribute('data-little-word');
+  await button('little-pick',hidden).tap();await ready(p);
+  await p.locator('.little-feedback.is-success').waitFor();
+  assert.equal((await snapshot()).events.filter(e=>e.kind==='attempt'||e.kind==='placement').length,0);
   await go('little-menu');await topic.selectOption('52');await go('memory-open');
   assert.equal(await p.locator('[data-action="memory-flip"]').count(),6);
   check('A new picture learner reached three new topics, saw the loaded sprite and completed a four-picture matching round on touch.');
@@ -74,7 +91,15 @@ export async function verifyCurriculum({newContext,observe,ready,noError,axe,bas
     assert.ok(u.items.some(q=>q.options)&&u.items.some(q=>!q.options),'Expression review includes both selecting and producing language');
    }
    await go('course-focus',u.kind);await go('course-band',u.level);await go('course-unit',id);assert.match(await p.locator('.course-examples').innerText(),/\S/);
-   await go('course-practise');const retry=u.level==='A1';if(retry)await go('course-help');
+   await go('course-practise');const retry=u.level==='A1';if(retry){
+    await go('course-jump');
+    assert.equal(await p.evaluate(()=>document.activeElement.dataset.courseIndex),'0');
+    await courseForm.locator('[data-course-index="0"]').fill('first try');
+    await go('course-jump');
+    assert.equal(await p.evaluate(()=>document.activeElement.dataset.courseIndex),'1');
+    assert.equal(await courseForm.locator('progress').getAttribute('value'),'1');
+    await go('course-help');
+   }
    await fill(courseForm,u.items,'course-',retry);await submit(courseForm,u.items.length);
    if(retry){
     await go('course-result-filter','misses');

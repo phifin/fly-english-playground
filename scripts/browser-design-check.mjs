@@ -39,8 +39,17 @@ export async function verifyDesign({newContext,observe,ready,noError,axe,base,di
   await play('start-traveler');
   for(const width of [1440,390,320]){
    await page.setViewportSize({width,height:844});
-   const field=await page.locator('#traveler-name').boundingBox();assert.ok(field.y>=0&&field.y+field.height<600,'Nickname field stays visible before scrolling');
-   const start=await page.locator('[data-form="create-profile"] button[value="play"]').boundingBox();assert.ok(start.y<800,'Primary form action stays close to the first screen');
+   // A background account refresh can detach the form during a viewport
+   // change. Read both connected elements together, then check their bounds.
+   const entry=await page.waitForFunction(()=>{
+    const field=document.querySelector('#traveler-name');
+    const start=document.querySelector('[data-form="create-profile"] button[value="play"]');
+    if(!field?.getClientRects().length||!start?.getClientRects().length)return false;
+    return {field:field.getBoundingClientRect().toJSON(),start:start.getBoundingClientRect().toJSON()};
+   });
+   const {field,start}=await entry.jsonValue();await entry.dispose();
+   assert.ok(field.y>=0&&field.y+field.height<600,'Nickname field stays visible before scrolling');
+   assert.ok(start.y<800,'Primary form action stays close to the first screen');
    assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),true);
    await axe('Design guest entry '+width,page);await page.screenshot({path:fileURLToPath(new URL(`release-design-entry-${width}.png`,directory)),fullPage:true});
   }

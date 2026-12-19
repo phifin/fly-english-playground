@@ -1,3 +1,4 @@
+import {questionSteps,answerComparison} from './practice-feedback.js';
 import {sourceKey,validMarks,markedText,watchSelection,selectionMark,maxMarks} from './passage-marks.js';
 import {escapeText as esc} from './learning-doors.js';
 import {lessonMatcher,foldTerms} from './lesson-search.js';
@@ -152,7 +153,7 @@ function passage(u,events,t){
 }
 const fullSource=(u,t,events)=>`<details class="field-source" ${u.source?'open':''}><summary>${t('Original text & credits','Bản gốc và nguồn')}</summary>${u.source?passage(u,events,t):`<ol lang="en">${u.lines.map(line=>'<li>'+mark(line[2],line[3])+'</li>').join('')}</ol>`}${credit(u,t)}</details>`;
 function instruction(q,t){
- if(q.mode==='meaning'&&usageNote(q,t))return t('Restore the word in this expression.','Khôi phục từ trong cách diễn đạt này.');
+ if(q.mode==='meaning'&&usageNote(q,t))return t('Restore the word in this expression.','Điền từ còn thiếu để hoàn thành cụm từ này.');
  return ({
   copy:t('Which words complete the original?','Chọn từ còn thiếu trong bản gốc.'),
   type:t('Type the missing words exactly as written.','Gõ phần còn thiếu theo đúng bản gốc.'),
@@ -188,12 +189,12 @@ export function fieldView(s,events,t){
  <h2>${t('Review your work','Xem lại bài làm')}</h2>
  ${tasks.map((task,i)=>`<article><strong>${i+1} · ${norm(task.key)===norm(s.answers[i])?'✓':esc(s.answers[i])+' → '+esc(task.key)}</strong><p lang="en">${esc(task.evidence)}</p></article>`).join('')}
  <div class="path-actions">${button('unit',guide.skill,t('Practise the skill','Luyện kỹ năng'),'primary')}${button('field-again',u.id,t('Try again','Làm lại'))}</div>`;
- const result=answer?`<div class="path-example" role="status"><h2>${norm(q.key)===norm(answer)?t('That matches','Đúng với bản gốc'):t('Compare the original','Đối chiếu bản gốc')}</h2>
- <p>${esc(answer)} ${norm(q.key)===norm(answer)?'✓':'→ '+esc(q.key)}</p>${fieldEvidence(u,q,t)}</div>
+ const result=answer?`<div class="path-example" data-outcome="${norm(q.key)===norm(answer)?'matched':'miss'}" role="status"><h2>${norm(q.key)===norm(answer)?t('That matches','Đúng với bản gốc'):t('Compare the original','Đối chiếu bản gốc')}</h2>
+ ${answerComparison(t,answer,q.key,norm(q.key)===norm(answer))}${fieldEvidence(u,q,t)}</div>
  ${button('field-next','',s.step===4?t('Apply & review','Vận dụng và xem lại'):t('Continue','Tiếp tục'),'primary')}`:
  q.options?`<div class="path-answers" lang="en">${permute(q.options,u.id+'-'+s.step).map(label=>button('field-pick',q.options.indexOf(label),label)).join('')}</div>`:
  `<form data-form="field-answer" class="field-answer"><input required pattern=".*\\S.*" aria-label="${t('Missing text','Phần còn thiếu')}" name="answer" value="${esc(s.typed??'')}" autocomplete="off" autocapitalize="none" maxlength="220"><button class="primary">${t('Check','Kiểm tra')}</button></form>`;
- return top+`<div class="field-layout"><div>${source}</div><div><small>${s.step+1}/5 ${q.number?t(' · Source sentence ',' · Câu gốc số ')+q.number:''}</small>
+ return top+`<div class="field-layout"><div>${source}</div><div>${questionSteps(t,s.step,tasks.length)}${q.number?`<small>${t('Source sentence ','Câu gốc số ')+q.number}</small>`:''}
  <h2>${instruction(q,t)}</h2><p lang="en" class="path-prompt">${esc(fieldPrompt(q))}</p>
  ${q.number?button('field-hear','',t('Play device voice','Nghe giọng đọc của máy'),'text-button'):''}
  ${result}</div></div>`;

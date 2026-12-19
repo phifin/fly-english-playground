@@ -24,3 +24,40 @@ html[data-motion=reduced] .little-choice:hover,html[data-motion=reduced] .little
  .little-games .little-game>span { line-height:1.4; }
  .little-round { display:flow-root; }
 }
+
+/* Shared play uses familiar pictures, with no time limit or reading gate. */
+.little-play[data-little-mode=menu] .little-game:nth-child(4) { background:#f8ebc9 }
+.little-play[data-little-mode=menu] .little-game:nth-child(5) { background:#e5eee0 }
+.little-play[data-little-mode=menu] .little-game:nth-child(6) { background:#dcece9 }
+.little-play[data-little-mode=menu] .little-game svg { max-width:6rem }
+.little-play .heading-line { justify-content:center }
+.little-play .heading-line h1 { margin-right:0 }
+.little-play .little-game { overflow-wrap:anywhere }
+.discovery-game { max-width:42rem }
+.discovery-game .little-top { margin-bottom:.25rem }
+.discovery-game .little-trail { margin:.3rem auto }
+.discovery-game h1 { margin:.5rem 0 .25rem; font-size:clamp(1.45rem,3.6vw,2rem) }
+.discovery-game .play-instruction { margin:.35rem auto .85rem; text-wrap:balance }
+.play-stage { display:flex; justify-content:center; align-items:center; gap:4%; padding:1.3rem .9rem; border-radius:1.75rem;
+ background:radial-gradient(ellipse 90% 36% at 20% 112%,#99c7ab 0 98%,transparent 100%),radial-gradient(ellipse 100% 44% at 90% 116%,#bad9ae 0 98%,transparent 100%),radial-gradient(circle at 8% 20%,#ffdf90 0 5%,transparent 5.2%),#d9eeee }
+.play-piece { display:grid; place-items:center; width:29%; max-width:8.5rem; aspect-ratio:1; background:#fffdf2; border-radius:19%; box-shadow:0 5px 0 #30554626 }
+.play-piece:nth-child(odd) { transform:rotate(-4deg) }
+.play-piece:nth-child(even) { transform:rotate(4deg) }
+.play-piece svg { width:88% }
+.play-piece.covered { background:#336152; color:#ffefbd; font:900 clamp(2rem,9vw,4.4rem)/1 var(--display-font) }
+.play-tools { display:flex; justify-content:center; align-items:center; flex-wrap:wrap; gap:.5rem; margin:.8rem 0 }
+.play-sound { display:flex; gap:.5rem; align-items:center; min-height:46px; background:#e3eee2; border:0; color:#24513c }
+.play-sound svg { width:1.5rem; height:1.5rem }
+.play-picks { max-width:30rem }
+.play-picks .little-choice { min-height:clamp(5rem,12vw,8rem); border-radius:1.1rem; padding:.55rem .2rem; color:#244b3d; font-size:1rem; line-height:1.25 }
+.play-picks .little-choice b { font:900 clamp(1.6rem,5vw,2.6rem)/1 var(--display-font) }
+.play-picks .little-choice svg { max-width:6rem }
+.play-picks .little-choice.try-another { background:#f8e5cc; border-color:#a06c39; box-shadow:none }
+.count-dots { color:#326451; font-size:1.1rem; letter-spacing:.06em }
+.discovery-game .little-feedback { margin:.65rem 0 .2rem; font-size:1.05rem }
+@media (max-width:500px) {
+ .discovery-game .play-stage { padding:1rem .45rem }
+ .play-tools button { padding:.45rem .6rem; font-size:.9rem }
+ .discovery-game .play-tools { gap:.3rem; margin:.55rem 0 }
+ .play-picks { gap:.5rem }
+}

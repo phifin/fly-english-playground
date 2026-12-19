@@ -48,6 +48,14 @@ export async function verifyGuidedLearning({newContext,observe,ready,noError,axe
   await backup.locator('.user-guide-answer').waitFor();
   await page.evaluate(()=>document.documentElement.style.fontSize='');
   await page.setViewportSize({width:1024,height:720});await act('user-guide-clear');
+  await query.fill('tranh nao bien mat');
+  const pictures=page.locator('[data-help-article=pictures]');
+  await pictures.locator('summary').press('Enter');
+  await pictures.locator('[data-action=little-open]').tap();await ready(page);
+  await page.locator('[data-action=little-start][data-value=missing]').waitFor();
+  await page.goBack();await query.waitFor();
+  assert.equal(await query.inputValue(),'tranh nao bien mat');
+  await pictures.locator('.user-guide-answer').waitFor();
   await query.fill('word formation');await page.locator('[data-help-article=formation] summary').click();
   await shot('formation');await page.locator('[data-help-article=formation] [data-action=academic-track]').click();await ready(page);
   const papers=page.locator('.exam-filters');

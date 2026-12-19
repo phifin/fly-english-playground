@@ -1,3 +1,4 @@
+import {questionSteps,answerComparison} from './practice-feedback.js';
 import {escapeText as esc,translate} from './learning-doors.js';
 import {contextExperience,contextHistory} from './context-progress.js';
 import {vocabularyProgress,wordKey} from './reading-progress.js';
@@ -157,8 +158,8 @@ function correction(u,q,a,t){
  const note=sense?esc(sense[1]):'';
  return `<section class="context-proof ${right?'correct':'revise'}">
  <strong>${right?t('That’s right','Chính xác'):t('Compare your answer','Đối chiếu câu trả lời')}</strong>
- ${right?'':`<p>${t('Your answer','Bạn trả lời')} · <span lang="en">${esc(a)}</span></p>`}
- <p lang="en"><b>${esc(q.key)}</b>${note?' · '+note:''}</p>
+ ${right?`<p lang="en"><b>${esc(q.key)}</b></p>`:answerComparison(t,a,q.key,right)}
+ ${note?`<p lang="en">${note}</p>`:''}
  <blockquote lang="en">${esc(explanation(u,q))}</blockquote>
  ${right?'':contrast(u,q,a,t)}
  ${button('evidence',t('Read in context','Xem trong bài'),q.at,'text-button')}</section>`;
@@ -187,7 +188,7 @@ export function practice(state,t){
  <div class="context-nav"><button type="submit" class="primary">${t('Check','Kiểm tra')}</button>
  ${button('hint',t('See a clue','Xem gợi ý'),'','text-button')}</div>
  <p data-context-hint>${state.hint?hint(state,t):''}</p></form>`;
- return `<small>${index+1} / ${answer.length}</small><h2 tabindex="-1">${instruction}</h2><p class="context-prompt" lang="en">${esc(line)}</p>${source?`<blockquote lang="en">${esc(source)}</blockquote>`:''}${box}`;
+ return `${questionSteps(t,index,answer.length,i=>Boolean(answer[i]))}<h2 tabindex="-1">${instruction}</h2><p class="context-prompt" lang="en">${esc(line)}</p>${source?`<blockquote lang="en">${esc(source)}</blockquote>`:''}${box}`;
 }
 function hint({unit:u,index},t){
  const q=u.tasks[index];

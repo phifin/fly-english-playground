@@ -6,7 +6,7 @@ import {courseUnits} from '../src/course-bank.js';
 import {expressionUnits} from '../src/course-expressions.js';
 import {listeningUnits} from '../src/course-listening.js';
 import {academicSets} from '../src/academic-content.js';
-import {newCourseState,openUnit,startCoursePractice,courseSubmission,courseResult,courseProgress,courseView} from '../src/course.js';
+import {newCourseState,openUnit,startCoursePractice,courseSubmission,courseResult,courseProgress,courseView,courseNavigation} from '../src/course.js';
 
 const first=courseUnits[0];
 function submit(unit,assisted=false,heard=[]){
@@ -60,3 +60,9 @@ test('longer checkpoints use different stimuli and items from frequent academic 
  for(const s of academicSets.filter(s=>s.checkpoint)){assert.ok(s.items.length>=12&&s.targetMinutes>0);for(const q of s.items)assert.ok(!seen.has(q.prompt));}
 });
 
+
+test('course navigation counts filled drafts without grading and always locates the first blank',()=>{
+ const vi=(_,v)=>v,en=e=>e;
+ assert.deepEqual(courseNavigation(['maybe','  ','','a'],vi),{filled:2,target:1,status:'Đã trả lời 2/4 câu',action:'Đến câu 2'});
+ assert.deepEqual(courseNavigation(['x','y'],en),{filled:2,target:-1,status:'2 of 2 answered',action:'Go to Check'});
+});

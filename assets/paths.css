@@ -144,3 +144,77 @@
  .book-study .field-answer input[name=answer]{width:100%}
 }
 @media(max-width:365px){.book-intro{display:block}.book-intro>div[aria-hidden]{display:none}.book-nav button{flex:1 auto}}
+
+/* Path discovery and the transition from modelling to a single attempt. */
+.route-meter { width:100%; height:.55rem; accent-color:#32604f; display:block; margin:.65rem 0 1rem }
+.route-filter { display:flex; flex-wrap:wrap; align-items:stretch; gap:.3rem }
+.route-filter button { min-height:44px; font-size:.91rem; padding:.45rem .72rem; border:0; background:#e9eee1 }
+.route-filter button[aria-pressed=true] { background:#275942; color:white }
+.route-filter + p { font-size:.9rem; color:#426151 }
+.path-choice small { display:block; margin-block:.5rem }
+.path-room.lesson-intro { max-width:60rem }
+.path-room:is(.lesson-intro,.lesson-practice) { padding-top:.3rem }
+.path-room:is(.lesson-intro,.lesson-practice) h1 { font-size:clamp(1.45rem,3vw,2.1rem); margin:0; text-wrap:pretty }
+.path-room.lesson-practice h1 { font-size:clamp(1.25rem,2.4vw,1.7rem) }
+.lesson-intro .heading-line h1 { flex:0 1 auto; margin-right:0 }
+.path-room .lesson-goal { max-width:80ch; margin-block:.3rem 1.25rem; color:#3d5c50 }
+.lesson-spread { display:grid; grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr); gap:clamp(1rem,3vw,2.1rem) }
+.lesson-spread .path-example { margin:0; padding:1.15rem 1.4rem; background:#e6eee1 }
+.lesson-spread .path-example .text-button { padding:.4rem .55rem; margin-left:-.55rem; min-height:44px; color:#235943 }
+.lesson-spread h2 { font-size:1.21rem; margin:.1rem 0 .7rem }
+.lesson-method { padding:1.15rem 0 }
+.reading-format { border-top:1px solid #c8d3c1 }
+.reading-example { display:grid; gap:.2rem .9rem; margin:.5rem 0 1rem }
+.reading-example dt { font-size:.83rem; color:#3f6156; font-weight:700 }
+.reading-example dd { margin:0; font:600 1.12rem/1.5 var(--reading-font); color:#183e34 }
+.reading-example dd+dt { margin-top:.5rem }
+.lesson-start { display:flex; flex-wrap:wrap; align-items:center; gap:.5rem 1.1rem; margin-top:1.2rem; padding-block:1rem; border-block:1px solid #ced6c8 }
+.lesson-start>div { display:flex; flex-wrap:wrap; gap:.7rem; align-items:center; flex:auto }
+.lesson-start button.primary { min-height:50px; padding-inline:1.55rem }
+.lesson-intro .path-actions { margin-block:.6rem }
+.lesson-steps { display:flex; align-items:center; gap:1rem; margin:1rem 0 1.4rem; font-size:.92rem; font-weight:700 }
+.lesson-steps div { display:flex; gap:.4rem; flex:1 }
+.lesson-steps i { flex:1; background:#dce3d7; height:.45rem; border-radius:2rem }
+.lesson-steps .current { background:#bd7d24 }
+.lesson-steps .done { background:#397463 }
+.lesson-practice .path-clue { background:#f5ecd6; padding:.75rem 1rem; border-radius:.75rem }
+.path-clue strong { color:#805219; margin-right:.4rem }
+.lesson-practice .path-answers button { display:flex; align-items:center; gap:.85rem; box-shadow:0 2px #cbd4c7; border-radius:.85rem }
+.lesson-practice .path-answers button::before { content:attr(data-letter); flex:none; border-radius:50%; background:#e6eddf; color:#224b40; font-size:.87rem; font-weight:bold; display:grid; place-items:center; width:2rem; height:2rem }
+.lesson-practice .path-answers button:active { box-shadow:none; background:#d3e4cb }
+.lesson-result.revise { background:#f6ecd7 }
+.lesson-result.revise h2 { color:#784615 }
+.lesson-result h2 { margin-top:0 }
+.lesson-result .lesson-reason { border-top:1px solid #37502d38; padding-top:.8rem; margin:.65rem 0 }
+.lesson-result p { margin:.3rem 0 }
+@media(max-width:740px){
+ .lesson-spread { display:block }
+ .lesson-method { padding:0 0 .75rem }
+ .lesson-spread .path-example { padding:1rem }
+ .lesson-start { margin-top:.8rem; padding-block:.7rem }
+ .lesson-start>div { justify-content:space-between }
+ .lesson-steps { margin:.6rem 0 }
+ .lesson-practice .path-answers button { padding:.75rem; gap:.65rem }
+ .route-filter { display:grid; grid-template-columns:1fr 1fr }
+}
+
+@media(min-width:741px){
+ .path-hero img { max-height:11.5rem }
+ .path-hero h1 { font-size:2rem; margin-bottom:.4rem }
+ .path-choice { display:flex; align-items:center; flex-wrap:wrap; gap:.4rem 1rem; padding:.8rem 1.2rem }
+ .path-choice .path-options { margin:0 }
+ .path-choice .path-level { margin-left:auto }
+ .path-choice .path-level button { padding:.4rem .65rem }
+}
+
+.answer-comparison { display:flex; align-items:stretch; flex-wrap:wrap; gap:.5rem; margin:.85rem 0 }
+.answer-comparison>div { flex:1 1 12rem; min-width:0; padding:.75rem .95rem; border-radius:.8rem; background:#fffdf7 }
+.answer-comparison dt { color:#405f53; font-size:.88rem }
+.answer-comparison dd { margin:.2rem 0 0; font-weight:650; line-height:1.5; overflow-wrap:anywhere }
+.answer-comparison>div+div { background:#dcebd7; color:#174734 }
+.path-room [data-outcome=miss] { background:#f6ecd7 }
+.path-room .drill-source,.field-layout .path-example p[lang=en] { font-size:1.1rem; line-height:1.65 }
+.book-study .book-hint { background:#f6ecd7; color:#493b26; border-radius:.8rem; padding:.7rem 1rem }
+.book-study h1 { font-size:clamp(1.35rem,3vw,2rem) }
+.book-study .book-options button { min-height:48px; line-height:1.4 }
+.field-layout .lesson-steps { margin-top:0 }

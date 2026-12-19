@@ -1,3 +1,4 @@
+import {questionSteps,answerComparison} from './practice-feedback.js';
 import {escapeText as esc} from './learning-doors.js';
 import {areas,contexts,levels,goals,task,prompt,reason} from './drill-tasks.js';
 
@@ -168,8 +169,8 @@ function credit(q){
 }
 function explain(q,answer,t){
  const ok=q.matches(answer);
- return `<div class="path-example" role="status"><strong>${ok?t('That matches','Chính xác'):t('Compare your answer','Đối chiếu đáp án')}</strong>
- <p>${esc(q.label(answer,t))} ${ok?'✓':'→ '+esc(q.label(q.key,t))}</p>${source(q)}
+ return `<div class="path-example" data-outcome="${ok?'matched':'miss'}" role="status"><strong>${ok?t('That matches','Chính xác'):t('Compare your answer','Đối chiếu đáp án')}</strong>
+ ${answerComparison(t,q.label(answer,t),q.label(q.key,t),ok,{english:q.mode!=='sense'})}${source(q)}
  <p>${esc(reason(q,t,answer))}</p></div>`;
 }
 function wrapUp(s,t,track,records){
@@ -180,7 +181,7 @@ function wrapUp(s,t,track,records){
  ${explain(q,s.answers[i],t)}${credit(q)}</details>`);
  return `<h1>${t('Review your round','Xem lại lượt luyện')}</h1>
  <p>${t(`${size-misses.length}/10 matched. This is supported practice.`,`Đúng ${size-misses.length}/10 câu. Đây là bài luyện có hỗ trợ.`)}</p>
- ${misses.length?`<p>${t('Cover the corrections and recall these parts before you move on.','Che lời giải và thử nhớ lại những phần này trước khi chuyển bài.')} <span lang="en">${misses.map(q=>esc(q.span)).join(' · ')}</span></p>`:''}
+ ${misses.length?`<p>${t('Try these words in your own sentences. Open each item below to compare.','Thử đặt câu với các từ dưới đây rồi mở từng câu để đối chiếu.')} <span lang="en">${misses.map(q=>esc(q.span)).join(' · ')}</span></p>`:''}
  <div class="path-actions">${next!==s.round.id?button('drill-open',next,t('Next round','Lượt tiếp theo'),'primary'):''}
  ${button('drill-again',s.round.id,t('Try again','Làm lại'))}
  ${button('unit',areas[track.area][2],t('Study the skill','Học kỹ năng'),'text-button')}</div>
@@ -204,7 +205,7 @@ export function drillView(s,events,t){
  const q=task(s.round.rows[s.step],directory.lex),answer=s.answers[s.step];
  const heard=!!(s.reveals&(1<<s.step)),listen=['listen','partners','words'].includes(track.area);
  const audio=button('drill-hear','',t('Play device voice','Nghe giọng máy'),q.mode==='hear'&&!answer?'primary':'text-button');
- return head+`<div class="drill-prompt"><small>${s.step+1}/10 · ${t('Supported practice','Luyện có hỗ trợ')}</small>
+ return head+questionSteps(t,s.step,size)+`<div class="drill-prompt"><small>${t('Supported practice','Luyện có hỗ trợ')}</small>
  <h1>${esc(prompt(q,t))}</h1>
  <p class="path-prompt" lang="en">${esc(q.before)}<mark>${esc(q.marked?q.span:q.mask)}</mark>${esc(q.after)}</p></div>
  ${answer?explain(q,answer,t)+`<div class="path-actions">${button('drill-next','',s.step===size-1?t('Review round','Xem lại lượt luyện'):t('Continue','Tiếp tục'),'primary')}${audio}</div>`:

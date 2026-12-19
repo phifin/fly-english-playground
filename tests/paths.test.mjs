@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import {paths,units,route,sequence,progressFor,needsReview,learnerPlan,recommend,retentionDelay} from '../src/path-model.js';
-import {visitPath} from '../src/path-session.js';
+import {visitPath,pathView} from '../src/path-session.js';
 import {matching} from '../src/field-library.js';
 import {purposeTopic} from '../src/path-support.js';
 import {foldTerms} from '../src/lesson-search.js';
@@ -116,4 +116,30 @@ test('Every purpose search opens real practice in the edition',async()=>{
  const catalog=JSON.parse(await readFile(new URL('../data/published/fields/catalog.json',import.meta.url)));
  const index=catalog.map(([,kind,title])=>({kind,index:foldTerms(title)}));
  for(const [path,q] of Object.entries(purposeTopic))assert.ok(matching(index,{q}).length,path+' needs material for '+q);
+});
+
+test('a filtered IELTS path keeps the spoken model, correction, retry and return route consistent',async()=>{
+ const d=diary(),spoken=[];
+ const go=(s,name,value)=>visitPath(s,'path-'+name,{dataset:{value}},{
+  events:d.events,history:[],level:'A2',speak:line=>spoken.push(line),write:(_,p)=>d.write(p.experience,p)
+ });
+ const route=await go({page:'program',path:'ielts'},'filter','lessons');
+ assert.equal(d.events.length,0);
+ const lesson=await go(route,'unit','ielts-intro');
+ await go(lesson,'listen','model');
+ assert.deepEqual(spoken,['The library opens at nine on weekdays. The library opens at nine every day.']);
+ for(const lang of ['vi','en']){
+  const model=pathView(lesson,d.events,'A2',[],lang);
+  assert.match(model,/<mark>on weekdays<\/mark>.*<mark>every day<\/mark>/s);
+  assert.match(model,/Not Given/);
+  assert.doesNotMatch(model,/điểm thô/);
+ }
+ const first=await go(lesson,'begin','0'),wrong=await go(first,'answer','2');
+ const correction=pathView(wrong,d.events,'A2',[],'vi');
+ assert.match(correction,/Bạn trả lời.*Đáp án.*Làm lại câu này/s);
+ const retry=await go(wrong,'begin','0');
+ assert.notEqual(first.turn,retry.turn);
+ await go(retry,'answer','1');
+ assert.deepEqual(d.proof().rows.get(lesson.unit).all.map(a=>a.ok),[false,true]);
+ assert.deepEqual(await go(retry,'return'),route);
 });

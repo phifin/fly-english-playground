@@ -443,9 +443,11 @@ try {
     assert.equal(await page.locator('meta[name="atlas-release"]').getAttribute('content'), expectedRelease,
       'The actual browser must load the expected deployed release, not an older cached shell.');
     check('The browser loaded the expected release at its configured project URL.');
+  }
+  // Exercise the rendered UI on a local build too. Only the deployment ID
+  // assertion depends on ATLAS_EXPECTED_RELEASE.
   await verifyMotion({newContext,observe,ready,noError,axe,base,directory,check,readImportState,report});
   await verifyLayout({newContext,observe,ready,noError,axe,base,directory,check,readImportState,report});
-  }
 
   // Keep this first-visit journey independent of the three travelers whose
   // exact journals and backups are checked later. It uses only real controls

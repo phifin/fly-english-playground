@@ -74,6 +74,7 @@ export async function verifyContextJourney({newContext,observe,ready,noError,axe
   await act('context-begin');await page.locator('.context-choice').last().tap();
   const submit=async()=>{await page.locator('[data-form=context-check] [type=submit]').click();await ready(page);await noError(page);};
   await submit();await page.locator('.context-proof.revise blockquote').waitFor();
+  assert.deepEqual(await page.locator('.context-proof dt').allTextContents(),['Bạn trả lời','Đáp án']);
   assert.ok(await fits());await shot('correction-vi');
   await act('context-evidence');assert.match(await page.locator('.context-line').innerText(),/small town/);
   await act('context-return');await act('context-next');

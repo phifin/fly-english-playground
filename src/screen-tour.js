@@ -12,10 +12,13 @@ const tours = {
     stop('path','.path-overview .path-options',['Find a goal','Tìm mục tiêu'],['Pick an area, then a path. You can return here whenever your goal changes.','Chọn lĩnh vực rồi chọn lộ trình. Bạn có thể quay lại đây khi đổi mục tiêu.']),
     stop('mode','.path-choice, .path-settings summary',['Choose your pace','Chọn cách học'],['Start with instruction, skip familiar material or go directly to practice.','Học từ đầu, bỏ qua bài đã biết hoặc vào thẳng phần tự luyện.']),
     stop('next','.path-next h2',['A suggestion','Gợi ý cho bạn'],['Choose any step. This one takes your earlier work and available time into account.','Bạn được chọn mọi chặng. Gợi ý này dựa trên bài đã làm và thời gian bạn có.']),
-    stop('map','.path-node summary',['Explore a skill','Tìm hiểu kỹ năng'],['Open a row to see evidence and supporting lessons.','Mở một dòng để xem kết quả và bài bổ trợ.']),
+    stop('filter','.route-filter',['Find a step','Lọc bài trong lộ trình'],['Use Core skills for a foundation or Unfinished to return to lessons you still need to complete.','Chọn Kỹ năng nền để ôn kiến thức cơ bản. Chọn Chưa xong để tìm bài đang học dở hoặc chưa học.']),
+    stop('map','.path-node summary',['Explore a skill','Tìm hiểu kỹ năng'],['Open a row to see evidence and supporting lessons.','Chọn một kỹ năng để xem các câu đã làm và bài nên luyện thêm.']),
     stop('find','.field-search',['Narrow the results','Lọc bài luyện'],['Try a phrase or a topic and choose a skill.','Thử tìm cụm từ hoặc chủ đề rồi chọn kỹ năng.']),
     stop('source','.field-source summary',['Look at the source','Xem bản gốc'],['Check the wording before deciding. This is open-book practice.','Xem lại cách diễn đạt trước khi trả lời. Bạn có thể tra cứu bản gốc khi luyện.']),
-    stop('try','.path-example strong',['Learn by example','Học qua ví dụ'],['Compare the example with its explanation, then try one with a clue.','Đối chiếu ví dụ với lời giải thích rồi thử một câu có gợi ý.']),
+    stop('method','.lesson-method',['Read the method','Đọc cách làm'],['Look for the detail you will need to check in the example.','Đọc hướng dẫn rồi tìm chi tiết cần chú ý trong ví dụ.']),
+    stop('try','.path-example',['Learn by example','Học qua ví dụ'],['Compare the example with its explanation, then try one with a clue.','Đối chiếu ví dụ với lời giải thích rồi thử một câu có gợi ý.']),
+    stop('begin','.lesson-start .primary',['Try a question','Thử làm một câu'],['Choose an answer to see the explanation. You can return to the example after a mistake.','Chọn đáp án để xem lời giải. Nếu trả lời sai, bạn có thể quay lại xem ví dụ.']),
     stop('step','.path-list .path-line',['Open a lesson','Mở bài học'],['You can revisit this item at any time.','Bạn có thể quay lại học bất cứ lúc nào.'])
   ],
   'level-options': [
@@ -58,20 +61,22 @@ const tours = {
       ['Keep your backup private. On a shared device, check the active account before restoring.', 'Giữ tệp sao lưu ở nơi riêng tư. Nếu dùng chung máy, kiểm tra tài khoản trước khi khôi phục.'])
   ],
   home: [
-    stop('today', '[data-home-recommended]', ['For you today', 'Gợi ý hôm nay'],
-      ['This is your next suggestion. You can change your learning goal beside it.', 'Đây là gợi ý cho buổi học tới. Bạn có thể đổi mục tiêu ngay bên cạnh.']),
-    stop('paths', '.home-study .shelf-heading, .home-study h2', ['Choose a learning path', 'Chọn hướng học'],
-      ['Everyday English, reading and listening, and exam preparation each have their own entrance.', 'Bạn có thể vào học tiếng Anh hằng ngày, đọc và nghe, hoặc ôn thi từ đây.']),
-    stop('play', '.play-choices', ['English games', 'Trò chơi tiếng Anh'],
-      ['Picture games work well with a grown-up. Building and story adventures start here too.', 'Bé có thể chơi với tranh cùng người lớn. Ở đây cũng có trò xây dựng và khám phá câu chuyện.']),
+    stop('today', '[data-home-recommended]', ['One tap to begin', 'Bắt đầu từ đây'],
+      ['This button opens the suggested activity. Use Next for a tour, or × to close it and start learning.', 'Bấm nút đang sáng để mở bài được gợi ý. Bấm Tiếp để xem hướng dẫn hoặc × để tự học.']),
+    stop('paths', '.home-study .study-doors', ['Pick a subject', 'Chọn nội dung học'],
+      ['Open a picture to explore its lessons. For example, choose Exam preparation to find IELTS and TOEIC.', 'Chọn một hình để xem bài học. Ví dụ, muốn ôn IELTS hoặc TOEIC, bạn chọn Luyện thi.']),
+    stop('play', '.home-play .play-doors', ['Play with Nim', 'Chơi cùng Nim'],
+      ['Start with Picture games for a child who cannot read yet. Tap a game to play or Next to keep looking.', 'Nếu bé chưa biết đọc, hãy thử “Chơi với tranh”. Chọn một trò để bắt đầu hoặc bấm Tiếp để xem cách theo dõi tiến bộ.']),
     stop('progress', '.home-next [data-action="journal"], .main-nav [data-action="journal"]', ['Your progress', 'Tiến bộ của bạn'],
-      ['Your progress and review are here whenever you want to revisit something.', 'Bạn có thể quay lại đây để xem tiến bộ và ôn những điều đã học.'])
+      ['Open Progress to see your study days. Use the compass beside the heading to replay this tour.', 'Mở Tiến bộ để xem những ngày đã học. Muốn xem lại hướng dẫn, bấm biểu tượng la bàn cạnh tiêu đề.'])
   ],
   learning: [
     stop('short', '.learning-actions .primary', ['A short session', 'Một buổi luyện ngắn'],
       ['Five questions give you a place to start when you have a few minutes.', 'Khi có ít thời gian, bạn có thể bắt đầu với năm câu luyện nhanh.']),
     stop('browse', '[data-study-index] summary, .skill-shelf h3', ['Find your subject', 'Tìm nội dung muốn học'],
       ['Browse by what you want to do, from learning words to reading a story or preparing for an exam.', 'Chọn theo việc bạn muốn làm, từ học từ mới, đọc truyện đến ôn thi.']),
+    stop('route', '.path-entry [data-action="path-open"]', ['Follow a study path', 'Học theo lộ trình'],
+      ['Choose a goal for a sequence of short lessons. Use Lesson finder below for a specific skill.', 'Chọn mục tiêu để học từng bước. Nếu đã biết muốn luyện gì, bấm Tìm bài học ngay bên dưới.']),
     stop('review', '.learning-actions [data-action="review"], [data-action="study-begin"]:not(:disabled)', ['Return to practice', 'Quay lại luyện tập'],
       ['Review gives you another try at earlier difficulties. Guided lessons follow your level.', 'Phần ôn tập giúp bạn thử lại câu từng gặp khó. Bài học theo lộ trình phù hợp với mức học đã chọn.'])
   ],
@@ -105,13 +110,23 @@ const tours = {
     stop('topic', '[data-little-topic]', ['A familiar theme', 'Một chủ đề quen thuộc'],
       ['Choose a group of pictures to explore with a child.', 'Chọn một nhóm tranh để cùng bé khám phá.']),
     stop('games', '[data-action="little-start"]', ['Ways to play', 'Những cách chơi'],
-      ['Explore pictures, listen for a word, match a picture, or turn cards to find pairs.', 'Cùng xem tranh, nghe và tìm từ, ghép hình giống nhau hoặc lật thẻ tìm đôi.'])
+      ['Start with the pictures. You can also count, find a hidden picture or turn cards to find pairs.', 'Bắt đầu với Xem tranh, nghe từ. Bé cũng có thể đếm hình, tìm tranh bị che hoặc lật thẻ tìm đôi.'])
+  ],
+  'picture-count': [
+    stop('count','.play-stage',['Count together','Cùng đếm nào'],['Point to each picture and count aloud. Try one, two, three.','Chỉ vào từng hình và cùng đếm bằng tiếng Anh. Thử đọc “one, two, three”.']),
+    stop('dots','.play-picks',['Match the dots','Chọn thẻ chấm tròn'],['Choose the card with as many dots as pictures. You can try again.','Chọn thẻ có số chấm bằng số hình vừa đếm. Bé có thể thử lại.'])
+  ],
+  'picture-missing': [
+    stop('look','.play-stage',['Look closely','Nhìn kỹ nhé'],['Name the pictures together. Which one did Nim hide?','Cùng gọi tên các hình. Khi Nim che một hình, bé thử nhớ xem đó là hình nào.']),
+    stop('hide','[data-action="little-hide"]',['Hide a picture','Che một hình'],['When you are ready, tap here to hide a picture.','Khi đã nhớ cả ba tranh, bấm vào đây để Nim che một hình.']),
+    stop('find','.play-picks',['Which one is missing?','Hình nào bị che?'],['Choose the picture missing above. Peek again if needed.','Chọn hình đang bị che ở hàng trên. Bấm Xem lại tranh nếu cần.'])
   ],
   'exam-track': [
     stop('exam', '.exam-paths [data-action="academic-track"]', ['Start with your exam', 'Chọn kỳ thi'],
       ['Each entrance lists the sections and question types you can practise for that exam.', 'Mỗi mục cho biết những phần thi và dạng câu hỏi bạn có thể luyện.'])
   ],
   'exam-library': [
+    stop('intro','[data-action="path-open"]',['Learn how to start','Làm quen với dạng đề'],['Open the study path to see worked examples before attempting a paper.','Mở lộ trình để xem ví dụ có lời giải và luyện từng dạng câu hỏi trước khi làm đề.']),
     stop('type', '.exam-type-picker', ['Target one question type', 'Luyện một dạng câu hỏi'],
       ['Use a question type to narrow the practice sets. Reading passages and questions stay in English.', 'Chọn dạng câu hỏi để thu gọn danh sách bài luyện. Bài đọc và câu hỏi luôn bằng tiếng Anh.']),
     stop('plan', '[data-action="academic-plan-edit"]', ['Plan a session', 'Lên kế hoạch học'],

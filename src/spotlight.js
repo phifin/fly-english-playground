@@ -6,7 +6,7 @@ export function positionCoach(target,coach,viewport,{preferAbove=false}={}){
  const margin=12,gap=12,width=Math.min(320,viewport.width-2*margin),height=coach.height;
  const below=target.bottom+gap,above=target.top-gap-height;
  const top=preferAbove&&above>=margin?above:below+height<=viewport.height-margin?below:above>=margin?above:Math.max(margin,viewport.height-height-margin);
- return {left:Math.max(margin,Math.min(target.left,viewport.width-width-margin)),top,width};
+ return {left:Math.max(margin,Math.min(target.left+Math.max(0,((target.width??0)-width)/2),viewport.width-width-margin)),top,width};
 }
 export function mountSpotlight({root,target,bubble,onEscape,revealTarget=true,previous=null}){
  if(!target||!bubble||!target.getClientRects().length)return ()=>{};
@@ -17,8 +17,34 @@ export function mountSpotlight({root,target,bubble,onEscape,revealTarget=true,pr
  // for Nim above the whole board, including while a web font is settling.
  const memoryBoard=bubble.dataset.guideTopic==='memory'?target.closest('.memory-board'):null;
  if(memoryBoard){memoryBoard.before(bubble);bubble.classList.add('memory-coach');}
- bubble.id='active-coach';const priorDescription=target.getAttribute('aria-describedby');
- target.setAttribute('aria-describedby',[priorDescription,'active-coach'].filter(Boolean).join(' '));
+ bubble.id='active-coach';
+ const group=target,topic=bubble.dataset.guideTopic;
+ const tour=['atlas','tour'].includes(bubble.dataset.guideMode);
+ const task=target.closest('.activity-panel');
+ let priorDescription;
+ function detach(){
+  delete target.dataset.guideTarget;
+  if(priorDescription===null)target.removeAttribute('aria-describedby');
+  else target.setAttribute('aria-describedby',priorDescription);
+ }
+ // Use a whole row when it fits. On a short phone or at large text sizes,
+ // point to the actual example named in the copy instead of a clipped grid.
+ function fitGroup(){
+  let next=group;
+  if(topic==='home'&&group.getBoundingClientRect().height>view().height-236){
+   next=group.querySelector('.study-door:last-child, .game-choice')??group;
+  }
+  if(priorDescription!==undefined){
+   if(target===next)return;
+   detach();
+  }
+  target=next;
+  target.dataset.guideTarget='true';
+  priorDescription=target.getAttribute('aria-describedby');
+  target.setAttribute('aria-describedby',[priorDescription,'active-coach'].filter(Boolean).join(' '));
+  return true;
+ }
+ fitGroup();
  root.dataset.coaching='true';let frame=0,closed=false,manipulating=false,lastWidth=null;
  function view(){
   const v=win.visualViewport;
@@ -35,14 +61,30 @@ export function mountSpotlight({root,target,bubble,onEscape,revealTarget=true,pr
   const x=Math.max(viewport.left,r.left-5),y=Math.max(viewport.top,r.top-5),right=Math.min(viewport.left+viewport.width,r.right+5),bottom=Math.min(viewport.top+viewport.height,r.bottom+5);
   Object.assign(shade.style,{left:x+'px',top:y+'px',width:(right-x)+'px',height:(bottom-y)+'px',borderRadius:Math.min(radius+5,(bottom-y)/2)+'px'});
   if(memoryBoard)return;
-  const preferAbove=['home','learning','progress','adventure','workshop','review','memory','gap','writing','match','choice','order'].includes(bubble.dataset.guideTopic);
+  const preferAbove=['home','learning','progress','adventure','review','memory'].includes(topic);
   const above=r.top-viewport.top-24,below=viewport.top+viewport.height-r.bottom-24;
   // In landscape or beside a keyboard, the space on the clear side of
   // the target may be shorter than an ordinary coach. Keep its controls
   // scrollable rather than overlapping the answer or drawing off-screen.
-  const available=Math.max(above,below),cap=Math.min(viewport.height-24,Math.max(56,available));
+  const available=Math.max(above,below);
+  const left=r.left-viewport.left,rightSpace=viewport.left+viewport.width-r.right;
+  const beside=(topic==='home'||topic==='workshop')&&available<bubble.scrollHeight&&Math.max(left,rightSpace)>=width+24;
+  const cap=beside?viewport.height-24:Math.min(viewport.height-24,Math.max(56,available));
   const limit=Math.max(56,Math.floor(cap))+'px';if(bubble.style.maxHeight!==limit)bubble.style.maxHeight=limit;
-  const p=positionCoach(r,{height:bubble.offsetHeight},viewport,{preferAbove});
+  const height=bubble.offsetHeight;
+  const p=positionCoach(r,{height},viewport,{preferAbove});
+  // Keep the text that explains a task readable when the action sits near
+  // the bottom. Anchor above the source instead of painting over the prompt.
+  if(beside){
+   p.left=left>rightSpace?r.left-width-12:r.right+12;
+   p.top=Math.max(viewport.top+12,Math.min(r.top+(r.height-height)/2,viewport.top+viewport.height-height-12));
+  }else if(task){
+   const source=task.querySelector('.practice-source').getBoundingClientRect();
+   if(source.right+12<=r.left&&source.width>=width&&source.bottom>=viewport.top&&source.bottom+height+24<=viewport.top+viewport.height){
+    p.left=source.left+(source.width-width)/2;
+    p.top=source.bottom+12;
+   }else if(p.top<r.top&&source.top-viewport.top>=height+24)p.top=source.top-height-12;
+  }
   Object.assign(bubble.style,{left:p.left+'px',top:p.top+'px'});
  }
  function schedule(){if(!frame)frame=win.requestAnimationFrame(place);}
@@ -55,14 +97,17 @@ export function mountSpotlight({root,target,bubble,onEscape,revealTarget=true,pr
   const viewport=view(),r=target.getBoundingClientRect();
   // Reserve one complete side for a tour before centring a card. Centring
   // the card alone can split free space into two unusable half-height gaps.
-  if(!memoryBoard&&['atlas','tour'].includes(bubble.dataset.guideMode)){
+  if(!memoryBoard&&(tour||task||topic==='workshop')){
+   bubble.hidden=false;
    bubble.style.width=Math.min(320,viewport.width-24)+'px';
-   const height=Math.min(bubble.scrollHeight,viewport.height*.52);
+   const height=Math.min(bubble.scrollHeight+4,viewport.height*.6);
    const free=viewport.height-r.height-24;
    const before=r.top-viewport.top-12,after=free-before;
-   if(before>=0&&after>=0&&Math.max(before,after)>=height+12)return;
+   if(before>=0&&after>=0&&Math.max(before,after)>=height+12){
+    if(!task||after>=height+12||task.querySelector('.source-card').getBoundingClientRect().top-viewport.top>=height+24)return;
+   }
    const spare=Math.max(0,free-height-12);
-   const desired=viewport.top+12+(before>after&&free>0?free-spare/2:spare/2);
+   const desired=viewport.top+12+(task?spare:before>after&&free>0?free-spare/2:spare/2);
    win.scrollBy({top:r.top-desired,behavior:'instant'});
    return;
   }
@@ -79,7 +124,8 @@ export function mountSpotlight({root,target,bubble,onEscape,revealTarget=true,pr
  function resized(){
   const next=view(),turned=Math.abs(next.width-viewWidth)>40;
   const typing=target===root.ownerDocument.activeElement&&target.matches('input, textarea');
-  if(!manipulating&&(turned||typing&&next.height<viewHeight-50))reveal();
+  const changed=fitGroup();
+  if(!manipulating&&(changed||turned||typing&&next.height<viewHeight-50||tour&&Math.abs(next.height-viewHeight)>90))reveal();
   viewWidth=next.width;viewHeight=next.height;schedule();
  }
  if(revealTarget)reveal();
@@ -88,8 +134,19 @@ export function mountSpotlight({root,target,bubble,onEscape,revealTarget=true,pr
  // The spotlight itself always follows the actual control without spatial lag.
  if(!previous){animateVisual(shade,[{opacity:0},{opacity:1}],motionTiming.guide);animateVisual(bubble,[{opacity:0,transform:'translateY(6px)'},{opacity:1,transform:'none'}],motionTiming.guide);}
  else if(previous.box){const current=bubble.getBoundingClientRect(),dx=Math.max(-8,Math.min(8,previous.box.x-current.x)),dy=Math.max(-8,Math.min(8,previous.box.y-current.y));if(Math.abs(dx)+Math.abs(dy)>1||bubble.dataset.guideMode==='atlas')animateVisual(bubble,[{opacity:.54,transform:`translate(${dx}px,${dy}px)`},{opacity:1,transform:'none'}],motionTiming.guide);}
- const observer=new ResizeObserver(schedule);observer.observe(target);observer.observe(bubble);
+ // Enlarged type can push the entire group outside the viewport without
+ // firing window.resize. Re-anchor on a type change, never on ordinary scroll.
+ const textSize=()=>win.getComputedStyle(root.ownerDocument.documentElement).fontSize;
+ let size=textSize();
+ const observer=new ResizeObserver(()=>{
+  if(closed)return;
+  const nextSize=textSize(),changed=fitGroup();
+  if((changed||tour&&nextSize!==size)&&!manipulating)reveal();
+  size=nextSize;
+  schedule();
+ });
+ observer.observe(group);observer.observe(bubble);
  win.addEventListener('resize',resized);win.addEventListener('scroll',schedule,true);win.visualViewport?.addEventListener('resize',resized);win.visualViewport?.addEventListener('scroll',schedule);root.addEventListener('keydown',key);
  root.addEventListener('pointerdown',pointerDown);win.addEventListener('pointerup',pointerEnd);win.addEventListener('pointercancel',pointerEnd);
- return ()=>{closed=true;if(frame)win.cancelAnimationFrame(frame);observer.disconnect();win.removeEventListener('resize',resized);win.removeEventListener('scroll',schedule,true);win.visualViewport?.removeEventListener('resize',resized);win.visualViewport?.removeEventListener('scroll',schedule);root.removeEventListener('keydown',key);root.removeEventListener('pointerdown',pointerDown);win.removeEventListener('pointerup',pointerEnd);win.removeEventListener('pointercancel',pointerEnd);shade.remove();delete root.dataset.coaching;delete target.dataset.guideTarget;if(priorDescription===null)target.removeAttribute('aria-describedby');else target.setAttribute('aria-describedby',priorDescription);};
+ return ()=>{closed=true;if(frame)win.cancelAnimationFrame(frame);observer.disconnect();win.removeEventListener('resize',resized);win.removeEventListener('scroll',schedule,true);win.visualViewport?.removeEventListener('resize',resized);win.visualViewport?.removeEventListener('scroll',schedule);root.removeEventListener('keydown',key);root.removeEventListener('pointerdown',pointerDown);win.removeEventListener('pointerup',pointerEnd);win.removeEventListener('pointercancel',pointerEnd);shade.remove();delete root.dataset.coaching;detach();};
 }

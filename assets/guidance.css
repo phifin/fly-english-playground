@@ -16,7 +16,19 @@
 #app .play-choices {display:flex; gap:.65rem; align-items:center; justify-content:flex-start; margin:0 0 1rem; padding:.25rem}
 #app .play-choices h2 {margin:0}
 #app .play-choices p {margin:.15rem 0 0; line-height:1.45; text-wrap:pretty}
-#app .play-choices .guide-portrait {flex:0 0 3rem;width:3rem;height:auto}
+#app .play-choices .guide-portrait {flex:0 0 3.5rem;width:3.5rem;height:auto}
+#app .guide-portrait {margin:0;aspect-ratio:112/126}
+#app .home-study .shelf-heading {margin-bottom:.65rem}
+#app .coach-popover {overscroll-behavior:contain;overflow-wrap:anywhere}
+#app .screen-tour .tour-heading {gap:.55rem}
+#app .screen-tour .tour-heading strong {display:block;line-height:1.3}
+#app .screen-tour .tour-actions {align-self:end;flex-wrap:wrap;gap:.3rem}
+#app .coach-popover .guide-actions {margin-top:.35rem}
+#app .coach-popover .guide-actions button {font-weight:700}
+#app .screen-tour .guide-step-count {display:block}
+#app .screen-tour .tour-actions [data-guide-forward] {margin-left:auto}
+#app .screen-tour.coach-popover {border-top:.25rem solid #d49b41}
+#app .coach-popover .tour-actions button {line-height:1.2}
 .home-play .game-description p {text-wrap:pretty}
 .welcome-directory {display:flex; align-items:center; gap:.5rem 1rem; justify-content:space-between; flex-wrap:wrap;margin:0 0 .8rem}
 .welcome-directory h2{margin:0}

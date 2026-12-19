@@ -2,6 +2,22 @@
 
 This review compares the guided experience with [21be6be](https://github.com/phifin/fly-english-playground/tree/21be6beeb132500ea875581074d5de21f6eb4f41), the source for release `7f7146a1e02636587c8f`. The earlier [curriculum report](atlas-release.md) describes the increase from 164 to 1,677 units. This change preserves those editions, including 311 exam sets and 1,117 English in Context lessons. It adds no counted lessons, assessment questions or proficiency claims.
 
+## From a first visit to a second try
+
+The short Home tour highlights the actual subject and game buttons. On a short screen it can point to the example in the instruction, such as Exam preparation or Picture games. The compass restarts the tour. A question mark beside a single control explains that control. Escape or × closes the tour. Following the highlighted destination is optional. Next moves through the explanation without starting work.
+
+Study offers short lessons at the learner’s level, a direct Lesson finder link and longer Study paths. Within a path, filter by core skills, topic or exam lessons, or unfinished work. The meter counts completed lessons across the whole path. The filtered count shows how many entries are visible. Choosing a filter leaves the saved study plan and evidence alone.
+
+Open **Học → Lộ trình học → Luyện thi → IELTS Academic**. In the first lesson, compare “on weekdays” with “every day”. The text gives no weekend hours. Atlas explains why the correct conclusion for this example is *Not Given*. The English audio control uses the device voice to read the same two sentences shown on screen. The format summary folds away. Learners can start at a chosen question. A path answer opens feedback immediately, including the answer given, a correction when needed and the reason. Try again creates a new turn and preserves the original. Learners can reopen the example or proceed to the next question.
+
+In five-question practice, read the source, edit the response and select Check. The task heading and markers identify the current question. On a wide screen the source stays beside the response. Daily English counts nonblank answers in the current form. The jump button focuses the first unanswered item or the final check button, without submitting. The count says nothing about correctness. Practice library, books, English in Context and focused practice share the comparison of answers and retain their own explanations and evidence.
+
+## Playing together
+
+From **Trò chơi tiếng Anh → Chơi với tranh**, choose a topic. **Đếm cùng Nim** pairs one to three pictures with dot patterns, numerals and spoken number words. In **Tranh nào biến mất?**, look at three pictures together, hide one and choose it from the tray. Peek again restores the preview. Play is untimed, mistakes allow another try and the visual actions work without a voice. Use Change game to switch. A saved round remembers the hidden picture. These activities record play only. Search Help for `tranh nao bien mat`, open Picture games and use browser Back to return to the article.
+
+In **Xây cùng Nim**, listen to the request or read it. The guide lights the entire tray first. Pick a toy, then a + in the scene. Selecting the same toy again cancels a pending selection. Move a misplaced toy by selecting it and choosing another destination. The request stays in the guide while the scene is dimmed. Read the count of correct placements, then use Next request after success. Free creation remains available separately.
+
 ## Find a lesson and keep your place
 
 Open **Study → Study paths → Lesson finder** or **Học → Lộ trình → Tìm bài học**. Search Help for “find and save” or “tìm và lưu”. Choose Foundations, Lessons, Listening, Language in use or Exam papers. Filter by skill, purpose or estimated level, then open a worked example. A learner who already knows the idea can skip the prerequisite. A guided attempt or transcript request is recorded as support. Look under Progress for distinct completed lessons and rounds, and under the original category for resumable work and corrections. Exam timing, support restrictions and review stay in the exam room.
@@ -37,6 +53,19 @@ Previously, goals influenced Home, the progress strip and some choices, includin
 Home reminders are off initially. Choose weekdays and local time in My study plan. A due reminder appears on Home in this browser after the chosen time. It rechecks the clock while visible, when returning and when another tab updates the schedule. It stays quiet after participation today, after reaching the rolling weekly goal and after dismissal for the day. A local schedule is keyed to one learner and contains just time, days and optional dismissal date. It is outside progress backups and sync. Shared browser storage is accessible to other users of the same browser. Turning it off removes the schedule. Clearing site data removes it too.
 
 The existing calendar file is a separate option for a calendar app to alert while Atlas is closed. Alerts and duplicate imports depend on that app. Edit or remove the event there. There is no email or background push service and no change to billing. Firebase documents the [SMTP connection required to send email](https://firebase.google.com/docs/extensions/official/firestore-send-email), [billing for scheduled functions](https://firebase.google.com/docs/functions/schedule-functions) and [trusted sender for cloud messaging](https://firebase.google.com/docs/cloud-messaging/server-environment). No sender credentials belong in a public site.
+
+## Interface review on 19 December 2026
+
+Two partial Vietnamese Home screenshots showed a gap between Nim and the game heading and a spotlight across the subject heading that cut into the images. The original viewport, capture date and deployed revision were unknown. No raw screenshot is stored here. Both layouts reproduced locally on `main` at `22d459b`. The last recorded public probe was `732bad841eb278220159`. The local review used guest profiles and the project URL prefix. It did not change the public site.
+
+- At 1353 × 760, check the spacing of Nim against the heading in `assets/guidance.css` and the target of Home steps 2 and 3 in `src/screen-tour.js`. The cards now sit inside the light area. Enlarging text after rotating to 740 × 360 originally pushed the highlighted card off-screen. With the updated `src/spotlight.js`, the card and coach were visible side by side at 125%. At 320 × 568 with enlarged text, the exam card and first game each had room for the guide above them.
+- In the harbor, the first request used to highlight a lantern while asking for a boat. The tray now lets the player choose. At 360 px, moving the boat from sand to water updated the request count and exposed Next request. On the small-screen review the placement badge originally overlapped the toy label. Moving the badge to the picture side kept the label readable.
+- In the IELTS introduction, a wrong first choice followed by a successful retry left two distinct turns. The format and teaching text live in `src/lesson-coaching.js`. The original course IDs, keys and test clocks are unchanged. In English in Context, a wrong reply now has two explicit labels above the source lines. At 320 px they stacked without cutting off the English text.
+- At 320 px and 390 px, full-page screenshots taken after scrolling showed the unfocused skip link over the audio player. Clipping it until focus removed that obstruction in Chrome and WebKit. At 200% text, the focused link remained visible and hit-testable. In a matching exercise, a reconnect notice could obscure part of the next selector. The notice now follows the draft status in the response column.
+
+The local browser release check runs motion and layout checks even without a deployment ID. The mobile check follows six journeys in Chrome and WebKit, including a counting retry, revealing and hiding a picture again, and moving the boat by touch. The book check covers 320 px offline and 1250 px online in Chrome, with an additional 390 px WebKit run when `ATLAS_BOOK_WEBKIT=1`. These checks use emulated viewports. Real-device keyboards, device speech quality and how children understand the games still require observation.
+
+For a rollback, revert this interface change and rebuild the previous application without deleting learner data. Older clients cannot resume the two new picture modes. Recheck an unfinished round after restoring the current client.
 
 ## Design and release checks
 

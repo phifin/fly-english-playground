@@ -49,7 +49,7 @@ import {studyTimeMeter} from './study-time.js';
 import {homeView} from './home-view.js';
 import {quickActivities,savedQuick} from './quick-practice.js';
 import {pictureWords as littleWords} from './picture-library.js';
-import {createLittleSession,littleAction,restoreLittleSession,littlePlayView,littleCurrent} from './little-play.js';
+import {createLittleSession,littleAction,restoreLittleSession,littlePlayView,littleCurrent,playSpeech} from './little-play.js';
 import {installWorkshopInput} from './workshop-input.js';
 
 import {installContextHelp} from './context-help.js';
@@ -99,6 +99,11 @@ async function pathAction(name,el){
  });
  if(!next||profile?.id!==owner)return;
  pathState=next;
+ if(name==='path-filter'){
+  render();
+  app.querySelector('.route-filter [aria-pressed=true]')?.focus({preventScroll:true});
+  return;
+ }
  if(['path-field-mark','path-field-remove'].includes(name)){
   const y=window.scrollY;
   render();
@@ -235,7 +240,6 @@ function showAtlasStop(previous) {
   throw Error(t('This page has changed. Open the tour again from Home.','Trang đã thay đổi. Hãy mở lại hướng dẫn từ Trang chính.'));
  }
  rememberStop(atlasTour.owner,step.id);
- target.dataset.guideTarget='true';
  shellMain.insertAdjacentHTML('beforeend',atlasCoach(atlasTour,language()));
  const bubble=app.querySelector('[data-guide-mode="atlas"]');
  coachCleanup=mountSpotlight({root:app,target,bubble,previous,onEscape:()=>run(()=>tourAction('atlas-pause'))});
@@ -331,9 +335,9 @@ function renderGuidance(previousCoach){
  const shown=ui.guideReplay===topic||ui.guideCelebrate===topic||((!hasScreenTour(topic)||topic==='home')&&guideStatus(events,topic)==='new');
  const hasExplanation=Boolean(heading.parentElement.querySelector('.context-help'));
  const helpLabel=tour?t('Show me around this page','Hướng dẫn trang này'):hasExplanation?t('Show me','Chỉ cách làm'):t('Help','Hướng dẫn');
- const icon=tour?'<svg aria-hidden="true" viewBox="0 0 24 24" width="23" height="23" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linejoin="round"><circle cx="12" cy="12" r="9.25"/><path d="m16 8-2.5 5.5L8 16l2.5-5.5Z" fill="currentColor" stroke-width="1.2"/></svg>':'<span aria-hidden="true">?</span>';
+ const icon=tour||hasExplanation?'<svg aria-hidden="true" viewBox="0 0 24 24" width="23" height="23" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linejoin="round"><circle cx="12" cy="12" r="9.25"/><path d="m16 8-2.5 5.5L8 16l2.5-5.5Z" fill="currentColor" stroke-width="1.2"/></svg>':'<span aria-hidden="true">?</span>';
  const label=topic==='level-options'?t('Compare my options','Tìm hiểu từng cách'):helpLabel;
- const helpButton=btn(icon+(topic==='level-options'?label:''),'guide-replay','data-value="'+topic+'" aria-label="'+label+'" title="'+label+'"',tour?'help-launcher page-compass':'help-launcher guide-question');
+ const helpButton=btn(icon+(topic==='level-options'?label:''),'guide-replay','data-value="'+topic+'" aria-label="'+label+'" title="'+label+'"',tour||hasExplanation?'help-launcher page-compass':'help-launcher guide-question');
  if(!app.querySelector('.help-launcher')){
   if(topic==='level-options')app.querySelector('.first-steps-heading > div').insertAdjacentHTML('beforeend',helpButton);
   else if(heading.classList.contains('activity-top'))heading.insertAdjacentHTML('beforeend',helpButton);
@@ -341,8 +345,7 @@ function renderGuidance(previousCoach){
  }
  if(!shown)return;
  if(tour&&!tourOrigin)tourOrigin={owner:profile.id,topic,y:scrollY};
- target.dataset.guideTarget='true';
- app.querySelector('main').insertAdjacentHTML('beforeend',guideView({topic,language:language(),help:ui.guideReplay===topic,variant:ui.screen==='little'?ui.little?.mode:null,step}));
+ app.querySelector('main').insertAdjacentHTML('beforeend',guideView({topic,language:language(),help:ui.guideReplay===topic,variant:ui.screen==='little'?ui.little?.mode:null,request:topic==='workshop'?app.querySelector('.workshop-brief')?.textContent:null,step}));
  const bubble=app.querySelector('[data-guide-topic]');
  bubble.dataset.guideStep=step?.id??'start';
  const scrollKey=[profile.id,ui.screen,topic,ui.activity,selector].join(':');
@@ -444,7 +447,29 @@ async function setFamilyTask(task){
  if(owner===profile?.id)await openGuardian(child.id);
 }
 function familyScreen(){if(!ui.cloudStatus.approved||!ui.cloudStatus.familyOwner)return `<section class="panel"><h1>${t('Family access','Quyền gia đình')}</h1><p>${t('Sign in with the family owner’s account to manage invitations.','Đăng nhập tài khoản chủ gia đình để quản lý lời mời.')}</p>${btn(t('Back to account','Về tài khoản'),'account')}</section>`;return `<section class="family-page">${btn('← '+t('Account','Tài khoản'),'account','','back-link')}<h1>${t('Your family','Gia đình của bạn')}</h1>${cloudView({status:ui.cloudStatus,language:language(),presentation:'inline',section:'family'})}</section>`;}
-function quickScreen(){const q=ui.quick;if(!q)return homeScreen();if(q.index>=q.ids.length)return `<section class="quick-session quick-finish" data-quick-complete><span class="finish-star" aria-hidden="true">✦</span><h1>${t('A little practice, well spent.','Bạn đã luyện xong!')}</h1><p>${t('Five tasks finished. Your responses are saved.','Đã làm năm câu. Câu trả lời của bạn đã được lưu.')}</p><div class="button-row">${btn(t('Another five','Thêm năm câu'),'quick-start','','primary')}${btn(t('Choose something else','Chọn hoạt động khác'),'home')}${btn(t('Revisit mistakes','Ôn câu cần luyện'),'review')}</div></section>`;const a=currentActivity();return `<section class="quick-session" data-quick-activity="${a.id}"><div class="quick-heading">${btn('← '+t('Home','Trang chính'),'home','','back-link')}<span>${q.index+1} / ${q.ids.length} · ${a.level}</span></div><h1>${t('One small step.','Luyện từng câu nhé.')}</h1>${responseWorkspace(a,'serious')}</section>`;}
+function practiceTitle(type){
+ const titles={
+  choice:['Read and choose','Đọc và chọn đáp án'],
+  gap:['Fill in the gap','Điền từ còn thiếu'],
+  match:['Match each pair','Ghép các cặp phù hợp'],
+  order:['Put the pieces in order','Sắp xếp các cụm từ'],
+  writing:['Write a short response','Viết câu trả lời ngắn']
+ };
+ return t(...titles[type]);
+}
+function quickScreen(){
+ const q=ui.quick;
+ if(!q)return homeScreen();
+ if(q.index>=q.ids.length)return `<section class="quick-session quick-finish" data-quick-complete><span class="finish-star" aria-hidden="true">✦</span>
+ <h1>${t('Practice complete','Bạn đã luyện xong!')}</h1><p>${t('Your five responses are saved.','Đã lưu câu trả lời của bạn cho cả năm câu.')}</p>
+ <div class="button-row">${btn(t('Another five','Thêm năm câu'),'quick-start','','primary')}${btn(t('Choose something else','Chọn hoạt động khác'),'home')}${btn(t('Revisit mistakes','Ôn câu cần luyện'),'review')}</div></section>`;
+ const a=currentActivity();
+ return `<section class="quick-session" data-quick-activity="${a.id}">
+ <div class="quick-heading">${btn('← '+t('Home','Trang chủ'),'home','','back-link')}
+ <span>${a.level} · ${t('Question','Câu')} ${q.index+1}/${q.ids.length}</span></div>
+ <div class="quick-track" aria-hidden="true">${q.ids.map((_,i)=>`<i class="${i===q.index?'current':i<q.index?'done':''}"></i>`).join('')}</div>
+ <h1>${practiceTitle(a.type)}</h1>${responseWorkspace(a,'serious')}</section>`;
+}
 async function openQuick(){if(!learningStart().readerReady){await navigate('entry');return;}await saveDraft();ui.quick=savedQuick(events,content().activities);if(!ui.quick||ui.quick.index>=5){ui.quick={sessionId:crypto.randomUUID(),ids:quickActivities(pack,progress,profile.journey.region),index:0};await append('mission',{experience:'quick-practice-v1',...ui.quick});}prepareQuick();ui.screen='quick';render(true);}
 function prepareQuick(){const a=content().activities.get(ui.quick.ids[ui.quick.index]);if(!a)return;ui.mission=a.missionId;ui.review=false;ui.stage='activity';initActivity(a);const prior=[...events].reverse().find(e=>e.kind==='attempt'&&e.payload?.quickSessionId===ui.quick.sessionId&&e.payload.quickIndex===ui.quick.index);if(prior){ui.answer=prior.payload.answer;ui.supported=prior.payload.supported;ui.feedback=assess(a,ui.answer);}}
 function littleSaved(){const matches=events.filter(e=>e.kind==='mission'&&e.payload?.experience==='little-play-v1').sort((a,b)=>b.at.localeCompare(a.at)||b.id.localeCompare(a.id));for(const e of matches){try{const value=restoreLittleSession(e.payload.session,littleWords);if(value)return value;}catch{}}return null;}
@@ -465,9 +490,21 @@ async function handleLittle(name,value){
  if(name==='little-open'){await saveDraft();ui.pictureStory=null;ui.little=littleSaved();ui.screen='little';render(true);return;}
  if(name==='little-menu'){ui.pictureStory=null;ui.little=null;render(true);return;}
  if(name==='little-start'||name==='little-restart'){ui.little=createLittleSession(littleWords,{mode:name==='little-start'?value:ui.little?.mode??'explore',offset:name==='little-restart'?(ui.little?.offset??0)+4:(ui.littleTopic??0)});}
- else if(name==='little-listen'||name==='little-sentence'){const word=littleCurrent(ui.little,littleWords);if(word){ui.little=littleAction(ui.little,{type:'listen'},littleWords);try{await append('mission',{experience:'little-play-v1',session:ui.little});}catch(error){ui.little=previous;throw error;}render();try{speakText(name==='little-sentence'?word.example.en:ui.little.mode==='find'?word.cue.en:word.word.en);}catch{ui.littleVoiceFailed=true;render();}}return;}
- else ui.little=littleAction(ui.little,{type:name==='little-pick'?'pick':'next',value},littleWords);
- try{await append('mission',{experience:'little-play-v1',session:ui.little});}catch(error){ui.little=previous;throw error;}if(name==='little-pick'||(name==='little-next'&&previous?.mode==='explore'))await rememberGuide('picture-'+ui.little.mode);render();
+ else if(name==='little-listen'||name==='little-sentence'){const word=littleCurrent(ui.little,littleWords);if(word){ui.little=littleAction(ui.little,{type:'listen'},littleWords);try{await append('mission',{experience:'little-play-v1',session:ui.little});}catch(error){ui.little=previous;throw error;}render();try{speakText(name==='little-sentence'?word.example.en:playSpeech(ui.little,littleWords));}catch{ui.littleVoiceFailed=true;render();}}return;}
+ else {
+  const type={'little-pick':'pick','little-next':'next','little-hide':'hide','little-peek':'peek'}[name];
+  if(!type||!ui.little)return;
+  ui.little=littleAction(ui.little,{type,value},littleWords);
+ }
+ try{await append('mission',{experience:'little-play-v1',session:ui.little});}catch(error){ui.little=previous;throw error;}
+ const discovery=['missing','count'].includes(ui.little.mode);
+ if(!discovery&&(name==='little-pick'||(name==='little-next'&&previous?.mode==='explore')))await rememberGuide('picture-'+ui.little.mode);
+ render(name==='little-start'||name==='little-restart'||name==='little-next');
+ if(discovery){
+  if(ui.little.feedback==='found')app.querySelector('.little-next')?.focus();
+  else if(name==='little-hide')app.querySelector('.play-picks button')?.focus();
+  else if(name==='little-peek')app.querySelector('[data-action="little-hide"]')?.focus();
+ }
 }
 function currentMission(){return content().missions.get(ui.mission);}
 function setActive(id){try{localStorage.setItem('atlas-active-profile',id??'');}catch{/* IDB is authoritative; this shortcut is optional. */}}
@@ -534,13 +571,9 @@ function workshopSpace(){
  if(!ui.workshopSpace)ui.workshopSpace=!learningStart().readerReady?'free':state.lastSpace??(profile.settings.mode==='kids'?'free':startingBrief(workshopBriefs,profile.journey.region,state.completed).id);
  return ui.workshopSpace;
 }
-function startingBanner(){
- if(!learningStart().readerReady)return '';
- return `<aside class="starting-banner"><span>${t('Your study starting point','Điểm bắt đầu luyện tập')}: ${esc(rangeNames[profile.journey.region][language()])} · ${profile.journey.region}</span>${btn(t('Open my learning path','Mở lộ trình học'),'library','','text-button')}</aside>`;
-}
 function workshopScreen(){
  const space=workshopSpace(),state=workshopState(),brief=workshopBriefs.find(b=>b.id===space),placement=state.layouts[space]??{};
- return startingBanner()+workshopView({language:language(),mode:profile.settings.mode,brief,placement,selected:ui.workshopSelected,feedback:ui.workshopFeedback,finished:fulfillsBrief(placement,brief),free:space==='free',completedCount:state.completed.size,availableBriefs:workshopBriefs.length,index:workshopBriefs.indexOf(brief),help:ui.workshopHelp===space,settled:true,firstPlay:!events.some(e=>e.kind==='mission'&&e.payload?.experience==='workshop-layout-v1'&&e.payload.operation==='place')});
+ return workshopView({language:language(),mode:profile.settings.mode,brief,placement,selected:ui.workshopSelected,feedback:ui.workshopFeedback,finished:fulfillsBrief(placement,brief),free:space==='free',completedCount:state.completed.size,availableBriefs:workshopBriefs.length,index:workshopBriefs.indexOf(brief),help:ui.workshopHelp===space,settled:true,firstPlay:!events.some(e=>e.kind==='mission'&&e.payload?.experience==='workshop-layout-v1'&&e.payload.operation==='place')});
 }
 async function workshopAction(name,value){
  const space=workshopSpace(),state=workshopState(),brief=workshopBriefs.find(b=>b.id===space),placement=state.layouts[space]??{};
@@ -550,8 +583,12 @@ async function workshopAction(name,value){
   await navigate('workshop');return;
  }
  if(name==='workshop-select'){
-  if(!WORKSHOP_PROPS.includes(value))return;ui.workshopSelected=value;ui.workshopFeedback=null;render();
-  if(profile.settings.sound)speakText(value);return;
+  if(!WORKSHOP_PROPS.includes(value))return;
+  ui.workshopSelected=ui.workshopSelected===value?null:value;
+  ui.workshopFeedback=null;
+  render();
+  if(ui.workshopSelected&&profile.settings.sound&&'speechSynthesis' in window)speakText(value);
+  return;
  }
  if(name==='workshop-listen'){if(brief){await append('mission',{experience:'workshop-help-v1',briefId:brief.id});speakText(brief.request);}return;}
  if(name==='workshop-help'){if(brief){await append('mission',{experience:'workshop-help-v1',briefId:brief.id});ui.workshopHelp=ui.workshopHelp===space?null:space;render();}return;}
@@ -565,7 +602,10 @@ async function workshopAction(name,value){
  }
  let next,operation;
  if(name==='workshop-place'){
-  if(!ui.workshopSelected){ui.workshopFeedback=null;render();app.querySelector('[data-action="workshop-select"]')?.focus({preventScroll:true});return;}
+  if(!ui.workshopSelected){
+   ui.workshopFeedback='pick-first';render();
+   app.querySelector('[data-action="workshop-select"]')?.focus();return;
+  }
   if(!WORKSHOP_SLOTS.includes(value))return;
   next=placeToy(placement,ui.workshopSelected,value);operation='place';
  }else if(name==='workshop-remove'){
@@ -573,10 +613,21 @@ async function workshopAction(name,value){
   next={...placement};delete next[value];operation='remove';
  }else if(name==='workshop-reset'){if(!Object.keys(placement).length)return;next={};operation='reset';}
  else return;
- if(JSON.stringify(next)===JSON.stringify(placement))return;
+ if(JSON.stringify(next)===JSON.stringify(placement)){
+  ui.workshopSelected=null;
+  ui.workshopFeedback='saved';
+  render();
+  return;
+ }
  const prop=ui.workshopSelected;
  await append('mission',{experience:'workshop-layout-v1',space,placement:next,operation,...(operation==='place'?{prop,slot:value}:operation==='remove'?{slot:value}:{})});
  ui.workshopFeedback=operation==='place'?placementFeedback(brief,next,prop,value):'saved';ui.workshopSelected=null;if(operation==='place')await rememberGuide('workshop');render();
+ if(operation==='place'){
+  const nextButton=app.querySelector('[data-action="workshop-next"]');
+  if(nextButton)nextButton.focus({preventScroll:true});
+  else app.querySelector(`[data-action="workshop-select"][data-value="${prop}"]`)?.focus({preventScroll:true});
+  app.querySelector('.workshop-result')?.scrollIntoView({block:'nearest',behavior:'instant'});
+ }
  if(operation==='remove')app.querySelector(`[data-action="workshop-place"][data-value="${value}"]`)?.focus({preventScroll:true});
 }
 function courseInteraction(s,origin){
@@ -734,6 +785,15 @@ function mountScreen(markup){
   else link.removeAttribute('aria-current');
  }
  shellMain.innerHTML=markup;
+ const notice=shellMain.querySelector('.alert.notice');
+ if(notice)placeNotice(notice);
+}
+// A connection change must not cover a choice, replace an active editor or
+// move its caret. Put practice notices beside the draft status on every render.
+function placeNotice(notice){
+ const response=shellMain.querySelector('.practice-response');
+ if(response)response.append(notice);
+ else if(!notice.isConnected)shellMain.append(notice);
 }
 function footer(){return `<footer class="site-footer"><span>✦ The Unfolding Atlas</span></footer>`;}
 
@@ -773,26 +833,49 @@ function activityControls(a,placement=false){
  if(a.type==='choice')return `<div class="choice-grid">${shuffle(a.options,a.id).map((o,i)=>`<button type="button" class="choice ${ui.answer===o.id?'chosen':''}" data-action="choose" data-value="${o.id}" ${pressed(ui.answer,o.id)} ${attr}><span class="choice-letter">${String.fromCharCode(65+i)}</span><span lang="en">${esc(o.text)}</span>${profile.settings.mode==='kids'?'<span class="choice-arrow" aria-hidden="true">✦</span>':''}</button>`).join('')}</div>`;
  if(a.type==='gap')return `<label class="answer-label">${t('Your answer','Câu trả lời')}<input id="answer-input" class="gap-input" data-answer="gap" value="${esc(ui.answer??'')}" maxlength="500" autocomplete="off" spellcheck="false" lang="en" ${attr} placeholder="${t('Type the missing word(s)…','Nhập từ còn thiếu…')}"></label>`;
  if(a.type==='order')return `<div class="order-workspace"><p class="fineprint">${t('Use the arrows to arrange the pieces. No dragging required.','Dùng mũi tên để xếp các mảnh. Không cần kéo thả.')}</p><ol class="order-list">${ui.answer.map((id,i)=>{const token=a.tokens.find(t=>t.id===id);return `<li><span class="order-number">${i+1}</span><span lang="en">${esc(token.text)}</span><div>${btn('↑','move',`data-id="${id}" data-dir="-1" ${i===0||disabled?'disabled':''} aria-label="${t('Move up','Đưa lên')}: ${esc(token.text)}"`)}${btn('↓','move',`data-id="${id}" data-dir="1" ${i===ui.answer.length-1||disabled?'disabled':''} aria-label="${t('Move down','Đưa xuống')}: ${esc(token.text)}"`)}</div></li>`;}).join('')}</ol></div>`;
- if(a.type==='match')return `<div class="match-grid">${a.pairs.map(p=>`<label class="match-row"><span lang="en">${esc(p.left)}</span><span aria-hidden="true">→</span><select data-match="${p.id}" ${attr} lang="en"><option value="">${t('Choose its connection','Chọn liên kết')}</option>${shuffle(a.pairs,a.id).map(q=>`<option value="${q.id}"${selected(ui.answer?.[p.id],q.id)}>${esc(q.right)}</option>`).join('')}</select></label>`).join('')}</div>`;
- return `<label class="answer-label">${t('Your field note','Ghi chép của bạn')}<textarea data-answer="writing" rows="5" maxlength="5000" lang="en" ${attr} placeholder="${t('Leave a little English in the world…','Để lại đôi dòng tiếng Anh…')}">${esc(ui.answer?.text??'')}</textarea></label><div class="rubric"><p><strong>${t('Self-review, not automatic scoring','Tự xem lại, không chấm điểm tự động')}</strong></p>${a.rubric.map((r,i)=>`<label><input type="checkbox" data-check="${i}" ${ui.answer?.checks.includes(i)?'checked':''} ${attr}>${esc(loc(r))}</label>`).join('')}</div>${!placement?btn(t('Compare with one possible example','So với một ví dụ tham khảo'),'model','','text-button'):''}${ui.showModel?`<blockquote lang="en">${esc(a.example)}</blockquote>`:''}`;
+ if(a.type==='match')return `<div class="match-grid">${a.pairs.map(p=>`<label class="match-row"><span lang="en">${esc(p.left)}</span><span aria-hidden="true">→</span><select data-match="${p.id}" ${attr} lang="en"><option value="">${t('Choose its connection','Chọn vế phù hợp')}</option>${shuffle(a.pairs,a.id).map(q=>`<option value="${q.id}"${selected(ui.answer?.[p.id],q.id)}>${esc(q.right)}</option>`).join('')}</select></label>`).join('')}</div>`;
+ return `<label class="answer-label">${t('Your response','Bài viết của bạn')}<textarea data-answer="writing" rows="5" maxlength="5000" lang="en" ${attr} placeholder="${t('Write in English…','Viết bằng tiếng Anh…')}">${esc(ui.answer?.text??'')}</textarea></label><div class="rubric"><p><strong>${t('Self-review, not automatic scoring','Tự xem lại, không chấm điểm tự động')}</strong></p>${a.rubric.map((r,i)=>`<label><input type="checkbox" data-check="${i}" ${ui.answer?.checks.includes(i)?'checked':''} ${attr}>${esc(loc(r))}</label>`).join('')}</div>${!placement?btn(t('Compare with one possible example','So với một ví dụ tham khảo'),'model','','text-button'):''}${ui.showModel?`<blockquote lang="en">${esc(a.example)}</blockquote>`:''}`;
 }
 function feedbackView(a){
  const f=ui.feedback;if(!f)return '';
- return `<section class="feedback ${f.correct===false?'try-again':'success'}" role="status" tabindex="-1"><span class="feedback-symbol">${f.correct===false?'↻':'✦'}</span><div><h3>${f.correct===null?t('Your writing is saved','Đã lưu bài viết'):f.correct?t('That’s right!','Đúng rồi!'):t('Let’s try again','Thử lại nhé')}</h3><p>${esc(loc(a.explanation))}</p>${f.correct===false?`<p class="solution"><strong>${t('One accepted answer:','Một câu trả lời được chấp nhận:')}</strong> <span lang="en">${esc(solution(a))}</span></p>`:''}${f.correct===null?`<p class="fineprint">${t('Your writing is saved as self-reviewed practice. This does not show independently assessed writing proficiency.','Bài viết được lưu là luyện tập tự xem lại, không phải bằng chứng năng lực viết đã được đánh giá độc lập.')}</p>`:ui.supported?`<p class="fineprint">${t('You used help for this answer. Try it again later without help.','Bạn đã dùng gợi ý cho câu này. Hãy thử tự trả lời vào lần ôn sau.')}</p>`:''}<div class="button-row">${f.correct===false?btn(t('Try again','Trả lời lại'),'retry','','primary'):btn(t(ui.screen==='quick'?'Next task →':ui.review?'Return to practice':'Keep exploring →',ui.screen==='quick'?'Câu tiếp theo →':ui.review?'Trở lại ôn tập':'Tiếp tục khám phá →'),'next','','primary')}${f.correct===false?btn(t('Continue and revisit later','Tiếp tục và ôn lại sau'),'next'):''}</div></div></section>`;
+ return `<section class="feedback ${f.correct===false?'try-again':'success'}" role="status" tabindex="-1"><span class="feedback-symbol">${f.correct===false?'↻':'✦'}</span><div><h3>${f.correct===null?t('Your writing is saved','Đã lưu bài viết'):f.correct?t('That’s right!','Đúng rồi!'):t('Let’s try again','Thử lại nhé')}</h3><p>${esc(loc(a.explanation))}</p>${f.correct===false?`<p class="solution"><strong>${t('One possible answer','Đáp án tham khảo')}</strong> <span lang="en">${esc(solution(a))}</span></p>`:''}${f.correct===null?`<p class="fineprint">${t('Your writing is saved as self-reviewed practice. This does not show independently assessed writing proficiency.','Đã lưu bài viết để bạn tự đối chiếu với bài mẫu. Atlas không chấm điểm bài viết này.')}</p>`:ui.supported?`<p class="fineprint">${t('You used help for this answer. Try it again later without help.','Bạn đã dùng gợi ý cho câu này. Hãy thử tự trả lời vào lần ôn sau.')}</p>`:''}<div class="button-row">${f.correct===false?btn(t('Try again','Trả lời lại'),'retry','','primary'):btn(t(ui.screen==='quick'?'Next task →':ui.review?'Return to practice':'Keep exploring →',ui.screen==='quick'?'Câu tiếp theo →':ui.review?'Trở lại ôn tập':'Tiếp tục khám phá →'),'next','','primary')}${f.correct===false?btn(t('Continue and revisit later','Tiếp tục và ôn lại sau'),'next'):''}</div></div></section>`;
 }
 
 function clueScene(m,a,r,done){return `<section class="kids-clue panel"><div class="clue-illustration">${islandArt(m.level,done)}</div><div><span class="nim-avatar" aria-hidden="true">✦</span><p class="eyebrow">${t('LOOK WHAT NIM FOUND','XEM NIM TÌM ĐƯỢC GÌ')}</p><h1>${t('A little clue. A new possibility.','Manh mối nhỏ. Khả năng mới.')}</h1><p>${esc(loc(a.instruction))}</p><section class="source-card"><p lang="en">${esc(a.context)}</p></section>${btn(t('I’m ready to try →','Mình sẵn sàng thử →'),'ready','','primary')} ${btn(t('Save & return to the map','Lưu và về bản đồ'),'atlas','','text-button')}</div></section>`;}
 function discoveryScene(m,r,done){return `<section class="discovery-scene panel"><div class="discovery-art">${islandArt(m.level,done)}</div><p class="eyebrow">${t('THE WORLD OPENS A LITTLE MORE','THẾ GIỚI MỞ THÊM MỘT CHÚT')}</p><h1>${done===5?t('The field clues are connected.','Các manh mối đã kết nối.'):t('One more piece found its place.','Thêm một mảnh đã tìm được chỗ.')}</h1><p class="lede">${done===5?t('Your place is restored. Bring your discovery home.','Bạn đã khôi phục nơi này. Mang khám phá về thôi.'):t(`${done} of 5 connections restored. Nim is keeping your discoveries safe.`,`${done} trong 5 kết nối đã được khôi phục. Nim giữ các khám phá giúp bạn.`)}</p><div class="discovery-pieces" aria-label="${done}/5">${m.activities.map(a=>`<span class="${progress.records[a.id]?.completed?'found':''}">${emblem(r.icon)}</span>`).join('')}</div>${btn(done===5?t('See my discovery →','Xem khám phá của mình →'):t('Follow the next clue →','Theo manh mối tiếp →'),'trail-next','','primary')}</section>`;}
 
 
-function responseWorkspace(a,mode){return `<div class="activity-panel panel"><div class="activity-top"><span class="activity-kind">${esc(adventureStep(a,language()))}</span>${btn(ui.screen==='quick'?t('Choose another activity','Chọn hoạt động khác'):ui.studySession?t('Back to lessons','Về bài học'):t('Back to this place','Về nơi này'),ui.screen==='quick'?'home':ui.studySession?'library':'world','','text-button')}</div><p class="instruction">${esc(loc(a.instruction))}</p><section class="source-card"><div class="source-title"><span>${ui.screen==='quick'||ui.studySession?t('Read this','Đọc đoạn này'):t('Your clue','Manh mối của bạn')}</span>${(profile.settings.sound||mode==='kids')?btn(t('Hear the clue','Nghe manh mối'),'speak','','text-button'):''}</div><p lang="en" translate="no">${esc(a.context)}</p></section>${practiceSupportView({support:practiceSupport(pack,a.id),language:language(),open:ui.practiceHelp,index:ui.practiceTerm,hint:ui.practiceHint,afterResponse:Boolean(ui.feedback)})}<h2 class="activity-prompt" lang="en" translate="no">${esc(a.prompt)}</h2>${activityControls(a)}${!ui.feedback?`<div class="activity-actions">${btn(mode==='kids'?t('Try it ✦','Thử nào ✦'):mode==='balanced'?t('Check my answer','Kiểm tra câu trả lời'):t('Check my response','Kiểm tra câu trả lời'),'submit','','primary')}${a.type!=='writing'?btn(t('Help me with an example','Xem ví dụ hỗ trợ'),'reveal','','text-button'):''}</div>${ui.showModel&&a.type!=='writing'?`<div class="hint-card"><strong>${t('Supported practice','Luyện tập có hỗ trợ')}</strong><p lang="en">${esc(solution(a))}</p></div>`:''}`:''}${feedbackView(a)}<p class="fineprint activity-save"><span class="draft-status" role="status">${ui.feedback?t('Response saved on this device','Đã lưu câu trả lời trên thiết bị'):t('Drafts save as you play','Bản nháp lưu khi bạn chơi')}</span></p></div>`;}
+function responseWorkspace(a,mode){
+ const focused=ui.screen==='quick'||ui.studySession;
+ const header=ui.screen==='quick'?'':`<div class="activity-top"><span class="activity-kind">${esc(ui.studySession?practiceTitle(a.type):adventureStep(a,language()))}</span>
+  ${btn(ui.studySession?t('Back to lessons','Về bài học'):t('Back to this place','Về bản đồ'),ui.studySession?'library':'world','','text-button')}</div>`;
+ const help=practiceSupportView({support:practiceSupport(pack,a.id),language:language(),open:ui.practiceHelp,index:ui.practiceTerm,hint:ui.practiceHint,afterResponse:Boolean(ui.feedback)});
+ const checking=mode==='kids'?t('Try it ✦','Thử nào ✦'):t('Check answer','Kiểm tra');
+ const actions=ui.feedback?'':`<div class="activity-actions">
+  ${btn(checking,'submit','','primary')}
+  ${a.type!=='writing'?btn(t('Show an answer','Xem đáp án gợi ý'),'reveal','','text-button'):''}
+ </div>${ui.showModel&&a.type!=='writing'?`<div class="hint-card"><strong>${t('Supported practice','Luyện có hỗ trợ')}</strong><p lang="en">${esc(solution(a))}</p></div>`:''}`;
+ return `<div class="activity-panel panel">${header}
+ <div class="practice-sheet">
+  <div class="practice-source">
+   <p class="instruction">${esc(loc(a.instruction))}</p>
+   <section class="source-card"><div class="source-title"><span>${focused?t('Read this','Đọc đoạn này'):t('Your clue','Manh mối của bạn')}</span>
+   ${(profile.settings.sound||mode==='kids')?btn(t('Listen','Nghe'),'speak','','text-button'):''}</div>
+   <p lang="en" translate="no">${esc(a.context)}</p></section>${help}
+  </div>
+  <div class="practice-response">
+   <h2 class="activity-prompt" lang="en" translate="no">${esc(a.prompt)}</h2>${activityControls(a)}${actions}${feedbackView(a)}
+   <p class="fineprint activity-save"><span class="draft-status" role="status">${ui.feedback?t('Response saved on this device','Đã lưu câu trả lời trên thiết bị'):t('Your draft saves automatically','Bài đang làm được lưu tự động')}</span></p>
+  </div>
+ </div></div>`;
+}
 function missionScreen(){
  const m=currentMission(),a=currentActivity(),mode=ui.studySession?'serious':profile.settings.mode,r=REGIONS.find(r=>r.level===m.level),done=m.activities.filter(a=>progress.records[a.id]?.completed).length;
  if(ui.stage==='route')return worldView();
  if(mode==='kids'&&ui.stage==='discovery')return discoveryScene(m,r,done);
  if(mode==='kids'&&ui.stage==='clue')return adventureView({mission:m,progress,mode,language:language(),activeId:a.id,workspace:`<section class="clue-preview">${btn(t("← This place","← Về nơi này"),"world","","back-link")}<span class="nim-face" aria-hidden="true">✦</span><h2>${esc(adventureStep(a,language()))}</h2><p>${esc(loc(a.instruction))}</p><section class="source-card"><p lang="en">${esc(a.context)}</p></section><div class="button-row">${btn(t('Hear the clue','Nghe manh mối'),'speak','','text-button')}${btn(t('Let’s try →','Cùng thử nhé →'),'ready','','primary')}</div><p class="fineprint">${t('A grown-up can help you read. Asking for help is always welcome.','Người lớn có thể giúp bạn đọc. Bạn luôn có thể nhờ giúp đỡ.')}</p></section>`});
  if(!ui.studySession&&(mode!=='serious'||ui.stage==='world'||ui.stage==='intro'))return adventureView({mission:m,progress,mode,language:language(),intro:ui.stage==='intro',activeId:ui.stage==='activity'?a.id:null,workspace:ui.stage==='activity'?responseWorkspace(a,mode):''});
- return `<section class="study-session"><div class="expedition-header">${btn('← '+t('Learning path','Lộ trình học'),'library','','back-link')}<span class="chip">${m.level} · ${done}/5</span></div><h1>${esc(loc(m.title))}</h1><p>${esc(loc(m.objective))}</p><nav class="study-steps" aria-label="${t('Activities','Hoạt động')}">${m.activities.map((x,i)=>btn(`<span>${i+1}${progress.records[x.id]?.completed?' ✓':''}</span><span class="study-step-label">${esc(adventureStep(x,language()))}</span>`,'activity',`data-id="${x.id}" aria-label="${i+1}. ${esc(adventureStep(x,language()))}" ${x.id===a.id?'aria-current="step"':''}`)).join('')}</nav>${responseWorkspace(a,mode)}</section>`;
+ return `<section class="study-session"><div class="expedition-header">${btn('← '+t('Learning path','Lộ trình học'),'library','','back-link')}<span class="chip">${m.level} · ${done}/5</span></div><h1>${esc(loc(m.title))}</h1><p>${esc(loc(m.objective))}</p><nav class="study-steps" aria-label="${t('Activities','Hoạt động')}">${m.activities.map((x,i)=>btn(`<span>${i+1}${progress.records[x.id]?.completed?' ✓':''}</span><span class="study-step-label">${esc(practiceTitle(x.type))}</span>`,'activity',`data-id="${x.id}" aria-label="${i+1}. ${esc(practiceTitle(x.type))}" ${x.id===a.id?'aria-current="step"':''}`)).join('')}</nav>${responseWorkspace(a,mode)}</section>`;
 }
 
 function workshopCollection(){
@@ -964,7 +1047,7 @@ function renderBackground(){
  if(profile&&(atlasTour||['mission','quick','placement','academic','course','checks','studio','workshops','paths','goals','guardian'].includes(ui.screen)||document.activeElement?.matches('input,textarea,select,[contenteditable=true]'))){
   // Connection feedback remains timely, but only its own small surface changes.
   const notice=app.querySelector('.alert.notice');
-  if(ui.notice&&notice?.dataset.message!==ui.notice){notice?.remove();const node=document.createElement('div');node.className='alert notice';node.setAttribute('role','status');node.dataset.message=ui.notice;node.innerHTML=`${esc(ui.notice)} ${btn(t('Dismiss','Đóng'),'dismiss-notice','','text-button')}`;app.querySelector('main')?.append(node);animateVisual(node,[{opacity:0,transform:'translateY(6px)'},{opacity:1,transform:'none'}]);}
+  if(ui.notice&&notice?.dataset.message!==ui.notice){notice?.remove();const node=document.createElement('div');node.className='alert notice';node.setAttribute('role','status');node.dataset.message=ui.notice;node.innerHTML=`${esc(ui.notice)} ${btn(t('Dismiss','Đóng'),'dismiss-notice','','text-button')}`;placeNotice(node);animateVisual(node,[{opacity:0,transform:'translateY(6px)'},{opacity:1,transform:'none'}]);}
   return;
  }
  render();
@@ -1301,6 +1384,13 @@ async function action(name,el){
   }
   const s=courseState,value=el.dataset.value??'',unit=s.unit;
   if(s.owner!==profile?.id||origin!==ui.screen)return;
+  if(name==='course-jump'&&s.page==='practice'){
+   const {target}=courseModule.courseNavigation(s.answers,t);
+   const control=target<0?app.querySelector('.course-paper .primary'):app.querySelector(`[data-course-index="${target}"]`);
+   control?.focus({preventScroll:true});
+   (control?.closest('fieldset')??control)?.scrollIntoView({block:'center',behavior:'instant'});
+   return;
+  }
   if(name==='course-read-gloss'&&el.dataset.readerWord){
    s.glossAnchor=el.dataset.readerWord;s.glossTop=el.getBoundingClientRect().top;
   }
@@ -1756,7 +1846,20 @@ app.addEventListener('input',e=>{
  const el=e.target;if(ui.submitting)return;
  if(ui.screen==='checks'&&el.closest('[data-form="personal-check"]')){queueDraft();return;}
  if(el.hasAttribute('data-little-topic')){ui.littleTopic=Number(el.value);return;}
- if(ui.screen==='course'&&el.hasAttribute('data-course-index')&&courseState?.answers){courseState.answers[Number(el.dataset.courseIndex)]=el.value;queueDraft();return;}
+ if(ui.screen==='course'&&el.hasAttribute('data-course-index')&&courseState?.answers){
+  courseState.answers[Number(el.dataset.courseIndex)]=el.value;
+  const tracker=app.querySelector('.course-tracker');
+  if(tracker){
+   const {filled,status,action}=courseModule.courseNavigation(courseState.answers,t);
+   const meter=tracker.querySelector('progress');
+   if(meter.value!==filled){
+    meter.value=filled;
+    tracker.querySelector('[role=status]').textContent=status;
+    tracker.querySelector('button').textContent=action;
+   }
+  }
+  queueDraft();return;
+ }
  if(ui.screen==='academic'&&el.hasAttribute('data-academic-index')){
   const state=academicState();if(!state.answers)return;
   if(state.rehearsal && Date.now()>=academicModule.paperDeadline(state,academicModule.lookupSet(state.set)))return;
