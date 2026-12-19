@@ -18,6 +18,12 @@ See [product design and verification](docs/product-design.md) for reusable patte
 
 For a release, run `node scripts/release-inventory.mjs` alongside the existing content, unit and built-browser checks. Review the rendered `release-context-*` states, seven-day strip and longest account name at 320 px. Look at the actual text edges during hover, selection and focus. A bounding box can pass while a glyph overlaps. Preserve the product tour’s no-attempt check and test each new entry with old saved work. See [context lesson acceptance](docs/context-lessons.md).
 
+## Finish and push code changes
+
+For completed coding tasks in this repository, commit the task’s changes and push the current branch to its configured upstream automatically after the relevant checks pass. This includes the main branch, which triggers the Pages workflow. The user does not need to repeat the push request. Follow any explicit instruction for the task to keep changes local, work on a different branch or skip the push.
+
+Check the working tree, outgoing commits and remote before pushing. Keep unrelated work and secrets out of the push. Use a normal fast-forward push, never a force push. Verify the remote commit after pushing. If a check, authentication issue or conflicting remote change blocks the push, explain the issue and keep the work recoverable. Report deployment separately from a successful push.
+
 ## Teaching, evidence and publication
 
 - State an observable objective, the knowledge assumed and how it transfers. Give a newcomer a model with reasoning, a guided try, a new independent example and a useful recovery after an error. Link shared skills once, put foundations before their first use and let experienced readers bypass them. Keep domain familiarity separate from English level.
