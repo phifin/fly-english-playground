@@ -39,6 +39,12 @@ export function mountSpotlight({root,target,bubble,onEscape,revealTarget=true,pr
  // point to the actual example named in the copy instead of a clipped grid.
  function fitGroup(){
   let next=group;
+  if(topic==='help-page'&&group.hasAttribute('data-help-topics')){
+   // The same topic list becomes a native picker on a phone, including
+   // when the learner rotates the screen halfway through this step.
+   next=[...group.querySelectorAll('[data-value="exams"],[data-help-group]')]
+    .find(el=>el.getClientRects().length)??group;
+  }
   if(topic==='home'&&group.getBoundingClientRect().height>view().height-236){
    next=group.querySelector('.study-door:last-child, .game-choice')??group;
   }

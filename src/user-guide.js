@@ -101,7 +101,7 @@ const topics = {
   topic("highlight","academic",["Highlight a passage and keep notes","Tô sáng đoạn văn và ghi chú"],["Select text and choose Highlight. Select a highlight again to add a note or remove it. Review keeps your yellow marks alongside the green evidence. In books, remove marks under Your highlights. Notes are available on papers only.","Chọn một đoạn rồi nhấn Tô sáng. Chọn lại phần đã tô để thêm ghi chú hoặc xóa. Khi chữa bài, màu vàng là phần bạn chọn, màu xanh là căn cứ của lời giải. Với sách, hãy xóa ở mục Phần đã tô sáng. Ghi chú chỉ có trong đề."],"annotation selection đánh dấu văn bản ghi chú"),
   topic("rehearsal","academic",["Use a timed rehearsal","Làm bài giới hạn giờ"],["Use the question numbers or arrows. Where offered, flag a question and return through Review. Look for a full reading section in IELTS or TOEIC. Other timed sets cover selected tasks. Time away counts and the paper submits when time expires. IELTS permits marks and notes here. TOEIC keeps flags. TOEFL uses arrows within this set. There is no vocabulary help in a checkpoint.","Dùng số câu hoặc mũi tên. Nếu có cờ, đánh dấu câu rồi quay lại qua mục Xem lại. Bạn có thể làm trọn phần Đọc ở IELTS hoặc TOEIC. Các bài giới hạn giờ khác chỉ gồm một số dạng câu. Đồng hồ vẫn chạy khi rời bài và bài tự nộp khi hết giờ. IELTS cho tô sáng và ghi chú, TOEIC có cờ, TOEFL dùng mũi tên trong bộ câu này. Bài kiểm tra không có trợ giúp từ vựng."],"timer flags navigation thi thử bấm giờ đánh dấu câu"),
   topic("exam", "academic", ["Choose practice or a check", "Chọn bài luyện hay bài kiểm tra"], ["Choose an exam. In Practice, filter by question type. Choose Checkpoints to test yourself without word help. History shows submitted answers and explanations. These results are for practice only.", "Chọn kỳ thi. Vào Luyện tập để lọc theo dạng câu hỏi hoặc Kiểm tra để tự làm bài mà không tra từ. Sau khi nộp, vào Bài đã làm để xem đáp án và lời giải. Điểm chỉ dùng để tham khảo."], "assessment test checkpoint timed bấm giờ"),
-  topic("ielts", "academic-track:ielts", ["Getting started with IELTS Reading", "Bắt đầu luyện đọc IELTS"], ["Open IELTS, then Learn the format and strategies. The first lesson compares a claim with a passage. For True, False or Not Given, check the same person, time and quantity. A contradiction means False. If you cannot tell either way, choose Not Given. For matching headings, summarise the whole paragraph.", "Mở IELTS rồi chọn Tìm hiểu dạng đề và cách làm bài. Bài đầu hướng dẫn bạn đối chiếu nhận định với bài đọc. Kiểm tra xem hai câu có nói về cùng người, thời điểm và số lượng không. Nếu bài nói ngược lại, chọn False. Nếu chưa đủ dữ kiện để kết luận, chọn Not Given. Khi ghép tiêu đề, hãy tóm tắt cả đoạn."], "matching headings đúng sai TFNG not given khởi đầu nhập môn", "The shop opens at nine. → It closes at five. → Not Given"),
+  topic("ielts", "academic-track:ielts", ["Getting started with IELTS Reading", "Bắt đầu luyện đọc IELTS"], ["Open IELTS, choose Study plan, then select Learn the format and strategies. The first lesson compares a claim with a passage. For True, False or Not Given, check the same person, time and quantity. A contradiction means False. If you cannot tell either way, choose Not Given. For matching headings, summarise the whole paragraph.", "Bấm Mở IELTS, vào tab Kế hoạch rồi chọn Dạng đề và cách làm. Bài đầu hướng dẫn bạn đối chiếu nhận định với bài đọc. Kiểm tra xem hai câu có nói về cùng người, thời điểm và số lượng không. Nếu bài nói ngược lại, chọn False. Nếu chưa đủ dữ kiện để kết luận, chọn Not Given. Khi ghép tiêu đề, hãy tóm tắt cả đoạn."], "matching headings đúng sai TFNG not given khởi đầu nhập môn", "The shop opens at nine. → It closes at five. → Not Given"),
   topic("toeic", "academic-track:toeic", ["TOEIC workplace texts", "Đọc văn bản công việc TOEIC"], ["Practise completing sentences in Part 5 and texts in Part 6. For Part 7 compare dates, names and instructions across all linked documents.", "Phần 5 luyện hoàn thành câu, phần 6 luyện điền đoạn văn. Ở phần 7, đối chiếu ngày, tên và chỉ dẫn giữa các tài liệu liên quan."], "emails linked documents"),
   topic("toefl", "academic-track:toefl", ["TOEFL missing letters", "Điền chữ cái trong bài TOEFL"], ["Read the whole sentence and use the visible letters to work out the word. Follow the prompt for the part to type. You can also practise campus and academic reading.", "Đọc cả câu và dựa vào chữ cái có sẵn để đoán từ. Nhập đúng phần đề yêu cầu. Bạn cũng có thể luyện đọc thông báo trong trường và văn bản học thuật."], "complete words academic"),
   topic("formation", "academic-track:school", ["Word formation for school exams", "Biến đổi dạng từ khi thi chuyên"], ["Decide what part of speech fits the gap. Change the given word, then check spelling, number and meaning.", "Xác định từ loại cần điền, biến đổi từ cho sẵn rồi kiểm tra chính tả, số ít hoặc số nhiều và nghĩa của câu."], "word formation cấu tạo từ loại học sinh giỏi", "She replied ___ (polite). → politely"),
@@ -200,10 +200,24 @@ export function userGuideView({language='en',filter={},readerReady=true,establis
  return '<section class="user-guide" data-guide-lang="'+language+'" data-ready="'+readerReady+'" data-started="'+established+'" data-profile="'+hasProfile+'" data-dependent="'+dependent+'">'+
   '<header><h1>'+t('Help','Hướng dẫn')+'</h1>'+tour+'</header>'+
   '<div class="help-search"><label>'+t('What would you like to do?','Bạn muốn làm gì?')+
-  '<input type="search" autocomplete="off" data-guide-query maxlength="100" value="'+esc(filter.query||'')+'" placeholder="'+t('Try “dictation” or “IELTS”','Ví dụ “nghe chép” hoặc “IELTS”')+'"></label></div>'+
-  '<div class="user-guide-grid"><div class="user-guide-sections" role="group" aria-label="'+t('Topics','Chủ đề')+'">'+menu+'</div>'+
-  '<select aria-label="'+t('Topic','Chủ đề')+'" data-help-group>'+list+'</select>'+
+  '<input type="search" autocomplete="off" data-guide-query maxlength="100" value="'+esc(filter.query||'')+'" placeholder="'+t('Try “IELTS”','Thử gõ “IELTS”')+'"></label></div>'+
+  '<div class="user-guide-grid"><div data-help-topics><div class="user-guide-sections" role="group" aria-label="'+t('Topics','Chủ đề')+'">'+menu+'</div>'+
+  '<select aria-label="'+t('Topic','Chủ đề')+'" data-help-group>'+list+'</select></div>'+
   '<div class="user-guide-results">'+results(filter,options,t)+'</div></div></section>';
+}
+
+// Next may show where an article leads, without changing the learner's
+// search, recording a choice or following a link on their behalf.
+export function previewHelpAnswer(target){
+ const card=target.closest('.user-guide-links')?.closest('[data-help-article]');
+ if(!card||card.open)return;
+ card.setAttribute('data-help-preview','');
+ card.open=true;
+ return ()=>{
+  if(!card.hasAttribute('data-help-preview'))return;
+  card.open=false;
+  card.removeAttribute('data-help-preview');
+ };
 }
 
 // Update only the result region to preserve search caret, IME and the native keyboard.
@@ -212,6 +226,7 @@ export function handleUserGuide(el,filter){
  if(!root)return;
  const d=root.dataset;
  if(el.hasAttribute('data-help-article')){
+  if(el.hasAttribute('data-help-preview'))return;
   if(el.open)filter.open=el.dataset.helpArticle;
   else if(filter.open===el.dataset.helpArticle)filter.open='';
   return;

@@ -21,6 +21,11 @@ export async function verifyGuidedLearning({newContext,observe,ready,noError,axe
   await page.goto(base.href);await ready(page);await act('help');
   await page.locator('[data-guide-query]').waitFor();
   assert.equal(await page.locator('.user-guide-links').count(),0);
+  await mark('search');
+  assert.equal(await page.locator('[data-guide-topic="help-page"][data-guide-automatic]').count(),1);
+  await act('guide-next');await mark('topics');
+  assert.ok(await page.locator('select[data-help-group][data-guide-target]').isVisible());
+  await act('guide-skip');
   await page.locator('main .back-link').click();await ready(page);
   await act('start-traveler');await page.locator('#traveler-name').fill('Linh');
   await page.locator('button[value=play]').tap();await ready(page);
@@ -32,8 +37,32 @@ export async function verifyGuidedLearning({newContext,observe,ready,noError,axe
   assert.equal(await page.locator('[data-level-setup]').count(),1);
   await act('entry-beginner');await act('guide-skip');await act('help');
   const query=page.locator('[data-guide-query]');
+  const articles=page.locator('[data-help-article][open]');
+  const saved=async()=>(await page.evaluate(readImportState)).snapshot.events;
+  const beforeHelp=await saved();
+  await page.setViewportSize({width:1463,height:927});
+  await mark('search');
+  const helpTour=page.locator('[data-guide-topic="help-page"]');
+  assert.ok(await helpTour.getAttribute('data-guide-automatic')!==null);
+  assert.equal(await page.locator('.user-guide [data-action=guide-replay]').innerText(),'How to use Help');
+  await page.keyboard.press('Enter');await ready(page);await mark('topics');
+  assert.ok(await page.locator('[data-guide-target][data-value=exams]').isVisible());
+  await shot('help-topics');await axe('Help with a highlighted topic',page);
+  await act('guide-next');await mark('question');
+  await act('guide-next');await mark('destination');
+  assert.equal(await articles.count(),1);
+  assert.ok(await articles.locator('.user-guide-links [data-guide-target]').isVisible());
+  await act('guide-back');await mark('question');assert.equal(await articles.count(),0);
+  for(const id of ['destination','replay','pages','explore']){await act('guide-next');await mark(id);}
+  await act('guide-complete');
+  assert.equal(await articles.count(),0);
+  assert.deepEqual(await saved(),beforeHelp,'A Help preview must never start a lesson or update the profile');
+  await act('guide-replay');await mark('search');
+  await query.tap();assert.equal(await helpTour.count(),0);
   await query.fill('nonexistent zzzz');await page.locator('.user-guide-empty').waitFor();
+  await act('guide-replay');await act('guide-next');await act('guide-next');await mark('clear');
   await act('user-guide-clear');assert.equal(await query.inputValue(),'');
+  assert.equal(await helpTour.count(),0);
   await page.locator('[data-action=guidance-language][data-value=vi]').tap();await ready(page);
   await query.pressSequentially('sao luu');
   const backup=page.locator('[data-help-article=backup]');
@@ -41,6 +70,13 @@ export async function verifyGuidedLearning({newContext,observe,ready,noError,axe
   await page.setViewportSize({width:320,height:640});
   await page.evaluate(()=>document.documentElement.style.fontSize='125%');
   await fits();await shot('backup-vi');await axe('Help with an open article',page);
+  await act('guide-replay');await mark('search');
+  for(const id of ['topics','clear','question','destination','replay']){await act('guide-next');await mark(id);await fits();}
+  await shot('help-link-vi');
+  await page.keyboard.press('Escape');await ready(page);
+  assert.ok(await backup.locator('.user-guide-answer').isVisible());
+  assert.equal(await query.inputValue(),'sao luu');
+  check('Help introduces the real topic menu, search, questions, destination and replay buttons in both layouts. It preserves the open answer and query, and offers recovery for empty results.');
   await backup.locator('[data-action=help-replay]').tap();await ready(page);
   await mark('study');await act('guide-next');await mark('display');
   await act('guide-next');await mark('backup');await shot('settings-vi');await page.keyboard.press('Escape');await ready(page);

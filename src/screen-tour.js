@@ -193,11 +193,23 @@ const tours = {
     stop('listen','[data-action="studio-story"]',['Listen to a story','Nghe kể chuyện'],
       ['Choose a story, listen and try the questions. You can listen again.', 'Mở truyện, nghe kể rồi thử trả lời câu hỏi. Bạn có thể nghe lại bất cứ lúc nào.'])
   ],
-  'help-search': [
-    stop('search','[data-guide-query]',['Find an answer','Tìm cách làm'],
-      ['Try “IELTS” or “backup”. Open a question to see the steps.', 'Thử gõ “IELTS” hoặc “sao lưu”. Bấm vào câu hỏi để xem từng bước.']),
-    stop('filter','[data-help-group]',['Browse by topic','Xem theo chủ đề'],
-      ['Choose a topic to narrow your search.', 'Chọn một chủ đề để chỉ xem hướng dẫn liên quan.'])
+  'help-page': [
+    stop('search','[data-guide-query]',['Search for a task','Tìm theo việc bạn muốn làm'],
+      ['Type “dictation” or “IELTS”. The list updates as you type.', 'Gõ “nghe chép” hoặc “IELTS”. Danh sách bên dưới sẽ đổi ngay khi bạn gõ.']),
+    stop('topics','[data-help-topics]',['Browse by topic','Chọn chủ đề'],
+      ['Choose Exam preparation for IELTS or TOEIC. All topics searches every section.', 'Chọn Luyện thi để tìm hướng dẫn về IELTS hoặc TOEIC. Chọn Tất cả chủ đề để tìm trong mọi mục.']),
+    stop('clear','[data-action="user-guide-clear"]',['Start a new search','Tìm lại từ đầu'],
+      ['Show all clears both the search and the topic filter.', 'Bấm Xem tất cả để xóa từ khóa và xem lại mọi chủ đề.']),
+    stop('question','summary',['Read an answer','Mở câu trả lời'],
+      ['Select the question to read the steps. Select it again to close it.', 'Bấm vào câu hỏi để xem cách làm. Bấm lại để thu gọn.']),
+    stop('destination','.user-guide-links button:first-child',['Go straight there','Đi tới mục này'],
+      ['The arrow takes you to this part of Atlas. Use your browser’s Back button to return to the question.', 'Bấm nút có mũi tên để mở mục này. Muốn xem lại câu hỏi, bấm Quay lại trên trình duyệt.']),
+    stop('replay','[data-action="help-replay"]',['Let Nim show you','Để Nim chỉ cách làm'],
+      ['This button opens the same place and highlights the controls you can use there.', 'Chọn nút này để mở mục đó và xem Nim lần lượt làm sáng các nút cần bấm.']),
+    stop('pages','.user-guide-pages button:last-child',['More questions','Xem thêm câu hỏi'],
+      ['Use the page arrows to see more questions with the same search and topic.', 'Dùng mũi tên để xem các câu hỏi ở trang khác. Từ khóa và chủ đề vẫn được giữ nguyên.']),
+    stop('explore','.user-guide-tour',['Explore the whole app','Khám phá toàn bộ Atlas'],
+      ['Use this button for a tour of Atlas. To repeat just these steps, choose How to use Help.', 'Bấm nút này để tham quan các mục của Atlas. Muốn xem lại các bước vừa rồi, chọn Cách dùng trang này.'])
   ],
   'reader-shelf': [
     stop('band', '[data-course-picker="course-shelf-band"],[data-action="course-shelf-band"]', ['Choose a reading level', 'Chọn mức đọc'],
@@ -238,7 +250,15 @@ export function hasScreenTour(topic) {
 }
 
 export function tourStep(topic, position, root) {
+  const help = topic === 'help-page';
+  const article = help && (root.querySelector('[data-help-article][open]') ?? root.querySelector('[data-help-article]'));
   const available = (tours[topic] ?? []).map(stop => {
+    // Keep the same question throughout the demo, even when the answer is
+    // collapsed. Only the two link steps temporarily disclose that answer.
+    if (help && ['question','destination','replay'].includes(stop.id)) {
+      const target = article?.querySelector(stop.selector);
+      return target && {...stop, target};
+    }
     const target = [...root.querySelectorAll(stop.selector)].find(element => !element.disabled &&
       (element.getClientRects().length || (element.closest('.section-panel[hidden]') && !element.closest('details:not([open]) :not(summary)'))));
     return target && {...stop, target};

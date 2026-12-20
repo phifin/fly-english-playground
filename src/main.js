@@ -307,10 +307,12 @@ const toolGuides = {
  course: [['everyday','.lesson-search'],['listening-shelf','[data-action="course-voice-mode"]'],['reader-word','.reader-sheet [data-action="course-read-gloss"]'],['reader-shelf','.reading-shelf'],['dictionary-search','[data-form="word-search"]'],['saved-recall','[data-form="word-recall"]'],['grammar-reference','.grammar-list']],
  workshops: [['context-library','.context-shelf .context-filters']],
  studio: [['conversation-shelf','.scene-tools'],['story-shelf','.fable-catalog'],['studio-audio','audio[controls]']],
- help: [['help-search','[data-guide-query]']],
  academic: [['exam-library','.exam-workbench'],['exam-track','.exam-entrance']]
 };
+// Help is also available before a learner creates a profile.
+function guideOwner(){return profile?.id??(ui.screen==='help'?'visitor-help':null);}
 function guideTopic(){
+ if(ui.screen==='help')return 'help-page';
  if(!profile)return null;
  if((ui.screen==='quick'&&ui.quick?.index<ui.quick?.ids.length)||(ui.screen==='mission'&&['activity','clue'].includes(ui.stage)))return currentActivity()?.type??null;
  if(ui.screen==='entry'&&!ui.entryManual)return 'level-options';
@@ -344,7 +346,7 @@ function introducePage(topic,owner){
  // A pause in a fresh visit is the invitation. Never interrupt typing, media,
  // another guide, a pending navigation or an overlay that needs a response.
  if(document.hidden||ui.busy||atlasTour||restoringHistory||errorDialog||ui.responseValidation||
-    profile?.id!==owner||guideTopic()!==topic||app.querySelector('.coach-popover')||
+    guideOwner()!==owner||guideTopic()!==topic||app.querySelector('.coach-popover')||
     document.querySelector('dialog[open]')||document.activeElement?.matches('input,textarea,select,[contenteditable=true]')||
     [...app.querySelectorAll('audio,video')].some(media=>!media.paused))return false;
  tourPosition=0;ui.guideScrollKey=null;
@@ -365,8 +367,9 @@ function renderGuidance(previousCoach,automatic=false){
  if(atlasTour&&atlasTour.owner!==profile?.id)atlasTour=null;
  const topic=atlasTour?null:guideTopic(),tour=hasScreenTour(topic);
  const scope=tour?introductionKey(topic,pathState):null;
- introductions.enter(profile?.id,scope,restoringHistory);
- if(tourOrigin&&(tourOrigin.topic!==topic||tourOrigin.scope!==scope||tourOrigin.owner!==profile?.id||restoringHistory)){
+ const owner=guideOwner();
+ introductions.enter(owner,scope,restoringHistory);
+ if(tourOrigin&&(tourOrigin.topic!==topic||tourOrigin.scope!==scope||tourOrigin.owner!==owner||restoringHistory)){
   tourPosition=0;tourOrigin=null;
  }
  if(atlasTour)return showAtlasStop(previousCoach);
@@ -384,31 +387,34 @@ function renderGuidance(previousCoach,automatic=false){
  const hasExplanation=Boolean(heading.parentElement.querySelector('.context-help'));
  const helpLabel=tour?t('Show me around this page','Hướng dẫn trang này'):hasExplanation?t('Show me','Chỉ cách làm'):t('Help','Hướng dẫn');
  const icon=tour||hasExplanation?'<svg aria-hidden="true" viewBox="0 0 24 24" width="23" height="23" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linejoin="round"><circle cx="12" cy="12" r="9.25"/><path d="m16 8-2.5 5.5L8 16l2.5-5.5Z" fill="currentColor" stroke-width="1.2"/></svg>':'<span aria-hidden="true">?</span>';
- const label=topic==='level-options'?t('Compare my options','Tìm hiểu từng cách'):helpLabel;
- const helpButton=btn(icon+(topic==='level-options'?label:''),'guide-replay','data-value="'+topic+'" aria-label="'+label+'" title="'+label+'"',tour||hasExplanation?'help-launcher page-compass':'help-launcher guide-question');
+ const helpPage=topic==='help-page';
+ const label=helpPage?t('How to use Help','Cách dùng trang này'):topic==='level-options'?t('Compare my options','Tìm hiểu từng cách'):helpLabel;
+ const helpButton=btn(icon+(helpPage||topic==='level-options'?label:''),'guide-replay','data-value="'+topic+'" aria-label="'+label+'" title="'+label+'"',tour||hasExplanation?'help-launcher page-compass':'help-launcher guide-question');
  if(!app.querySelector('.help-launcher')){
-  if(topic==='level-options')app.querySelector('.first-steps-heading > div').insertAdjacentHTML('beforeend',helpButton);
+  if(helpPage)heading.insertAdjacentHTML('afterend',helpButton);
+  else if(topic==='level-options')app.querySelector('.first-steps-heading > div').insertAdjacentHTML('beforeend',helpButton);
   else if(heading.classList.contains('activity-top'))heading.insertAdjacentHTML('beforeend',helpButton);
   else {const line=heading.parentElement.classList.contains('heading-line')?heading.parentElement:document.createElement('div');if(!line.classList.contains('heading-line')){line.className='heading-line';heading.before(line);line.append(heading);}line.insertAdjacentHTML('beforeend',helpButton);}
  }
  if(!shown){
-  const owner=profile.id;
   if(scope&&guideStatus(events,topic)==='new')introductions.offer(()=>introducePage(topic,owner));
   return;
  }
  if(tour&&!tourOrigin){
-  tourOrigin={owner:profile.id,topic,scope,automatic,y:scrollY,tab:app.querySelector('[data-tabs] [aria-selected="true"]')?.id};
+  tourOrigin={owner,topic,scope,automatic,y:scrollY,tab:app.querySelector('[data-tabs] [aria-selected="true"]')?.id};
   if(scope&&ui.guideReplay===topic)introductions.remember();
  }
  if(tour)revealTab(target);
+ const undoPreview=helpPage&&guideBook.previewHelpAnswer(target);
  app.querySelector('main').insertAdjacentHTML('beforeend',guideView({topic,automatic:tourOrigin?.automatic,language:language(),help:ui.guideReplay===topic,variant:ui.screen==='little'?ui.little?.mode:null,request:topic==='workshop'?app.querySelector('.workshop-brief')?.textContent:null,step}));
  const bubble=app.querySelector('[data-guide-topic]');
  bubble.dataset.guideStep=step?.id??'start';
- const scrollKey=[profile.id,ui.screen,topic,ui.activity,selector].join(':');
+ const scrollKey=[owner,ui.screen,topic,ui.activity,selector].join(':');
  // Keep the sentence under the learner's fingers while more words are being moved.
  const arranging=topic==='order'&&step?.id==='check'&&ui.guideScrollKey!=null&&document.activeElement?.matches('[data-action="move"]');
  const revealTarget=ui.guideScrollKey!==scrollKey&&!arranging;ui.guideScrollKey=scrollKey;
- coachCleanup=mountSpotlight({root:app,target,bubble,revealTarget,previous:previousCoach,onEscape:()=>run(()=>action('guide-skip',bubble.querySelector('button')))});
+ const unmount=mountSpotlight({root:app,target,bubble,revealTarget,previous:previousCoach,onEscape:()=>run(()=>action('guide-skip',bubble.querySelector('button')))});
+ coachCleanup=undoPreview?()=>{unmount();undoPreview();}:unmount;
 }
 function refreshGuidance({preserveViewport=false}={}){
  // Typing and IME composition are one interaction, not one tutorial step per
@@ -1355,6 +1361,12 @@ async function action(name,el){
  }
  const openTour=app.querySelector('[data-guide-mode="tour"]');
  if(openTour&&!name.startsWith('guide-')&&name!=='guidance-language'){
+  // Following a real link makes this the learner's open article on Back.
+  const preview=el?.closest?.('[data-help-preview]');
+  if(preview){
+   preview.removeAttribute('data-help-preview');
+   guideBook.handleUserGuide(preview,helpFilter);
+  }
   await rememberGuide(openTour.dataset.guideTopic,'skipped');
   closePageTour(openTour);
  }
@@ -1691,7 +1703,7 @@ async function action(name,el){
   const topic=guideTopic(),target=app.querySelector('[data-guide-target]'),origin=tourOrigin;
   await rememberGuide(topic,name==='guide-skip'?'skipped':'completed');ui.guideReplay=null;ui.guideCelebrate=null;
   coachCleanup();coachCleanup=()=>{};app.querySelector('.coach-popover')?.remove();
-  if(origin&&origin.topic===topic&&origin.owner===profile.id){
+  if(origin&&origin.topic===topic&&origin.owner===guideOwner()){
    if(origin.tab)selectTab(document.getElementById(origin.tab));
    app.querySelector('.help-launcher')?.focus({preventScroll:true});window.scrollTo({top:origin.y,behavior:'instant'});
   }else(target?.matches('button,input,textarea,select')?target:app.querySelector('.help-launcher'))?.focus({preventScroll:true});
@@ -1994,11 +2006,13 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden)introductio
 // Native controls don't pass through action(). Let learners use the lit control
 // immediately, without replacing the form, resetting audio, or moving focus.
 function yieldPageTour(event){
- if(!tourOrigin?.automatic||!event.target.closest('input,textarea,select,summary,audio,video,[contenteditable=true]'))return;
- const bubble=app.querySelector('[data-guide-automatic]');
+ const help=tourOrigin?.topic==='help-page';
+ if((!tourOrigin?.automatic&&!help)||!event.target.closest('input,textarea,select,summary,audio,video,[contenteditable=true]'))return;
+ const bubble=app.querySelector('[data-guide-mode="tour"]');
+ if(help&&event.target.matches('summary'))event.target.closest('[data-help-preview]')?.removeAttribute('data-help-preview');
  if(bubble)closePageTour(bubble);
 }
-for(const kind of ['pointerdown','focusin','input','play'])app.addEventListener(kind,yieldPageTour,true);
+for(const kind of ['pointerdown','focusin','input','play','change'])app.addEventListener(kind,yieldPageTour,true);
 app.addEventListener('change',event=>{
  if(event.target.matches('[data-auto-tours]')&&profile){introductions.setEnabled(profile.id,event.target.checked);return;}
  if(event.target.matches('[data-help-group],[data-tour-jump],[data-exam-type-picker],[data-little-topic],[data-studio-item],[data-scene-filter],[data-dictation-picker],[data-setting],[data-journey],[data-match],[data-check]'))handleChange(event);
