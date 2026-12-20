@@ -1,3 +1,4 @@
+import {sectionTabs} from './section-tabs.js';
 import {shelfPager} from './lesson-shelf.js';
 import {foldTerms,lessonMatcher,collectionSearch} from './lesson-search.js';
 import {grammarNotes} from './grammar-notes.js';
@@ -116,15 +117,16 @@ export function courseHome({state,units,allUnits,progress,draft,next,t,loc,back}
       ${recommendation?`<div class="course-next"><small>${recommendation.level} · ${resume?t('Unfinished lesson','Bài đang học'):review?t('Time to review','Đến lúc ôn lại'):t('Up next','Bài tiếp theo')}</small>
       ${button((resume?t('Continue','Học tiếp'):review?t('Review','Ôn lại'):t('Start','Bắt đầu'))+' · '+loc(recommendation.title),resume?'course-resume':review?'course-retry':'course-unit',recommendation.id,'primary')}</div>`:''}
     </div><img class="course-scene" src="./assets/atlas-scenes/everyday.webp" width="560" height="373" alt="" decoding="async"></header>
-    <div class="course-workspace"><section class="course-browser" aria-labelledby="course-lessons">
+    ${sectionTabs('everyday',t('Everyday English','Tiếng Anh hằng ngày'),[
+     ['lessons',t('Lessons','Bài học'),'book',`<section class="course-browser" aria-labelledby="course-lessons">
       <h2 id="course-lessons" tabindex="-1">${t('Find a lesson','Tìm bài học')}</h2>
       ${filters(state,t)}
       <div class="course-list-label" tabindex="-1"><h3>${state.lessonQuery?'“'+esc(state.lessonQuery)+'”':esc(levelName)} <small>· ${count}</small></h3>
         ${state.lessonQuery?button(t('Clear search','Xóa tìm kiếm'),'course-clear-search','','text-button'):''}</div>
       ${matches.length?`<ol class="course-catalog" start="${view.page*pageSize+1}">${view.items.map(u=>lessonRow(u,progress,t,loc)).join('')}</ol>
       ${pager(view,'course-page',t)}`:`<p>${t('No matches. Try another word, skill or level.','Không tìm thấy bài. Hãy thử từ khác hoặc đổi kỹ năng, trình độ.')}</p>${!state.browseAll||skill!=='all'?button(t('Show all skills and levels','Xem mọi kỹ năng và trình độ'),'course-all'):''}`}
-    </section>
-    <aside class="course-side"><h2>${t('Study tools','Công cụ học tập')}</h2>
+    </section>`],
+     ['tools',t('Study tools','Công cụ học'),'list',`<aside class="course-side"><h2>${t('Study tools','Công cụ học tập')}</h2>
       ${studyTool('course-grammar',t('Grammar handbook','Sổ tay ngữ pháp'),t('Rules with examples','Quy tắc và ví dụ'))}
       ${studyTool('course-words',t('Dictionary','Từ điển'),t('Look up a word or phrase','Tra nghĩa từ và cụm từ'))}
       ${studyTool('course-vocabulary',t('My vocabulary','Từ vựng của tôi'),t('Practise saved words','Ôn từ đã lưu'))}
@@ -135,7 +137,8 @@ export function courseHome({state,units,allUnits,progress,draft,next,t,loc,back}
       ${studyTool('course-readings',t('Reading library','Thư viện đọc'),t('Stories and articles','Truyện và bài đọc'))}
       ${studyTool('course-listening',t('Listening lessons','Bài luyện nghe'),t('Listen for details in messages','Nghe và tìm chi tiết trong lời nhắn'))}
       ${due.length?studyTool('review',t('Review mistakes','Ôn câu sai'),t('Try missed questions again','Làm lại câu đã sai')):''}
-    </aside></div></section>`;
+    </aside>`]
+    ])}</section>`;
 }
 export function listeningHome({state,units,t,loc,back,progress,guide}){
   const mode=state.voiceMode??'recorded',match=lessonMatcher(state.listeningQuery);

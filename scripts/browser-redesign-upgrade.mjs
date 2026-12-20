@@ -67,6 +67,7 @@ try {
  assert.deepEqual(after.profiles,before.profiles);
  for(const saved of before.events)assert.deepEqual(after.events.find(e=>e.id===saved.id),saved);
  await act('journal');await skip();await act('review');await skip();
+ await act('section-tab','mistakes');
  const row=page.locator('.notebook-section li').filter({has:page.locator('[data-action="academic-record"][data-value="'+record.id+'"]')}).first();
  await row.locator('[data-action="academic-record"]').click();await ready();
  assert.ok(await page.locator('.correction-heading').innerText().then(s=>s.includes((answers.length-1)+' / '+answers.length)));

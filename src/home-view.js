@@ -1,3 +1,4 @@
+import {sectionTabs} from './section-tabs.js';
 import {littleArt} from './little-play.js';
 import {creationPreview} from './workshop-view.js';
 import {islandArt} from './world.js';
@@ -22,7 +23,10 @@ export function homeView({language='en',name='',resume=false,readerReady=true,re
   const study=`<section class="home-study"><div class="shelf-heading"><h2>${t('Explore by subject','Chọn nội dung học')}</h2><button class="text-button" data-action="library">${t('All study tools','Góc học tập')} →</button></div>${studyDoors(t,{arrival:!readerReady})}</section>`;
   const play=playSection(t);
   return `<section class="experience-home"><header class="home-heading"><h1>${t('Hello,','Chào')} <span translate="no">${esc(name)}</span>!</h1><button type="button" class="text-button atlas-tour-link" data-action="atlas-tour">${guidePortrait()}<span>${t('Explore Atlas','Khám phá Atlas')}</span></button></header>
-    <section class="home-recommendation daily-hero" aria-labelledby="recommended-heading"><div>${planHtml}<h2 id="recommended-heading">${esc(next.title)}</h2><p>${esc(next.copy)}</p><div class="daily-actions"><button class="primary" data-home-recommended data-action="${esc(next.action)}" data-value="${esc(next.value)}" data-id="${esc(next.id)}">${esc(next.label)} →</button><button class="text-button" data-action="goals">${t('Learning goal','Mục tiêu học')}</button></div></div><div class="home-panorama" aria-hidden="true"><img src="./assets/atlas-scenes/harbor.webp" srcset="./assets/atlas-scenes/harbor-small.webp 600w, ./assets/atlas-scenes/harbor.webp 1080w" sizes="(max-width: 650px) 95vw, (max-width: 1280px) 48vw, 640px" width="1080" height="432" decoding="async" alt=""></div></section>
-    ${assignment}${readerReady?study+play:play+study}
+    ${sectionTabs('home',t('Home','Trang chủ'),[
+     ['study',t('Study today','Học hôm nay'),'book',`<section class="home-recommendation daily-hero" aria-labelledby="recommended-heading"><div>${planHtml}<h2 id="recommended-heading">${esc(next.title)}</h2><p>${esc(next.copy)}</p><div class="daily-actions"><button class="primary" data-home-recommended data-action="${esc(next.action)}" data-value="${esc(next.value)}" data-id="${esc(next.id)}">${esc(next.label)} →</button><button class="text-button" data-action="goals">${t('Learning goal','Mục tiêu học')}</button></div></div><div class="home-panorama" aria-hidden="true"><img src="./assets/atlas-scenes/harbor.webp" srcset="./assets/atlas-scenes/harbor-small.webp 600w, ./assets/atlas-scenes/harbor.webp 1080w" sizes="(max-width: 650px) 95vw, (max-width: 1280px) 48vw, 640px" width="1080" height="432" decoding="async" alt=""></div></section>
+    ${assignment}${study}`],
+     ['games',t('Games with Nim','Chơi cùng Nim'),'play',play]
+    ])}
     <nav class="home-next" aria-label="${t('Your Atlas','Atlas của bạn')}"><button class="text-button" data-action="journal">${t('My progress','Tiến bộ của tôi')} →</button>${readerReady?`<button class="text-button" data-action="review">${t('Review mistakes','Ôn câu sai')} →</button>`:''}</nav></section>`;
 }

@@ -21,6 +21,14 @@ export function mountSpotlight({root,target,bubble,onEscape,revealTarget=true,pr
  const group=target,topic=bubble.dataset.guideTopic;
  const tour=['atlas','tour'].includes(bubble.dataset.guideMode);
  const task=target.closest('.activity-panel');
+ const answerActions=target.matches('[data-answer="gap"]')?task?.querySelector('.activity-actions'):null;
+ // Only the input is lit, but the adjacent Check and Show an answer buttons
+ // must stay usable too. Reserve their space even before the first keystroke.
+ function placementAnchor(r){
+  if(!answerActions)return r;
+  const {bottom}=answerActions.getBoundingClientRect();
+  return {top:r.top,left:r.left,right:r.right,width:r.width,bottom,height:bottom-r.top};
+ }
  let priorDescription;
  function detach(){
   delete target.dataset.guideTarget;
@@ -33,6 +41,16 @@ export function mountSpotlight({root,target,bubble,onEscape,revealTarget=true,pr
   let next=group;
   if(topic==='home'&&group.getBoundingClientRect().height>view().height-236){
    next=group.querySelector('.study-door:last-child, .game-choice')??group;
+  }
+  if(bubble.dataset.guideMode==='tour'&&next===group){
+   const height=view().height;
+   const room=height-Math.min(height*.6,bubble.scrollHeight+4)-36;
+   if(group.getBoundingClientRect().height>room){
+    // At large text sizes even the first set of choices can fill the screen.
+    // Keep a usable choice in view together with Skip and Next.
+    next=[...group.querySelectorAll('button:enabled, input:enabled, select:enabled, summary, h2, strong')]
+     .find(el=>el.getClientRects().length&&el.getBoundingClientRect().height<=room)??group;
+   }
   }
   if(priorDescription!==undefined){
    if(target===next)return;
@@ -61,21 +79,29 @@ export function mountSpotlight({root,target,bubble,onEscape,revealTarget=true,pr
   const x=Math.max(viewport.left,r.left-5),y=Math.max(viewport.top,r.top-5),right=Math.min(viewport.left+viewport.width,r.right+5),bottom=Math.min(viewport.top+viewport.height,r.bottom+5);
   Object.assign(shade.style,{left:x+'px',top:y+'px',width:(right-x)+'px',height:(bottom-y)+'px',borderRadius:Math.min(radius+5,(bottom-y)/2)+'px'});
   if(memoryBoard)return;
-  const preferAbove=['home','learning','progress','adventure','review','memory'].includes(topic);
-  const above=r.top-viewport.top-24,below=viewport.top+viewport.height-r.bottom-24;
+  // Leave the section switcher exposed if there is room on the other side.
+  const tabs=root.querySelector('.section-tabs')?.getBoundingClientRect();
+  const coversTabs=tabs&&tabs.bottom>r.top-bubble.scrollHeight-12&&tabs.top<r.top&&tabs.bottom>viewport.top;
+  const preferAbove=!coversTabs&&['home','learning','progress','adventure','review','memory'].includes(topic);
+  const anchor=placementAnchor(r);
+  const above=r.top-viewport.top-24,below=viewport.top+viewport.height-anchor.bottom-24;
   // In landscape or beside a keyboard, the space on the clear side of
   // the target may be shorter than an ordinary coach. Keep its controls
   // scrollable rather than overlapping the answer or drawing off-screen.
   const available=Math.max(above,below);
   const left=r.left-viewport.left,rightSpace=viewport.left+viewport.width-r.right;
-  const beside=(topic==='home'||topic==='workshop')&&available<bubble.scrollHeight&&Math.max(left,rightSpace)>=width+24;
+  const nextToAnswer=answerActions&&rightSpace>=width+24;
+  const beside=nextToAnswer||((tour||topic==='workshop')&&available<bubble.scrollHeight&&Math.max(left,rightSpace)>=width+24);
   const cap=beside?viewport.height-24:Math.min(viewport.height-24,Math.max(56,available));
   const limit=Math.max(56,Math.floor(cap))+'px';if(bubble.style.maxHeight!==limit)bubble.style.maxHeight=limit;
   const height=bubble.offsetHeight;
-  const p=positionCoach(r,{height},viewport,{preferAbove});
+  const p=positionCoach(anchor,{height},viewport,{preferAbove});
   // Keep the text that explains a task readable when the action sits near
   // the bottom. Anchor above the source instead of painting over the prompt.
-  if(beside){
+  if(nextToAnswer){
+   p.left=r.right+16;
+   p.top=Math.max(viewport.top+12,Math.min(r.top-5,viewport.top+viewport.height-height-12));
+  }else if(beside){
    p.left=left>rightSpace?r.left-width-12:r.right+12;
    p.top=Math.max(viewport.top+12,Math.min(r.top+(r.height-height)/2,viewport.top+viewport.height-height-12));
   }else if(task){
@@ -94,7 +120,7 @@ export function mountSpotlight({root,target,bubble,onEscape,revealTarget=true,pr
  function pointerDown(event){if(event.target.closest?.('[data-action="workshop-select"]')){manipulating=true;place();}}
  function pointerEnd(){if(manipulating){manipulating=false;schedule();}}
  function reveal(){
-  const viewport=view(),r=target.getBoundingClientRect();
+  const viewport=view(),r=placementAnchor(target.getBoundingClientRect());
   // Reserve one complete side for a tour before centring a card. Centring
   // the card alone can split free space into two unusable half-height gaps.
   if(!memoryBoard&&(tour||task||topic==='workshop')){

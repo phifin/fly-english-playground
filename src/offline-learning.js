@@ -1,3 +1,4 @@
+import {sectionTabs} from './section-tabs.js';
 import {translate} from './learning-doors.js';
 
 const collections={
@@ -46,9 +47,10 @@ function collectionRow(row,t,job){
 export function offlineView({language,rows,job,installable,installed}){
  const t=translate(language);
  return '<section class="companion-page"><button class="back-link" data-action="account">← '+t('Account','Tài khoản')+'</button><h1>'+t('Offline learning','Học ngoại tuyến')+'</h1>'+
-  '<p>'+t('Keep the collections you want on this device. Lessons and words you open online are also saved as space allows.','Chọn nội dung để học khi không có mạng. Atlas cũng lưu bài đã mở nếu máy còn chỗ.')+'</p>'+
-  (rows?'<ul class="evidence-list offline-collections">'+rows.filter(row=>row.total&&collections[row.id]).map(row=>collectionRow(row,t,job)).join('')+'</ul>':'<p>'+t('Keep the published app open online while its offline library is installed.','Kết nối mạng và giữ trang này mở để Atlas chuẩn bị tải bài.')+'</p><button data-action="offline-learning">'+t('Check availability','Kiểm tra lại')+'</button>')+
-  '<h2>'+t('On your home screen','Trên màn hình chính')+'</h2>'+(installed?'<p>'+t('Running as an installed app.','Bạn đang dùng ứng dụng đã cài.')+'</p>':installable?'<button data-action="install-atlas">'+t('Install The Unfolding Atlas','Cài The Unfolding Atlas')+'</button>':'<p>'+t('Use Install app or Add to Home Screen in your browser menu when available.','Mở menu trình duyệt, chọn “Cài đặt ứng dụng” hoặc “Thêm vào màn hình chính” nếu có.')+'</p>')+'</section>';
+  sectionTabs('offline',t('Offline learning','Học ngoại tuyến'),[
+  ['downloads',t('Downloads','Bài đã tải'),'save','<p>'+t('Keep the collections you want on this device. Lessons and words you open online are also saved as space allows.','Chọn nội dung để học khi không có mạng. Atlas cũng lưu bài đã mở nếu máy còn chỗ.')+'</p>'+
+  (rows?'<ul class="evidence-list offline-collections">'+rows.filter(row=>row.total&&collections[row.id]).map(row=>collectionRow(row,t,job)).join('')+'</ul>':'<p>'+t('Keep the published app open online while its offline library is installed.','Kết nối mạng và giữ trang này mở để Atlas chuẩn bị tải bài.')+'</p><button data-action="offline-learning">'+t('Check availability','Kiểm tra lại')+'</button>')],
+  ['install',t('Install app','Cài ứng dụng'),'screen','<h2>'+t('On your home screen','Trên màn hình chính')+'</h2>'+(installed?'<p>'+t('Running as an installed app.','Bạn đang dùng ứng dụng đã cài.')+'</p>':installable?'<button data-action="install-atlas">'+t('Install The Unfolding Atlas','Cài The Unfolding Atlas')+'</button>':'<p>'+t('Use Install app or Add to Home Screen in your browser menu when available.','Mở menu trình duyệt, chọn “Cài đặt ứng dụng” hoặc “Thêm vào màn hình chính” nếu có.')+'</p>')]])+'</section>';
 }
 const two=n=>String(n).padStart(2,'0');
 export function calendarReminder(time,frequency,language,uid,now=new Date(),minutes=15){

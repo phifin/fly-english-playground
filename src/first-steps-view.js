@@ -19,17 +19,19 @@ const guidance={
  pictures:['Tap a picture. Listen together, then try the next one.','Chạm vào hình. Cùng nghe rồi thử hình tiếp theo.'],
  workshop:['Choose a toy, then tap a glowing place to put it there.','Chọn đồ chơi rồi chạm vào một chỗ được đánh dấu để đặt vào.'],
 };
-export function guideView({topic,language='en',complete=false,help=false,variant=null,request=null,step=null}={}){
+export function guideView({topic,automatic=false,language='en',complete=false,help=false,variant=null,request=null,step=null}={}){
  const t=(en,vi)=>language==='vi'?vi:en;
  if(step?.tour){
+  const offerSkip=automatic&&step.index===0&&step.total>1;
   const advance=step.index===step.total-1?'guide-complete':'guide-next';
-  return `<aside class="guide-bubble screen-tour" data-guide-mode="tour" data-guide-topic="${topic}" aria-label="${t('Page tour','Hướng dẫn trang này')}">
+  return `<aside class="guide-bubble screen-tour" data-guide-mode="tour"${automatic?' data-guide-automatic':''} data-guide-topic="${topic}" aria-label="${t('Page tour','Hướng dẫn trang này')}">
     <div class="tour-heading">${guidePortrait()}<div><span class="guide-step-count">${t('Page tour','Hướng dẫn trang này')} · ${step.index+1}/${step.total}</span><strong id="guide-tour-title">${t(...step.title)}</strong></div></div>
-    <button type="button" class="tour-close" data-action="guide-skip" data-value="${topic}" aria-label="${t('Close tour','Đóng giới thiệu')}" title="${t('Close tour','Đóng giới thiệu')}"><span aria-hidden="true">×</span></button>
+    ${offerSkip?'':`<button type="button" class="tour-close" data-action="guide-skip" data-value="${topic}" aria-label="${t('Close tour','Đóng giới thiệu')}" title="${t('Close tour','Đóng giới thiệu')}"><span aria-hidden="true">×</span></button>`}
     <p id="guide-tour-copy">${t(...step.copy)}</p><div class="tour-actions">
+    ${offerSkip?`<button type="button" data-action="guide-skip" data-value="${topic}">${t('Skip','Bỏ qua')}</button>`:''}
     ${topic==='home'&&step.index===0&&!help?`<button type="button" data-action="atlas-tour">${t('Explore Atlas','Khám phá Atlas')}</button>`:''}
     ${step.index?`<button type="button" data-action="guide-back" data-value="${topic}" aria-describedby="guide-tour-title guide-tour-copy">← ${t('Back','Trước')}</button>`:''}
-    <button type="button" data-action="${advance}" data-guide-forward data-value="${topic}" aria-describedby="guide-tour-title guide-tour-copy">${advance==='guide-complete'?t('Finish tour','Kết thúc'):t('Next','Tiếp')} ${advance==='guide-next'?'→':''}</button></div></aside>`;
+    <button type="button" data-action="${advance}" data-guide-forward data-value="${topic}" aria-describedby="guide-tour-title guide-tour-copy">${step.total===1?t('Got it','Đã hiểu'):advance==='guide-complete'?t('Finish tour','Kết thúc'):t('Next','Tiếp')} ${advance==='guide-next'?'→':''}</button></div></aside>`;
  }
  const pictureGuidance={explore:['Tap the big picture to hear its name. Say it together, then go to the next picture.','Chạm vào tranh lớn để nghe tên gọi. Cùng đọc rồi xem tranh tiếp theo.'],find:['Tap the speaker to hear a word, then choose its picture.','Chạm loa để nghe một từ rồi chọn bức tranh phù hợp.'],match:['Look at the big picture. Tap the small picture that looks the same.','Nhìn tranh lớn rồi chạm vào hình nhỏ giống tranh mẫu.']};
  const pictureVariant=topic.startsWith('picture-')?topic.slice(8):variant;

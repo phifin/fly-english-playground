@@ -20,7 +20,7 @@ export async function verifyMotion({newContext,observe,ready,noError,axe,base,di
   await play('start-traveler');await page.locator('#traveler-name').fill('Motion CI');await page.locator('button[value="play"]').click();await ready(page);await settle();
   const spacing=await page.evaluate(()=>({header:document.querySelector('.masthead').getBoundingClientRect().bottom,content:document.querySelector('[data-level-setup]').getBoundingClientRect().top}));assert.ok(spacing.content-spacing.header>=16,'Focused setup has deliberate separation from the header');
   await shot('level-setup-320');await play('entry-beginner');await dismiss();
-  await play('account');await play('settings');await page.locator('[data-setting="quality"]').selectOption('balanced');await ready(page);await page.locator('[data-setting="motion"]').selectOption('full');await ready(page);
+  await play('account');await play('settings');await play('section-tab','display');await page.locator('[data-setting="quality"]').selectOption('balanced');await ready(page);await page.locator('[data-setting="motion"]').selectOption('full');await ready(page);
   await play('home');await dismiss();await settle();
   await page.setViewportSize({width:1280,height:800});
   await page.evaluate(()=>{window.__atlasFreeze=true;});await play('library');
@@ -49,7 +49,7 @@ export async function verifyMotion({newContext,observe,ready,noError,axe,base,di
   await page.emulateMedia({reducedMotion:'reduce'});await play('library');
   assert.equal(await page.evaluate(()=>document.getAnimations().filter(a=>a.id.startsWith('atlas-')&&a.playState!=='finished').length),0,'OS reduced motion disables owned transitions');
   await shot('reduced-motion-study');await axe('Refined learning with reduced motion',page);
-  await page.emulateMedia({reducedMotion:'no-preference'});await play('account');await play('settings');await page.locator('[data-setting="quality"]').selectOption('eco');await ready(page);await play('journal');
+  await page.emulateMedia({reducedMotion:'no-preference'});await play('account');await play('settings');await play('section-tab','display');await page.locator('[data-setting="quality"]').selectOption('eco');await ready(page);await play('journal');
   assert.equal(await page.evaluate(()=>document.getAnimations().filter(a=>a.id.startsWith('atlas-')&&a.playState!=='finished').length),0,'Eco uses immediate transitions');
   const state=(await page.evaluate(readImportState)).snapshot;assert.equal(state.events.filter(e=>e.kind==='attempt').length,0,'Visual interaction never fabricates learning evidence');
   report.motion={shots,intermediateOpacities:frames,interruptible:true,osReducedMotion:true,eco:true,viewports:[320,390,768,1280],animationLibrary:'native WAAPI and CSS'};

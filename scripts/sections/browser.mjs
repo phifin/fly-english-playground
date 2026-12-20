@@ -49,6 +49,7 @@ async function track(value){
   await go('academic-track',value);
 }
 async function rehearse(id,n){
+  await revealStudyAction(page,'academic-rehearse',id);
   await by('academic-rehearse',id).click();
   await at('.atlas-dialog[open] button.primary').click();await ready();
   await at('exam-workspace[data-rehearsal]').waitFor();
@@ -70,7 +71,10 @@ try{
   await go('entry-beginner');await skip();
   await track('ielts');
   assert(await by('academic-start','roof-v1').isVisible());
+  assert(!await by('academic-rehearse',fieldwork).isVisible());
+  await go('section-tab','checks');
   assert(await by('academic-rehearse',fieldwork).isVisible());
+  await go('section-tab','practice');
   await at('[data-exam-type-picker]').selectOption('vocabulary');await ready();
   await at('#exam-results li').first().waitFor();
   const practice=await at('#exam-results li button').first().getAttribute('data-value');

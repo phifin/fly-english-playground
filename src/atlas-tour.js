@@ -10,8 +10,8 @@ const tab=(id,route,action,title,copy,reader=false)=>step(id,route,
 const game=action=>'.game-choice:has([data-action="'+action+'"])';
 const stops = [
  step('today','home','.daily-actions',['Start on Home','Bắt đầu ở Trang chủ'],
-  ['Your next activity is here. Come back to Home to resume saved work, or choose another activity below.',
-   'Trang chủ gợi ý bài phù hợp. Bạn có thể học tiếp bài đang làm hoặc tự chọn bài bên dưới.']),
+  ['Your next activity is here. Come back to Home to resume saved work, or switch to Games with Nim.',
+   'Trang chủ gợi ý bài phù hợp. Bạn có thể học tiếp bài đang làm hoặc chuyển sang Chơi cùng Nim.']),
  step('goal','home','.daily-actions [data-action="goals"]',['Set your pace','Học theo lịch của bạn'],
   ['Choose what to practise, how long to study and when to see a reminder on Home.',
    'Chọn nội dung, thời lượng mỗi buổi và giờ nhắc học trên Trang chủ.']),

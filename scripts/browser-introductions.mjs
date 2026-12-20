@@ -1,0 +1,72 @@
+import assert from 'node:assert/strict';
+import {fileURLToPath} from 'node:url';
+import {revealStudyAction} from './browser-study-path.mjs';
+
+export async function verifyIntroductions({newContext,observe,ready,noError,axe,base,directory,check}){
+ const ctx=await newContext({locale:'en-GB',viewport:{width:320,height:568},hasTouch:true,reducedMotion:'reduce'});
+ const page=await ctx.newPage();
+ observe(page);
+ const at=selector=>page.locator(selector);
+ const go=async(action,value)=>{
+  await revealStudyAction(page,action,value);
+  const arg=value?'[data-value="'+value+'"]':'';
+  await at('[data-action="'+action+'"]'+arg+':visible').first().tap();
+  await ready(page);await noError(page);
+ };
+ const automatic=at('[data-guide-automatic]');
+ const expectTour=async(topic,step)=>{
+  await at('[data-guide-automatic][data-guide-topic="'+topic+'"][data-guide-step="'+step+'"]').waitFor({timeout:5000});
+  await page.waitForFunction(()=>{
+   const rect=s=>document.querySelector(s)?.getBoundingClientRect();
+   const coach=rect('[data-guide-automatic]'),target=rect('[data-guide-target]'),shade=rect('.coach-shade');
+   const controls=['[data-action=guide-skip]','[data-guide-forward]'].map(rect);
+   return coach&&shade&&target&&target.top>=0&&target.bottom<=innerHeight&&shade.width>=target.width&&
+    (coach.bottom<=shade.top||coach.top>=shade.bottom||coach.right<=shade.left||coach.left>=shade.right)&&
+    controls.every(r=>r.top>=coach.top&&r.bottom<=coach.bottom+1&&r.left>=0&&r.right<=innerWidth+1)&&
+    document.documentElement.scrollWidth<=innerWidth+1;
+  },null,{timeout:4000});
+  await page.screenshot({path:fileURLToPath(new URL('release-intro-'+step+'.png',directory))});
+ };
+ const quiet=async()=>{
+  await page.waitForTimeout(1050);
+  assert.equal(await automatic.count(),0,'No first-visit tour should interrupt this visit');
+ };
+ try{
+  await page.goto(base.href);await ready(page);
+  await go('start-traveler');await at('#traveler-name').fill('Minh');
+  await at('button[value="play"]').tap();await ready(page);
+  await expectTour('level-options','basics');
+  assert.equal(await automatic.locator('[data-action=guide-skip]').innerText(),'Skip');
+  await page.keyboard.press('Escape');await ready(page);
+  await go('entry-beginner');await go('guide-skip');await go('guidance-language','vi');
+  await go('library');await expectTour('learning','short');
+  assert.equal(await automatic.locator('[data-action=guide-skip]').innerText(),'Bỏ qua');
+  await axe('First visit to Study',page);
+  await go('guide-next');await go('guide-back');await go('guide-skip');
+  await page.reload();await ready(page);await go('library');await quiet();
+  await go('guide-replay');assert.equal(await at('[data-guide-mode=tour]').count(),1);
+  await go('guide-skip');
+  await go('course');
+  const input=at('.lesson-search input');
+  await input.fill('chào hỏi');await quiet();
+  assert.equal(await input.inputValue(),'chào hỏi');
+  assert.ok(await input.evaluate(e=>e===document.activeElement));
+  await page.goBack();await at('[data-action=path-open]').first().waitFor();await ready(page);
+  await page.goForward();await input.waitFor();await ready(page);await quiet();
+  await go('home');await go('course');await expectTour('everyday','topic');
+  await input.tap();await input.fill('family');
+  assert.equal(await at('.coach-shade').count(),0);
+  await go('library');
+  await page.evaluate(()=>document.documentElement.style.fontSize='125%');
+  await go('path-open');await expectTour('path-room','path');await go('guide-skip');
+  await go('path-area','exam');await go('path-open','ielts');await expectTour('path-room','mode');
+  await go('guide-skip');await go('account');await expectTour('account','save');
+  await go('guide-skip');await go('settings');
+  await at('[data-auto-tours]').uncheck();
+  await go('journal');await quiet();
+  await go('guide-replay');await go('guide-skip');
+  await go('account');await go('settings');
+  assert.equal(await at('[data-auto-tours]').isChecked(),false);
+  check('First visits show a usable bilingual spotlight. Skip survives reload, typing and history stay quiet, paths have separate tours, and replay works with automatic tours off.');
+ }finally{await ctx.close();}
+}

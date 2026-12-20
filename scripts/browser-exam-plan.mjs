@@ -22,7 +22,7 @@ export async function verifyExamPlan({newContext,observe,ready,noError,axe,base,
     await plan.locator('[name="examDate"]').fill('2029-05-12');
     await plan.locator('[name="target"]').fill('Find evidence in unfamiliar passages');
     await send('academic-plan');
-    assert.match(await p.locator('.exam-next').innerText(),/20 min.*2029-05-12.*Find evidence/);
+    assert.match(await p.locator('.exam-planning').innerText(),/20 min.*2029-05-12.*Find evidence/);
     await go('academic-start','roof-v1');
     assert.equal(await p.locator('main h1').innerText(),'A garden above the library');
     assert.equal(await paper.getAttribute('lang'),'en');assert.equal(await paper.getAttribute('translate'),'no');
@@ -35,8 +35,8 @@ export async function verifyExamPlan({newContext,observe,ready,noError,axe,base,
     await go('academic-save-word','0');await p.getByText('Đã lưu vào Từ vựng của tôi',{exact:true}).waitFor();
     await go('academic-gloss','0');assert.equal(await p.getByText('hơi ẩm',{exact:true}).isVisible(),false);await go('academic-close-help');
     await go('home');await p.reload();await ready(p);await skip();
-    await openTrack('ielts');
-    assert.match(await p.locator('.exam-next').innerText(),/2029-05-12/);
+    await openTrack('ielts');await go('section-tab','plan');
+    assert.match(await p.locator('.exam-planning').innerText(),/2029-05-12/);
     await go('academic-start','roof-v1');assert.ok(await paper.locator('input[name="q0"][value="TRUE"]').isChecked());
     await paper.locator('input[name="q1"][value="NOT GIVEN"]').check();
     await paper.locator('input[name="q2"][value="TRUE"]').check();

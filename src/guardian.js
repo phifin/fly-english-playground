@@ -1,3 +1,4 @@
+import {sectionTabs} from './section-tabs.js';
 import {escapeText as esc,translate} from './learning-doors.js';
 import {readingProgress} from './reading-progress.js';
 import {restoreLittleSession} from './little-play.js';
@@ -45,10 +46,12 @@ export function guardianView({guardian,children,selected,report,ready,assignment
  const tabs='<nav class="companion-actions" aria-label="'+t('Choose a child','Chọn người học')+'">'+children.map(c=>'<button type="button" data-action="guardian-child" data-id="'+esc(c.id)+'" aria-pressed="'+(c.id===selected)+'">'+esc(c.name)+'</button>').join('')+'</nav>';
  if(!child||!report)return head+tabs+'</section>';
  const topics=report.topics.map(r=>esc(r.name)+' · '+r.seen.size).join(' / ');
- return head+tabs+'<section class="progress-section"><h2>'+esc(child.name)+'</h2><p>'+t('Learning recorded in the last seven days','Việc học ghi nhận trong bảy ngày qua')+'</p><ul class="evidence-list">'+
+ return head+tabs+sectionTabs('family',t('Family learning','Học cùng con'),[
+  ['progress',t('Progress','Tiến bộ'),'chart','<section class="progress-section"><h2>'+esc(child.name)+'</h2><p>'+t('Learning recorded in the last seven days','Việc học ghi nhận trong bảy ngày qua')+'</p><ul class="evidence-list">'+
   '<li>'+t('Lessons practised','Bài đã luyện')+' · '+report.courseUnits.size+(topics?'<small>'+topics+'</small>':'')+'</li><li>'+t('Readings finished','Bài đọc đã hoàn thành')+' · '+report.books.finished.length+'</li>'+
   (roundWords.length?'<li>'+t('Pictures explored','Tranh đã khám phá')+'<small lang="en">'+roundWords.map(esc).join(', ')+'</small></li>':'')+'</ul>'+
-  (report.mistakes.length?'<p>'+t('A point to revisit together','Nội dung có thể cùng ôn')+' · '+esc(report.mistakes[0].name)+'</p>':'')+'</section><section class="journal-summary"><h2>'+t('A shared learning task','Cùng con luyện tập')+'</h2>'+
+  (report.mistakes.length?'<p>'+t('A point to revisit together','Nội dung có thể cùng ôn')+' · '+esc(report.mistakes[0].name)+'</p>':'')+'</section>'],
+  ['assignment',t('Shared activity','Giao bài'),'book','<section class="journal-summary"><h2>'+t('A shared learning task','Cùng con luyện tập')+'</h2>'+
   (assignment?'<p>'+t(...tasks[assignment.task].slice(1))+' · '+(assignment.complete?t('Completed','Đã hoàn thành'):t('Available on their Home page','Đã hiện trên trang chính của trẻ'))+'</p>':'')+
-  '<form class="companion-form" data-form="family-assignment"><label>'+t('Suggest an activity for','Gợi ý hoạt động cho')+' '+esc(child.name)+'<select name="task">'+Object.entries(tasks).filter(([id])=>assignmentTask(id,ready)).map(([id,[,en,vi]])=>'<option value="'+id+'" '+(id===assignment?.task?'selected':'')+'>'+t(en,vi)+'</option>').join('')+'</select></label><div class="companion-actions"><button class="primary">'+t('Set task','Giao bài')+'</button>'+(assignment?'<button type="button" data-action="guardian-clear">'+t('Remove task','Gỡ hoạt động')+'</button>':'')+'</div></form></section></section>';
+  '<form class="companion-form" data-form="family-assignment"><label>'+t('Suggest an activity for','Gợi ý hoạt động cho')+' '+esc(child.name)+'<select name="task">'+Object.entries(tasks).filter(([id])=>assignmentTask(id,ready)).map(([id,[,en,vi]])=>'<option value="'+id+'" '+(id===assignment?.task?'selected':'')+'>'+t(en,vi)+'</option>').join('')+'</select></label><div class="companion-actions"><button class="primary">'+t('Set task','Giao bài')+'</button>'+(assignment?'<button type="button" data-action="guardian-clear">'+t('Remove task','Gỡ hoạt động')+'</button>':'')+'</div></form></section>']])+'</section>';
 }

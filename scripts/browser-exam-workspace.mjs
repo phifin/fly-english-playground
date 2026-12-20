@@ -14,6 +14,7 @@ export async function verifyExamWorkspace({newContext,observe,ready,noError,axe,
   };
   const shoot=name=>page.screenshot({path:fileURLToPath(new URL('release-exam-workspace-'+name+'.png',directory))});
   const rehearsal=async id=>{
+    await revealStudyAction(page,'academic-rehearse',id);
     await at('[data-action="academic-rehearse"][data-value="'+id+'"]').click();
     await at('.atlas-dialog[open] button.primary').click();await ready(page);
     await at('exam-workspace[data-rehearsal]').waitFor();

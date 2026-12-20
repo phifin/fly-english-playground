@@ -1,0 +1,64 @@
+import assert from 'node:assert/strict';
+import {fileURLToPath} from 'node:url';
+import {revealStudyAction} from './browser-study-path.mjs';
+
+export async function verifySectionTabs({newContext,observe,ready,noError,axe,base,directory,check}){
+ const ctx=await newContext({locale:'vi-VN',viewport:{width:360,height:740},hasTouch:true,reducedMotion:'reduce'});
+ const page=await ctx.newPage();observe(page);
+ const at=selector=>page.locator(selector);
+ const go=async(action,value)=>{
+  await revealStudyAction(page,action,value);
+  await at('[data-action="'+action+'"]'+(value?'[data-value="'+value+'"]':'')+':visible').first().tap();
+  await ready(page);await noError(page);
+ };
+ const shot=id=>page.screenshot({path:fileURLToPath(new URL('release-tabs-'+id+'.png',directory))});
+ const panel=async(group,section)=>{
+  assert.equal(await at('[role=tab][tabindex="0"][aria-selected=true]').getAttribute('id'),'tab-'+group+'-'+section);
+  assert.equal(await at('.section-panel:visible').getAttribute('id'),'panel-'+group+'-'+section);
+  assert.ok(await at('[data-tabs]').evaluate(list=>{
+   const tabs=[...list.children];
+   return document.documentElement.scrollWidth<=innerWidth+1&&tabs.every(tab=>{
+    const box=tab.getBoundingClientRect(),panel=document.getElementById(tab.getAttribute('aria-controls'));
+    return box.height>=44&&box.width>=44&&box.left>=0&&box.right<=innerWidth+1&&tab.scrollWidth<=tab.clientWidth+1&&
+     panel.getAttribute('aria-labelledby')===tab.id&&panel.hidden===(tab.tabIndex<0);
+   });
+  }),group+' touch targets, linked panels and visible labels');
+ };
+ const tab=key=>go('section-tab',key);
+ const press=async key=>{await page.keyboard.press(key);await ready(page);assert.ok(await at('[role=tab][aria-selected=true]').evaluate(t=>t===document.activeElement));};
+ try{
+  await page.goto(base.href);await ready(page);
+  await go('start-traveler');await at('#traveler-name').fill('Minh');
+  await at('button[value=play]').tap();await ready(page);await go('entry-beginner');await go('guide-skip');
+  await tab('games');await panel('home','games');await go('little-open');await page.goBack();
+  await at('#panel-home-games').waitFor();await ready(page);await panel('home','games');
+  await go('library');await tab('level');await panel('study','level');await tab('subjects');
+  await go('academic-track','toefl');await panel('exam-toefl','practice');
+  const query=at('.exam-filters input[type=search]');
+  await query.fill('campus');
+  await at('#tab-exam-toefl-practice').focus();await press('ArrowRight');await panel('exam-toefl','checks');
+  assert.ok(await at('.exam-check').first().isVisible());
+  assert.equal(await at('.exam-records').isVisible(),false);
+  await shot('checks-vi');await axe('Progress checkpoints in a separate tab',page);
+  await press('ArrowRight');await panel('exam-toefl','history');
+  assert.equal(await at('.exam-checks').isVisible(),false);
+  await press('End');await panel('exam-toefl','plan');await go('academic-plan-edit');
+  const target=at('[data-form=academic-plan] [name=target]');
+  await target.fill('Academic vocabulary');await tab('practice');
+  assert.equal(await query.inputValue(),'campus');
+  await press('ArrowLeft');await panel('exam-toefl','plan');
+  assert.equal(await target.inputValue(),'Academic vocabulary');
+  await press('Home');await panel('exam-toefl','practice');
+  await go('guide-replay');await go('guide-next');await go('guide-next');await panel('exam-toefl','checks');
+  await go('guide-skip');await panel('exam-toefl','practice');
+  assert.equal(await query.inputValue(),'campus');
+  await go('guidance-language','en');
+  await page.setViewportSize({width:320,height:568});await page.evaluate(()=>document.documentElement.style.fontSize='125%');
+  await tab('checks');await panel('exam-toefl','checks');await shot('checks-en-zoom');
+  await go('journal');await tab('skills');await panel('progress','skills');
+  await tab('games');await panel('progress','games');
+  await go('account');await tab('learners');await panel('account','learners');await tab('account');
+  await go('settings');await tab('display');await panel('settings','display');await shot('settings-zoom');
+  check('Independent page sections support touch and keyboard, preserve unsaved filters and plan text, and restore the original tab after a tour and browser Back.');
+ }finally{await ctx.close();}
+}

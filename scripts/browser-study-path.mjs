@@ -1,7 +1,17 @@
-// Exercise the same category disclosure a learner taps before choosing a tool.
+// Use the same tabs and disclosures as the learner, without forcing hidden controls.
 export async function revealStudyAction(page,action,value) {
- if (!/^(?:language-workshops$|course(?:-|$)|studio(?:-|$)|academic(?:-|$))/.test(action)) return;
  const selector='[data-action="'+action+'"]'+(value===undefined?'':'[data-value="'+value+'"]');
+ const tab=await page.evaluate(selector=>{
+  const choices=[...document.querySelectorAll(selector)];
+  if(choices.some(e=>e.getClientRects().length))return;
+  return choices.find(e=>e.closest('.section-panel[hidden]'))?.closest('.section-panel')?.getAttribute('aria-labelledby');
+ },selector);
+ if(tab){
+  const skip=page.locator('[data-guide-mode=tour] [data-action=guide-skip]:visible');
+  if(await skip.count())await skip.click();
+  await page.locator('#'+tab).click();
+ }
+ if (!/^(?:language-workshops$|course(?:-|$)|studio(?:-|$)|academic(?:-|$))/.test(action)) return;
  const area=page.locator('details.study-area:not([open])').filter({has:page.locator(selector)}).first();
  if(await area.count()&&!await page.locator(selector+':visible').count())await area.locator('summary').click();
 }

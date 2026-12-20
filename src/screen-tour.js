@@ -8,12 +8,12 @@ const tours = {
     stop('book-work','.book-study .book-quote',['Try it in context','Thử trong ngữ cảnh'],['Use the whole line and check the evidence after answering.','Đọc cả câu rồi đối chiếu dẫn chứng sau khi trả lời.']),
     stop('round','.drill-prompt',['Work with the whole sentence','Đọc trọn câu'],['Use the context, then check the highlighted evidence. Each answer is saved on this device.','Dựa vào ngữ cảnh rồi đối chiếu phần tô sáng. Mỗi câu trả lời được lưu trên máy.']),
     stop('focus','.drill-shelf',['Pick a focus','Chọn nội dung luyện'],['Choose a skill and select Find rounds. Under a situation, tap a level to open its rounds.','Chọn kỹ năng rồi bấm Tìm bài. Dưới mỗi tình huống, chọn một trình độ để xem các lượt luyện.']),
-    stop('pick','.path-tabs',['Your study tools','Công cụ học'],['Choose a route, explore a skill, find a practice set or take on a project.','Chọn lộ trình, luyện kỹ năng, tìm bài tập hoặc thử sức với dự án.']),
     stop('path','.path-overview .path-options',['Find a goal','Tìm mục tiêu'],['Pick an area, then a path. You can return here whenever your goal changes.','Chọn lĩnh vực rồi chọn lộ trình. Bạn có thể quay lại đây khi đổi mục tiêu.']),
-    stop('mode','.path-choice, .path-settings summary',['Choose your pace','Chọn cách học'],['Start with instruction, skip familiar material or go directly to practice.','Học từ đầu, bỏ qua bài đã biết hoặc vào thẳng phần tự luyện.']),
+    stop('mode','.path-choice .path-options, .path-settings summary',['Choose your pace','Chọn cách học'],['Start with instruction, skip familiar material or go directly to practice.','Học từ đầu, bỏ qua bài đã biết hoặc vào thẳng phần tự luyện.']),
     stop('next','.path-next h2',['A suggestion','Gợi ý cho bạn'],['Choose any step. This one takes your earlier work and available time into account.','Bạn được chọn mọi chặng. Gợi ý này dựa trên bài đã làm và thời gian bạn có.']),
     stop('filter','.route-filter',['Find a step','Lọc bài trong lộ trình'],['Use Core skills for a foundation or Unfinished to return to lessons you still need to complete.','Chọn Kỹ năng nền để ôn kiến thức cơ bản. Chọn Chưa xong để tìm bài đang học dở hoặc chưa học.']),
     stop('search','.route-search',['Search this list','Tìm theo từ khóa'],['Type a word from the lesson name or goal and press Search. You can search in English or Vietnamese.','Nhập từ trong tên bài hoặc mục tiêu rồi bấm Tìm. Bạn có thể dùng tiếng Anh hoặc tiếng Việt không dấu.']),
+    stop('project','[data-action="path-group"]',['Choose a project','Chọn dự án'],['Choose an area to see what you can make with the English you know.','Chọn một chủ đề để xem bạn có thể dùng tiếng Anh làm gì.']),
     stop('map','.path-node summary',['Explore a skill','Tìm hiểu kỹ năng'],['Open a row to see evidence and supporting lessons.','Chọn một kỹ năng để xem các câu đã làm và bài nên luyện thêm.']),
     stop('find','.field-search',['Narrow the results','Lọc bài luyện'],['Try a phrase or a topic and choose a skill.','Thử tìm cụm từ hoặc chủ đề rồi chọn kỹ năng.']),
     stop('source','.field-source summary',['Look at the source','Xem bản gốc'],['Check the wording before deciding. This is open-book practice.','Xem lại cách diễn đạt trước khi trả lời. Bạn có thể tra cứu bản gốc khi luyện.']),
@@ -21,6 +21,7 @@ const tours = {
     stop('try','.path-example',['Learn by example','Học qua ví dụ'],['Compare the example with its explanation, then try one with a clue.','Đối chiếu ví dụ với lời giải thích rồi thử một câu có gợi ý.']),
     stop('begin','.lesson-start .primary',['Try a question','Thử làm một câu'],['Choose an answer to see the explanation. You can return to the example after a mistake.','Chọn đáp án để xem lời giải. Nếu trả lời sai, bạn có thể quay lại xem ví dụ.']),
     stop('step','.path-list .path-line',['Open a lesson','Mở bài học'],['Read the title and goal. Select a lesson whenever you are ready.','Đọc tên bài và mục tiêu. Chọn bài bạn muốn học để bắt đầu.']),
+    stop('pick','.path-tabs',['Your study tools','Công cụ học'],['Choose a route, explore a skill, find a practice set or take on a project.','Chọn lộ trình, luyện kỹ năng, tìm bài tập hoặc thử sức với dự án.']),
     stop('page','.shelf-pager',['Jump to a page','Đến trang bạn muốn'],['Use the arrows or enter a page number and choose Go. Your filters stay in place.','Bấm mũi tên để chuyển trang. Bạn cũng có thể nhập số trang rồi bấm Đi. Atlas giữ nguyên các bộ lọc.'])
   ],
   'level-options': [
@@ -37,10 +38,22 @@ const tours = {
       ['Listen and find pictures together. This choice sets no English level. Choose a level later when your child is ready.',
        'Cùng bé nghe rồi chọn tranh. Cách chơi này không xếp trình độ tiếng Anh. Khi bé sẵn sàng, bạn có thể chọn mức học sau.'])
   ],
+  offline: [
+    stop('download','#tab-offline-downloads',['Keep a collection','Tải bài về máy'],
+      ['Choose what to save while connected. Wait until the download finishes.', 'Khi có mạng, chọn bộ bài muốn lưu rồi đợi tải xong.']),
+    stop('install','#tab-offline-install',['Open Atlas from your home screen','Mở Atlas từ màn hình chính'],
+      ['Use this tab to find the installation options for this browser.', 'Chọn tab Cài ứng dụng để xem cách thêm Atlas vào màn hình chính.'])
+  ],
+  'family-learning': [
+    stop('child','[data-action="guardian-child"][aria-pressed=true]',['Check the learner','Kiểm tra tên bé'],
+      ['Choose a learner to see recent activity.', 'Chọn đúng hồ sơ của bé để xem kết quả gần đây.']),
+    stop('assignment','[data-form="family-assignment"] select',['Choose an activity','Chọn bài cho bé'],
+      ['Choose an activity and select Set task to show it on the learner’s Home.', 'Chọn hoạt động rồi bấm Giao bài. Bé sẽ thấy bài này trên Trang chủ.'])
+  ],
   account: [
-    stop('save','.account-summary',['Where progress is saved','Tiến độ được lưu ở đâu?'],
-      ['Check which account is active and whether this learner is saved on this device or linked to that account.',
-       'Xem tài khoản đang dùng và kiểm tra xem hồ sơ chỉ lưu trên máy hay đã liên kết với tài khoản.']),
+    stop('save','.account-summary > div:first-child',['Where progress is saved','Tiến độ được lưu ở đâu?'],
+      ['Check which account you’re using and where your progress is saved.',
+       'Xem bạn đang dùng tài khoản nào và tiến độ được lưu ở đâu.']),
     stop('plan','.account-tools [data-action="goals"]',['Your study plan','Mục tiêu học'],
       ['Set a focus, study days and optional reminders for this learner.', 'Chọn nội dung, số ngày học và giờ nhắc riêng cho hồ sơ này.']),
     stop('profiles','.learner-picker .section-heading, .learner-picker h2',['Switch learners','Đổi hồ sơ học'],
@@ -56,7 +69,7 @@ const tours = {
   ],
   settings: [
     stop('study','#learn-settings h2',['Learning preferences','Cách học'],
-      ['Choose a style here. Change your level or weekly goal in My study plan.', 'Chọn cách học tại đây. Vào Mục tiêu học để đổi trình độ và số buổi mỗi tuần.']),
+      ['Choose a style and decide whether Nim should show new pages automatically.', 'Chọn cách học và bật hoặc tắt hướng dẫn tự động khi vào mục mới.']),
     stop('display','#device-settings h2',['Comfort and accessibility','Hiển thị và âm thanh'],
       ['Adjust motion and sound to suit this device. Eco reduces visual effects.', 'Chỉnh chuyển động và âm thanh cho phù hợp với máy. Chế độ tiết kiệm giảm hiệu ứng.']),
     stop('backup','#backup-settings h2',['Protect your work','Giữ an toàn cho dữ liệu'],
@@ -80,14 +93,18 @@ const tours = {
     stop('route', '.path-entry [data-action="path-open"]', ['Follow a study path', 'Học theo lộ trình'],
       ['Choose a goal for a sequence of short lessons. Use Lesson finder below for a specific skill.', 'Chọn mục tiêu để học từng bước. Nếu đã biết muốn luyện gì, bấm Tìm bài học ngay bên dưới.']),
     stop('review', '.learning-actions [data-action="review"], [data-action="study-begin"]:not(:disabled)', ['Return to practice', 'Quay lại luyện tập'],
-      ['Review gives you another try at earlier difficulties. Guided lessons follow your level.', 'Phần ôn tập giúp bạn thử lại câu từng gặp khó. Bài học theo lộ trình phù hợp với mức học đã chọn.'])
+      ['Review gives you another try at earlier difficulties. Guided lessons follow your level.', 'Phần ôn tập giúp bạn thử lại câu từng gặp khó. Bài học theo lộ trình phù hợp với mức học đã chọn.']),
+    stop('level','.guided-lessons .path-lesson',['Lessons at your level','Bài theo trình độ'],
+      ['Open a short lesson here, or switch back to browse by subject.', 'Chọn bài ngắn theo trình độ hiện tại hoặc quay lại tab Theo chủ đề.'])
   ],
   progress: [
     stop('review', '[data-progress-review]', ['Review your learning', 'Ôn nội dung đã học'],
       ['Your notebook brings together mistakes and words that are due for another try.', 'Sổ tay tập hợp những câu từng sai và những từ đã đến lúc ôn lại.']),
     stop('evidence', '.metric-heading, .stats-grid .stat', ['What the numbers mean', 'Ý nghĩa các con số'],
       ['A completed practice, an answer without help, and recall on different days show different kinds of progress.', 'Hoàn thành bài tập, trả lời không cần gợi ý và nhớ lại qua nhiều ngày là những dấu hiệu tiến bộ khác nhau.']),
-    stop('world', '.creative-history > summary', ['Your discoveries', 'Khám phá của bạn'],
+    stop('skills','.journal-grid h2',['Skills and writing','Kỹ năng và bài viết'],
+      ['Check your independent answers by level and revisit your recent writing.', 'Xem số câu tự làm đúng theo trình độ và đọc lại bài viết gần đây.']),
+    stop('world', '.creative-history > h2', ['Your discoveries', 'Khám phá của bạn'],
       ['Story rewards and things you build have their own place here.', 'Những khám phá trong truyện và tác phẩm bạn xây được lưu ở đây.'])
   ],
   review: [
@@ -128,13 +145,59 @@ const tours = {
       ['Each entrance lists the sections and question types you can practise for that exam.', 'Mỗi mục cho biết những phần thi và dạng câu hỏi bạn có thể luyện.'])
   ],
   'exam-library': [
-    stop('intro','[data-action="path-open"]',['Learn how to start','Làm quen với dạng đề'],['Open the study path to see worked examples before attempting a paper.','Mở lộ trình để xem ví dụ có lời giải và luyện từng dạng câu hỏi trước khi làm đề.']),
+    stop('sections','.exam-workbench .section-tabs',['Choose what to do','Chọn mục bạn cần'],
+      ['Try a practice set, take a checkpoint without word help, review answers or plan your study.', 'Chọn Luyện tập để làm quen với đề, Kiểm tra để tự thử sức hoặc Bài đã làm để xem lời giải.']),
     stop('type', '.exam-type-picker', ['Target one question type', 'Luyện một dạng câu hỏi'],
       ['Use a question type to narrow the practice sets. Reading passages and questions stay in English.', 'Chọn dạng câu hỏi để thu gọn danh sách bài luyện. Bài đọc và câu hỏi luôn bằng tiếng Anh.']),
+    stop('checkpoint', '.exam-checks h2', ['Check progress', 'Kiểm tra tiến bộ'],
+      ['A checkpoint records a separate attempt. Word help is closed while you take it.', 'Bài kiểm tra ghi nhận một lần làm riêng. Bạn không thể tra từ khi đang làm bài.']),
+    stop('history','.exam-records h2',['Review your work','Xem lại bài đã làm'],
+      ['After you submit a set, open it here to see your answers and explanations.', 'Sau khi nộp bài, mở lại bài ở đây để xem đáp án và lời giải.']),
     stop('plan', '[data-action="academic-plan-edit"]', ['Plan a session', 'Lên kế hoạch học'],
       ['Your exam plan keeps your study time and focus together.', 'Kế hoạch ôn thi giúp bạn sắp xếp thời gian và nội dung cần luyện.']),
-    stop('checkpoint', '.exam-checks h2', ['Check progress', 'Kiểm tra tiến bộ'],
-      ['A checkpoint records a separate attempt. Word help is closed while you take it.', 'Bài kiểm tra ghi nhận một lần làm riêng. Bạn không thể tra từ khi đang làm bài.'])
+    stop('intro','[data-action="path-open"]',['Learn how to start','Làm quen với dạng đề'],['Open the study path to see worked examples before attempting a paper.','Mở lộ trình để xem ví dụ có lời giải và luyện từng dạng câu hỏi trước khi làm đề.'])
+  ],
+  everyday: [
+    stop('topic','.lesson-search',['What would you like to learn?', 'Bạn muốn học gì?'],
+      ['Enter a topic like “greetings” and select Search to find matching lessons.', 'Gõ một chủ đề như “chào hỏi” rồi bấm Tìm. Bạn có thể tìm bằng tiếng Việt hoặc tiếng Anh.']),
+    stop('skill','.course-filters',['Choose a skill','Chọn kỹ năng'],
+      ['Choose grammar, vocabulary or another skill to narrow the list.', 'Chọn kỹ năng bạn muốn luyện, chẳng hạn như ngữ pháp hoặc từ vựng.']),
+    stop('level','.course-levels',['Try another level','Đổi trình độ'],
+      ['If you can’t find a lesson, try All levels.', 'Nếu chưa tìm thấy bài phù hợp, hãy chọn Mọi trình độ.']),
+    stop('lesson','.course-catalog .course-lesson-name',['Open a lesson','Mở bài học'],
+      ['Read the goal under a title. Select the title to start.', 'Đọc mục tiêu bên dưới tên bài. Bấm vào tên bài để bắt đầu.']),
+    stop('tools','.course-side [data-action="course-grammar"]',['Study tools','Công cụ học'],
+      ['Use this tab for the grammar handbook, dictionary and more practice.', 'Mở tab Công cụ học để tra ngữ pháp, tìm từ hoặc luyện thêm.'])
+  ],
+  'listening-shelf': [
+    stop('voice','.course-filters',['Choose a voice','Chọn giọng đọc'],
+      ['Start with a recording or choose a message read aloud by your device.', 'Bạn có thể nghe bản thu âm hoặc chọn lời nhắn để thiết bị đọc cho bạn.']),
+    stop('find','.collection-search input',['Find a listening lesson','Tìm bài nghe'],
+      ['Search by level or topic. Select a title to open the lesson.', 'Tìm theo trình độ hoặc chủ đề rồi bấm tên bài để mở.'])
+  ],
+  'context-library': [
+    stop('topic','[data-context-filter="query"]',['Find a situation','Tìm tình huống'],
+      ['Try “travel” to find conversations and stories about trips.', 'Thử gõ “travel” để tìm hội thoại và truyện về du lịch.']),
+    stop('audio','[data-context-filter="status"]',['Listen as you read','Vừa đọc vừa nghe'],
+      ['Choose With audio to hear the text, or In progress to finish a lesson.', 'Chọn Có bản thu để nghe khi đọc. Muốn học tiếp bài còn dở, chọn Đang học.']),
+    stop('open','[data-action="context-open"]',['Choose a lesson','Chọn bài học'],
+      ['Open a lesson and read a little at a time.', 'Bấm vào bài bạn thích để đọc từng đoạn ngắn.'])
+  ],
+  'conversation-shelf': [
+    stop('filter','[data-scene-filter]',['Find a conversation','Tìm đoạn hội thoại'],
+      ['Choose a level or use the progress filter to find a conversation you started.', 'Chọn trình độ hoặc lọc theo tiến độ để tìm lại hội thoại đang học.']),
+    stop('scene','.scene-list [data-action="studio-scenario"]',['Try a reply','Thử đáp lời'],
+      ['Open a scene, read what the other person says and choose a reply.', 'Mở một tình huống, đọc lời của người đối diện rồi chọn câu trả lời.'])
+  ],
+  'story-shelf': [
+    stop('listen','[data-action="studio-story"]',['Listen to a story','Nghe kể chuyện'],
+      ['Choose a story, listen and try the questions. You can listen again.', 'Mở truyện, nghe kể rồi thử trả lời câu hỏi. Bạn có thể nghe lại bất cứ lúc nào.'])
+  ],
+  'help-search': [
+    stop('search','[data-guide-query]',['Find an answer','Tìm cách làm'],
+      ['Try “IELTS” or “backup”. Open a question to see the steps.', 'Thử gõ “IELTS” hoặc “sao lưu”. Bấm vào câu hỏi để xem từng bước.']),
+    stop('filter','[data-help-group]',['Browse by topic','Xem theo chủ đề'],
+      ['Choose a topic to narrow your search.', 'Chọn một chủ đề để chỉ xem hướng dẫn liên quan.'])
   ],
   'reader-shelf': [
     stop('band', '[data-course-picker="course-shelf-band"],[data-action="course-shelf-band"]', ['Choose a reading level', 'Chọn mức đọc'],
@@ -176,7 +239,8 @@ export function hasScreenTour(topic) {
 
 export function tourStep(topic, position, root) {
   const available = (tours[topic] ?? []).map(stop => {
-    const target = [...root.querySelectorAll(stop.selector)].find(element => element.getClientRects().length && !element.disabled);
+    const target = [...root.querySelectorAll(stop.selector)].find(element => !element.disabled &&
+      (element.getClientRects().length || (element.closest('.section-panel[hidden]') && !element.closest('details:not([open]) :not(summary)'))));
     return target && {...stop, target};
   }).filter(Boolean);
   if (!available.length) return null;

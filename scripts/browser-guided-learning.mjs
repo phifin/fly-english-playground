@@ -68,7 +68,7 @@ export async function verifyGuidedLearning({newContext,observe,ready,noError,axe
   assert.equal(await page.locator('[data-home-recommended]').getAttribute('data-action'),'studio-dictation');
   await act('library');await page.locator('.study-start [data-action=studio-dictation]').waitFor();
   await act('home');await act('goals');
-  await page.setViewportSize({width:360,height:740});await page.locator('.home-reminder-tools summary').tap();
+  await page.setViewportSize({width:360,height:740});await page.locator('#tab-goals-reminders').tap();await ready(page);await page.locator('.home-reminder-tools summary').tap();
   const form=page.locator('[data-form=home-reminder]'),save=form.locator('[value=save]');
   await form.locator('[name=remindTime]').fill('00:00');
   const days=await form.locator('[name=weekday]').all();
@@ -82,7 +82,7 @@ export async function verifyGuidedLearning({newContext,observe,ready,noError,axe
   await act('reminder-dismiss');await page.reload();await ready(page);
   assert.equal(await page.locator('.plan-reminder').count(),0);
   assert.match(await page.locator('.study-focus').innerText(),/0\/3/);
-  await act('goals');await page.locator('.home-reminder-tools summary').tap();
+  await act('goals');await page.locator('#tab-goals-reminders').tap();await ready(page);await page.locator('.home-reminder-tools summary').tap();
   await form.locator('[name=remindTime]').fill('17:15');await save.tap();await ready(page);
   assert.match(await page.locator('[data-reminder-status]').innerText(),/17:15/);
   await form.locator('[value=off]').click();await ready(page);

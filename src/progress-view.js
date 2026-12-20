@@ -1,3 +1,4 @@
+import {sectionTabs} from './section-tabs.js';
 import {escapeText as esc,translate} from './learning-doors.js';
 import {LEVELS,REGIONS} from './learning.js';
 import {evidenceView,notebookView,fieldNotes} from './learning-notebook.js';
@@ -47,26 +48,28 @@ function discoveries({progress,missions,language,evidence,creations},t){
   ${emblem(REGIONS.find(r=>r.level===m.level).icon)}
   <div><strong>${esc(m.reward[language])}</strong><small>${m.level} · ${esc(m.title[language])}</small></div>
   ${link('begin','↗','',`data-id="${m.id}" aria-label="${esc(m.title[language])}"`)}</li>`);
- return `<details class="creative-history"><summary>${t('Games & creations','Trò chơi và tác phẩm')}</summary>
+ return `<section class="creative-history"><h2>${t('Games & creations','Trò chơi và tác phẩm')}</h2>
   ${fieldNotes(evidence,language)}
   <section class="panel"><h2>${t('Your discoveries','Khám phá của bạn')}</h2>
    ${progress.pictureFinds.size?`<p>${t('Pictures found','Tranh đã tìm được')} · ${progress.pictureFinds.size}/6</p>`:''}
    ${collection.length?`<ul class="collection">${collection.join('')}</ul>`:`<div class="empty-state">${emblem('feather')}
     <p>${t('Finish a story to collect a discovery.','Hoàn thành câu chuyện để nhận phần thưởng.')}</p>
     ${link('adventures',t('Choose a story','Chọn câu chuyện'),'primary')}</div>`}
-  </section>${creations}</details>`;
+  </section>${creations}</section>`;
 }
 export function journalView(state){
  const {language,progress,evidence,note}=state,t=translate(language);
  return `<section class="page-heading"><h1>${t('My progress','Tiến bộ của tôi')}</h1></section>${note}
-  <div class="progress-next">
+  ${sectionTabs('progress',t('My progress','Tiến bộ của tôi'),[
+   ['overview',t('Overview','Tổng quan'),'chart',`<div class="progress-next">
    ${link('review',t('Review my work','Ôn lại bài đã học'),'primary','data-progress-review')}
    ${link('library',t('Continue learning','Học tiếp'))}
   </div>
   ${guidedMetrics(progress,t)}
-  ${evidenceView(evidence,state)}
-  <div class="journal-grid">${skillLevels(state,t)}${writing(state,t)}</div>
-  ${discoveries(state,t)}`;
+  ${evidenceView(evidence,state)}`],
+   ['skills',t('Skills','Kỹ năng'),'book',`<div class="journal-grid">${skillLevels(state,t)}${writing(state,t)}</div>`],
+   ['games',t('Creations','Bộ sưu tập'),'star',discoveries(state,t)]
+  ])}`;
 }
 
 export function reviewView({progress,content,events,language,evidence,note,notebook}){
@@ -84,15 +87,19 @@ export function reviewView({progress,content,events,language,evidence,note,noteb
  });
  return `<section class="page-heading"><h1>${t('Review','Ôn tập')}</h1></section>${note}
  <section class="panel review-sheet">
+  ${sectionTabs('review',t('Review','Ôn tập'),[
+   ['due',t('Due for review','Đến lúc ôn'),'time',`
   ${items.length?`<div class="section-heading"><h2>${t('Ready to practise','Nội dung cần ôn')}</h2>
    <span>${items.length} / ${recommended.length}</span></div><div class="review-list">${items.join('')}</div>`:''}
-  ${empty?`<div class="empty-state review-empty">${guideArt('beginner')}
+  ${!items.length&&!words.length?`<div class="empty-state review-empty">${guideArt('beginner')}
     <p>${t('Nothing due today. Try a short practice session.','Chưa có bài cần ôn. Bạn có thể luyện nhanh vài câu.')}</p>
     ${link('quick-start',t('Start practice','Luyện nhanh'),'primary')}</div>`:''}
   ${words.length?`<div class="review-word-row"><strong>${t('Saved words due','Từ đã lưu cần ôn')} · ${words.length}</strong>
    ${link('course-vocabulary',t('Open my words','Mở từ đã lưu'),'text-button')}</div>`:''}
-  ${notebookView(evidence,{language,...notebook})}
   ${events.some(e=>e.payload?.experience==='course-session-v1')?link('course',t('Review Everyday English','Ôn tiếng Anh hằng ngày')):''}
+   `],
+   ['mistakes',t('Mistakes','Sổ câu sai'),'book',notebookView(evidence,{language,...notebook})]
+  ],!items.length&&!words.length&&!empty?'mistakes':'due')}
   <template data-context-help="${t('About review','Cách ôn bài')}">${t('Recall an answer on another day and you’ll see it less often.','Câu bạn tự làm đúng qua nhiều ngày sẽ ít xuất hiện hơn.')}</template>
  </section>`;
 }

@@ -133,7 +133,7 @@ export async function verifyExamDiscovery({newContext,observe,ready,noError,axe,
     await page.keyboard.press('Escape');
     await page.waitForFunction(()=>document.activeElement?.hasAttribute('data-read-source'));
     await go('review');
-    await page.locator('#mistake-notebook [data-action="academic-record"][data-id="1"]').click();await ready(page);
+    await go('section-tab','mistakes');await page.locator('#mistake-notebook [data-action="academic-record"][data-id="1"]').click();await ready(page);
     const linked=page.locator('.correction-list [data-question="2"]');
     await linked.locator('.correction-detail[open]').waitFor();
     assert.equal(await linked.locator('summary').first().evaluate(el=>el===document.activeElement),true);

@@ -4,6 +4,34 @@ This review compares the guided experience with [21be6be](https://github.com/phi
 
 ## From a first visit to a second try
 
+### Switching sections
+
+The [GOV.UK tabs guidance](https://design-system.service.gov.uk/components/tabs/) informed the use of tabs for independent tasks. Reading passages, exam questions, feedback and other material needed together stay in the same workspace. Study paths and communication practice keep their existing navigation because they load separate destinations.
+
+| Page | Tabs in English | Tabs in Vietnamese |
+| --- | --- | --- |
+| Home | Study today, Games with Nim | Học hôm nay, Chơi cùng Nim |
+| Study | By subject, By level | Theo chủ đề, Theo trình độ |
+| Everyday English | Lessons, Study tools | Bài học, Công cụ học |
+| Each exam | Practice, Checkpoints, History, Study plan | Luyện tập, Kiểm tra, Bài đã làm, Kế hoạch |
+| Progress | Overview, Skills, Creations | Tổng quan, Kỹ năng, Bộ sưu tập |
+| Review | Due for review, Mistakes | Đến lúc ôn, Sổ câu sai |
+| Account | Account, Learners | Tài khoản, Người học |
+| Settings | Learning, Display & sound, Profile & backup, Family | Cách học, Hiển thị & âm thanh, Hồ sơ & sao lưu, Gia đình |
+| Study plan | My goal, Reminders | Mục tiêu, Nhắc học |
+| Family learning | Progress, Shared activity | Tiến bộ, Giao bài |
+| Offline learning | Downloads, Install app | Bài đã tải, Cài ứng dụng |
+
+The [W3C tabs pattern](https://www.w3.org/WAI/ARIA/apg/patterns/tabs/) describes the keyboard controls. Tab enters at the selected section. Left and Right switch sections, Home and End jump to the first and last, and Tab moves into the panel. Four choices fit in two rows on a phone. Switching tabs keeps unsaved fields in the page. Browser Back returns to the tab you left. A tour opens the panel it needs, then restores the original tab on dismissal.
+
+**Browser observations.** At 320 px, the four TOEFL tabs occupied two rows. After scrolling down Checkpoints, selecting Practice brought the first suggestion back into view. The search text and the unsaved exam goal survived a switch. In the learner picker, the 40-character display name wrapped within its row. The header abbreviated it. Progress showed all seven dates on one line. At 125% text the IELTS introduction lit the three choices with Skip and Next still visible. In the gap exercise, the coach had covered Show an answer. At 360 px it now sat below both actions and at 1440 px it sat beside the input. These checks used simulated viewports. They do not establish how a physical phone keyboard or a first-time learner will respond.
+
+### First visits to a section
+
+On a page with a compass, pause briefly to let Nim show the first control. Choose **Next / Tiếp** to see another control, **Skip / Bỏ qua** or Escape to close, or use the control directly. The compass replays the tour. In **Settings → Learning preferences** (**Cài đặt → Cách học**) clear the first-visit option to stop new page tours opening automatically.
+
+A tour counts as seen when it appears, including a manual replay. Atlas remembers this choice per learner in this browser. Study paths, the skill map and the lesson finder have separate introductions. Filters, levels, pages of results and different lessons in a collection share the same introduction. If the learner starts typing, scrolling or choosing before the tour opens, that visit stays quiet. Back and Forward, active exam papers and Explore Atlas do not launch a new page tour. The existing Home welcome and in-activity prompts keep their own rules. The local preference contains no answers and is separate from progress, backup and sync. If browser storage is blocked it lasts for the current tab session.
+
 The short Home tour highlights the actual subject and game buttons. On a short screen it can point to the example in the instruction, such as Exam preparation or Picture games. The compass restarts the tour. A question mark beside a single control explains that control. Escape or × closes the tour. Following the highlighted destination is optional. Next moves through the explanation without starting work.
 
 Study offers short lessons at the learner’s level, a direct Lesson finder link and longer Study paths. Within a path, filter by core skills, topic or exam lessons, or unfinished work. The meter counts completed lessons across the whole path. The filtered count shows how many entries are visible. Choosing a filter leaves the saved study plan and evidence alone.
@@ -14,7 +42,7 @@ In five-question practice, read the source, edit the response and select Check. 
 
 ## Playing together
 
-From **Trò chơi tiếng Anh → Chơi với tranh**, choose a topic. **Đếm cùng Nim** pairs one to three pictures with dot patterns, numerals and spoken number words. In **Tranh nào biến mất?**, look at three pictures together, hide one and choose it from the tray. Peek again restores the preview. Play is untimed, mistakes allow another try and the visual actions work without a voice. Use Change game to switch. A saved round remembers the hidden picture. These activities record play only. Search Help for `tranh nao bien mat`, open Picture games and use browser Back to return to the article.
+From **Trang chủ → Chơi cùng Nim → Chơi với tranh**, choose a topic. **Đếm cùng Nim** pairs one to three pictures with dot patterns, numerals and spoken number words. In **Tranh nào biến mất?**, look at three pictures together, hide one and choose it from the tray. Peek again restores the preview. Play is untimed, mistakes allow another try and the visual actions work without a voice. Use Change game to switch. A saved round remembers the hidden picture. These activities record play only. Search Help for `tranh nao bien mat`, open Picture games and use browser Back to return to the article.
 
 In **Xây cùng Nim**, listen to the request or read it. The guide lights the entire tray first. Pick a toy, then a + in the scene. Selecting the same toy again cancels a pending selection. Move a misplaced toy by selecting it and choosing another destination. The request stays in the guide while the scene is dimmed. Read the count of correct placements, then use Next request after success. Free creation remains available separately.
 

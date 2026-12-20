@@ -29,12 +29,12 @@ async function sample(url,label,index){
  try{
   const start=Date.now();await page.goto(url);await ready();run.bootReadyMs=Date.now()-start;run.release=await page.locator('meta[name="atlas-release"]').getAttribute('content');
   await act('start-traveler');await page.locator('#traveler-name').fill('Performance sample');await page.locator('button[value="play"]').click();await ready();await act('entry-beginner');await skip();
-  await act('account');await act('settings');await page.locator('[data-setting="quality"]').selectOption('balanced');await ready();await page.locator('[data-setting="motion"]').selectOption('full');await ready();await act('home');await skip();
+  await act('account');await act('settings');if(await button('section-tab','display').count())await act('section-tab','display');await page.locator('[data-setting="quality"]').selectOption('balanced');await ready();await page.locator('[data-setting="motion"]').selectOption('full');await ready();await act('home');await skip();
   // Warm the routes once so cache/font startup is separated from interaction work.
   for(const route of ['library','journal','home']){await act(route);await skip();}
   if(index===0){await cdp.send('Profiler.enable');await cdp.send('Profiler.start');}
   await measure('navigation',async()=>{for(let n=0;n<3;n++)for(const route of ['library','journal','home'])await act(route);});
-  await act('library');await act('study-begin');await skip();
+  await act('library');if(await button('section-tab','level').count())await act('section-tab','level');await act('study-begin');await skip();
   await measure('answer-selection',async()=>{const values=await page.locator('[data-action="choose"]').evaluateAll(es=>es.map(e=>e.dataset.value));for(let n=0;n<6;n++)await act('choose',values[n%values.length]);});
   const steps=await page.locator('.study-steps [data-id]').evaluateAll(es=>es.map(e=>e.dataset.id));
   for(const [step,type,text] of [[steps[1],'gap','table'],[steps[4],'writing','There is a book on the table.']]){

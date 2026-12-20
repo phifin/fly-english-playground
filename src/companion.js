@@ -1,3 +1,4 @@
+import {sectionTabs} from './section-tabs.js';
 import {contextHistory} from './context-progress.js';
 import {currentAcademicPlan} from './academic-plan.js';
 import {readingProgress,vocabularyProgress} from './reading-progress.js';
@@ -30,7 +31,8 @@ export function goalsView({events,readerReady,language,level,reminder=''}){
  return `<section class="companion-page goals-page">
   <button class="back-link" data-action="home">← ${t('Home','Trang chính')}</button>
   <h1>${t('My study plan','Mục tiêu học')}</h1>
-  <div class="goal-layout">
+  ${sectionTabs('goals',t('My study plan','Mục tiêu học'),[
+   ['goal',t('My goal','Mục tiêu'),'check',`<div class="goal-layout">
    <form data-form="learning-goal" class="companion-form">
     <label>${t('What would you like to practise?','Bạn muốn luyện gì?')}
      <select name="direction">${options(Object.keys(directions),goal.direction,d=>t(...directions[d]))}</select>
@@ -55,9 +57,10 @@ export function goalsView({events,readerReady,language,level,reminder=''}){
     <h2>${t('Adjust your plan','Tùy chỉnh kế hoạch')}</h2>
     <button data-action="start-placement">${readerReady?esc(level)+' · ':''}${t('Change starting level','Đổi mức học')}</button>
     ${readerReady?`<button data-action="path-open">${t('Choose a study path','Chọn lộ trình học')}</button><button data-action="academic">${t('Plan for an exam','Lên lịch ôn thi')}</button>`:''}
-    ${reminder}
    </section>
-  </div>
+  </div>`],
+   ['reminders',t('Reminders','Nhắc học'),'time',`<section class="goal-tools">${reminder}</section>`]
+  ])}
  </section>`;
 }
 

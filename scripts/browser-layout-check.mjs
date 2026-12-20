@@ -70,7 +70,7 @@ export async function verifyLayout({newContext,observe,ready,noError,axe,base,di
    assert.equal(await page.locator('.story-expedition,.adventure-library').count(),0);
    await visibleAction('.learning-actions .primary',`Learning ${language} ${viewport.width}`);await fits();await shot(`learning-${language}-${viewport.width}`);
    await play('journal');await dismissGuide();await visibleAction('.stats-grid',`Progress ${language} ${viewport.width}`);await fits();
-   assert.equal(await page.locator('.creative-history').evaluate(el=>el.open),false,'Creations never lead the learning report');await shot(`progress-${language}-${viewport.width}`);
+   assert.equal(await page.locator('.creative-history').isVisible(),false,'Creations never lead the learning report');await shot(`progress-${language}-${viewport.width}`);
    await play('home');await play('adventures');await dismissGuide();await visibleAction('.adventure-primary',`Stories ${language} ${viewport.width}`);await fits();await shot(`stories-${language}-${viewport.width}`);
   }
   // Visit a genuinely new story before completing its shared lesson tasks.

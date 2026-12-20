@@ -138,7 +138,7 @@ for(const engine of (process.env.ATLAS_MOBILE_ENGINES||'chromium,webkit').split(
   await tap('little-pick',hidden);await button('little-next').waitFor();
   checks.push('Vietnamese spotlight opens picture games at 125% text, with a counting retry and a second look at three pictures');
   await largeText.evaluate(style=>style.remove());await p.setViewportSize({width:360,height:680});
-  await tap('home');await tap('atlas');
+  await tap('home');await tap('section-tab','games');await tap('atlas');
   await p.locator('.workshop-tray[data-guide-target]').waitFor();
   await tap('workshop-select','boat');await p.locator('.workshop-scene[data-guide-target]').waitFor();
   await tap('workshop-place','sand');await p.locator('[data-slot=sand] [data-prop=boat]').waitFor();

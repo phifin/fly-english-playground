@@ -1,3 +1,4 @@
+import {sectionTabs} from './section-tabs.js';
 const esc=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const copy=language=>(en,vi)=>language==='vi'?vi:en;
 const button=(label,action,extra='',classes='')=>`<button type="button" class="${classes}" data-action="${action}" ${extra}>${label}</button>`;
@@ -64,5 +65,8 @@ export function accountView({status={},profile=null,profiles=[],language='en',cl
    ${!learners.length?`<p class="account-empty">${t('Create a learner or restore a saved profile.','Tạo hồ sơ mới hoặc khôi phục hồ sơ đã lưu.')}</p>`:''}
   </section>`;
  return `<section class="account-page"><header class="page-heading"><h1>${t('Account & learners','Tài khoản và người học')}</h1></header>
-  ${summary}${picker}${toolsHtml}${status.uid?cloudHtml:''}</section>`;
+  ${profile?sectionTabs('account',t('Account & learners','Tài khoản và người học'),[
+   ['account',t('Account','Tài khoản'),'sliders',summary+toolsHtml+(status.uid?cloudHtml:'')],
+   ['learners',t('Learners','Người học'),'people',picker]
+  ]):summary+picker+toolsHtml+(status.uid?cloudHtml:'')}</section>`;
 }

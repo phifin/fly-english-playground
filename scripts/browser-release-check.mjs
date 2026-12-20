@@ -1,4 +1,6 @@
+import {verifySectionTabs} from './browser-section-tabs.mjs';
 import {verifyDrills} from './browser-drills.mjs';
+import {verifyIntroductions} from './browser-introductions.mjs';
 import {verifyPaths} from './browser-paths.mjs';
 import {verifyGuidedLearning} from './browser-guided-learning.mjs';
 import {verifyContextJourney} from './browser-context.mjs';
@@ -202,7 +204,10 @@ try {
   }
   const button = (action, suffix = '') => page.locator(`[data-action="${action}"]${suffix}:visible`).first();
   const action = async (name, suffix = '', options) => {await routeToControl(page,name);return click(button(name, suffix), options);};
-  async function select(selector, value) { await ready(); await page.locator(selector).selectOption(value); await ready(); await noError(); }
+  async function select(selector, value) {
+    await ready();
+    if(selector.startsWith('[data-setting=')&&!await page.locator(selector).isVisible())await action('section-tab','[data-value="display"]');
+    await page.locator(selector).selectOption(value); await ready(); await noError(); }
   async function chooseProfile(id) { await action('account'); await action('choose-profile', `[data-id="${id}"]`); }
   async function activeId() { return page.evaluate(() => localStorage.getItem('atlas-active-profile')); }
   async function preserveFormThroughNotification(name, values, focus = 'name') {
@@ -278,6 +283,7 @@ try {
       for await (const chunk of stream) chunks.push(chunk);
       return JSON.parse(Buffer.concat(chunks).toString('utf8'));
     }
+    await revealStudyAction(target,'export');
     const waiting = target.waitForEvent('download'); await target.locator('[data-action="export"]').click(); await ready(target);
     return JSON.parse(await readFile(await (await waiting).path(), 'utf8'));
   }
@@ -561,6 +567,7 @@ try {
     assert.equal(await arrivalPage.locator('html').getAttribute('lang'), 'vi', 'Play-first selection must not redefine guidance language.');
     await routeToControl(arrivalPage,'atlas');await arrivalPage.locator('[data-action="atlas"]:visible').first().click(); await ready(arrivalPage);
     await arrivalPage.locator('.profile-pill').click(); await ready(arrivalPage);
+    await revealStudyAction(arrivalPage,'choose-profile');
     const resume = arrivalPage.locator(`.learner-picker [data-action="choose-profile"][data-id="${traveler.id}"]`);
     assert.equal((await withinFirstViewport(resume)).inViewport, true, 'Returning travelers need a visible resume action above the fold.');
     await resume.click(); await ready(arrivalPage);
@@ -575,6 +582,7 @@ try {
     assert.deepEqual(learningEvents(committed.events), [], 'Resume and mode changes must preserve the untouched learning journal.');
     report.arrival = { appearance, familySelector: 'checked in layout journey', language: 'vi', inherited: true, resumed: true };
     await arrivalPage.locator('.main-nav [data-action="home"]').click(); await ready(arrivalPage);
+    await revealStudyAction(arrivalPage,'little-open');
     await arrivalPage.locator('[data-action="little-open"]:visible').first().click(); await ready(arrivalPage);
     await arrivalPage.locator('[data-action="picture-play"]').click(); await ready(arrivalPage);
     const pictureWords=['lantern','bell','boat','shell','kite','leaf'];
@@ -936,6 +944,7 @@ try {
       assert.ok(languageBox.x+languageBox.width<=accountBox.x,'Language choices and account controls must not overlap on a narrow screen.');
       assert.equal(heading, heading.normalize('NFC')); assert.doesNotMatch(heading, /\uFFFD/);
       for (const name of ['little-open', 'quick-start', 'atlas']) {
+        await revealStudyAction(experience,name);
         const box = await experience.locator(`.experience-home [data-action="${name}"]`).boundingBox();
         assert.ok(box.width >= 44 && box.height >= 44);
       }
@@ -1185,6 +1194,7 @@ try {
   const disposableId = await createProfile('Form CI');
   const renamed = 'Form CI renamed';
   await settings();
+  await action('section-tab','[data-value="backup"]');
   const renameForm = page.locator('[data-form="rename"]');
   await renameForm.locator('[name="name"]').fill(renamed);
   await preserveFormThroughNotification('rename', { name: renamed });
@@ -1216,6 +1226,7 @@ try {
       return new Promise(resolve => { window.__atlasLockFault.resolve = resolve; });
     } });
   });
+  await revealStudyAction(page,'persist');
   await button('persist').click();
   await page.waitForFunction(() => window.__atlasLockFault.started && document.querySelector('#app').getAttribute('aria-busy') === 'true');
   await page.evaluate(() => {
@@ -1233,7 +1244,7 @@ try {
   await page.screenshot({path:fileURLToPath(new URL('release-storage-error-dialog.png',directory))});await axe('Storage failure recovery dialog',page);
   assert.equal(await page.locator('#app').getAttribute('aria-busy'), 'true', 'A handled background error must not release the foreground action lock.');
   assert.equal(await page.locator('.atlas-dialog.error[open]').evaluate(e=>e.contains(document.activeElement)),true,'Error modal owns keyboard focus');
-  await button('mode', '[data-value="serious"]').dispatchEvent('click');
+  await page.locator('[data-action="mode"][data-value="serious"]').dispatchEvent('click');
   assert.equal(await page.locator('body').evaluate(element => element.classList.contains('mode-balanced')), true,
     'A second action cannot change the profile while the first action is pending.');
   await page.evaluate(() => {
@@ -1276,6 +1287,22 @@ try {
         await action('retry');
       }
       if (missionIndex === 0 && activity.type === 'gap') {
+        for(const width of [360,1440]){
+          await page.setViewportSize({width,height:width===360?700:1000});
+          await page.evaluate(()=>Promise.all(document.getAnimations().filter(a=>a.id==='atlas-view').map(a=>a.finished.catch(()=>{}))));
+          await page.waitForFunction(()=>{
+            const coach=document.querySelector('.coach-popover[data-guide-topic="gap"]')?.getBoundingClientRect();
+            const controls=document.querySelector('.activity-actions')?.getBoundingClientRect();
+            const field=document.querySelector('[data-answer="gap"]')?.getBoundingClientRect();
+            if(!coach||!controls||!field||!coach.height||coach.top<0||coach.bottom>innerHeight+1||
+               field.top<0||field.bottom>innerHeight||controls.top<0||controls.bottom>innerHeight+1)return false;
+            return [...document.querySelectorAll('.activity-actions button')].every(button=>{
+              const b=button.getBoundingClientRect();
+              return coach.bottom<=b.top||coach.top>=b.bottom||coach.right<=b.left||coach.left>=b.right;
+            });
+          },null,{timeout:3500});
+          await page.screenshot({path:fileURLToPath(new URL('release-gap-guide-'+width+'.png',directory))});
+        }
         await action('reveal');
         const draftText = 'browser draft awaiting revision';
         await page.locator('[data-answer="gap"]').fill(draftText);
@@ -1338,7 +1365,7 @@ try {
   await action('account'); const otherId = await createProfile(otherName, { mode: 'serious' });
   const empty = evidenceFor([]); await journal(empty);
   await action('account'); const childId = await createProfile(childName, { kind: 'dependent', guardianId: mainId, mode: 'kids' });
-  await settings(); assert.ok((await page.locator('main').innerText()).includes(mainName));
+  await settings(); await action('section-tab','[data-value="family"]');assert.ok((await page.locator('main').innerText()).includes(mainName));
   await chooseProfile(mainId); await settings();
   assert.ok(await page.locator(`.family-list [data-action="dependent"][data-id="${childId}"]`).count());
   await action('dependent', `[data-id="${childId}"]`); await journal(empty);
@@ -1347,6 +1374,7 @@ try {
 
   await page.setViewportSize({ width: 390, height: 844 });
   await settings({ quality: 'eco', motion: 'reduced' }); await noOverflow();
+  await revealStudyAction(page,'mode','kids');
   const keyboardMode = button('mode', '[data-value="kids"]'); await click(keyboardMode, { keyboard: true });
   assert.equal(await keyboardMode.evaluate(el => el === document.activeElement), true, 'Keyboard focus survives mode re-render.');
   await openMission(first.get('A1'), 'kids', { assertEntry: true }); await noOverflow();
@@ -1410,6 +1438,7 @@ try {
   await upload(quotedBackup, { target: clean });
   assert.ok((await clean.locator('.profile-pill').innerText()).includes(quotedProfile.name));
   await journal(evidenceFor(quotedBackup.events.filter(event => event.profileId === mainId)), clean);
+  await clean.locator("#tab-progress-skills").click();await ready(clean);
   await clean.locator('details').filter({ has: clean.getByText(quotedText, { exact: true }) }).locator('summary').click();
   await clean.getByText(quotedText, { exact: true }).waitFor({ state: 'visible' });
   await clean.evaluate(()=>window.dispatchEvent(new Event('online')));
@@ -1473,6 +1502,8 @@ try {
   await verifyExamPlan(companionTools);
   await verifyExamDiscovery(companionTools);
   await verifyExamWorkspace(companionTools);
+  await verifyIntroductions(companionTools);
+  await verifySectionTabs(companionTools);
   await verifyPaths(companionTools);
   await verifyDrills(companionTools);
   await verifyExamCorrections(companionTools);

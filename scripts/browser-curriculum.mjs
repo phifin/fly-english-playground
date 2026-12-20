@@ -168,7 +168,7 @@ export async function verifyCurriculum({newContext,observe,ready,noError,axe,bas
   await p.setViewportSize({width:390,height:844});await shot('exam-tracks-mobile');await axe('Four production exam tracks on mobile',p);
   assert.equal(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),true);
   await p.reload();await ready(p);await go('library');await skip();await go('academic');await go('academic-track','toefl');
-  assert.equal(await button('academic-record').count(),1);
+  await go('section-tab','history');assert.equal(await button('academic-record').count(),1);
   const saved=academicSets.find(s=>s.id==='sound-lab-check-v1');
   const result=await submission('academic-practice-v1','setId',saved.id);
   await go('academic-record',result.id);

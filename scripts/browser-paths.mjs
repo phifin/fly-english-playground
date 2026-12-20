@@ -65,7 +65,7 @@ export async function verifyPaths({newContext,observe,ready,noError,axe,base,dir
   await shot('exam');await axe('IELTS path overview',page);
   await go('path-unit','ielts-claims');await step(0);await step(1);await step(2);await go('path-paper');
   assert.equal(await at('[data-exam-type-picker]').inputValue(),'claims');
-  await go('path-open','ielts');await at('.path-settings summary').click();await go('path-plan','free');await go('academic-track','ielts');
+  await go('section-tab','plan');await go('path-open','ielts');await at('.path-settings summary').click();await go('path-plan','free');await go('academic-track','ielts');
   await go('library');await at('.path-entry [data-action=path-open]').click();await complete();await go('path-area','work');await go('path-open','software');
   await go('path-plan','focus');
   await at('.route-search input').fill('saved views');

@@ -18,9 +18,9 @@ export async function verifyCompanion({newContext,observe,ready,noError,axe,base
   await send('learning-goal');assert.equal(await page.locator('[data-home-recommended]').getAttribute('data-action'),'studio-stories');
   await page.reload();await ready(page);assert.equal(await page.locator('[data-home-recommended]').getAttribute('data-action'),'studio-stories');
   await act('goals');await page.locator('[name="direction"]').selectOption('practice');await page.locator('[name="minutes"]').selectOption('5');
-  await page.locator('details:has([data-form="study-reminder"]) summary').click();
+  await act('section-tab','reminders');await page.locator('details:has([data-form="study-reminder"]) summary').click();
   const download=page.waitForEvent('download');await send('study-reminder');assert.equal((await download).suggestedFilename(),'atlas-study.ics');
-  await page.locator('[name="trackTime"]').check();await send('learning-goal');
+  await act('section-tab','goal');await page.locator('[name="trackTime"]').check();await send('learning-goal');
   for(const [width,height] of [[2560,1440],[1280,530],[820,1180],[390,844],[320,740]]){
    await page.setViewportSize({width,height});
    for(const route of ['home','library']){
@@ -58,9 +58,9 @@ export async function verifyCompanion({newContext,observe,ready,noError,axe,base
   await act('account');await act('start-traveler');await page.locator('#traveler-name').fill('Family picture learner');
   await page.locator('.family-options>summary').click();await page.locator('[name="kind"]').selectOption('dependent');
   await page.locator('[name="guardianId"]').selectOption({label:'Family reader'});await send('create-profile');await act('entry-pictures');
-  await act('account');await page.locator('.learner-picker button').filter({hasText:'Family reader'}).click();await ready(page);
+  await act('account');await act('section-tab','learners');await page.locator('.learner-picker button').filter({hasText:'Family reader'}).click();await ready(page);
   await act('account');await act('guardian');assert.equal(await page.locator('[name="task"] option').count(),1);
-  await send('family-assignment');await act('account');await page.locator('.learner-picker button').filter({hasText:'Family picture learner'}).click();await ready(page);
+  await act('section-tab','assignment');await send('family-assignment');await act('account');await act('section-tab','learners');await page.locator('.learner-picker button').filter({hasText:'Family picture learner'}).click();await ready(page);
   assert.match(await page.locator('.assignment-note').innerText(),/Gợi ý từ người giám hộ/);
   await page.evaluate(()=>Promise.all(document.getAnimations().filter(a=>a.id==='atlas-view').map(a=>a.finished.catch(()=>{}))));
   await axe('Assigned picture activity on child Home',page);
