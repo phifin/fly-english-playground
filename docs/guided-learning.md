@@ -80,6 +80,10 @@ A learner returning to a large collection can narrow the results before paging. 
 
 The regression cases live in `tests/lesson-shelf.test.mjs` and the mobile, book, path and drill browser journeys. The browser checks use disposable local profiles. Network delays and failures are controlled simulations. Reading comfort, child engagement and physical keyboard behavior still require observation on real devices.
 
+## Picture-game help on narrow screens
+
+In [the first publication check](https://github.com/phifin/fly-english-playground/actions/runs/50536047256), a floating Vietnamese note for grown-ups intercepted the tap on the three-dot card at 320 px and 125% text. The picture games now place **For grown-ups** (**Dành cho người lớn**) in a disclosure below the play controls. Count and missing-picture rounds have separate suggestions. The mobile check opens the note, checks its position below the choices, tries both incorrect cards, then chooses the correct one. This exercises all three positions regardless of the random count.
+
 ## Design and release checks
 
 The separation of a short optional introduction, task instruction and searchable reference follows the use of contextual tips in [Apple’s onboarding guidance](https://developer.apple.com/design/human-interface-guidelines/onboarding) and [TipKit](https://developer.apple.com/documentation/tipkit/). [Libby’s reader controls](https://help.libbyapp.com/en-us/6063.htm) informed the decision to keep a place while inspecting material. The coach moves subtly while the spotlight stays attached to the real target. Motion is interruptible, following [WCAG guidance for interaction animation](https://www.w3.org/WAI/WCAG22/Understanding/animation-from-interactions.html).

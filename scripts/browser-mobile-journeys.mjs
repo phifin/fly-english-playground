@@ -118,8 +118,18 @@ for(const engine of (process.env.ATLAS_MOBILE_ENGINES||'chromium,webkit').split(
   await fits();await shot('picture-guide-320');
   await tap('little-open');await skip();await tap('little-start','count');
   const n=await p.locator('.play-stage .play-piece').count();
-  assert.ok(n>=1&&n<=3);await tap('little-pick',String(n%3+1));
-  assert.equal(await button('little-next').count(),0);await fits();await shot('count-retry');
+  assert.ok(n>=1&&n<=3);
+  const grownup=p.locator('.little-play .little-grownup');
+  await grownup.locator('summary').tap();
+  await grownup.locator('p').first().waitFor();
+  assert.ok(await grownup.evaluate(el=>el.getBoundingClientRect().top>=document.querySelector('.play-picks').getBoundingClientRect().bottom));
+  assert.equal(await p.locator('#atlas-context-tip').count(),0);
+  await fits();await shot('count-grownup');
+  for(const pick of [1,2,3].filter(i=>i!==n)){
+   await tap('little-pick',String(pick));
+   assert.equal(await button('little-next').count(),0);
+  }
+  await fits();await shot('count-retry');
   await tap('little-pick',String(n));await tap('little-next');await tap('little-menu');
   await tap('little-start','missing');await tap('little-hide');
   await tap('little-peek');assert.equal(await p.locator('.play-piece.covered').count(),0);

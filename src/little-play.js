@@ -136,7 +136,16 @@ function discoveryGame(state,item,words,t,language,audioAvailable){
 
 export function littlePlayView({words,session=null,language='en',audioAvailable=true,speaking=false,topicOffset=0}={}){
  const t=(en,vi)=>language==='vi'?vi:en,available=list(words),state=restoreLittleSession(session,words),item=littleCurrent(state,words);
- const help=`<template class="little-grownup" data-context-help="${t('For grown-ups','Dành cho người lớn')}"><p>${t('Say the word and let your child point or tap. Stop whenever they want.','Hãy ở cạnh bé. Gọi tên từng tranh bằng tiếng Anh rồi để bé chỉ hoặc chạm. Nghỉ khi bé muốn.')}</p>${item?.parentTip?`<p>${esc(localized(item.parentTip,language))}</p>`:''}<p>${t('No sound? Say the word yourself or try Picture pairs. Playing together helps build vocabulary.','Nếu không có tiếng, hãy đọc từ cho bé hoặc chọn Ghép tranh. Bé sẽ làm quen với từ mới khi cùng chơi.')}</p></template>`;
+ // A long floating note can cover the answers as a phone scrolls. Keep
+ // family guidance below the game so every choice remains reachable.
+ const guidance=state?.mode==='count'
+  ?t('Point to each picture once. Say “one, two, three” together as you count. Let your child find the card with the same number of dots.','Chỉ lần lượt vào từng hình và cùng bé đếm bằng tiếng Anh. Để bé tự tìm thẻ có số chấm bằng số hình.')
+  :state?.mode==='missing'
+  ?t('Name the three pictures together before hiding one. If your child needs another look, use Peek again.','Cùng bé gọi tên ba hình trước khi che một hình. Nếu bé cần nhìn lại, bấm Xem lại tranh.')
+  :t('Say the word and let your child point or tap. Stop whenever they want.','Gọi tên từng tranh bằng tiếng Anh rồi để bé chỉ hoặc chạm. Nghỉ khi bé muốn.');
+ const help=`<details class="little-grownup"><summary>${t('For grown-ups','Dành cho người lớn')}</summary>
+ <p>${guidance}</p>${item?.parentTip&&!['count','missing'].includes(state?.mode)?`<p>${esc(localized(item.parentTip,language))}</p>`:''}
+ <p>${t('No sound? Say the words aloud together or try Picture pairs.','Nếu không nghe thấy âm thanh, hãy cùng bé đọc thành tiếng hoặc chọn Ghép tranh.')}</p></details>`;
  const topics=pictureTopics.map(topic=>({topic,index:available.findIndex(w=>w.id===topic.words[0]?.id)})).filter(option=>option.index>=0);
  const topicMenu=!state&&topics.length>1?`<label class="little-topic"><span>${t('Picture topic','Chủ đề tranh')}</span><select data-little-topic>${topics.map(({topic,index})=>`<option value="${index}"${index===topicOffset?' selected':''}>${esc(localized(topic.name,language))}</option>`).join('')}</select></label>`:'';
  const header=`<div class="little-top">${button('← '+t('Home','Trang chủ'),'home','','back-link')}${state?button(t('Change game','Đổi trò chơi'),'little-menu','','text-button'):''}</div>`;
