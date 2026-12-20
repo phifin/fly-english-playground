@@ -28,7 +28,17 @@ for(const engine of (process.env.ATLAS_MOBILE_ENGINES||'chromium,webkit').split(
   assert.ok(measure.headerPx<125,'Navigation leaves room for study at 360 px');
   assert.ok(await details('exam').evaluate(e=>e.getBoundingClientRect().bottom<=innerHeight),'An exam candidate can read the complete category before scrolling');
   assert.equal(await p.locator('.study-area[open]').count(),0);
-  await shot('study-vi');await details('reading').tap();assert.equal(await button('studio-dictation').isVisible(),true);
+  await shot('study-vi');
+  const wideFont=await p.addStyleTag({content:'.learning-home .study-start button {font-family: "DejaVu Sans", sans-serif; letter-spacing: .035em}'});
+  try{
+   const actions=p.locator('.learning-home .study-start button');
+   assert.ok(await actions.evaluateAll(([practice,review])=>practice.offsetTop===review.offsetTop&&
+    [practice,review].every(button=>button.offsetHeight>=44&&button.scrollWidth<=button.clientWidth+1)),
+    'Quick practice and review share a row with wide font metrics');
+   assert.ok(await details('exam').evaluate(e=>e.getBoundingClientRect().bottom<=innerHeight),'Exam choice stays visible with wider action labels');
+   await fits();await shot('study-wide-font');
+  }finally{await wideFont.evaluate(el=>el.remove());}
+  await details('reading').tap();assert.equal(await button('studio-dictation').isVisible(),true);
   await details('exam').tap();assert.equal(await p.locator('.study-area[open]').count(),1);
   const ielts=button('academic-track','ielts');await ielts.scrollIntoViewIfNeeded();
   measure.rowInset=await ielts.evaluate(e=>parseFloat(getComputedStyle(e).paddingLeft));assert.ok(measure.rowInset>=10);
