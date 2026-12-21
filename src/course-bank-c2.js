@@ -5,7 +5,7 @@ export const c2Units = [
     level: "C2",
     kind: "reading",
     title: ["Reading the limits of an endorsement","Đọc đúng giới hạn của lời tán thành"],
-    objective: ["Locate what is being endorsed, who may quote the endorsement and which conclusion is expressly left open. Small shifts in the object of a verb can turn procedural approval into substantive agreement.","Xác định điều được tán thành, ai được trích ý kiến đó và kết luận nào vẫn để ngỏ. Chỉ cần đổi đối tượng của động từ là sự đồng ý về thủ tục có thể bị biến thành tán thành nội dung."],
+    objective: ["Locate what is being endorsed, who may quote the endorsement and which conclusion is expressly left open. Small shifts in the object of a verb can turn procedural approval into substantive agreement.","Tìm người phát biểu và điều họ thực sự đồng ý. Đọc kỹ phần sau động từ tường thuật. Đồng ý với cách tiến hành chưa chắc đã có nghĩa là tán thành nội dung được đề xuất."],
     examples: ["I approved putting the draft to a vote. I reserved my own vote.","“Approved the draft” drops the action that was actually approved."],
     lexicon: [
       {"term":"endorsement","kind":"word","en":"an expression of approval or support","vi":"sự xác nhận ủng hộ","example":"The letter gave a narrow endorsement of the sampling method."},
@@ -29,7 +29,7 @@ export const c2Units = [
     level: "C2",
     kind: "reading",
     title: ["Tracing exceptions inside exceptions","Lần theo ngoại lệ lồng nhau"],
-    objective: ["Determine which rule each exception modifies. Test an apparently equivalent paraphrase against a borderline case, especially when only, except or unless changes position.","Xác định mỗi ngoại lệ bổ nghĩa cho quy tắc nào. Thử bản diễn đạt lại với một trường hợp sát ranh giới, nhất là khi only, except hoặc unless đổi vị trí."],
+    objective: ["Determine which rule each exception modifies. Test an apparently equivalent paraphrase against a borderline case, especially when only, except or unless changes position.","Ghép từng ngoại lệ với quy định tương ứng. Khi “only”, “except” hoặc “unless” đổi vị trí, thử áp dụng cả hai cách viết vào cùng một trường hợp để xem kết quả có khác không."],
     examples: ["Only authorised editors may correct dates; even they must record the original.","Authority to correct a date does not include authority to erase its history."],
     lexicon: [
       {"term":"proviso","kind":"word","en":"a condition attached to a statement or permission","vi":"điều kiện kèm theo","example":"The permission came with a proviso about attribution."},
@@ -53,7 +53,7 @@ export const c2Units = [
     level: "C2",
     kind: "reading",
     title: ["Whose judgment is in the sentence?","Nhận diện tiếng nói trong câu"],
-    objective: ["Read a judgment against its surrounding viewpoint. A third-person narrative can echo a character's phrasing without endorsing the character's belief. Use later events and shifts in diction as evidence.","Đọc nhận xét trong điểm nhìn của đoạn văn. Lời kể ngôi ba có thể vọng lại cách nói của nhân vật mà chưa chắc tán thành suy nghĩ đó. Dựa vào diễn biến sau và sự thay đổi giọng văn để suy xét."],
+    objective: ["Read a judgment against its surrounding viewpoint. A third-person narrative can echo a character's phrasing without endorsing the character's belief. Use later events and shifts in diction as evidence.","Khi gặp một lời nhận xét trong truyện kể ở ngôi thứ ba, thử hỏi đó là giọng người kể hay giọng nhân vật. Đọc tiếp để xem người kể có đồng tình với nhận xét ấy không."],
     examples: ["To Hoa the torn notice looked perfectly official. It had a stamp, hadn't it?","The question echoes Hoa's reasoning and leaves the stamp's authority open."],
     lexicon: [
       {"term":"viewpoint","kind":"word","en":"the position from which events or ideas are presented","vi":"điểm nhìn","example":"A shift in viewpoint changes how the same gesture reads."},
@@ -77,7 +77,7 @@ export const c2Units = [
     level: "C2",
     kind: "reading",
     title: ["When a key term changes meaning","Khi thuật ngữ đổi nghĩa trong lập luận"],
-    objective: ["Compare a claim's operational definition with the meaning used in its conclusion. A number can be accurate while the wider inference shifts the counting unit, comparison group or criterion.","Đối chiếu định nghĩa dùng để đo với nghĩa trong kết luận. Số liệu có thể đúng nhưng suy luận lại đổi đơn vị đếm, nhóm so sánh hoặc tiêu chí."],
+    objective: ["Compare a claim's operational definition with the meaning used in its conclusion. A number can be accurate while the wider inference shifts the counting unit, comparison group or criterion.","So nghĩa của từ trong phần mô tả cách đo với nghĩa của từ đó trong kết luận. Dù con số đúng, người viết có thể đã đổi cách đếm, nhóm so sánh hoặc tiêu chí đánh giá."],
     examples: ["Counting downloaded files measures downloads. It cannot by itself count distinct readers or completed readings.","A second download by the same person exposes the distinction."],
     lexicon: [
       {"term":"criterion","kind":"word","en":"a standard used to decide whether something qualifies","vi":"tiêu chí","example":"The success criterion changed after the pilot."},
@@ -101,7 +101,7 @@ export const c2Units = [
     level: "C2",
     kind: "communication",
     title: ["Reading understatement in context","Hiểu lối nói giảm theo ngữ cảnh"],
-    objective: ["Weigh a restrained phrase against the stakes, the speaker's subsequent action and the relationship between speakers. A polite surface may carry a strong objection; the wording alone rarely establishes sarcasm.","Đối chiếu cách nói nhẹ với mức độ hệ trọng, hành động sau đó và quan hệ giữa người nói. Lời lịch sự có thể hàm chứa phản đối mạnh; chỉ từ ngữ thường chưa đủ kết luận là mỉa mai."],
+    objective: ["Weigh a restrained phrase against the stakes, the speaker's subsequent action and the relationship between speakers. A polite surface may carry a strong objection; the wording alone rarely establishes sarcasm.","So lời nói với mức độ nghiêm trọng của sự việc và hành động sau đó. Người nói có thể phản đối quyết liệt mà vẫn dùng lời lẽ nhẹ nhàng. Xem cả quan hệ giữa hai người trước khi kết luận đó là lời mỉa mai."],
     examples: ["“That may need a second look,” the treasurer said, freezing payment until the missing receipts arrived.","The action reveals how serious the reservation is."],
     lexicon: [
       {"term":"understatement","kind":"word","en":"expressing something less strongly than the situation might warrant","vi":"lối nói giảm","example":"Calling the flood an inconvenience was an understatement."},
@@ -125,7 +125,7 @@ export const c2Units = [
     level: "C2",
     kind: "communication",
     title: ["Bridging two accounts without flattening them","Dung hòa hai lời kể mà vẫn giữ khác biệt"],
-    objective: ["Preserve each speaker's standard, degree of certainty and point of agreement. A neutral synthesis may explain why two claims can coexist without suggesting that either speaker has withdrawn a concern.","Giữ đúng tiêu chuẩn, mức độ chắc chắn và điểm đồng thuận của từng bên. Bản tổng hợp trung lập có thể giải thích vì sao cả hai ý đều đúng mà không gán cho bên nào việc rút lại băn khoăn."],
+    objective: ["Preserve each speaker's standard, degree of certainty and point of agreement. A neutral synthesis may explain why two claims can coexist without suggesting that either speaker has withdrawn a concern.","Ghi rõ mỗi bên dựa vào tiêu chí nào, chắc chắn đến đâu và đồng ý ở điểm nào. Khi tóm tắt, giải thích vì sao cả hai ý kiến có thể cùng đúng và giữ lại những băn khoăn mỗi bên vẫn còn."],
     examples: ["The engineer calls the building ready for testing; the school calls it unready for pupils. Those judgments use different thresholds.","A useful summary states both thresholds before asking what evidence would close the gap."],
     lexicon: [
       {"term":"reconcile","kind":"word","en":"to show how apparently conflicting accounts can fit together","vi":"dung hòa, lý giải sự tương thích","example":"The note reconciles two dates by distinguishing dispatch from receipt."},

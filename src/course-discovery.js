@@ -124,7 +124,7 @@ export function courseHome({state,units,allUnits,progress,draft,next,t,loc,back}
       <div class="course-list-label" tabindex="-1"><h3>${state.lessonQuery?'“'+esc(state.lessonQuery)+'”':esc(levelName)} <small>· ${count}</small></h3>
         ${state.lessonQuery?button(t('Clear search','Xóa tìm kiếm'),'course-clear-search','','text-button'):''}</div>
       ${matches.length?`<ol class="course-catalog" start="${view.page*pageSize+1}">${view.items.map(u=>lessonRow(u,progress,t,loc)).join('')}</ol>
-      ${pager(view,'course-page',t)}`:`<p>${t('No matches. Try another word, skill or level.','Không tìm thấy bài. Hãy thử từ khác hoặc đổi kỹ năng, trình độ.')}</p>${!state.browseAll||skill!=='all'?button(t('Show all skills and levels','Xem mọi kỹ năng và trình độ'),'course-all'):''}`}
+      ${pager(view,'course-page',t)}`:`<p>${t('No matches. Try another word, skill or level.','Chưa tìm thấy bài phù hợp. Thử từ khóa khác hoặc đổi kỹ năng hay trình độ.')}</p>${!state.browseAll||skill!=='all'?button(t('Show all skills and levels','Xem mọi kỹ năng và trình độ'),'course-all'):''}`}
     </section>`],
      ['tools',t('Study tools','Công cụ học'),'list',`<aside class="course-side"><h2>${t('Study tools','Công cụ học tập')}</h2>
       ${studyTool('course-grammar',t('Grammar handbook','Sổ tay ngữ pháp'),t('Rules with examples','Quy tắc và ví dụ'))}

@@ -156,7 +156,7 @@ function shelf(s,t,records){
  };
  const recent=[...records.drafts.keys()].at(-1),resume=recent&&directory.locate(recent);
  const track=resume&&directory.lookup.get(resume.key);
- return `${collectionHeading(t('Focused practice','Luyện theo kỹ năng'),t('Choose a situation, then a level for ten questions. Levels reflect sentence length and structure.','Chọn tình huống rồi bấm vào trình độ để luyện 10 câu. Mức gợi ý dựa trên độ dài và cấu trúc câu.'),'everyday')}
+ return `${collectionHeading(t('Focused practice','Luyện theo kỹ năng'),t('Choose a situation, then a level for ten questions. Levels reflect sentence length and structure.','Chọn tình huống và trình độ để bắt đầu lượt luyện 10 câu. Atlas gợi ý trình độ dựa vào độ dài và cấu trúc câu.'),'everyday')}
  ${resume?`<div class="path-resume">${button('drill-open',recent,t('Continue','Tiếp tục')+' · '+label(areas,track.area,t)+' · '+track.level+' · '+resume.number,'text-button')}</div>`:''}
  <form class="field-search drill-shelf" data-form="drill-filter" role="search">
  ${dropdown('area',t('Skill','Kỹ năng'),areas)}${dropdown('context',t('Situation','Tình huống'),contexts)}
@@ -174,7 +174,7 @@ function choose(track,records,t){
  <p class="path-cap">${track.level} · ${label(contexts,track.context,t)}</p><h1>${label(areas,track.area,t)}</h1>
  <p>${t(...goals[track.area])}</p>
  <div class="path-example"><strong>${t('10 questions · guided practice','10 câu · luyện có hỗ trợ')}</strong>
- <p>${t('Check each answer against the source. You can stop and resume here. Practice does not change your assessed level.','Đối chiếu từng câu với bản gốc. Bạn có thể dừng và học tiếp ở đây. Bài luyện không thay đổi mức đánh giá.')}</p>
+ <p>${t('Check each answer against the source. You can stop and resume here. Practice does not change your assessed level.','So từng câu với bản gốc. Bạn có thể dừng và quay lại đây để làm tiếp. Kết quả bài luyện này không làm thay đổi mức đánh giá.')}</p>
  ${button('drill-open',next,(records.drafts.has(next)?t('Continue','Tiếp tục'):records.done.has(next)?t('Review','Xem lại'):t('Start','Bắt đầu'))+' · '+n+' / '+track.count,'primary')}</div>
  ${track.count>1?`<form class="field-answer" data-form="drill-number"><label>${t('Round number','Lượt số')} <input required type="number" min="1" max="${track.count}" name="number" inputmode="numeric" value="${n}"></label><button>${t('Open','Mở')}</button></form>`:''}
  ${history.length?`<h2>${t('Recent rounds','Các lượt gần đây')}</h2><div class="path-actions">${history.slice(0,6).map(id=>button('drill-open',id,(records.drafts.has(id)?t('Resume','Tiếp tục'):t('Review','Xem lại'))+' · '+directory.locate(id).number)).join('')}</div>`:''}
@@ -200,7 +200,7 @@ function wrapUp(s,t,track,records){
  ${explain(q,s.answers[i],t)}${credit(q)}</details>`);
  return `<h1>${t('Review your round','Xem lại lượt luyện')}</h1>
  <p>${t(`${size-misses.length}/10 matched. This is supported practice.`,`Đúng ${size-misses.length}/10 câu. Đây là bài luyện có hỗ trợ.`)}</p>
- ${misses.length?`<p>${t('Try these words in your own sentences. Open each item below to compare.','Thử đặt câu với các từ dưới đây rồi mở từng câu để đối chiếu.')} <span lang="en">${misses.map(q=>esc(q.span)).join(' · ')}</span></p>`:''}
+ ${misses.length?`<p>${t('Try these words in your own sentences. Open each item below to compare.','Thử đặt câu với những từ dưới đây. Sau đó mở từng câu mẫu để tự so sánh.')} <span lang="en">${misses.map(q=>esc(q.span)).join(' · ')}</span></p>`:''}
  <div class="path-actions">${next!==s.round.id?button('drill-open',next,t('Next round','Lượt tiếp theo'),'primary'):''}
  ${button('drill-again',s.round.id,t('Try again','Làm lại'))}
  ${button('unit',areas[track.area][2],t('Study the skill','Học kỹ năng'),'text-button')}</div>
@@ -213,7 +213,7 @@ function respond(s,q,t){
 }
 export function drillView(s,events,t){
  if(s.failure)return `<h1>${t('This round is unavailable','Chưa mở được lượt luyện')}</h1>
- <p>${t('Reconnect or download Focused practice in Offline learning. Your saved answers are safe.','Hãy kết nối mạng hoặc tải bộ Luyện theo kỹ năng trong phần Học ngoại tuyến. Bài đã lưu vẫn còn.')}</p>
+ <p>${t('Reconnect or download Focused practice in Offline learning. Your saved answers are safe.','Bạn cần kết nối mạng để mở bài. Muốn học khi không có mạng, vào “Học ngoại tuyến” và tải bộ “Luyện theo kỹ năng”. Bài đã lưu vẫn còn.')}</p>
  ${button(s.failure==='index'?'deepen':'drill-open',s.failure==='index'?s.origin:s.failure,t('Retry','Thử lại'),'primary')}`;
  const track=directory.lookup.get(s.trackKey);
  if(!track)return shelf(s,t,recorded(events,directory));

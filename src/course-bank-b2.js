@@ -5,7 +5,7 @@ export const b2Units = [
     level: "B2",
     kind: "reading",
     title: ["Reading a returns policy","Đọc chính sách đổi trả"],
-    objective: ["Separate a general rule from an exception. Provided that sets a condition; even if says an outcome can still hold despite a particular fact.","Phân biệt quy định chung với ngoại lệ. Provided that nêu điều kiện; even if cho biết kết quả vẫn có thể xảy ra dù có một yếu tố nào đó."],
+    objective: ["Separate a general rule from an exception. Provided that sets a condition; even if says an outcome can still hold despite a particular fact.","Đọc quy định chung trước rồi tìm ngoại lệ. “Provided that” nghĩa là “với điều kiện là”. “Even if” nghĩa là “ngay cả khi”. Đọc tiếp để xem quy định nào vẫn áp dụng trong trường hợp đó."],
     examples: ["Members can join free provided that they register first.","The booking stays valid even if the date changes."],
     lexicon: [
       {"term":"refund","kind":"word","en":"money paid back to a customer","vi":"khoản hoàn tiền","example":"The refund reached my account on Monday."},
@@ -29,7 +29,7 @@ export const b2Units = [
     level: "B2",
     kind: "grammar",
     title: ["Reporting a meeting accurately","Tường thuật cuộc họp chính xác"],
-    objective: ["Match the reporting verb to the speaker's commitment. Suggest doing something proposes it. Agree to do something records a commitment by the person who agreed.","Chọn động từ tường thuật đúng mức độ cam kết. Suggest doing something là đề xuất. Agree to do something cho biết người đó đã đồng ý thực hiện."],
+    objective: ["Match the reporting verb to the speaker's commitment. Suggest doing something proposes it. Agree to do something records a commitment by the person who agreed.","Khi viết biên bản, kiểm tra xem người nói đã nhận làm việc đó chưa. “Suggest doing something” là nêu đề xuất. “Agree to do something” cho biết người đó đã đồng ý thực hiện."],
     examples: ["Mai suggested trying a smaller room. The chair agreed to check availability.","A suggestion alone does not mean the meeting adopted a decision."],
     lexicon: [
       {"term":"minutes","kind":"word","en":"the written record of a meeting","vi":"biên bản cuộc họp","example":"The minutes name the person responsible for each task."},
@@ -53,7 +53,7 @@ export const b2Units = [
     level: "B2",
     kind: "grammar",
     title: ["Writing a progress update","Viết bản cập nhật tiến độ"],
-    objective: ["Use a passive when the result matters more than the person doing the work. Has been completed presents a result; is being completed describes work in progress.","Dùng bị động khi kết quả quan trọng hơn người thực hiện. Has been completed diễn đạt kết quả đã có; is being completed nói công việc đang diễn ra."],
+    objective: ["Use a passive when the result matters more than the person doing the work. Has been completed presents a result; is being completed describes work in progress.","Dùng câu bị động khi bạn muốn nhấn mạnh kết quả công việc. “Has been completed” cho biết việc đã xong. “Is being completed” cho biết vẫn có người đang làm."],
     examples: ["The entrance has been repaired. The signs are being painted.","The contractor will inspect the last room tomorrow."],
     lexicon: [
       {"term":"inspection","kind":"word","en":"a careful check of condition or quality","vi":"đợt kiểm tra","example":"The lift is closed for inspection."},
@@ -77,7 +77,7 @@ export const b2Units = [
     level: "B2",
     kind: "grammar",
     title: ["Explaining a missed connection","Giải thích việc lỡ chuyến"],
-    objective: ["Use if + past perfect and would have + past participle to imagine a different past. Keep the real outcome separate from the imagined alternative.","Dùng if + quá khứ hoàn thành và would have + quá khứ phân từ để hình dung điều khác với quá khứ. Phân biệt kết quả thật với tình huống giả định."],
+    objective: ["Use if + past perfect and would have + past participle to imagine a different past. Keep the real outcome separate from the imagined alternative.","Kể lại chuyện thực sự đã xảy ra. Sau đó, thử hình dung nếu lúc ấy bạn làm khác đi thì kết quả sẽ ra sao. Dùng “if” với thì quá khứ hoàn thành cho điều kiện, rồi dùng “would have” với quá khứ phân từ cho kết quả giả định."],
     examples: ["If the gates had stayed open, we would have caught the ferry.","In fact the gates closed and we missed it."],
     lexicon: [
       {"term":"connection","kind":"word","en":"a later service you change onto during a journey","vi":"chuyến nối tiếp","example":"A delay made us miss our connection."},
@@ -101,7 +101,7 @@ export const b2Units = [
     level: "B2",
     kind: "reading",
     title: ["Comparing two proposals","So sánh hai đề xuất"],
-    objective: ["Compare options against the same requirement. Whereas contrasts two facts; although marks a concession within one argument.","So sánh các phương án theo cùng một yêu cầu. Whereas đối chiếu hai thông tin; although nêu điều được thừa nhận trong một lập luận."],
+    objective: ["Compare options against the same requirement. Whereas contrasts two facts; although marks a concession within one argument.","Đặt hai phương án cạnh nhau và so từng điểm theo cùng một yêu cầu. Dùng “whereas” để đối chiếu hai điểm khác nhau. Dùng “although” để thừa nhận một điểm trước khi nêu ý chính."],
     examples: ["The hall is cheap, whereas the studio includes equipment.","Although the studio costs more, it saves a separate equipment hire."],
     lexicon: [
       {"term":"trade-off","kind":"word","en":"a gain that comes at the cost of something else","vi":"sự đánh đổi","example":"There is a trade-off between space and price."},
@@ -125,7 +125,7 @@ export const b2Units = [
     level: "B2",
     kind: "grammar",
     title: ["Reasoning from incomplete information","Suy luận khi chưa đủ thông tin"],
-    objective: ["For a past possibility use might have + past participle. Must have expresses a strong deduction. Distinguish an observed fact from an explanation you infer.","Dùng might have + quá khứ phân từ để nêu khả năng trong quá khứ. Must have thể hiện suy luận chắc chắn hơn. Phân biệt điều quan sát được với lời giải thích suy ra."],
+    objective: ["For a past possibility use might have + past participle. Must have expresses a strong deduction. Distinguish an observed fact from an explanation you infer.","Tách điều bạn nhìn thấy khỏi điều bạn suy ra. Dùng “might have” với quá khứ phân từ để nêu một khả năng. Nếu có lý do để tin chắc hơn, dùng “must have”."],
     examples: ["The lights were on. Someone might have stayed late.","I saw the receipt dated today, so the payment can't have been made yesterday if that date is correct."],
     lexicon: [
       {"term":"clue","kind":"word","en":"a detail that helps explain something","vi":"manh mối","example":"A wet coat was the first clue."},

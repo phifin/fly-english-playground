@@ -162,6 +162,7 @@
 .lesson-spread .path-example .text-button { padding:.4rem .55rem; margin-left:-.55rem; min-height:44px; color:#235943 }
 .lesson-spread h2 { font-size:1.21rem; margin:.1rem 0 .7rem }
 .lesson-method { padding:1.15rem 0 }
+.lesson-quantity { white-space:nowrap }
 .reading-format { border-top:1px solid #c8d3c1 }
 .reading-example { display:grid; gap:.2rem .9rem; margin:.5rem 0 1rem }
 .reading-example dt { font-size:.83rem; color:#3f6156; font-weight:700 }

@@ -11,10 +11,10 @@ const topics={
  phrases:['Expressions','Thành ngữ và cụm từ','Work out what the expression means in context.','Dựa vào ngữ cảnh để hiểu cách nói.'],
  fables:['Fables','Truyện ngụ ngôn','Trace the consequences and identify the moral.','Theo dõi diễn biến và tìm bài học.'],
  places:['Places & culture','Địa danh và văn hóa','Connect details to a place or tradition.','Tìm chi tiết về địa điểm hoặc phong tục.'],
- fiction:['Classic stories','Truyện kinh điển','Follow a character’s choices and their effects.','Tìm hiểu lựa chọn của nhân vật và hệ quả.'],
+ fiction:['Classic stories','Truyện kinh điển','Follow a character’s choices and their effects.','Nhân vật đã chọn làm gì? Chuyện gì xảy ra sau đó?'],
  science:['Science','Khoa học','Find the evidence behind a discovery.','Tìm bằng chứng cho một phát hiện.'],
  history:['History','Lịch sử','Put events and decisions in context.','Tìm hiểu bối cảnh của một sự kiện.'],
- learning:['Study strategies','Cách học','Find a strategy and see how to apply it.','Chọn một cách học và tìm hiểu cách áp dụng.']
+ learning:['Study strategies','Cách học','Find a strategy and see how to apply it.','Chọn một cách học rồi thử áp dụng vào bài.']
 };
 const label=(s,t)=>t(...topics[s]);
 const purpose=(s,t)=>t(...topics[s].slice(2));
@@ -84,7 +84,7 @@ function shelf(state,events,t){
  const select=(name,title,options)=>`<label>${title}<select data-context-filter="${name}">${options.map(([v,msg])=>`<option value="${v}"${f[name]===v?' selected':''}>${msg}</option>`).join('')}</select></label>`;
  return `<section class="context-shelf">
  <button class="back-link" data-action="library">← ${t('Study','Học tiếng Anh')}</button>
- ${collectionHeading(t('English in context','Tiếng Anh theo ngữ cảnh'),t('Find a conversation, a story or an expression. Choose “With audio” to listen as you read.','Tìm hội thoại, truyện hoặc cách dùng từ. Chọn “Có bản thu” để vừa đọc vừa nghe.'),'reading')}
+ ${collectionHeading(t('English in context','Tiếng Anh theo ngữ cảnh'),t('Find a conversation, a story or an expression. Choose “With audio” to listen as you read.','Tìm một đoạn hội thoại, một câu chuyện hoặc cách dùng một từ. Chọn “Có bản thu” nếu bạn muốn vừa đọc vừa nghe.'),'reading')}
  <div class="context-filters"><label>${t('Find a topic or word','Tìm chủ đề hoặc từ')}<input type="search" maxlength="90" data-context-filter="query" value="${esc(f.query)}" placeholder="${t('Try “travel”','Ví dụ “travel”')}"></label>
  ${select('strand',t('Focus','Chủ đề'),[['',t('All topics','Tất cả')],...Object.keys(topics).map(s=>[s,label(s,t)])])}
  ${select('level',t('Level','Trình độ'),[['',t('Any','Tất cả')],...['A1','A2','B1','B2','C1'].map(v=>[v,v])])}
@@ -124,7 +124,7 @@ function contrast(u,q,a,t){
    return `<p>${t('Your choice follows a different line','Câu bạn chọn nằm sau câu khác')} · <span lang="en">${esc(u.text[at-1])}</span></p>`;
   }
  }
- if(q.type==='moral')return `<p>${t('The question asks for the editor’s closing line. What other lesson would you draw from the ending?','Câu hỏi yêu cầu tìm lời kết của bản sách này. Em còn rút ra bài học nào khác từ đoạn cuối?')}</p>`;
+ if(q.type==='moral')return `<p>${t('The question asks for the editor’s closing line. What other lesson would you draw from the ending?','Câu hỏi này hỏi về lời kết trong bản in đang đọc. Từ đoạn cuối, bạn còn rút ra bài học nào khác?')}</p>`;
  return '';
 }
 function reading(state,events,t){
@@ -140,7 +140,7 @@ const normal=s=>wordKey(s).replace(/[.!?,;:]+$/,'');
 export const matches=(q,a)=>normal(a)===normal(q.key);
 export function contextPrompt(u,q,t){
  switch(q.type){
- case 'sense':return [t('Which word or phrase fits this meaning and the text?','Từ hoặc cụm từ nào phù hợp với nghĩa và đoạn trích?'),u.gloss.find(([w])=>w===q.key)[1],senseContext(u,q)];
+ case 'sense':return [t('Which word or phrase fits this meaning and the text?','Từ hoặc cụm từ nào vừa đúng nghĩa vừa hợp với đoạn trích?'),u.gloss.find(([w])=>w===q.key)[1],senseContext(u,q)];
  case 'moral':return [t('Which moral closes the 1919 edition of this fable?','Bản in năm 1919 kết thúc truyện này bằng lời khuyên nào?'),u.title];
  case 'reply':return [paragraphLabel(u,q.at-1,t)+t('What does the next speaker say?','Người tiếp theo đáp thế nào?'),u.text[q.at-1]];
  case 'link':return [paragraphLabel(u,q.at-1,t)+t('What comes next in the text?','Đoạn nào nối tiếp câu này trong bài?'),u.text[q.at-1]];
@@ -166,7 +166,7 @@ function correction(u,q,a,t){
  ${button('evidence',t('Read in context','Xem trong bài'),q.at,'text-button')}</section>`;
 }
 const transfer=(strand,t)=>{
- if(strand==='dialogues')return t('Read both parts aloud. Then change one detail and try the exchange again.','Đọc to lời của hai người. Thay một chi tiết rồi tập nói lại.');
+ if(strand==='dialogues')return t('Read both parts aloud. Then change one detail and try the exchange again.','Đọc thành tiếng lời của từng người. Đổi một chi tiết rồi tập nói lại.');
  if(strand==='fables'||strand==='fiction')return t('Retell the ending. Which choice changed what happened?','Kể lại đoạn kết. Quyết định nào đã làm thay đổi câu chuyện?');
  if(['grammar','usage','phrases'].includes(strand))return t('Choose one example and say a sentence of your own using the same pattern.','Chọn một ví dụ rồi đặt câu của riêng bạn theo mẫu đó.');
  return t('Sum up the main idea in one sentence. Which two details support it?','Nêu ý chính trong một câu. Tìm hai chi tiết minh họa.');
@@ -198,7 +198,7 @@ function hint({unit:u,index},t){
 }
 export function contextView(state,events,language){
  const t=translate(language);
- if(state.failure)return `<section class="context-shelf"><h1>${t('Lesson unavailable','Chưa mở được bài')}</h1><p>${t('Reconnect or open a downloaded lesson. Your saved work is safe.','Kết nối lại hoặc mở bài đã tải. Bài đang làm vẫn được lưu.')}</p><div class="context-nav"><button data-action="library">${t('Study','Học tiếng Anh')}</button>${button('retry',t('Try again','Thử lại'),'','primary')}</div></section>`;
+ if(state.failure)return `<section class="context-shelf"><h1>${t('Lesson unavailable','Chưa mở được bài')}</h1><p>${t('Reconnect or open a downloaded lesson. Your saved work is safe.','Bài đang làm vẫn được lưu. Hãy kết nối lại hoặc mở một bài đã tải về.')}</p><div class="context-nav"><button data-action="library">${t('Study','Học tiếng Anh')}</button>${button('retry',t('Try again','Thử lại'),'','primary')}</div></section>`;
  if(!state.unit)return shelf(state,events,t);
  const u=state.unit;
  return `<article class="context-lesson">${button('shelf',t('← All lessons','← Danh sách bài'),'','back-link')}

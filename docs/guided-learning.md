@@ -122,6 +122,22 @@ The regression cases live in `tests/lesson-shelf.test.mjs` and the mobile, book,
 
 In [the first publication check](https://github.com/phifin/fly-english-playground/actions/runs/50536047256), a floating Vietnamese note for grown-ups intercepted the tap on the three-dot card at 320 px and 125% text. The picture games now place **For grown-ups** (**Dành cho người lớn**) in a disclosure below the play controls. Count and missing-picture rounds have separate suggestions. The mobile check opens the note, checks its position below the choices, tries both incorrect cards, then chooses the correct one. This exercises all three positions regardless of the random count.
 
+## Vietnamese guidance · 21 December 2026
+
+Compared with the [previous public version](https://github.com/phifin/fly-english-playground/tree/3ae6a61588fb1b74f06861a75c39f6e47b9638ea), all 58 Vietnamese Help answers changed. The review also covered the page tours, Explore Atlas, activity hints, the 48 everyday course introductions, the grammar handbook, shared play, storage and account recovery. Of 133 path lessons, 118 have a revised method and 127 a revised first-question hint. Some existing IELTS explanations already fit the question. The reviewed lesson editions, English prompts, scoring keys and recorded attempts are unchanged.
+
+### Writing the next instruction
+
+- Start with the decision the reader faces. In the TOEIC introduction, someone who has trouble filling a single blank in a sentence now knows to start with Phần 5. A hint in the phrasal verbs lesson asks where to put “them” after replacing “the keys”. Keep that hint on the guided question only.
+- Quote a button's visible Vietnamese label when explaining a sequence. For example, “Muốn đổi sau này, vào ‘Học’ và chọn ‘Đổi trình độ’.” Use “bạn” for the learner, speak directly to a child during play, and say “bé” when guiding an adult. Refer to the learner record as “hồ sơ”, the signed-in identity as “tài khoản” and saved learning as “tiến độ”. Explain what is saved and how to recover if something fails.
+- Read each instruction aloud in Vietnamese. Check the surrounding example, the actual controls and the state after the learner acts. The [Vietnamese localization guide](https://download.microsoft.com/download/b/f/e/bfecb1b4-21ab-48fd-a48c-c2471b026f8f/vie-vnm-StyleGuide.pdf#page=43) informed terminology and natural phrasing. [W3C writing guidance](https://www.w3.org/WAI/tips/writing/) and [Vietnamese Classroom help](https://support.google.com/edu/classroom/answer/6020284?co=GENIE.Platform%3DAndroid&hl=vi) informed the short steps and control labels.
+
+### Repeating the checks
+
+Run `node --test tests/vietnamese-guidance.test.mjs tests/guided-learning.test.mjs tests/paths.test.mjs`. In Help, try “doi trinh do”, “dong bo”, “nghe viet”, “hoc ngoai tuyen” and “xem lai cau sai”. Each task appeared first in Chromium and WebKit. Restrict the search to Luyện thi, type TOEIC, and follow Nim to the highlighted Mở TOEIC button. Browser Back restored the open article and its search.
+
+In the TOEIC, TOEFL and specialist English introductions, we tried a wrong first choice, read the comparison and tried again successfully. At 320 px with 125% text, the short step counter fit on one line and the Help bubble cleared both the topic selector and the destination button. At 1463 px, the English example had originally split “Part 7” between lines. The revised English and Vietnamese section numbers and score ranges each occupied one line at both sizes. These observations come from browser profiles with touch emulation. Readability for children and first-time learners still needs observation with people on their own devices.
+
 ## Design and release checks
 
 The separation of a short optional introduction, task instruction and searchable reference follows the use of contextual tips in [Apple’s onboarding guidance](https://developer.apple.com/design/human-interface-guidelines/onboarding) and [TipKit](https://developer.apple.com/documentation/tipkit/). [Libby’s reader controls](https://help.libbyapp.com/en-us/6063.htm) informed the decision to keep a place while inspecting material. The coach moves subtly while the spotlight stays attached to the real target. Motion is interruptible, following [WCAG guidance for interaction animation](https://www.w3.org/WAI/WCAG22/Understanding/animation-from-interactions.html).

@@ -43,15 +43,15 @@ export function workshopView({language='en',mode='balanced',brief=null,placement
  const placed=Object.keys(placement).length;
  const matches=building?0:brief.placements.filter(({prop,slot})=>placement[slot]===prop).length;
  const instruction=chosen?t(`Choose a spot for the ${props[chosen][0]}. Tap the toy again to cancel.`,`Chọn chỗ đặt ${props[chosen][1]}. Chạm lại món đồ để bỏ chọn.`)
-  :t('Pick a toy, then a place. You can also drag the toy.','Chọn một món đồ rồi chọn chỗ đặt. Bạn cũng có thể kéo thả.');
+  :t('Pick a toy, then a place. You can also drag the toy.','Chọn một món đồ rồi chọn nơi đặt. Bạn cũng có thể kéo món đồ đến đó.');
  const progress=building?t(`${placed} of 4 spaces filled`,`Đã trang trí ${placed}/4 vị trí`)
   :t(`Request ${index+1} of ${availableBriefs} · ${brief.level}`,`Lời nhắn ${index+1}/${availableBriefs} · ${brief.level}`);
  function response(){
   if(finished)return settled?t('You helped Nim! Your scene is saved.','Nim cảm ơn bạn! Đã lưu bức tranh của bạn.'):t('Saving your scene…','Đang lưu bức tranh…');
   if(feedback==='pick-first')return t('Pick a toy below first.','Chọn một món đồ trong khay trước nhé.');
-  if(feedback==='try-again')return t('Try another place. Pick the toy again and look for a place in the message.','Thử nơi khác nhé. Chọn lại món đồ rồi tìm từ chỉ nơi chốn trong lời nhắn.');
-  if(feedback==='moved'&&!building)return matches?t('One in place! Read on to find the other toy.','Đúng một món rồi! Đọc tiếp để tìm món còn lại nhé.'):t('Check the name of the toy in the message.','Đọc lại xem Nim nhắc đến món đồ nào nhé.');
-  if(building&&placed===4)return t('Your harbor is full! Choose a toy to move it.','Cả bốn chỗ đều có đồ rồi! Chọn lại một món nếu muốn chuyển chỗ.');
+  if(feedback==='try-again')return t('Try another place. Pick the toy again and look for a place in the message.','Thử nơi khác nhé. Nim muốn đặt món đồ ở đâu? Đọc lại lời nhắn rồi chọn lại món đồ.');
+  if(feedback==='moved'&&!building)return matches?t('One in place! Read on to find the other toy.','Đúng một món rồi! Nim còn nhắc đến món nào nữa nhỉ?'):t('Check the name of the toy in the message.','Đọc lại xem Nim nhắc đến món đồ nào nhé.');
+  if(building&&placed===4)return t('Your harbor is full! Choose a toy to move it.','Cả bốn chỗ đều có đồ rồi. Muốn chuyển món nào, bạn chọn lại món đó nhé.');
   if(feedback==='moved'||feedback==='saved')return t('Saved. Tap × to put a toy away.','Đã lưu. Chạm × nếu muốn cất đồ.');
   return '';
  }
@@ -67,6 +67,6 @@ export function workshopView({language='en',mode='balanced',brief=null,placement
  <div class="workshop-result" data-feedback="${escape(feedback??'')}"${message||primaryNext?'':' hidden'}><p class="workshop-status" role="status" aria-live="polite">${escape(message)}</p>${primaryNext}</div>
  ${finished&&settled&&!building?`<div class="workshop-after"><p>${escape(localized(brief.after,language))}</p>${button(t('Decorate freely','Tự trang trí'),'workshop-free','','workshop-free-link')}</div>`:''}
  <div class="workshop-footer-actions">${building?button(t('Start fresh','Làm lại từ đầu'),'workshop-reset','','workshop-quiet'):finished?'':button(t('Decorate freely','Tự trang trí'),'workshop-free','','workshop-quiet')}${button(t('English practice','Luyện tiếng Anh'),'library','','workshop-quiet')}</div>
- <template class="workshop-grownup" data-context-help="${t('Playing together','Cùng bé chơi')}"><p>${t('Name the toys together. When a visitor asks for help, read their request aloud.','Cùng bé gọi tên đồ vật. Khi có khách nhờ giúp, hãy đọc lời nhắn cho bé nghe.')}</p><p>${t('Drag a toy, or tap a toy and then a place. Use Tab and Enter on a keyboard. Choose × to put it away.','Kéo đồ vật đến chỗ muốn đặt, hoặc chạm vào đồ vật rồi chạm vào chỗ đó. Dùng Tab và Enter nếu chơi bằng bàn phím. Chọn × để cất đi.')}</p>${!building?`<p>${escape(t(`Request ${Math.max(0,Number(index)||0)+1} of ${Math.max(0,Number(availableBriefs)||0)} · ${brief.level} reading practice. Creations record play, not language mastery.`,`Lời nhờ ${Math.max(0,Number(index)||0)+1}/${Math.max(0,Number(availableBriefs)||0)} · luyện đọc ${brief.level}. Tác phẩm ghi nhận quá trình chơi, không chứng minh năng lực ngôn ngữ.`))}</p>`:''}</template>
+ <template class="workshop-grownup" data-context-help="${t('Playing together','Cùng bé chơi')}"><p>${t('Name the toys together. When a visitor asks for help, read their request aloud.','Cùng bé gọi tên từng món đồ. Khi có khách nhờ giúp, bạn đọc lời nhắn cho bé nghe nhé.')}</p><p>${t('Drag a toy, or tap a toy and then a place. Use Tab and Enter on a keyboard. Choose × to put it away.','Kéo món đồ đến nơi muốn đặt hoặc chạm lần lượt vào món đồ và chỗ đặt. Nếu dùng bàn phím, nhấn Tab để di chuyển và Enter để chọn. Chọn × để cất đồ.')}</p>${!building?`<p>${escape(t(`Request ${Math.max(0,Number(index)||0)+1} of ${Math.max(0,Number(availableBriefs)||0)} · ${brief.level} reading practice. Creations record play, not language mastery.`,`Lời nhờ ${Math.max(0,Number(index)||0)+1}/${Math.max(0,Number(availableBriefs)||0)} · luyện đọc ${brief.level}. Atlas lưu lại tranh bé đã làm và không dùng tranh để đánh giá trình độ tiếng Anh.`))}</p>`:''}</template>
  </section>`;
 }

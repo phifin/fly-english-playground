@@ -181,17 +181,17 @@ export function learnerPlan(events,level,history=[],selected,mode,now=Date.now()
 export function whyNext(reason,t){
  return ({
   paused:t('Continue where you paused.','Tiếp tục từ câu bạn đang làm.'),
-  start:t('Start with the basics and a worked example.','Bắt đầu với kiến thức nền và ví dụ có giải thích.'),
-  alternative:t('Several new examples were difficult. Try a second explanation, then change contexts.','Bạn gặp khó ở vài ví dụ mới. Thử cách giải thích khác rồi luyện trong ngữ cảnh mới.'),
-  base:t('A related skill has come up in several errors. Try this building block first.','Bạn đã sai vài câu cần cùng một kỹ năng. Thử ôn phần nền tảng này trước.'),
-  weak:t('Several answers point here. This is one possible area to practise.','Bạn đã bỏ lỡ vài câu liên quan. Hãy thử luyện kỹ năng này.'),
-  due:t('A few days have passed. Try a new example from memory.','Đã qua vài ngày. Hãy thử nhớ lại qua một ví dụ mới.'),
-  near:t('Your exam is within a week. Practise under time pressure.','Còn tối đa một tuần nữa là thi. Hãy thử làm bài có bấm giờ.'),
-  next:t('Build on your previous lesson with a new task.','Vận dụng điều đã học vào nhiệm vụ tiếp theo.'),
-  focus:t('Try a question type first. Return to its foundations whenever you like.','Thử một dạng câu hỏi trước. Bạn có thể quay lại ôn kiến thức nền bất cứ lúc nào.'),
-  part:t('Try the first step now. Come back to finish the project.','Làm bước đầu trong buổi ngắn này. Bạn có thể quay lại hoàn thành dự án sau.'),
+  start:t('Start with the basics and a worked example.','Xem ví dụ có lời giải trước khi làm câu đầu tiên.'),
+  alternative:t('Several new examples were difficult. Try a second explanation, then change contexts.','Bạn gặp khó ở một vài câu mới. Hãy xem thêm một cách giải thích rồi thử lại với ví dụ khác.'),
+  base:t('A related skill has come up in several errors. Try this building block first.','Có vài câu bạn chưa làm đúng cùng dùng một kỹ năng. Thử ôn kỹ năng này trước nhé.'),
+  weak:t('Several answers point here. This is one possible area to practise.','Bạn vừa làm sai vài câu có liên quan. Hãy thử luyện thêm kỹ năng này.'),
+  due:t('A few days have passed. Try a new example from memory.','Đã vài ngày kể từ lần học trước. Thử một câu mới xem bạn còn nhớ cách làm không nhé.'),
+  near:t('Your exam is within a week. Practise under time pressure.','Còn một tuần hoặc ít hơn là đến ngày thi. Bạn có thể bấm giờ để tập phân chia thời gian.'),
+  next:t('Build on your previous lesson with a new task.','Thử áp dụng điều vừa học vào bài tiếp theo.'),
+  focus:t('Try a question type first. Return to its foundations whenever you like.','Chọn một dạng câu hỏi để làm thử. Bạn có thể quay lại ôn kiến thức cơ bản bất cứ lúc nào.'),
+  part:t('Try the first step now. Come back to finish the project.','Hôm nay bạn có thể làm bước đầu tiên và để phần còn lại của dự án cho buổi sau.'),
   free:t('Choose your own practice.','Tự chọn bài bạn muốn luyện.'),
-  extend:t('Apply what you learned to unfamiliar material.','Vận dụng điều đã học với ngữ liệu mới.')
+  extend:t('Apply what you learned to unfamiliar material.','Thử dùng điều vừa học trong một tình huống khác.')
  })[reason];
 }
 export function pathSuggestion(events,level,history,language){

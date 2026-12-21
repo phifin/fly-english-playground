@@ -107,7 +107,7 @@ function shelf(s,events,t){
  const recentId=[...drafts.keys()].at(-1),recent=catalog.find(x=>x.id===recentId);
  const option=(k,label,value)=>`<option value="${k}" ${value===k?'selected':''}>${esc(label)}</option>`;
  const row=r=>`<button class="path-line" data-progress="${drafts.has(r.id)?'started':done.has(r.id)?'done':'new'}" data-action="path-field-open"  data-value="${r.id}"><span>${r.level}</span><span><strong lang="en">${esc(r.title)}</strong><small>${t(...strands[fieldKinds[r.kind].strand])} · ${drafts.has(r.id)?t('In progress','Đang làm'):done.has(r.id)?t('Completed','Đã làm'):t('5 activities','5 hoạt động')}</small></span><b aria-hidden="true">›</b></button>`;
- return `${collectionHeading(t('Practice library','Kho bài luyện'),t('Choose a topic and practise using words in the original passage. You can look back at the text.','Chọn chủ đề rồi luyện dùng từ trong đoạn văn gốc. Bạn có thể xem lại đoạn văn khi làm bài.'),'reading')}
+ return `${collectionHeading(t('Practice library','Kho bài luyện'),t('Choose a topic and practise using words in the original passage. You can look back at the text.','Chọn chủ đề, đọc đoạn trích rồi luyện dùng từ. Bạn có thể mở lại đoạn trích trong lúc làm bài.'),'reading')}
  <div class="path-count">${button('deepen','',t('Focused practice →','Luyện theo kỹ năng →'),'primary')}<small>${t('10 questions per round','Mỗi lượt 10 câu')}</small></div>
 
  ${recent?`<div class="path-resume">${button('field-open',recent.id,t('Continue','Tiếp tục')+' · '+recent.title,'text-button')}</div>`:''}
@@ -173,7 +173,7 @@ function instruction(q,t){
 }
 export function fieldView(s,events,t){
  if(s.drills)return drillView(s,events,t);
- if(s.failure)return `<h1>${t('This lesson is unavailable','Chưa mở được bài')}</h1><p>${t('Reconnect or download Study paths for offline use.','Hãy kết nối mạng hoặc tải bộ Lộ trình để học ngoại tuyến.')}</p>${s.failure==='index'?button('tab','fields',t('Retry','Thử lại'),'primary'):button('field-open',s.failure,t('Retry','Thử lại'),'primary')}${button('tab','overview',t('Back to lessons','Về danh sách bài'))}`;
+ if(s.failure)return `<h1>${t('This lesson is unavailable','Chưa mở được bài')}</h1><p>${t('Reconnect or download Study paths for offline use.','Hãy kết nối mạng. Nếu muốn học khi không có mạng, hãy tải bộ “Lộ trình” trước.')}</p>${s.failure==='index'?button('tab','fields',t('Retry','Thử lại'),'primary'):button('field-open',s.failure,t('Retry','Thử lại'),'primary')}${button('tab','overview',t('Back to lessons','Về danh sách bài'))}`;
  const u=s.field;
  if(!u)return shelf(s,events,t);
  const guide=fieldKinds[u.kind],tasks=fieldTasks(u),q=tasks[s.step],answer=s.answers[s.step];
@@ -220,7 +220,7 @@ export function usageNote(q,t){
    if(/\btwice (as |the |my |her |his |what |their )/.test(line))return t('Here “twice” compares amounts or degrees. It means double.','Ở đây “twice” dùng để so sánh số lượng hoặc mức độ, nghĩa là “gấp đôi”.');
    break;
   case 'because':
-   if(line.includes('because of'))return t('Keep “because of” together before the reason. Compare “because of the rain” with “because it rained”.','Giữ “because of” cùng nhau trước nguyên nhân. So sánh “because of the rain” với “because it rained”.');
+   if(line.includes('because of'))return t('Keep “because of” together before the reason. Compare “because of the rain” with “because it rained”.','Sau “because of” là danh từ hoặc cụm danh từ, như “because of the rain”. Sau “because” là một mệnh đề, như “because it rained”.');
    break;
   case 'instead':
    if(line.includes('instead of'))return t('“Instead of” introduces the alternative being replaced.','Sau “instead of” là phương án được thay thế.');

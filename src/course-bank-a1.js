@@ -5,7 +5,7 @@ export const a1Units = [
     level: "A1",
     kind: "grammar",
     title: ["Meeting someone","Làm quen với người mới"],
-    objective: ["Use am with I, is with one other person and are with you or we. Use what to ask for a name.","Dùng am với I, is với một người khác và are với you hoặc we. Dùng what khi hỏi tên."],
+    objective: ["Use am with I, is with one other person and are with you or we. Use what to ask for a name.","Khi giới thiệu, ghép “I” với “am”, “he” hoặc “she” với “is”, “you” hoặc “we” với “are”. Muốn hỏi tên, bạn có thể nói “What’s your name?”"],
     examples: ["I am Linh. My name is Linh.","This is Bao. We are friends."],
     lexicon: [
       {"term":"name","kind":"word","en":"the word people call you","vi":"tên","example":"My name is Mai."},
@@ -28,7 +28,7 @@ export const a1Units = [
     level: "A1",
     kind: "communication",
     title: ["Whose family is it?","Đó là gia đình của ai?"],
-    objective: ["Use my, your, his or her before a family word. In Lan's brother, the ending 's links the brother to Lan.","Đặt my, your, his hoặc her trước từ chỉ người thân. Trong Lan's brother, 's cho biết đó là anh hoặc em trai của Lan."],
+    objective: ["Use my, your, his or her before a family word. In Lan's brother, the ending 's links the brother to Lan.","Đặt “my”, “your”, “his” hoặc “her” trước từ chỉ người thân. “My brother” là anh hoặc em trai của mình. Trong “Lan’s brother”, đuôi ’s cho biết đó là anh hoặc em trai của Lan."],
     examples: ["I live with my mother.","This is Hoa. Her brother is six."],
     lexicon: [
       {"term":"family","kind":"word","en":"people such as your parents and children","vi":"gia đình","example":"My family is small."},
@@ -52,7 +52,7 @@ export const a1Units = [
     level: "A1",
     kind: "grammar",
     title: ["Finding things at home","Tìm đồ vật trong nhà"],
-    objective: ["Say there is for one thing and there are for more than one. In means inside; on means touching a surface.","Dùng there is khi có một vật và there are khi có nhiều vật. In nghĩa là ở trong; on nghĩa là ở trên một bề mặt."],
+    objective: ["Say there is for one thing and there are for more than one. In means inside; on means touching a surface.","Đếm số đồ vật bạn muốn giới thiệu. Có một món, dùng “there is”. Có nhiều món, dùng “there are”. Khi nói vị trí, dùng “in” cho bên trong và “on” cho trên bề mặt."],
     examples: ["There is a cup on the table.","There are two books in the bag."],
     lexicon: [
       {"term":"room","kind":"word","en":"one part of a home with walls around it","vi":"căn phòng","example":"My room has a small window."},
@@ -75,7 +75,7 @@ export const a1Units = [
     level: "A1",
     kind: "grammar",
     title: ["Food for breakfast","Đồ ăn sáng"],
-    objective: ["Use a or an with one countable thing. Use some with an amount of food or drink. Would you like …? offers something.","Dùng a hoặc an với một vật đếm được. Dùng some khi nói một lượng đồ ăn hay thức uống. Would you like …? dùng để mời."],
+    objective: ["Use a or an with one countable thing. Use some with an amount of food or drink. Would you like …? offers something.","Dùng “a” hoặc “an” khi nói đến một món đếm được như “an egg”. Dùng “some” để nói một lượng thức ăn hay đồ uống, chẳng hạn “some milk”. Khi mời ai dùng món gì, hãy hỏi “Would you like…?”"],
     examples: ["An egg and some rice, please.","Would you like some water?"],
     lexicon: [
       {"term":"egg","kind":"word","en":"food in a shell, usually from a hen","vi":"quả trứng","example":"I eat an egg for breakfast."},
@@ -98,7 +98,7 @@ export const a1Units = [
     level: "A1",
     kind: "grammar",
     title: ["A usual morning","Một buổi sáng thường ngày"],
-    objective: ["For a routine, use the simple present. With he or she, most verbs take -s. A question with does uses the base verb.","Dùng hiện tại đơn cho việc thường làm. Với he và she, phần lớn động từ thêm -s. Sau does trong câu hỏi dùng động từ nguyên mẫu."],
+    objective: ["For a routine, use the simple present. With he or she, most verbs take -s. A question with does uses the base verb.","Kể việc bạn thường làm bằng thì hiện tại đơn. Với “he” hoặc “she”, hầu hết động từ thêm -s. So sánh “She walks” với “Does she walk?” Sau “does”, động từ trở về dạng nguyên mẫu."],
     examples: ["I start at eight. My sister starts at nine.","Does she walk to class?"],
     lexicon: [
       {"term":"wake up","kind":"phrasal-verb","en":"to stop sleeping","vi":"thức dậy","example":"I wake up at seven."},
@@ -122,7 +122,7 @@ export const a1Units = [
     level: "A1",
     kind: "communication",
     title: ["Days and times","Ngày và giờ"],
-    objective: ["Use at with a clock time and on with a day. From … to … gives the start and the end.","Dùng at trước giờ và on trước ngày. From … to … cho biết lúc bắt đầu và kết thúc."],
+    objective: ["Use at with a clock time and on with a day. From … to … gives the start and the end.","Đặt “at” trước giờ và “on” trước ngày, chẳng hạn “at nine on Monday”. Muốn nói từ lúc nào đến lúc nào, dùng “from … to …”."],
     examples: ["The shop opens at ten on Monday.","We study from two to three."],
     lexicon: [
       {"term":"today","kind":"word","en":"the day it is now","vi":"hôm nay","example":"Today is Friday."},

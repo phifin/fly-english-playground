@@ -186,8 +186,8 @@ export function fieldNotes(report,language){
  const stamps=[
   [report.books.finished.length>0,'stories',t('Story keeper','Người giữ chuyện'),t('Finish a reading in the library.','Đọc hết một bài trong thư viện.')],
   [report.words.saved.some(w=>w.independentDays>=3),'beginner',t('Word gardener','Người trồng từ'),t('Recall a saved word without a reveal on three different days.','Tự nhớ một từ đã lưu vào ba ngày khác nhau.')],
-  [report.conversations.length>=2,'listening',t('Conversation partner','Bạn hội thoại'),t('Reach an ending in two different conversations.','Đi đến kết thúc của hai hội thoại khác nhau.')],
-  [report.checksDone.some(r=>!r.familiar&&r.correct.every(Boolean)),'placement',t('Careful reader','Người đọc kỹ'),t('Answer all three questions correctly on a first-seen check-in.','Trả lời đúng cả ba câu trong một bài kiểm tra lần đầu gặp.')],
+  [report.conversations.length>=2,'listening',t('Conversation partner','Bạn hội thoại'),t('Reach an ending in two different conversations.','Đọc và chọn lời đáp đến cuối hai cuộc trò chuyện khác nhau.')],
+  [report.checksDone.some(r=>!r.familiar&&r.correct.every(Boolean)),'placement',t('Careful reader','Người đọc kỹ'),t('Answer all three questions correctly on a first-seen check-in.','Trả lời đúng cả ba câu trong lần đầu làm một bài kiểm tra.')],
   [report.examRecords.some(r=>r.evidence==='checkpoint'&&!r.familiar&&!r.resumed&&r.result.answers.every(a=>a.trim())),'manual',t('Exam explorer','Người khám phá đề thi'),t('Finish a fresh exam checkpoint in one sitting.','Hoàn thành một bài kiểm tra luyện thi mới trong một lượt.')]
  ];
  const earned=stamps.filter(s=>s[0]),next=stamps.find(s=>!s[0]);

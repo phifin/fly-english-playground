@@ -5,7 +5,7 @@ export const b1Units = [
     level: "B1",
     kind: "grammar",
     title: ["Reporting something lost","Trình báo đồ thất lạc"],
-    objective: ["Use the past continuous for an action already in progress and the past simple for a shorter event. Include the last place and time you are sure about.","Dùng quá khứ tiếp diễn cho việc đang diễn ra và quá khứ đơn cho sự việc xảy đến. Nêu địa điểm và thời gian cuối cùng mà bạn nhớ chắc."],
+    objective: ["Use the past continuous for an action already in progress and the past simple for a shorter event. Include the last place and time you are sure about.","Nhớ lần cuối bạn thấy món đồ ở đâu và khi nào. Dùng quá khứ tiếp diễn để kể lúc đó bạn đang làm gì, rồi dùng quá khứ đơn để kể việc bất ngờ xảy ra."],
     examples: ["I was reading when the lights went out.","I last saw my phone beside the ticket machine."],
     lexicon: [
       {"term":"belong to","kind":"expression","en":"to be owned by someone","vi":"thuộc về ai","example":"This green case belongs to my sister."},
@@ -29,7 +29,7 @@ export const b1Units = [
     level: "B1",
     kind: "grammar",
     title: ["Keeping in touch","Giữ liên lạc"],
-    objective: ["For a situation that began earlier and continues now, use have or has + past participle. Since introduces a starting point; for gives a length of time.","Dùng have hoặc has + quá khứ phân từ cho tình trạng bắt đầu trước đây và còn tiếp diễn. Since đi với mốc bắt đầu; for đi với khoảng thời gian."],
+    objective: ["For a situation that began earlier and continues now, use have or has + past participle. Since introduces a starting point; for gives a length of time.","Để nói về việc bắt đầu từ trước và vẫn tiếp diễn, dùng “have” hoặc “has” với quá khứ phân từ. “Since May” cho biết bắt đầu từ tháng Năm. “For six months” cho biết đã kéo dài sáu tháng."],
     examples: ["We've known each other since school.","He has lived nearby for three years."],
     lexicon: [
       {"term":"keep in touch","kind":"collocation","en":"to continue communicating over time","vi":"giữ liên lạc","example":"We keep in touch by email."},
@@ -53,7 +53,7 @@ export const b1Units = [
     level: "B1",
     kind: "grammar",
     title: ["Arranging a repair","Hẹn sửa đồ"],
-    objective: ["Use if + present simple for a real future condition, and will or can for its result. Unless means except if.","Dùng if + hiện tại đơn cho điều kiện có thể xảy ra trong tương lai, và will hoặc can cho kết quả. Unless mang nghĩa trừ khi."],
+    objective: ["Use if + present simple for a real future condition, and will or can for its result. Unless means except if.","Nêu điều kiện có thể xảy ra bằng “if” và thì hiện tại đơn. Dùng “will” hoặc “can” để nói điều gì sẽ xảy ra hoặc có thể làm được. “Unless” nghĩa là “trừ khi”."],
     examples: ["If the part arrives, we can finish tomorrow.","We won't charge you unless you agree to the price."],
     lexicon: [
       {"term":"leak","kind":"word","en":"a place where liquid escapes","vi":"chỗ rò rỉ","example":"There is a small leak under the sink."},
@@ -77,7 +77,7 @@ export const b1Units = [
     level: "B1",
     kind: "communication",
     title: ["Asking at a service desk","Hỏi thông tin ở quầy"],
-    objective: ["After Could you tell me …?, use statement word order in the question inside it. Use if or whether for a yes/no question.","Sau Could you tell me …?, sắp từ của câu hỏi lồng theo trật tự câu kể. Dùng if hoặc whether cho câu hỏi có/không."],
+    objective: ["After Could you tell me …?, use statement word order in the question inside it. Use if or whether for a yes/no question.","So sánh “Where is the desk?” với “Could you tell me where the desk is?” Sau “Could you tell me”, đặt chủ ngữ trước động từ. Nếu câu hỏi có thể trả lời bằng “yes” hoặc “no”, dùng “if” hoặc “whether”."],
     examples: ["Where does the bus stop? Could you tell me where the bus stops?","Could you tell me whether the office is open?"],
     lexicon: [
       {"term":"enquiry","kind":"word","en":"a request for information","vi":"yêu cầu hỏi thông tin","example":"I have an enquiry about tickets."},
@@ -101,7 +101,7 @@ export const b1Units = [
     level: "B1",
     kind: "grammar",
     title: ["Recommending a place","Giới thiệu một địa điểm"],
-    objective: ["Use who for a person, where for a place in which something happens, and that or which for a thing. Include a reason relevant to the listener.","Dùng who cho người, where cho nơi diễn ra sự việc, và that hoặc which cho vật. Khi giới thiệu, nêu lý do phù hợp với người nghe."],
+    objective: ["Use who for a person, where for a place in which something happens, and that or which for a thing. Include a reason relevant to the listener.","Khi giới thiệu một nơi, hãy giải thích vì sao người nghe có thể thích nơi đó. Dùng “who” để nói thêm về người, “where” để nói về nơi diễn ra sự việc, “that” hoặc “which” để nói thêm về vật."],
     examples: ["Try the café where we had lunch.","The guide who showed us around spoke slowly."],
     lexicon: [
       {"term":"recommend","kind":"word","en":"to suggest something you think is good","vi":"giới thiệu, đề xuất","example":"I recommend the morning tour."},
@@ -125,7 +125,7 @@ export const b1Units = [
     level: "B1",
     kind: "reading",
     title: ["Understanding a change of plan","Hiểu thông báo đổi kế hoạch"],
-    objective: ["Identify what changes, what stays the same, and the reason. Because introduces a cause; so introduces a result.","Xác định điều thay đổi, điều giữ nguyên và lý do. Because mở đầu nguyên nhân; so mở đầu kết quả."],
+    objective: ["Identify what changes, what stays the same, and the reason. Because introduces a cause; so introduces a result.","So kế hoạch mới với kế hoạch cũ. Điều gì thay đổi, điều gì vẫn giữ nguyên và vì sao? Tìm nguyên nhân sau “because” và kết quả sau “so”."],
     examples: ["The hall is closed, so the class will meet outside.","Bring your usual book because the lesson content is the same."],
     lexicon: [
       {"term":"postpone","kind":"word","en":"to move an event to a later time","vi":"hoãn lại","example":"They postponed the match until Friday."},

@@ -5,7 +5,7 @@ export const c1Units = [
     level: "C1",
     kind: "reading",
     title: ["Summarising a public consultation","Tóm tắt ý kiến tham vấn"],
-    objective: ["Separate the organiser's proposal from respondents' views. Report reservations alongside support, and keep claims about respondents within the group that actually replied.","Tách đề xuất của ban tổ chức khỏi ý kiến người trả lời. Khi tóm tắt sự ủng hộ, giữ cả những băn khoăn đi kèm và xác định đúng nhóm đã phản hồi."],
+    objective: ["Separate the organiser's proposal from respondents' views. Report reservations alongside support, and keep claims about respondents within the group that actually replied.","Ghi riêng đề xuất của ban tổ chức và ý kiến của người trả lời. Khi tóm tắt, nói rõ ai ủng hộ điều gì và họ vẫn còn băn khoăn ở điểm nào."],
     examples: ["Several respondents supported later opening subject to staffing cover.","That tells us about those respondents. The views of residents who did not reply remain unknown."],
     lexicon: [
       {"term":"reservation","kind":"word","en":"a concern that qualifies someone's support","vi":"điều còn băn khoăn","example":"She expressed reservations about the timetable."},
@@ -29,7 +29,7 @@ export const c1Units = [
     level: "C1",
     kind: "reading",
     title: ["Interpreting a cautious research claim","Đọc nhận định nghiên cứu thận trọng"],
-    objective: ["Ask what was measured, who selected the conditions and how far the conclusion extends. An association can support an explanation while leaving competing explanations open.","Xác định đại lượng được đo, ai chọn điều kiện và kết luận áp dụng đến đâu. Một mối liên hệ có thể ủng hộ một cách giải thích dù vẫn còn những cách giải thích khác."],
+    objective: ["Ask what was measured, who selected the conditions and how far the conclusion extends. An association can support an explanation while leaving competing explanations open.","Xem nhóm nghiên cứu đo gì và ai chọn điều kiện thử nghiệm. Kết quả áp dụng cho nhóm nào? Nếu hai yếu tố thay đổi cùng nhau, thử tìm thêm một cách giải thích trước khi kết luận về nguyên nhân."],
     examples: ["Readers who chose the quieter room recalled more words. They may also have been less tired.","The finding is consistent with a quiet-room benefit; the room choice leaves an alternative explanation."],
     lexicon: [
       {"term":"association","kind":"word","en":"a pattern in which two things vary together","vi":"mối liên hệ","example":"The survey found an association between distance and attendance."},
@@ -53,7 +53,7 @@ export const c1Units = [
     level: "C1",
     kind: "communication",
     title: ["Disagreeing without giving consent","Bày tỏ bất đồng mà vẫn giữ thiện chí"],
-    objective: ["Separate an acknowledgement of someone's reason from agreement with their proposal. Mark your own position and any condition for reconsidering it.","Phân biệt việc ghi nhận lý do của người khác với việc đồng ý đề xuất. Nêu rõ lập trường của mình và điều kiện để cân nhắc lại."],
+    objective: ["Separate an acknowledgement of someone's reason from agreement with their proposal. Mark your own position and any condition for reconsidering it.","Bạn có thể cho người đối diện biết mình hiểu lý do của họ dù chưa đồng ý với đề xuất. Nêu rõ ý kiến của bạn và điều gì có thể khiến bạn cân nhắc lại."],
     examples: ["I see why speed matters. I would still prefer a short review before signing.","If the missing figures arrive today, I'm happy to revisit the date."],
     lexicon: [
       {"term":"acknowledge","kind":"word","en":"to recognise a point or fact openly","vi":"ghi nhận, thừa nhận","example":"We acknowledge the pressure on the team."},
@@ -77,7 +77,7 @@ export const c1Units = [
     level: "C1",
     kind: "reading",
     title: ["Who does the exception cover?","Ngoại lệ áp dụng cho ai?"],
-    objective: ["Track the people, action and time covered by a qualification. A permission for one group does not automatically remove a general requirement for everyone.","Xác định ngoại lệ giới hạn nhóm người, hành động và thời điểm nào. Cho phép một nhóm không có nghĩa là bỏ yêu cầu chung cho tất cả."],
+    objective: ["Track the people, action and time covered by a qualification. A permission for one group does not automatically remove a general requirement for everyone.","Khi gặp ngoại lệ, tìm xem ai được miễn yêu cầu nào và vào lúc nào. Kiểm tra xem quy định chung vẫn áp dụng cho những người còn lại ra sao."],
     examples: ["All visitors sign in. Badge holders may use the side entrance after signing in.","The badge changes the entrance available, while the sign-in rule still applies."],
     lexicon: [
       {"term":"exemption","kind":"word","en":"release from a requirement that normally applies","vi":"sự miễn trừ","example":"The exemption covers evening sessions only."},
@@ -101,7 +101,7 @@ export const c1Units = [
     level: "C1",
     kind: "grammar",
     title: ["Editing for clear reference","Biên tập để câu rõ chủ thể"],
-    objective: ["In an opening participle clause, the implied actor normally matches the subject of the main clause. Name the actor explicitly when another interpretation is possible.","Trong cụm phân từ đầu câu, người thực hiện thường trùng với chủ ngữ mệnh đề chính. Hãy nêu rõ chủ thể khi câu có thể gây hiểu nhầm."],
+    objective: ["In an opening participle clause, the implied actor normally matches the subject of the main clause. Name the actor explicitly when another interpretation is possible.","Đọc cụm phân từ đầu câu và hỏi “Ai làm việc này?” Người đó thường là chủ ngữ của mệnh đề chính. Nếu hai hành động do hai người khác nhau thực hiện, hãy viết rõ từng người."],
     examples: ["After comparing the quotes, the buyer chose the lower bid.","Once the quotes had been compared, the lower bid was selected."],
     lexicon: [
       {"term":"modifier","kind":"word","en":"a word or phrase that adds detail to another expression","vi":"thành phần bổ nghĩa","example":"Moving the modifier changed which event seemed recent."},
@@ -125,7 +125,7 @@ export const c1Units = [
     level: "C1",
     kind: "communication",
     title: ["Making criticism actionable","Góp ý cụ thể và có căn cứ"],
-    objective: ["Separate an observation, its effect and a proposed revision. Match the strength of the judgment to evidence available to the reader.","Tách quan sát, hệ quả và đề nghị sửa. Mức độ phê bình cần tương xứng với bằng chứng mà người đọc có thể kiểm tra."],
+    objective: ["Separate an observation, its effect and a proposed revision. Match the strength of the judgment to evidence available to the reader.","Khi góp ý, nêu điều bạn quan sát được, giải thích ảnh hưởng rồi đề nghị cách sửa. Nếu chưa có đủ bằng chứng để kết luận, hãy nói rõ điểm cần kiểm tra thêm."],
     examples: ["The chart leaves out the units. Adding them would let readers compare the two scales.","This suggests a labelling problem without claiming the figures are wrong."],
     lexicon: [
       {"term":"substantiate","kind":"word","en":"to support a claim with evidence","vi":"chứng minh bằng căn cứ","example":"The author added figures to substantiate the claim."},

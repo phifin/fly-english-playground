@@ -5,7 +5,7 @@ export const a2Units = [
     level: "A2",
     kind: "communication",
     title: ["Finding the right street","Tìm đúng đường"],
-    objective: ["Use turn for a change of direction, past for a place you leave behind, and opposite for a place across from you.","Dùng turn khi đổi hướng, past khi đi ngang qua và opposite khi nói một nơi ở phía đối diện."],
+    objective: ["Use turn for a change of direction, past for a place you leave behind, and opposite for a place across from you.","Khi nghe chỉ đường, chú ý “turn” (rẽ), “past” (đi qua) và “opposite” (đối diện). Thử hình dung bạn sẽ gặp địa điểm nào sau mỗi lần rẽ."],
     examples: ["Walk past the bank. Turn left at the park.","Our shop is opposite the station."],
     lexicon: [
       {"term":"turn left","kind":"collocation","en":"to change direction to your left","vi":"rẽ trái","example":"Turn left at the lights."},
@@ -29,7 +29,7 @@ export const a2Units = [
     level: "A2",
     kind: "grammar",
     title: ["Making a shopping list","Lên danh sách mua đồ"],
-    objective: ["Use how many with things you count, and how much with an amount. A bottle or a kilo gives an amount you can count.","Dùng how many để hỏi số lượng đồ đếm được và how much để hỏi một lượng. Có thể đếm số chai hoặc số ki-lô-gam."],
+    objective: ["Use how many with things you count, and how much with an amount. A bottle or a kilo gives an amount you can count.","Muốn hỏi bao nhiêu chai, dùng “how many bottles”. Muốn hỏi bao nhiêu nước, dùng “how much water”. Bạn có thể đếm số chai hoặc số ki-lô-gam ngay cả khi không đếm được từng phần bên trong."],
     examples: ["How many oranges do we need?","How much juice is left? One bottle."],
     lexicon: [
       {"term":"bottle","kind":"word","en":"a container for a drink or other liquid","vi":"cái chai","example":"Buy a bottle of water."},
@@ -53,7 +53,7 @@ export const a2Units = [
     level: "A2",
     kind: "grammar",
     title: ["Telling a short story","Kể chuyện cuối tuần"],
-    objective: ["Use the past simple for a finished time. Some verbs change form, as in come → came. After did or didn't, use the base verb.","Dùng quá khứ đơn cho thời gian đã kết thúc. Một số động từ đổi dạng như come → came. Sau did hoặc didn't, dùng động từ nguyên mẫu."],
+    objective: ["Use the past simple for a finished time. Some verbs change form, as in come → came. After did or didn't, use the base verb.","Dùng thì quá khứ đơn để kể chuyện cuối tuần trước. Có động từ đổi dạng, như come → came trong câu “I came home.” Sau “did” hoặc “didn’t”, dùng dạng nguyên mẫu. Thử hỏi “Did you come home?”"],
     examples: ["We visited a friend yesterday. She took us to the park.","Did you enjoy it? We didn't stay long."],
     lexicon: [
       {"term":"yesterday","kind":"word","en":"the day before today","vi":"hôm qua","example":"I saw her yesterday."},
@@ -77,7 +77,7 @@ export const a2Units = [
     level: "A2",
     kind: "grammar",
     title: ["Making a weekend plan","Lên kế hoạch cuối tuần"],
-    objective: ["Use am, is or are + going to + a base verb for a plan. Read the day and time carefully when a plan changes.","Dùng am, is hoặc are + going to + động từ nguyên mẫu để nói kế hoạch. Khi kế hoạch thay đổi, hãy chú ý ngày và giờ mới."],
+    objective: ["Use am, is or are + going to + a base verb for a plan. Read the day and time carefully when a plan changes.","Để kể về dự định, dùng “am”, “is” hoặc “are” rồi thêm “going to” và động từ nguyên mẫu. Nếu người nói đổi kế hoạch, hãy tìm ngày và giờ mới."],
     examples: ["We are going to cook together.","I was free on Saturday, but Sunday is better now."],
     lexicon: [
       {"term":"plan","kind":"word","en":"what you intend to do","vi":"kế hoạch","example":"Our plan is to walk by the river."},
@@ -101,7 +101,7 @@ export const a2Units = [
     level: "A2",
     kind: "communication",
     title: ["Accepting and declining","Nhận lời và từ chối"],
-    objective: ["Would you like to + a verb invites someone. Accept clearly, or say you can't and suggest another time if you want to meet.","Would you like to + động từ dùng để mời. Có thể nhận lời hoặc nói mình không đi được rồi đề xuất lúc khác nếu vẫn muốn gặp."],
+    objective: ["Would you like to + a verb invites someone. Accept clearly, or say you can't and suggest another time if you want to meet.","Mở lời mời bằng “Would you like to…” rồi thêm việc bạn muốn làm cùng người kia. Nếu vẫn muốn gặp nhưng hôm đó bận, bạn có thể từ chối và hẹn lúc khác."],
     examples: ["Would you like to join us for lunch?","I'd love to, but I'm working. How about tomorrow?"],
     lexicon: [
       {"term":"invite","kind":"word","en":"to ask someone to come to an event","vi":"mời","example":"We invited Mai to dinner."},
@@ -125,7 +125,7 @@ export const a2Units = [
     level: "A2",
     kind: "grammar",
     title: ["Choosing a way to travel","Chọn phương tiện đi lại"],
-    objective: ["Compare two choices with -er or more + adjective, followed by than. Use the information given to decide what suits a traveller.","So sánh hai lựa chọn bằng tính từ thêm -er hoặc more + tính từ, rồi dùng than. Dựa vào thông tin đã cho để chọn cách đi phù hợp."],
+    objective: ["Compare two choices with -er or more + adjective, followed by than. Use the information given to decide what suits a traveller.","So hai cách đi theo cùng một tiêu chí, chẳng hạn giá vé. Dùng “cheaper than” để nói rẻ hơn, “more comfortable than” để nói thoải mái hơn. Chọn cách đi phù hợp với nhu cầu của người đi."],
     examples: ["The bus is cheaper than the taxi.","This seat is more comfortable than that one."],
     lexicon: [
       {"term":"fare","kind":"word","en":"the money paid for a journey","vi":"tiền vé","example":"The train fare is six pounds."},

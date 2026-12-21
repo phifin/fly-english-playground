@@ -76,7 +76,7 @@ function conditions(record, t) {
   const label = {
     supported: t('Practice with word help', 'Luyện có tra từ'),
     practice: t('Practice without word help', 'Không tra từ'),
-    checkpoint: t('Checkpoint without in-app help', 'Bài kiểm tra không có trợ giúp trong ứng dụng')
+    checkpoint: t('Checkpoint without in-app help', 'Khi làm bài kiểm tra, bạn không thể dùng gợi ý của Atlas.')
   }[record.evidence];
   const timing=record.rehearsal?[record.result.elapsedMs === record.result.set.targetMinutes*60000?
     t('Timed rehearsal · time up','Thi thử · hết giờ'):t('Timed rehearsal','Thi thử tính giờ')]:[];
@@ -87,7 +87,7 @@ function conditions(record, t) {
 export function glossBody(set, state, events, t) {
   const notes = academicGlosses(set), note = notes[state.gloss];
   const saved = note && vocabularyProgress(events).cards.get(wordKey(note.term))?.saved;
-  return `<p>${t('Choose a phrase here or select it in the paper. Opening its meaning records word help for this set.','Chọn cụm từ tại đây hoặc bôi chọn trong bài. Mở nghĩa từ sẽ ghi nhận bài luyện có trợ giúp.')}</p>
+  return `<p>${t('Choose a phrase here or select it in the paper. Opening its meaning records word help for this set.','Chọn cụm từ ở đây hoặc bôi đen trong bài đọc. Nếu bạn xem nghĩa, Atlas sẽ ghi lại rằng bạn đã dùng trợ giúp.')}</p>
     <div class="exam-terms">${notes.map((g,i) => `<button type="button" data-action="academic-gloss" data-value="${i}" aria-expanded="${i === state.gloss}" aria-controls="exam-word-note" lang="en" translate="no">${escape(g.term)}</button>`).join('')}</div>
     <div id="exam-word-note" aria-live="polite">${note ? `<div class="exam-definition"><strong lang="en" translate="no">${escape(note.term)}</strong>
       <p lang="en" translate="no">${escape(note.meaning)}</p><p lang="vi" translate="no">${escape(note.vi)}</p>
@@ -221,7 +221,7 @@ function paperView(set, state, events, t) {
     ${hard?`<p class="exam-condition" lang="en" translate="no">${state.familiar?'Previously opened':'First opening'} · No word help${state.resumed?' · Saved answers restored':''}</p>`:''}
     <div class="academic-paper ${reading ? 'exam-reading-task' : 'exam-language-task'}">
       ${reading ? `<section class="exam-source-pane" id="exam-source" tabindex="0" aria-labelledby="paper-source-label"><div class="exam-source-heading"><h2 id="paper-source-label" lang="en">Source text${hard?'<span class="paper-time-reader"> · <span data-time-copy></span></span>':''}</h2>
-      ${button(t('Back to questions','Về phần câu hỏi'),'academic-return-question','','exam-source-link text-button')}</div>${highlight?`<p class="paper-hint" data-highlight-hint>${t('Select text to highlight it. Tap a highlight to add a note or remove it.','Chọn văn bản để tô sáng. Chạm vào phần đã tô để ghi chú hoặc bỏ tô sáng.')}</p>`:''}${paperSource(set,workspace.marks,t)}${wordHelp ? '<div class="exam-source-help">'+wordHelp+'</div>' : ''}</section>` : `<div class="exam-instructions" lang="en" translate="no">${set.docs.map(p => '<p>' + escape(p) + '</p>').join('')}</div>`}
+      ${button(t('Back to questions','Về phần câu hỏi'),'academic-return-question','','exam-source-link text-button')}</div>${highlight?`<p class="paper-hint" data-highlight-hint>${t('Select text to highlight it. Tap a highlight to add a note or remove it.','Chọn đoạn văn rồi bấm Tô sáng. Chọn lại đoạn đã tô để thêm ghi chú hoặc bỏ màu.')}</p>`:''}${paperSource(set,workspace.marks,t)}${wordHelp ? '<div class="exam-source-help">'+wordHelp+'</div>' : ''}</section>` : `<div class="exam-instructions" lang="en" translate="no">${set.docs.map(p => '<p>' + escape(p) + '</p>').join('')}</div>`}
       <form id="exam-questions" ${hard?'novalidate ':''}aria-label="Questions" tabindex="0" data-form="academic-paper" lang="en" translate="no"><h2>Questions</h2>${fields}
       <div class="exam-submit"><button type="submit" class="primary">${hard?'Review and submit':'Check my answers'}</button><span class="exam-save-state" role="status" lang="${t('en','vi')}" data-academic-save>${t('Saved on this device','Đã lưu trên thiết bị')}</span></div></form>
     </div>${reading ? '<dialog class="exam-source-sheet" aria-labelledby="paper-source-label"></dialog>' : ''}${selectionTools}${highlight?markEditor(t):''}${helpDialog(set,state,events,t)}</exam-workspace>${credits(set)}</section>`;
@@ -230,7 +230,7 @@ function planEditor(track, saved, editing, t) {
   const plan = saved?.track === track ? saved : null;
   return `<aside class="exam-plan-editor"${plan ? ' data-personal-plan' : ''}><h3>${t('My exam plan','Kế hoạch ôn thi của tôi')}</h3>
     ${plan ? `<p class="exam-schedule">${plan.minutes} min${plan.examDate ? ' · ' + escape(plan.examDate) : ''}${plan.target ? ' · ' + escape(plan.target) : ''}</p>` :
-      `<p>${t('Choose a session length and a target for this track.','Đặt thời lượng mỗi buổi và mục tiêu cho kỳ thi này.')}</p>`}
+      `<p>${t('Choose a session length and a target for this track.','Chọn số phút bạn muốn ôn mỗi buổi. Bạn có thể thêm mục tiêu của kỳ thi này.')}</p>`}
     ${editing ? `<form data-form="academic-plan"><label>${t('Minutes per study session','Số phút mỗi buổi học')}<select name="minutes">${sessionMinutes.map(n =>
       '<option value="' + n + '"' + (n === (plan?.minutes ?? 15) ? ' selected' : '') + '>' + n + ' min</option>').join('')}</select></label>
       <label>${t('Exam date (optional)','Ngày thi (tùy chọn)')}<input type="date" name="examDate" value="${escape(plan?.examDate)}"></label>
@@ -246,11 +246,11 @@ function studySuggestion(track, progress, state, t) {
   const guide = paperGuide(next.set);
   const reason = {
     resume:t('Your unfinished answers are saved here.','Đã lưu câu trả lời.'),
-    check:t('You have practised in this track. This unopened checkpoint fits your study time.','Thử bài kiểm tra mới trong thời gian bạn đã chọn.'),
+    check:t('You have practised in this track. This unopened checkpoint fits your study time.','Thử một bài kiểm tra mới vừa với thời gian bạn đã chọn.'),
     new:plan ? t('An unopened set selected for your study time.','Bài mới, vừa thời gian bạn đã chọn.') :
       t('Start with a set you have yet to open.','Bài mới cho bạn.'),
     transfer:t('Practise a skill from a recent mistake in a different set','Luyện lại kỹ năng còn yếu'),
-    revisit:t('You have opened every practice set in this track. Revisit this one.','Bạn đã xem hết các bài. Thử lại bài này nhé.')
+    revisit:t('You have opened every practice set in this track. Revisit this one.','Bạn đã mở hết các bài. Hãy thử làm lại bài này.')
   }[next.reason];
   return `<section class="exam-next exam-suggestion"><div class="exam-recommendation"><h2>${next.reason === 'resume' ? t('Continue your practice','Tiếp tục bài đang làm') : t('Suggested practice','Bài luyện gợi ý')}</h2>
     <h3>${english(guide.objective)}</h3><p class="exam-rec-meta">${english(next.set.title[0])} · ${next.set.count ?? next.set.items.length} ${t('questions','câu')}</p>
@@ -308,7 +308,7 @@ function skillSummary(records, t) {
   const skills = trackSkills(records);
   if (!skills.length) return '';
   return `<details class="exam-skill-summary"><summary>${t('Skills in your latest answers','Kỹ năng trong các bài làm gần nhất')}</summary>
-    <p>${t('Each question is counted once, using the latest submitted answer to its set.', 'Mỗi câu chỉ được đếm một lần, theo bài nộp gần nhất của bộ đó.')}</p>
+    <p>${t('Each question is counted once, using the latest submitted answer to its set.', 'Nếu làm một bộ đề nhiều lần, Atlas chỉ tính câu trả lời ở lần nộp gần nhất. Mỗi câu được tính một lần.')}</p>
     <ul>${skills.map(row => `<li><strong>${english(academicSkills[row.skill][0])}</strong><span>${row.total - row.missed}/${row.total} ${t('correct','câu đúng')}${row.supported ? ' · ' + row.supported + ' ' + t('with help','câu có trợ giúp') : ''}${row.firstCheck ? ' · ' + row.firstCheck + ' ' + t('in first-opening checks','câu trong bài kiểm tra làm lần đầu') : ''}</span></li>`).join('')}</ul>
   </details>`;
 }
@@ -328,15 +328,15 @@ function trackView(track, progress, state, t, language) {
     ${filtered ? suggestion : ''}`],
      ['checks',t('Checkpoints','Kiểm tra'),'check',`
     <section class="exam-checks"><h2>${t('Progress checkpoints','Kiểm tra tiến bộ')}</h2>
-      <p>${t('Try a separate set without word help. Choose the timer to track elapsed time.','Tự làm bài, không tra từ. Chọn Bấm giờ để biết thời gian làm bài.')}</p>
-      ${track==='school'?'':`<details class="exam-timing"><summary>${t('How timed rehearsals work','Cách tính giờ và chấm điểm khi thi thử')}</summary><p>${t('Time continues if you leave. Unanswered questions score zero. Only sets marked “Full reading section” use the complete section length and time.','Đồng hồ vẫn chạy dù bạn rời trang. Câu bỏ trống được 0 điểm. Chỉ đề ghi “Trọn phần Đọc” mới có đủ số câu và thời lượng của cả phần.')}</p></details>`}
+      <p>${t('Try a separate set without word help. Choose the timer to track elapsed time.','Tự làm bài mà không tra từ. Chọn Bấm giờ nếu muốn theo dõi thời gian làm bài.')}</p>
+      ${track==='school'?'':`<details class="exam-timing"><summary>${t('How timed rehearsals work','Cách tính giờ và chấm điểm khi thi thử')}</summary><p>${t('Time continues if you leave. Unanswered questions score zero. Only sets marked “Full reading section” use the complete section length and time.','Đồng hồ vẫn chạy khi bạn rời trang. Câu bỏ trống không được điểm. Chỉ đề ghi “Trọn phần Đọc” mới có đủ số câu và thời gian của cả phần thi.')}</p></details>`}
       ${checks.map(set => checkpointView(set,progress,records,t)).join('')}
     </section>`,checks.length],
      ['history',t('History','Bài đã làm'),'history',`${skillSummary(records,t)}
     <section class="exam-records"><h2>${t('Your practice history','Bài đã làm')}</h2>${records.length ? `<ol class="academic-history">${records.slice(0,historyLimit).map(e =>
       `<li><div>${new Date(e.at).toLocaleDateString(language === 'vi' ? 'vi-VN' : 'en-GB')} · ${english(e.result.set.title[0])} · ${scoreText(e)}<small>${conditions(e,t)}</small></div>${button(t('Review answers','Xem bài làm'),'academic-record',e.id,'text-button')}</li>`).join('')}</ol>
       ${historyLimit < records.length ? button(t('Show earlier attempts','Xem các lần trước'),'academic-history-more',historyLimit+5) : ''}` :
-      `<p>${t('Finish a set to see your answers and explanations here.','Hoàn thành một bộ luyện để xem lại đáp án và lời giải tại đây.')}</p>`}</section>`,records.length],
+      `<p>${t('Finish a set to see your answers and explanations here.','Sau khi nộp bài, bạn có thể mở lại từng câu ở đây để xem đáp án và lời giải.')}</p>`}</section>`,records.length],
      ['plan',t('Study plan','Kế hoạch'),'sliders',`<div class="exam-next exam-planning">
      ${planEditor(track,progress.plan,state.planEditing,t)}
      <div class="exam-resources"><h2>${t('Study resources','Tài liệu ôn thi')}</h2>
@@ -359,5 +359,5 @@ export function academicView({language, state, events}) {
       <img src="./assets/atlas-scenes/exam.webp" width="320" height="192" alt="" decoding="async"></header>
     ${progress.plan ? `<div class="exam-plan-link"><strong>${t('My exam plan','Kế hoạch ôn thi của tôi')}</strong> ${english(academicTracks[progress.plan.track][0])} · ${progress.plan.minutes} min ${button(t('Continue my plan','Tiếp tục ôn theo kế hoạch'),'academic-track',progress.plan.track)}</div>` : ''}
     <div class="exam-paths">${Object.entries(examPaths).map(([id,path]) => `<button class="exam-path exam-${id}" data-action="academic-track" data-value="${id}"><span class="exam-track-emblem">${trackIcon(id)}</span><span class="exam-path-copy" lang="en" translate="no"><strong>${escape(path.label)}</strong><span>${escape(path.section)}</span></span><span class="exam-path-arrow" aria-hidden="true">→</span></button>`).join('')}</div>
-    <p class="fineprint">${t('Practice and checkpoints cover selected skills. School exam formats vary by school and year.','Bài luyện và bài kiểm tra tập trung vào từng kỹ năng. Đề thi chuyên thay đổi theo trường và năm.')}</p></section>`;
+    <p class="fineprint">${t('Practice and checkpoints cover selected skills. School exam formats vary by school and year.','Mỗi bài giúp bạn luyện một số kỹ năng. Cấu trúc đề thi chuyên có thể khác nhau tùy trường và năm thi.')}</p></section>`;
 }

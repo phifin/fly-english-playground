@@ -34,11 +34,11 @@ function browse(s,events,t,level){
   return [ongoing.has(entry.id)?t('Resume','Học tiếp'):done.has(entry.id)?t('Completed','Đã làm'):null,b.seconds?Math.round(b.seconds)+' s':null,t(...b.goal)].filter(Boolean).join(' · ');
  };
  const row=(entry,record,review)=>`<button type="button" class="path-line" data-progress="${progress(entry.id)}" data-action="path-book-${review?'review':record?'resume':'open'}" data-value="${esc(entry.id)}" data-number="${Number(record?.position)||1}"><span>${entry.level}</span><span><strong>${title(entry,t)}</strong><small>${esc(description(entry))}${entry.active?'':' · '+t('Previous edition','Bản trước')}${record?' · '+(entry.kind==='extract'?'#'+record.position+' · ':'')+record.answers.length+'/'+(entry.kind==='extract'?t('round','lượt'):entry.summary.items):''}</small></span><b aria-hidden="true">›</b></button>`;
- const story=s.kind==='extract'?t('Read a short extract, practise one language skill and check the exact wording. For independent readers.','Đọc trích đoạn ngắn, luyện một kỹ năng rồi đối chiếu nguyên văn. Dành cho người có thể tự đọc.'):
-  s.kind==='listening'?t('Play a short scene. Catch the details before reading the transcript.','Nghe một tình huống ngắn. Tìm chi tiết trước khi đọc lời thoại.'):
-  s.kind==='foundation'?t('Learn one building block, then use it across different goals.','Nắm một kỹ năng nền tảng rồi áp dụng vào nhiều mục tiêu.'):
-  s.kind==='paper'?t('Choose a reading paper. Timing, conditions and saved work stay in the exam room.','Chọn bài đọc. Thời gian, điều kiện và bài làm được giữ trong phòng thi.'):
-  t('Explore a worked example, try it with help and apply it on your own.','Xem ví dụ có lời giải, thử có hướng dẫn rồi tự áp dụng.');
+ const story=s.kind==='extract'?t('Read a short extract, practise one language skill and check the exact wording. For independent readers.','Tự đọc một đoạn ngắn, làm bài rồi xem lại câu trong bản gốc để kiểm tra.'):
+  s.kind==='listening'?t('Play a short scene. Catch the details before reading the transcript.','Nghe một đoạn ngắn và tìm chi tiết được hỏi. Sau đó mở lời thoại để kiểm tra.'):
+  s.kind==='foundation'?t('Learn one building block, then use it across different goals.','Luyện một kỹ năng cơ bản rồi thử dùng kỹ năng đó trong nhiều bài khác nhau.'):
+  s.kind==='paper'?t('Choose a reading paper. Timing, conditions and saved work stay in the exam room.','Chọn đề để vào phòng thi. Tại đó bạn có thể xem thời gian, quy định và bài đang làm.'):
+  t('Explore a worked example, try it with help and apply it on your own.','Đọc ví dụ có lời giải, thử một câu có gợi ý rồi tự làm câu tiếp theo.');
  const history=(list,title,review)=>{
   const items=list.filter(p=>current.has(p.entry));
   if(!items.length)return '';
@@ -46,7 +46,7 @@ function browse(s,events,t,level){
  };
  return `${collectionHeading(t(...shelves[s.kind]),story,s.kind==='paper'?'exam':s.kind==='extract'?'reading':s.kind==='listening'?'play':'everyday',s.kind==='extract'?'Wikipedia · CC BY-SA 4.0':'')}
  ${categories(s,t)}
- ${s.failure?`<div role="alert" class="book-alert">${t('This collection could not be verified. Reconnect and try again. Your saved work is still here.','Chưa xác minh được bộ bài. Hãy kết nối lại và thử lại. Bài làm đã lưu vẫn còn.')} ${btn('retry',t('Try again','Thử lại'),'','primary')}</div>`:''}
+ ${s.failure?`<div role="alert" class="book-alert">${t('This collection could not be verified. Reconnect and try again. Your saved work is still here.','Chưa kiểm tra được bộ bài. Hãy kết nối mạng rồi thử lại. Bài đã lưu vẫn còn.')} ${btn('retry',t('Try again','Thử lại'),'','primary')}</div>`:''}
  ${!s.rows?'':`<div class="book-layout"><section>
  <form data-form="book-filter" role="search" class="book-filter">
  <label class="book-query"><span>${t('Title, skill or topic','Tên bài, kỹ năng, chủ đề')}</span><input type="search" name="q" value="${esc(filter.q)}" maxlength="96" placeholder="${s.kind==='paper'?'IELTS, matching information…':s.kind==='extract'?t('Travel, modal…','Đi lại, giới từ…'):t('Try a keyword','Nhập từ cần tìm')}"></label>
@@ -58,12 +58,12 @@ function browse(s,events,t,level){
  ${select(t,'level',t('Approximate level','Mức gợi ý'),filter.level,[...new Set(all.map(r=>r.level))].map(l=>[l,l]))}</div></details>
  <div class="path-actions"><button class="primary">${t('Search','Tìm bài')}</button>${btn('clear',t('Clear','Đặt lại'),'','text-button')}</div></form>
  ${head&&head.kind!=='paper'?`<div class="book-pick${reason!=='related'&&matches[offset]===head?' repeats-first':''}"><p class="path-cap">${resume?t('Continue where you left off','Tiếp tục bài dang dở'):reason==='related'?t('Another example','Ví dụ khác'):reason==='level'?t('At your level','Theo trình độ của bạn'):t('In this selection','Trong danh sách này')}</p>
- ${reason==='related'?`<p>${t('You missed two or more questions without hints in your last lesson here. This one shares a skill. Your next lesson can change this suggestion.','Ít nhất hai câu tự làm ở bài gần nhất chưa đúng. Bài này có kỹ năng chung. Bài tiếp theo có thể thay đổi gợi ý.')}</p>`:''}${row(head,resume)}</div>`:''}
+ ${reason==='related'?`<p>${t('You missed two or more questions without hints in your last lesson here. This one shares a skill. Your next lesson can change this suggestion.','Trong bài gần nhất, bạn có ít nhất hai câu tự làm chưa đúng. Bài này giúp bạn luyện lại cùng kỹ năng. Atlas sẽ điều chỉnh gợi ý theo kết quả mới.')}</p>`:''}${row(head,resume)}</div>`:''}
  </section><section><div class="path-count"><h2 tabindex="-1" class="book-results" role="status">${matches.length>size?`${offset+1}–${Math.min(matches.length,offset+size)} / `:''}${matches.length.toLocaleString()} ${t('results','kết quả')}</h2><small>${count.toLocaleString()} ${t('questions','câu hỏi')}</small></div>
  <div class="path-list shelf-list">${matches.slice(offset,offset+size).map(r=>row(r,started.get(r.id))).join('')||`<p>${t('Clear a filter or try a shorter phrase.','Bỏ bớt bộ lọc hoặc tìm cụm ngắn hơn.')}</p>`}</div>
  ${shelfPager('path-book-page',offset/size,Math.ceil(matches.length/size),t)}
  </section></div>${history(previous,t('Unfinished','Chưa hoàn thành'),false)}${history(completed,t('Review my answers','Xem bài đã làm'),true)}
- <details><summary>${t('Reading offline','Học khi ngoại tuyến')}</summary><p>${t('Open a lesson and choose Keep offline. This saves its book and recording on this device. Keep the app installed. Browsers may reclaim space.','Mở bài rồi chọn Giữ ngoại tuyến để lưu gói và bản ghi âm trên máy. Giữ ứng dụng đã cài. Trình duyệt có thể thu hồi dung lượng.')}</p>
+ <details><summary>${t('Reading offline','Học khi ngoại tuyến')}</summary><p>${t('Open a lesson and choose Keep offline. This saves its book and recording on this device. Keep the app installed. Browsers may reclaim space.','Mở bài rồi chọn “Giữ ngoại tuyến” để tải cả bộ bài và âm thanh. Hãy giữ ứng dụng trên máy. Khi thiếu chỗ, trình duyệt có thể xóa các tệp đã tải.')}</p>
  ${btn('unpin',t('Unpin all downloaded books on this device','Bỏ ghim các gói đã tải trên thiết bị'),'','text-button')}</details>${s.notice==='confirm'?btn('clean',t('Confirm unpinning for all profiles','Xác nhận bỏ ghim cho mọi hồ sơ')):s.notice==='clear'?`<p role="status">${t('Pins cleared. Your answers are unchanged.','Đã bỏ ghim. Bài làm vẫn được giữ.')}</p>`:''}`}`;
 }
 const credit=(q,t)=>{
@@ -84,7 +84,7 @@ function introduction(s,t){
  const b=s.body,entry=s.entry,mode=entry.mode;
  const statuses={
   saved:t('Book saved for offline use.','Đã lưu gói để học ngoại tuyến.'),
-  full:t('The download is incomplete. Check available storage or unpin other books, then retry.','Tải chưa xong. Kiểm tra dung lượng hoặc bỏ ghim gói khác rồi thử lại.'),
+  full:t('The download is incomplete. Check available storage or unpin other books, then retry.','Chưa tải xong. Hãy kiểm tra dung lượng còn trống hoặc bỏ ghim một bộ bài khác rồi thử lại.'),
   failed:t('Could not finish. Reconnect and retry to continue the download.','Chưa tải xong. Kết nối lại rồi thử tiếp.')
  };
  const needed=(b?.requires??[]).map(k=>units.has(k)?`<button class="text-button" data-action="path-unit" data-value="${esc(k)}">${esc(t(...units.get(k).title))}</button>`:btn('required',title(s.rows.find(r=>r.id===k)??{title:[k,k]},t),k,'text-button'));
@@ -95,9 +95,9 @@ function introduction(s,t){
  `<p>${esc(t(...method))}</p><form class="field-answer" data-form="book-position"><label>${t('Round','Lượt')} <input class="book-position" name="position" type="number" required min="1" max="${entry.summary.rounds}" value="${s.position}"> / ${entry.summary.rounds.toLocaleString()}</label><button>${t('Open','Mở')}</button></form>`}
  <div class="path-example"><strong>${t('Worked example','Ví dụ có lời giải')}</strong><p lang="en">${esc(b?.example??method[2])}</p>${b?`<p>${esc(t(...b.why))}</p>`:''}</div>
  <div class="path-actions">${btn('start',b?t('Try with guidance','Làm thử có gợi ý'):t('Start this round','Bắt đầu lượt này'),'','primary')}${btn('save',t('Keep offline','Giữ ngoại tuyến'))}
- ${note(t('How saving works','Cách lưu'),t('Keep this public book and its audio on your device. Answers belong to your learner profile.','Lưu gói bài và âm thanh công khai trên máy. Bài làm thuộc hồ sơ riêng của bạn.'))}</div>
+ ${note(t('How saving works','Cách lưu'),t('Keep this public book and its audio on your device. Answers belong to your learner profile.','Bộ bài và âm thanh được lưu trên máy để dùng chung. Atlas lưu riêng câu trả lời theo từng hồ sơ.'))}</div>
  ${s.notice?`<p role="status">${statuses[s.notice]}</p>`:''}
- <p><small>${s.questions.length} ${t('questions','câu')} · ${mode?t('Language practice with historical excerpts. Other wording may work outside this source.','Luyện ngôn ngữ qua trích đoạn cũ. Cách viết khác có thể phù hợp trong ngữ cảnh khác.'):t('Practise first, then try a new situation on your own.','Luyện trước, sau đó tự thử trong tình huống mới.')}</small></p>`;
+ <p><small>${s.questions.length} ${t('questions','câu')} · ${mode?t('Language practice with historical excerpts. Other wording may work outside this source.','Đoạn trích được viết từ lâu nên có thể có cách dùng từ ít gặp ngày nay. Hãy chọn cách viết trong bản gốc. Ở ngữ cảnh khác, bạn có thể diễn đạt khác.'):t('Practise first, then try a new situation on your own.','Làm thử một câu trước rồi tự áp dụng trong tình huống mới.')}</small></p>`;
 }
 
 function question(s,t){
@@ -106,7 +106,7 @@ function question(s,t){
  if(!b&&!a&&!s.read&&['order','pair','part','perfect','ing','build'].includes(q.mode)){
   const focus=q.mode==='order'?t('Notice which words belong together.','Để ý những từ đi cùng nhau.'):q.mode==='pair'?t('Read the preposition together with the word before it.','Đọc giới từ cùng với từ đứng trước.'):t('Look closely at the letters in the highlighted word.','Nhìn kỹ các chữ cái trong từ được tô sáng.');
   return `${returnToList(t)}<p class="path-cap">${i+1} / ${questions.length} · ${t('Read first','Đọc trước')}</p><h1>${title(entry,t)}</h1>
-  <p>${focus} ${t('You will recall the exact wording from this source.','Đọc kỹ câu mẫu. Sau khi ẩn câu, hãy thử viết lại đúng như trong bài.')}</p>
+  <p>${focus} ${t('You will recall the exact wording from this source.','Đọc kỹ câu mẫu. Khi câu được ẩn đi, hãy thử viết lại nguyên câu.')}</p>
   <p><strong lang="en">${esc(q.title)}</strong></p>${original(q)}
   ${q.base?`<p>${t('Compare the base word','So sánh với từ gốc')} · <strong lang="en">${esc(q.base)}</strong></p>`:''}
   <div class="path-actions">${btn('cover',t('Hide and recall','Ẩn và nhớ lại'),'','primary')}</div>${credit(q,t)}`;
@@ -114,7 +114,7 @@ function question(s,t){
  const help=b?.script?t('Read transcript','Xem lời thoại'):b?t('Get a hint','Xem gợi ý'):t('Check original wording','Xem nguyên văn');
  const support=b?.script&&s.support?`<p class="book-script" lang="en">${esc(b.script)}</p>`:!b&&s.support?original(q):'';
  const prompt=b?`<p class="book-quote" lang="en">${esc(q.prompt)}</p>`:
-  `<p>${q.mode==='signal'?t('What do the highlighted words signal?','Phần tô sáng diễn đạt điều gì?'):q.mode==='modal'?t('Choose the form that follows the modal.','Chọn dạng đúng sau động từ khuyết thiếu.'):q.mode==='pair'?t('Recall the exact preposition. Check the original if another choice also fits.','Nhớ đúng giới từ gốc. Xem nguyên văn nếu có nhiều cách điền hợp lý.'):q.mode==='order'?t('Use all the tiles in the original order.','Dùng hết các từ theo thứ tự nguyên bản.'):q.mode==='note'?t('Play the line. Write only the missing words.','Nghe câu và viết riêng những từ còn thiếu.'):q.base?t('Restore the exact form of '+q.base+'.','Điền dạng của từ “'+q.base+'” mà tác giả đã dùng.'):t('Restore the whole word. Use every letter shown.','Viết cả từ. Dùng hết các chữ cái đã cho.')}</p>
+  `<p>${q.mode==='signal'?t('What do the highlighted words signal?','Phần tô sáng diễn đạt điều gì?'):q.mode==='modal'?t('Choose the form that follows the modal.','Chọn dạng đúng sau động từ khuyết thiếu.'):q.mode==='pair'?t('Recall the exact preposition. Check the original if another choice also fits.','Tìm giới từ tác giả đã dùng. Nếu thấy nhiều từ đều hợp lý, hãy mở bản gốc để kiểm tra.'):q.mode==='order'?t('Use all the tiles in the original order.','Dùng đủ các từ và xếp theo thứ tự trong bản gốc.'):q.mode==='note'?t('Play the line. Write only the missing words.','Nghe cả câu và chỉ viết những từ còn thiếu.'):q.base?t('Restore the exact form of '+q.base+'.','Điền dạng của từ “'+q.base+'” mà tác giả đã dùng.'):t('Restore the whole word. Use every letter shown.','Viết cả từ. Dùng hết các chữ cái đã cho.')}</p>
   ${q.mode==='signal'?original(q):`<p class="book-quote" lang="en">${esc(q.left)}<mark>${esc(q.prefix)}${q.letters?'_'.repeat(q.letters.length):'___'}</mark>${esc(q.right)}</p>`}
   ${q.mode==='note'?btn('speak',t('Play device voice','Nghe giọng máy')):''}
   ${q.letters?`<p class="book-letters" lang="en">${esc(q.letters.join(' · '))}</p>`:''}`;
@@ -147,10 +147,10 @@ function review(s,t){
   ${q.evidence?`<blockquote lang="en">${esc(q.evidence)}</blockquote>`:''}<p>${why(q,a,t)}</p>${b?'':credit(q,t)}</details>`;
  }).join('')}
  ${b?`<h2>${t('Apply it','Áp dụng')}</h2><p>${esc(t(...b.apply))}</p>
- <details><summary>${t('Compare with a model · self-review','So sánh với bài mẫu · tự đánh giá')}</summary><p lang="en">${esc(b.model)}</p></details>`:`<p>${t('Choose one phrase and use it in a new sentence about your own day.','Chọn một cụm rồi đặt câu mới về ngày hôm nay của bạn.')}</p>`}
+ <details><summary>${t('Compare with a model · self-review','So sánh với bài mẫu · tự đánh giá')}</summary><p lang="en">${esc(b.model)}</p></details>`:`<p>${t('Choose one phrase and use it in a new sentence about your own day.','Chọn một cụm từ rồi đặt câu kể về một việc hôm nay bạn đã làm.')}</p>`}
  <div class="path-actions">${follow&&entry.active?btn('another',t('Next round','Lượt tiếp theo'),'','primary'):btn('list',t('Choose another lesson','Chọn bài tiếp theo'),'','primary')}
  ${entry.active?btn('repeat',t('Revisit the example','Ôn ví dụ')):''}</div>`;
 }
 export function bookRoom(s,events,t,level){
- return s.study?`<article class="book-study">${!s.entry.active?`<p role="status">${t('Earlier edition. Your saved answers use the original key.','Phiên bản trước. Đáp án gốc được giữ cho bài đã lưu.')}</p>`:''}${s.finished?review(s,t):s.index<0?introduction(s,t):question(s,t)}</article>`:browse(s,events,t,level);
+ return s.study?`<article class="book-study">${!s.entry.active?`<p role="status">${t('Earlier edition. Your saved answers use the original key.','Đây là bài bạn đã lưu từ phiên bản trước. Atlas vẫn dùng đáp án của phiên bản đó.')}</p>`:''}${s.finished?review(s,t):s.index<0?introduction(s,t):question(s,t)}</article>`:browse(s,events,t,level);
 }

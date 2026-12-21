@@ -23,7 +23,7 @@ export function highlightSummary(set,marks,t) {
   if (!marks.length) return '';
   const notes=marks.filter(m=>m.note).map(m=>`<li><q lang="en">${esc(set.docs.join('').slice(m.start,Math.min(m.end,m.start+80)))}</q> · ${esc(m.note)}</li>`).join('');
   return `<details class="mark-legend"><summary><strong>${t('Your highlights','Phần bạn tô sáng')} · ${marks.length}</strong>
-    ${notes?' · '+t('Notes','Ghi chú'):''}</summary><p>${t('Yellow marks are yours. Green shows the passage linked to the explanation.','Màu vàng là phần bạn chọn. Màu xanh chỉ đoạn liên quan đến lời giải.')}</p>
+    ${notes?' · '+t('Notes','Ghi chú'):''}</summary><p>${t('Yellow marks are yours. Green shows the passage linked to the explanation.','Phần bạn tô có màu vàng. Đoạn giúp giải thích đáp án có màu xanh.')}</p>
     ${notes?'<ul>'+notes+'</ul>':''}</details>`;
 }
 
@@ -55,7 +55,7 @@ export function markEditor(t) {
     <button type="button" data-close>${t('Close','Đóng')}</button></header>
     <blockquote lang="en" translate="no"></blockquote>
     <label>${t('Note (optional)','Ghi chú (không bắt buộc)')}<textarea autocomplete="off" rows="3" maxlength="${maxNote}"></textarea></label>
-    <p>${t('This note stays with your attempt. It can be read by anyone who can open this learner.','Ghi chú sẽ lưu cùng bài làm. Ai mở được hồ sơ này cũng đọc được ghi chú.')}</p>
+    <p>${t('This note stays with your attempt. It can be read by anyone who can open this learner.','Ghi chú được lưu cùng bài làm. Ai mở được hồ sơ này cũng đọc được ghi chú.')}</p>
     <div class="exam-controls"><button type="button" class="primary" data-note-save>${t('Save note','Lưu ghi chú')}</button>
     <button type="button" class="text-button" data-note-remove>${t('Remove highlight','Bỏ tô sáng')}</button></div>
   </dialog>`;
@@ -193,7 +193,7 @@ export function attachPaper(root,set) {
         refreshMarks();
         pane.querySelector('[data-mark="'+(state.marks.length-1)+'"]')?.focus({preventScroll:true});
       } else {
-        pane.querySelector('[data-highlight-hint]').textContent=t('Remove a highlight to add another.','Bỏ một phần tô sáng để chọn đoạn khác.');
+        pane.querySelector('[data-highlight-hint]').textContent=t('Remove a highlight to add another.','Bỏ màu ở một đoạn đã tô rồi chọn đoạn mới.');
       }
     }
     if ('mark' in d && document.getSelection()?.isCollapsed) edit(Number(d.mark));
@@ -204,7 +204,7 @@ export function attachPaper(root,set) {
         const editor=annotation.querySelector('textarea'), note=editor.value.trim().slice(0,maxNote);
         try { validateEvent({id:'note',kind:'draft',at:new Date().toISOString(),payload:{note}}); }
         catch {
-          editor.setCustomValidity(t('Use plain text without HTML or scripts.','Hãy nhập văn bản thuần, không kèm mã HTML hoặc tập lệnh.'));
+          editor.setCustomValidity(t('Use plain text without HTML or scripts.','Chỉ nhập nội dung ghi chú. Hãy bỏ các thẻ HTML và đoạn mã trước khi lưu.'));
           editor.reportValidity();
           return;
         }
