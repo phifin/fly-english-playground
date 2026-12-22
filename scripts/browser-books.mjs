@@ -93,7 +93,18 @@ async function visit(engine,width,language,offline){
    await page.evaluate(async()=>{for(const name of await caches.keys())if(name.startsWith('atlas-books:')&&name.endsWith('recent'))await caches.delete(name);});
    await context.setOffline(true);await page.reload();await ready();await skip();
    await library();await go('path-book-kind','listening');
-   await go('path-book-resume','hear-our-breakfast-table');await shot('resumed');
+   await go('path-book-resume','hear-our-breakfast-table');
+   // A first visit can be a saved question. A visible tour must leave
+   // the adjacent answer reachable without requiring a separate dismissal.
+   await page.waitForTimeout(350);
+   const option=button('path-book-choice',0);
+   if(await at('[data-guide-topic="book-question"][data-guide-automatic]').isVisible()){
+    assert.ok(await option.evaluate(el=>{
+     const r=el.getBoundingClientRect();
+     return el.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2));
+    }),'A book introduction must leave the first answer usable');
+   }
+   await shot('resumed');
    assert.match(await at('.book-study .path-cap').innerText(),/2 \/ 4/);
   }
   await choose();await choose();await choose();await shot('audio-done');

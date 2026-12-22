@@ -1086,10 +1086,19 @@ try {
   try {
     await lightPage.goto(new URL('observatory.html',base).href);
     await lightPage.locator('#language').waitFor();
+    const firstClue=lightPage.locator('[data-guide-topic="observatory"][data-guide-step="note"]');
+    await firstClue.waitFor({timeout:5000});
+    await lightPage.locator('[data-action=guide-next]').click();
+    await lightPage.locator('.goal-options[data-guide-target]').waitFor();
+    await lightPage.keyboard.press('Escape');
+    await lightPage.locator('.coach-shade').waitFor({state:'detached'});
     for (const language of ['en','vi']) {
       await lightPage.locator('#language').selectOption(language);
       await lightPage.setViewportSize({width:390,height:844});
       await lightPage.evaluate(()=>document.fonts.ready);
+      await lightPage.locator('.light-guide').click();
+      await firstClue.waitFor();
+      await lightPage.locator('[data-action=guide-skip]').click();
       assert.equal(await lightPage.locator('html').getAttribute('lang'),language);
       assert.equal(await lightPage.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),true,'Standalone play must fit its mobile viewport.');
       const typography=await lightPage.locator('h1').evaluate(el=>({text:el.textContent,spacing:getComputedStyle(el).letterSpacing,size:parseFloat(getComputedStyle(el).fontSize),line:parseFloat(getComputedStyle(el).lineHeight)}));

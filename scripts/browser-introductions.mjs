@@ -33,7 +33,9 @@ export async function verifyIntroductions({newContext,observe,ready,noError,axe,
  };
  try{
   await page.goto(base.href);await ready(page);
-  await go('start-traveler');await at('#traveler-name').fill('Minh');
+  await expectTour('welcome','begin');
+  await go('start-traveler');await expectTour('new-learner','name');
+  await at('#traveler-name').fill('Minh');
   await at('button[value="play"]').tap();await ready(page);
   await expectTour('level-options','basics');
   assert.equal(await automatic.locator('[data-action=guide-skip]').innerText(),'Skip');
@@ -53,9 +55,28 @@ export async function verifyIntroductions({newContext,observe,ready,noError,axe,
   assert.ok(await input.evaluate(e=>e===document.activeElement));
   await page.goBack();await at('[data-action=path-open]').first().waitFor();await ready(page);
   await page.goForward();await input.waitFor();await ready(page);await quiet();
-  await go('home');await go('course');await expectTour('everyday','topic');
+  await go('home');await go('course');await expectTour('everyday','start');
+  await go('guide-next');await expectTour('everyday','topic');
   await input.tap();await input.fill('family');
   assert.equal(await at('.coach-shade').count(),0);
+  await go('course-focus','expressions');
+  await input.fill('chào tạm biệt');await at('.lesson-search button[type=submit]').tap();await ready(page);
+  await go('course-unit','expressions-hello-v1');await expectTour('lesson-start','examples');
+  await go('guide-next');await expectTour('lesson-start','words');
+  await go('guide-next');await expectTour('lesson-start','practice');
+  await go('course-practise');await expectTour('lesson-questions','question');
+  await go('guide-skip');
+  const answer=at('.course-paper fieldset').first().locator('input').first();
+  if(await answer.getAttribute('type')==='radio')await answer.check();
+  else await answer.fill('Good morning');
+  const saved=await answer.inputValue();
+  await go('course-home');
+  await go('find-lessons');await at('.lesson-finder input').fill('gap go va chao tam biet');
+  await at('.finder-menu [role=option]').first().tap();await ready(page);
+  await expectTour('lesson-resume','resume');
+  await go('course-resume');await quiet();
+  assert.equal(await answer.inputValue(),saved);
+  if(await answer.getAttribute('type')==='radio')assert.ok(await answer.isChecked());
   await go('library');
   await page.evaluate(()=>document.documentElement.style.fontSize='125%');
   await go('path-open');await expectTour('path-room','path');await go('guide-skip');
@@ -67,6 +88,6 @@ export async function verifyIntroductions({newContext,observe,ready,noError,axe,
   await go('guide-replay');await go('guide-skip');
   await go('account');await go('settings');
   assert.equal(await at('[data-auto-tours]').isChecked(),false);
-  check('First visits show a usable bilingual spotlight. Skip survives reload, typing and history stay quiet, paths have separate tours, and replay works with automatic tours off.');
+  check('First visits show a bilingual spotlight from guest entry through a lesson and practice. A search finds the saved draft with its answer intact. Skip survives reload, typing and history stay quiet, paths have separate tours, and replay works with automatic tours off.');
  }finally{await ctx.close();}
 }

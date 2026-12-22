@@ -29,6 +29,8 @@ export async function verifyLessonSearch({newContext,observe,ready,noError,axe,b
   await shot('global');await axe('Lesson search',page);
   await box.press('Enter');await ready(page);
   assert.equal(await at('[data-exam-type-picker]').inputValue(),'headings');
+  await at('[data-guide-automatic][data-guide-topic="exam-matches"]').waitFor({timeout:5000});
+  await act('guide-skip');
   await act('academic-filter-clear');
   await local.fill('tfng');await hits.first().waitFor();
   assert.equal(await hits.count()<=7,true);
@@ -47,6 +49,9 @@ export async function verifyLessonSearch({newContext,observe,ready,noError,axe,b
   assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
   await hits.first().tap();await ready(page);await noError(page);
   assert.match(await at('main h1').first().innerText(),/Kể chuyện cuối tuần|Telling a short story/);
+  await at('[data-guide-automatic][data-guide-topic="lesson-start"]').waitFor({timeout:5000});
+  assert.equal(await at('.course-paper').count(),0,'A tour cannot start a practice attempt');
+  await act('guide-skip');
   assert.ok(requests.every(url=>!new URL(url).search));
   assert.equal(requests.length,new Set(requests).size);
   check('Global and scoped lesson suggestions support keyboard and touch, Vietnamese prefixes, exam filters and reusable public catalogues.');

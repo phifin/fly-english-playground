@@ -1,10 +1,12 @@
 // A page introduction is a local display preference, separate from evidence
 // of learning. Never put the learner's query, level or lesson ID in a key.
-export function introductionKey(topic,path){
- if(topic==='home')return null; // The existing Home welcome is saved in guide-v1.
- if(topic!=='path-room')return topic;
- if(!path||path.failure||path.study||path.field||path.round||path.trackKey||path.page==='lesson')return null;
- return path.drills?'path-drills':'path-'+path.page;
+export function introductionKey(topic,{path,courseKind,track}={}){
+ if(topic==='home')return null; // The original Home welcome is saved in guide-v1.
+ if(topic==='path-room')return 'path-'+path.page;
+ if(topic==='everyday')return 'everyday-start'; // The earlier tour only explained filters.
+ if(topic==='lesson-start'||topic==='lesson-questions')return topic+'-'+courseKind;
+ if(topic.startsWith('exam-')&&track)return topic+'-'+track;
+ return topic;
 }
 
 export function pageIntroductions(storage=()=>globalThis.localStorage){
@@ -22,9 +24,9 @@ export function pageIntroductions(storage=()=>globalThis.localStorage){
   try{storage().setItem(key(owner),JSON.stringify(data));fallback.delete(owner);}
   catch{fallback.set(owner,data);}
  }
- let visit=null,timer;
+ let visit=null,timer,pending;
  function quiet(){
-  clearTimeout(timer);
+  clearTimeout(timer);timer=null;pending=null;
   if(visit)visit.quiet=true;
  }
  function enter(owner,scope,restoring=false){
@@ -49,14 +51,21 @@ export function pageIntroductions(storage=()=>globalThis.localStorage){
    return data.enabled!==false&&!data.seen.includes(current.scope);
   };
   if(!eligible())return;
-  clearTimeout(timer);
+  // A redraw should not restart the wait. Retry after a slow transition.
+  if(timer!=null||pending)return;
   timer=setTimeout(()=>{
+   timer=null;
    if(visit!==current||current.quiet||!eligible())return;
-   current.quiet=true;
-   if(show()&&visit===current)remember();
-  },850);
+   const result=show();
+   if(visit!==current)return;
+   if(result==='defer')pending=show;
+   else if(result)remember();
+  },180);
  }
- return {enter,quiet,offer,remember,
+ function ready(){
+  if(pending){const show=pending;pending=null;offer(show);}
+ }
+ return {enter,quiet,offer,remember,ready,
   enabled:owner=>read(owner).enabled!==false,
   setEnabled(owner,enabled){quiet();save(owner,{...read(owner),enabled});},
   forget(owner){

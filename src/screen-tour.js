@@ -1,13 +1,12 @@
+import {taskTours} from './task-tours.js';
 // A tour points out real places on the current screen. Its buttons change
 // the explanation only. Practice, scoring and navigation belong to the learner.
 const stop = (id, selector, title, copy) => ({id, selector, title, copy});
 
 const tours = {
+  ...taskTours,
   'path-room':[
     stop('books','.book-query',['Find a lesson','Tìm bài học'],['Enter a topic. Open **More filters** to choose a path or level, then select Search.','Nhập chủ đề rồi bấm “Tìm bài”. Để chọn lộ trình hoặc trình độ, mở **Bộ lọc**.']),
-    stop('book-work','.book-study .book-quote',['Try it in context','Thử làm bài'],['Use the whole line and check the evidence after answering.','Đọc cả câu trước khi trả lời. Sau đó, xem đoạn trích để biết vì sao đáp án phù hợp.']),
-    stop('round','.drill-prompt',['Work with the whole sentence','Tìm từ trong câu'],['Use the context, then check the highlighted evidence. Each answer is saved on this device.','Đọc những từ xung quanh để đoán nghĩa. Trả lời xong, xem phần tô sáng để đối chiếu. Bài làm được lưu trên máy.']),
-    stop('focus','.drill-shelf',['Pick a focus','Tìm bài theo kỹ năng'],['Choose a skill and select **Find rounds**. Under a situation, tap a level to open its rounds.','Chọn kỹ năng rồi bấm **Tìm bài**. Chọn trình độ bên dưới tình huống bạn thích để xem các lượt luyện.']),
     stop('path','.path-overview .path-options',['Find a goal','Bạn học tiếng Anh để làm gì?'],['Pick an area, then a path. You can return here whenever your goal changes.','Chọn lĩnh vực bạn quan tâm rồi mở một lộ trình. Bạn có thể quay lại đây để đổi mục tiêu.']),
     stop('mode','.path-choice .path-options, .path-settings summary',['Choose your pace','Chọn cách học'],['Start with instruction, skip familiar material or go directly to practice.','Chọn **Học từ đầu** để ôn kiến thức cơ bản. Nếu đã quen với chủ đề này, chọn **Tự luyện**.']),
     stop('next','.path-next h2',['A suggestion','Gợi ý cho bạn'],['Choose any step. This one takes your earlier work and available time into account.','Atlas gợi ý bài dựa trên kết quả trước đây và thời gian bạn có. Bạn vẫn có thể chọn bài khác.']),
@@ -16,10 +15,6 @@ const tours = {
     stop('project','[data-action="path-group"]',['Choose a project','Chọn dự án'],['Choose an area to see what you can make with the English you know.','Chọn một chủ đề để thử dùng tiếng Anh trong tình huống thực tế.']),
     stop('map','.path-node summary',['Explore a skill','Tìm hiểu kỹ năng'],['Open a row to see evidence and supporting lessons.','Mở một kỹ năng để xem bạn đã làm những câu nào và nên luyện thêm phần nào.']),
     stop('find','.field-search',['Narrow the results','Lọc bài luyện'],['Try a phrase or a topic and choose a skill.','Nhập chủ đề hoặc cụm từ cần tìm. Chọn thêm kỹ năng nếu có quá nhiều kết quả.']),
-    stop('source','.field-source summary',['Look at the source','Xem bản gốc'],['Check the wording before deciding. This is open-book practice.','Mở văn bản gốc để đọc những câu xung quanh. Bạn có thể xem lại khi làm bài luyện.']),
-    stop('method','.lesson-method',['Read the method','Đọc cách làm'],['Look for the detail you will need to check in the example.','Đọc từng bước rồi xem cách áp dụng trong ví dụ bên dưới.']),
-    stop('try','.path-example',['Learn by example','Học qua ví dụ'],['Compare the example with its explanation, then try one with a clue.','Đọc lời giải để hiểu vì sao đáp án này phù hợp. Sau đó, thử một câu có gợi ý.']),
-    stop('begin','.lesson-start .primary',['Try a question','Thử làm một câu'],['Choose an answer to see the explanation. You can return to the example after a mistake.','Chọn đáp án để xem lời giải. Nếu thấy khó, bạn có thể mở lại ví dụ rồi thử lần nữa.']),
     stop('step','.path-list .path-line',['Open a lesson','Mở bài học'],['Read the title and goal. Select a lesson whenever you are ready.','Xem mỗi bài giúp bạn làm được gì rồi chọn tên bài để bắt đầu.']),
     stop('pick','.path-tabs',['Your study tools','Chọn cách tìm bài'],['Choose a route, explore a skill, find a practice set or take on a project.','Mở lộ trình để học theo thứ tự, chọn một kỹ năng để luyện riêng hoặc thử làm dự án.']),
     stop('page','.shelf-pager',['Jump to a page','Chuyển trang'],['Use the arrows for nearby pages. Enter a page number and choose **Go** or press Enter to jump. Your filters stay in place.','Dùng mũi tên để sang trang trước hoặc sau. Để đến một trang cụ thể, nhập số trang rồi bấm **Đi** hoặc nhấn Enter. Bộ lọc vẫn được giữ nguyên.'])
@@ -86,8 +81,8 @@ const tours = {
       ['Open Progress to see your study days. Use the **compass** beside the heading to replay this tour.', 'Vào Tiến bộ để xem bạn đã học những ngày nào. Bấm **la bàn** cạnh tiêu đề nếu muốn Nim hướng dẫn lại.'])
   ],
   learning: [
-    stop('short', '.learning-actions .primary', ['A short session', 'Luyện nhanh với 5 câu'],
-      ['Five questions give you a place to start when you have a few minutes.', 'Khi chỉ có vài phút, bấm vào đây để làm một lượt gồm năm câu hỏi.']),
+    stop('short', '.learning-actions .primary', ['Start practising', 'Bắt đầu học'],
+      ['Open the suggested activity here. Choose **Next** to browse by subject.', 'Bấm vào đây để học bài gợi ý. Muốn tự chọn bài, bấm **Tiếp** để xem các chủ đề.']),
     stop('browse', '[data-study-index] summary, .skill-shelf h3', ['Find your subject', 'Tìm nội dung muốn học'],
       ['Browse by what you want to do, from learning words to reading a story or preparing for an exam.', 'Chọn một mục để xem các bài bên trong. Ví dụ, mở **Đọc, nghe và nói** để tìm truyện hoặc bài nghe.']),
     stop('route', '.path-entry [data-action="path-open"]', ['Follow a study path', 'Học theo lộ trình'],
@@ -160,15 +155,17 @@ const tours = {
     stop('intro','[data-action="path-open"]',['Learn how to start','Làm quen với dạng đề'],['Open **Learn the format and strategies** for worked examples before trying a paper.','Mở **Dạng đề và cách làm** để xem ví dụ có lời giải. Thử làm từng dạng câu hỏi trước khi làm cả đề.'])
   ],
   everyday: [
+    stop('start','.course-next .primary',['Start with this lesson','Bắt đầu từ bài gợi ý'],
+      ['Select this title to open the suggested lesson or continue where you left off. Choose **Next** to find a different lesson.','Bấm vào **tên bài** để bắt đầu hoặc học tiếp. Nếu muốn tự chọn bài khác, bấm “Tiếp” để xem cách tìm.']),
     stop('topic','.lesson-search',['What would you like to learn?', 'Bạn muốn học gì?'],
       ['Enter a topic like “greetings” and select **Search** to find matching lessons.', 'Gõ một chủ đề như “chào hỏi” rồi bấm **Tìm**. Bạn có thể dùng tiếng Việt hoặc tiếng Anh.']),
     stop('skill','.course-filters',['Choose a skill','Chọn kỹ năng'],
       ['Choose grammar, vocabulary or another skill to narrow the list.', 'Chọn **Từ vựng** hoặc **Ngữ pháp** để xem các bài luyện tương ứng.']),
     stop('level','.course-levels',['Try another level','Lọc theo trình độ'],
       ['If you can’t find a lesson, try **All levels**.', 'Chọn **Mọi trình độ** để xem thêm bài. Bộ lọc này không làm thay đổi trình độ của bạn.']),
-    stop('lesson','.course-catalog .course-lesson-name',['Open a lesson','Mở bài học'],
+    stop('lesson','.course-catalog [data-action=course-unit]',['Open a lesson','Mở bài học'],
       ['Read the goal under a title. Select the title to start.', 'Đọc mục tiêu ngay dưới tên bài. Nếu muốn học, bấm vào tên bài đó.']),
-    stop('tools','.course-side [data-action="course-grammar"]',['Study tools','Công cụ học'],
+    stop('tools','#tab-everyday-tools',['Study tools','Công cụ học'],
       ['Use this tab for the grammar handbook, dictionary and more practice.', 'Chọn **Công cụ học** để mở sổ tay ngữ pháp, tra từ hoặc ôn từ đã lưu.'])
   ],
   'listening-shelf': [
@@ -220,6 +217,8 @@ const tours = {
       ['Open a book to read at your own pace. You can return to your saved page.', 'Mở một cuốn sách để đọc. Khi trở lại, bạn có thể đọc tiếp ở trang đang dở.'])
   ],
   'reader-word': [
+    stop('read','.reader-prose p, .story-spread .story-player audio',['Read one page at a time','Đọc từng trang'],
+      ['Read the page. If it has a recording, press Play to listen as you read.','Đọc từng đoạn trên trang. Nếu có bản thu, bấm **Phát** để vừa đọc vừa nghe.']),
     stop('word', '[data-action="course-read-gloss"]', ['A word on this page', 'Từ trên trang này'],
       ['A marked expression opens its meaning here. You can save it for later practice.', 'Chọn cụm từ được đánh dấu để xem nghĩa. Bạn có thể lưu lại để ôn sau.']),
     stop('page', '[data-action="course-read-turn"], [data-action="course-read-finish"]', ['Keep reading', 'Tiếp tục đọc'],
@@ -232,18 +231,18 @@ const tours = {
       ['Words you save from a definition or a story meet here for recall practice.', 'Mở mục này để ôn những từ bạn đã lưu khi đọc truyện hoặc tra từ điển.'])
   ],
   'saved-recall': [
+    stop('feedback','.word-feedback h2',['Compare your word','So với từ đã lưu'],
+      ['Read the feedback, then continue with the button below.','Đối chiếu câu trả lời với từ đã lưu rồi bấm nút bên dưới để tiếp tục.']),
     stop('recall', '[data-form="word-recall"] input', ['Recall a saved word', 'Nhớ lại từ đã lưu'],
       ['When you are ready, try the English word from memory before revealing it.', 'Thử nói hoặc viết lại từ tiếng Anh rồi mới xem đáp án.'])
   ],
   'grammar-reference': [
+    stop('search','[data-form="collection-search"] input',['Find a pattern','Tìm cấu trúc'],
+      ['Type a word from a grammar topic, or browse by level below.','Nhập tên cấu trúc muốn tìm. Bạn cũng có thể chọn trình độ để xem các chủ điểm phù hợp.']),
     stop('level', '[data-action="course-grammar-band"]', ['Grammar at your level', 'Tìm cấu trúc ngữ pháp'],
       ['Choose a level to find structures and worked examples.', 'Chọn trình độ rồi tìm cấu trúc bạn muốn học. Mỗi cấu trúc đều có câu ví dụ.']),
     stop('note', '[data-action="course-note"]', ['From rule to practice', 'Luyện cách dùng'],
       ['Each note explains a pattern and points to a related lesson.', 'Đọc cách dùng và so sánh các ví dụ. Sau đó, mở bài liên quan để tự đặt câu.'])
-  ],
-  'studio-audio': [
-    stop('audio', 'audio[controls]', ['Listen at your pace', 'Nghe lại đoạn khó'],
-      ['The player lets you pause or hear a difficult part again.', 'Bấm tạm dừng khi cần. Kéo **thanh thời gian** về đoạn bạn muốn nghe lại.'])
   ]
 };
 

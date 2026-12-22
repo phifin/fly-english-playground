@@ -71,7 +71,9 @@ export async function verifyContextJourney({newContext,observe,ready,noError,axe
   await act('context-open');
   await page.goBack();await search.waitFor();assert.equal(await search.inputValue(),'Hello Im Anna');
   await page.goForward();await page.locator('.context-source').waitFor();
-  await act('context-begin');await page.locator('.context-choice').last().tap();
+  await act('context-begin');
+  await page.locator('[data-guide-automatic][data-guide-topic="context-question"]').waitFor({timeout:5000});
+  await act('guide-skip');await page.locator('.context-choice').last().tap();
   const submit=async()=>{await page.locator('[data-form=context-check] [type=submit]').click();await ready(page);await noError(page);};
   await submit();await page.locator('.context-proof.revise blockquote').waitFor();
   assert.deepEqual(await page.locator('.context-proof dt').allTextContents(),['Bạn trả lời','Đáp án']);
@@ -94,6 +96,8 @@ export async function verifyContextJourney({newContext,observe,ready,noError,axe
    await response.fill('try again');await submit();await act('context-next');
   }
   await page.locator('[data-action=context-again]').waitFor();
+  await page.locator('[data-guide-automatic][data-guide-topic="context-results"]').waitFor({timeout:5000});
+  await act('guide-skip');
   const attempts=(await snapshot()).filter(e=>e.payload?.experience==='context-practice-v1');
   assert.deepEqual(attempts.map(e=>e.kind),['attempt']);
   await act('journal');assert.equal(await page.locator('.week-strip > li').count(),7);

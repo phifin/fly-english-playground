@@ -67,6 +67,7 @@ button.context-help:focus-visible {outline:3px solid #86601e;outline-offset:1px}
 .exam-skill-summary {margin:.75rem 0 1.4rem}
 .exam-skill-summary ul {list-style:none;margin:0;padding:0}
 .exam-skill-summary li {display:flex;justify-content:space-between;gap:.4rem 1rem;flex-wrap:wrap;padding:.5rem 0;border-bottom:1px solid #ced8cb}
+.exam-clock-guide {margin:.25rem 0 .5rem;font-size:.91rem;line-height:1.4;color:var(--exam-ink)}
 .exam-condition {max-width:72ch;color:#42594a}
 .exam-jumps {margin:0 0 1rem;gap:.8rem}
 .exam-jumps .text-button {display:inline-flex;align-items:center;min-height:44px;color:#315b49;text-decoration:underline;text-underline-offset:.22em;font-weight:650}

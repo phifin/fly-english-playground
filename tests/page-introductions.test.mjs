@@ -1,19 +1,113 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
+import {readFileSync} from 'node:fs';
+import {courseGuides,studioGuides,panelGuides,pageTopic} from '../src/page-guide.js';
+import {hasScreenTour,tourStep} from '../src/screen-tour.js';
+import {taskTours} from '../src/task-tours.js';
+import {GUIDE_TOPICS} from '../src/entry-policy.js';
 import {introductionKey,pageIntroductions} from '../src/page-introductions.js';
 
 function local(){
  const store=new Map();
  return {getItem:key=>store.get(key),setItem:(key,value)=>store.set(key,value),removeItem:key=>store.delete(key)};
 }
-test('a tour belongs to a section, never an individual learner answer or search',()=>{
+function topic(screen,state={}){
+ return pageTopic({ui:{screen},course:{page:'home'},studio:{page:'stories'},path:{page:'overview'},academic:{},
+  activity:'choice',has:()=>false,...state});
+}
+function guided(name){
+ assert.ok(hasScreenTour(name)||GUIDE_TOPICS.includes(name),'Missing guide for '+name);
+}
+test('every registered screen has a first-visit tour or an interactive activity guide',()=>{
+ const source=readFileSync(new URL('../src/main.js',import.meta.url),'utf8');
+ const registry=source.split(' const screens={')[1].split('\n };')[0];
+ const screens=Array.from(registry.matchAll(/^  (\w+):/gm),match=>match[1]);
+ assert.ok(screens.length>=30);
+ for(const screen of screens){
+  assert.ok(topic(screen),screen);
+  guided(topic(screen));
+ }
+ for(const [collection,routes] of Object.entries({course:courseGuides,studio:studioGuides})){
+  for(const [page,name] of Object.entries(routes)){
+   assert.equal(topic(collection,{[collection]:{page}}),name);
+   guided(name);
+  }
+ }
+ for(const [tab,name] of Object.entries(panelGuides)){
+  const screen=tab.split('-')[1];
+  assert.equal(topic(screen,{tab}),name,tab);guided(name);
+ }
+});
+test('a tour follows the task, never an individual search, answer or lesson id',()=>{
  assert.equal(introductionKey('home'),null);
  assert.equal(introductionKey('memory'),'memory');
- const path=extra=>introductionKey('path-room',extra);
- assert.equal(path({page:'books',query:'apples'}),path({page:'books',query:'family'}));
- assert.notEqual(path({page:'overview'}),path({page:'program'}));
- assert.notEqual(path({page:'fields'}),path({page:'fields',drills:[]}));
- for(const state of [{page:'lesson'},{page:'books',study:{}},{round:{}},{field:{}},{failure:true},{trackKey:'exam'}])assert.equal(path(state),null);
+ const route=path=>introductionKey(topic('paths',{path}),{path});
+ assert.equal(route({page:'books',query:'apples'}),route({page:'books',query:'family'}));
+ const paths=[{page:'overview'},{page:'program'},{page:'fields'},{page:'fields',drills:[]},{page:'lesson'},
+  {page:'lesson',index:0},{page:'books',study:{},index:-1},{study:{},index:0},{round:{}},{field:{}},{failure:true},{trackKey:'exam'}];
+ assert.equal(new Set(paths.map(route)).size,paths.length);
+ paths.forEach(path=>guided(topic('paths',{path})));
+ const start=topic('course',{course:{page:'lesson',unit:'a'}});
+ assert.equal(start,'lesson-start');
+ assert.equal(topic('course',{course:{page:'lesson'},has:s=>s.includes('course-resume')}),'lesson-resume');
+ const first=introductionKey(start,{courseKind:'expressions',unit:'a'});
+ assert.equal(first,introductionKey(start,{courseKind:'expressions',unit:'b'}));
+ assert.notEqual(first,introductionKey(start,{courseKind:'listening'}));
+ assert.notEqual(first,introductionKey('lesson-questions',{courseKind:'expressions'}));
+ for(const part of ['checks','plan','history']){
+  const exam=topic('academic',{academic:{track:'ielts'},tab:'tab-exam-ielts-'+part});
+  assert.equal(exam,'exam-'+part);guided(exam);
+  assert.notEqual(introductionKey(exam,{track:'ielts'}),introductionKey(exam,{track:'toeic'}));
+ }
+});
+test('task changes inside games, papers and the context reader pick the visible controls',()=>{
+ const view=(screen,fragment,props={})=>topic(screen,{has:selector=>selector.includes(fragment),...props});
+ assert.equal(view('workshops','context-begin'),'context-read');
+ assert.equal(view('workshops','context-lesson'),'context-question');
+ assert.equal(view('workshops','context-again'),'context-results');
+ assert.equal(view('placement','data-placement-item'),'placement-controls');
+ assert.equal(view('checks','personal-check'),'check-controls');
+ for(const selector of ['exam-rehearsal','practice-clock']){
+  assert.equal(view('academic',selector,{academic:{set:{}}}),'exam-clock');
+ }
+ assert.equal(topic('academic',{academic:{set:{}}}),'exam-paper');
+ assert.equal(topic('academic',{academic:{set:{},record:{}}}),'exam-review');
+ for(const [stage,name] of Object.entries({intro:'adventure',route:'route-game',clue:'story-clue',activity:'choice',discovery:'discovery'})){
+  assert.equal(topic('mission',{ui:{screen:'mission',stage}}),name);guided(name);
+ }
+ assert.equal(view('memory','data-memory-complete'),'memory-finish');
+});
+test('new tours have a bilingual explanation for each visible step and omit absent controls',()=>{
+ const el={getClientRects:()=>[{}]};
+ const lesson=selectors=>({querySelectorAll:s=>selectors.test(s)?[el]:[]});
+ const examples=lesson(/ul\.course-examples|dictionary-entry|^\.course-examples \+/);
+ assert.deepEqual([0,1,2].map(i=>tourStep('lesson-start',i,examples).id),['examples','words','practice']);
+ assert.equal(tourStep('lesson-start',0,lesson(/academic-heading \+/)).id,'listen');
+ assert.equal(tourStep('lesson-start',0,lesson(/no-match/)),null);
+ const root=lesson(/./);
+ for(const name of new Set([...Object.keys(taskTours),...Object.values(courseGuides),...Object.values(studioGuides)])){
+  const {total}=tourStep(name,0,root);
+  if(taskTours[name])assert.equal(total,taskTours[name].length,name);
+  for(let i=0;i<total;i++){
+   const {title,copy}=tourStep(name,i,root);
+   assert.ok(title[0]&&title[1]&&copy[0]&&copy[1],name);
+  }
+ }
+});
+test('a repaint cannot starve the first visit, deferred offers wait for the actual destination',t=>{
+ t.mock.timers.enable({apis:['setTimeout']});
+ const db=local(),visits=pageIntroductions(()=>db),seen=[];
+ let busy=true,calls=0;
+ const show=()=>{calls++;return busy?'defer':seen.push('lesson');};
+ visits.enter('a','lesson');visits.offer(show);t.mock.timers.tick(120);
+ visits.enter('a','lesson');visits.offer(show);t.mock.timers.tick(90);
+ assert.equal(calls,1);
+ busy=false;visits.ready();t.mock.timers.tick(200);
+ assert.equal(calls,2);
+ assert.deepEqual(seen,['lesson']);
+ visits.enter('a','new');visits.offer(()=>{seen.push('new');return 'defer';});t.mock.timers.tick(200);
+ visits.quiet();visits.ready();t.mock.timers.tick(200);
+ assert.deepEqual(seen,['lesson','new']);
 });
 test('a displayed or manually requested introduction is remembered for just that learner',t=>{
  t.mock.timers.enable({apis:['setTimeout']});
@@ -42,7 +136,7 @@ test('interaction and history stay quiet through redraws, navigation cancels sta
   visits.enter('a',name,back);
   visits.offer(()=>seen.push(name));
  }
- open('first');t.mock.timers.tick(400);
+ open('first');t.mock.timers.tick(80);
  open('second');visits.quiet();open('second');t.mock.timers.tick(900);
  open('third',true);open('third');t.mock.timers.tick(900);
  open('leaving');visits.enter(null,null);t.mock.timers.tick(900);

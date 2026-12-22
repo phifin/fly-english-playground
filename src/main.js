@@ -1,3 +1,4 @@
+import {pageTopic} from './page-guide.js';
 import {installSearch,searchButton} from './search-ui.js';
 import {sectionTabs,selectTab,revealTab,tabKeyboard} from './section-tabs.js';
 import {pageTarget} from './lesson-shelf.js';
@@ -174,6 +175,8 @@ async function contextAction(name,el){
  if(name==='context-retry'){await visitContext(s.filter,s.id);return;}
  await draftSave.catch(()=>{});
  await contextModule.interact(s,name.slice(8),el,{app,events,t,save:saveContextDraft,append});
+ // This lesson replaces only the exercise, leaving the text and audio intact.
+ if(s===contextState&&ui.screen==='workshops'&&['context-begin','context-next','context-check'].includes(name))refreshGuidance();
 }
 let academicModule,checkModule;
 let timingOwner=null,timeWrite=Promise.resolve();
@@ -304,35 +307,15 @@ async function tourAction(name,stop){
   }else await navigate(destination);
  }catch(error){atlasTour=null;throw error;}
 }
-const toolGuides = {
- course: [['everyday','.lesson-search'],['listening-shelf','[data-action="course-voice-mode"]'],['reader-word','.reader-sheet [data-action="course-read-gloss"]'],['reader-shelf','.reading-shelf'],['dictionary-search','[data-form="word-search"]'],['saved-recall','[data-form="word-recall"]'],['grammar-reference','.grammar-list']],
- workshops: [['context-library','.context-shelf .context-filters']],
- studio: [['conversation-shelf','.scene-tools'],['story-shelf','.fable-catalog'],['studio-audio','audio[controls]']],
- academic: [['exam-library','.exam-workbench'],['exam-track','.exam-entrance']]
-};
-// Help is also available before a learner creates a profile.
-function guideOwner(){return profile?.id??(ui.screen==='help'?'visitor-help':null);}
+function guideOwner(){return profile?.id??'visitor-'+ui.screen;}
 function guideTopic(){
- if(ui.screen==='help')return 'help-page';
- if(!profile)return null;
- if((ui.screen==='quick'&&ui.quick?.index<ui.quick?.ids.length)||(ui.screen==='mission'&&['activity','clue'].includes(ui.stage)))return currentActivity()?.type??null;
- if(ui.screen==='entry'&&!ui.entryManual)return 'level-options';
- if(['home','settings','account','goals'].includes(ui.screen))return ui.screen;
- if(ui.screen==='offline')return 'offline';
- if(ui.screen==='guardian'&&app.querySelector('[data-tabs="family"]'))return 'family-learning';
- if(ui.screen==='adventures')return 'adventure-library';
- if(ui.screen==='little'&&!ui.little&&!ui.pictureStory)return 'picture-menu';
- if(ui.screen==='library')return 'learning';
- if(ui.screen==='paths')return pathState?.page==='lesson'&&pathState.index!=null?null:'path-room';
- if(ui.screen==='journal')return 'progress';
- if(ui.screen==='mission'&&['intro','world'].includes(ui.stage))return 'adventure';
- if(ui.screen==='memory')return 'memory';
- if(ui.screen==='little'&&ui.little)return 'picture-'+ui.little.mode;
- if(ui.screen==='pictures')return 'pictures';
- if(ui.screen==='workshop')return 'workshop';
- if(ui.screen==='review')return 'review';
- if(ui.screen==='academic'&&(academic.set||academic.record))return null;
- return toolGuides[ui.screen]?.find(([,selector])=>app.querySelector(selector))?.[0]??null;
+ const current=app.querySelector('[data-tabs] [aria-selected="true"]');
+ // A step may temporarily expose another panel. Its topic still belongs
+ // to the panel from which the learner asked for the tour.
+ const tab=tourOrigin?.screen===ui.screen&&document.getElementById(tourOrigin.tab)?tourOrigin.tab:current?.id;
+ return pageTopic({ui,tab,path:pathState,course:courseState,studio:studioState,academic,
+  activity:['quick','mission'].includes(ui.screen)?currentActivity()?.type:null,
+  has:selector=>Boolean(app.querySelector(selector))});
 }
 async function rememberGuide(topic,state='completed'){
  if(!topic||!profile||(hasScreenTour(topic)&&topic!=='home'))return;
@@ -344,20 +327,23 @@ function currentGuideStep(topic){
  return guideStep({topic,kids:ui.screen==='mission'&&!ui.studySession&&profile.settings.mode==='kids',answer:ui.answer,activity:currentActivity(),stage:ui.screen==='mission'?ui.stage:null,feedback:['mission','quick'].includes(ui.screen)?ui.feedback:null,moved:ui.guideOrderFor===ui.activity,workshopSelected:ui.workshopSelected,little:ui.little,memory:ui.memory});
 }
 function introducePage(topic,owner){
- // A pause in a fresh visit is the invitation. Never interrupt typing, media,
- // another guide, a pending navigation or an overlay that needs a response.
- if(document.hidden||ui.busy||atlasTour||restoringHistory||errorDialog||ui.responseValidation||
+ // Wait for the destination, including a deferred download. Never interrupt
+ // typing, media, a second guide or an overlay that needs a response.
+ if(document.hidden||ui.busy)return 'defer';
+ if(atlasTour||restoringHistory||errorDialog||ui.responseValidation||
     guideOwner()!==owner||guideTopic()!==topic||app.querySelector('.coach-popover')||
-    document.querySelector('dialog[open]')||document.activeElement?.matches('input,textarea,select,[contenteditable=true]')||
+    document.querySelector('dialog[open]')||(document.activeElement?.matches('input,textarea,select,[contenteditable=true]')&&
+    !(topic==='new-learner'&&document.activeElement.matches('#traveler-name:placeholder-shown')))||
     [...app.querySelectorAll('audio,video')].some(media=>!media.paused))return false;
  tourPosition=0;ui.guideScrollKey=null;
  renderGuidance(null,true);
  const bubble=app.querySelector('[data-guide-automatic]');
- if(!bubble||bubble.hidden){
+ if(!bubble||bubble.hidden||!app.querySelector('[data-guide-target]')){
   if(bubble)closePageTour(bubble);
   return false;
  }
- bubble.querySelector('[data-guide-forward]')?.focus({preventScroll:true});
+ // Keep arrow-key navigation on a tab list and typing in the name field.
+ if(!document.activeElement?.matches('[role="tab"],#traveler-name'))bubble.querySelector('[data-guide-forward]')?.focus({preventScroll:true});
  return true;
 }
 function closePageTour(bubble){
@@ -367,7 +353,8 @@ function closePageTour(bubble){
 function renderGuidance(previousCoach,automatic=false){
  if(atlasTour&&atlasTour.owner!==profile?.id)atlasTour=null;
  const topic=atlasTour?null:guideTopic(),tour=hasScreenTour(topic);
- const scope=tour?introductionKey(topic,pathState):null;
+ const scope=tour?introductionKey(topic,{path:pathState,track:academic.track,
+  courseKind:ui.screen==='course'?courseModule.courseUnit(courseState.unit)?.kind:null}):null;
  const owner=guideOwner();
  introductions.enter(owner,scope,restoringHistory);
  if(tourOrigin&&(tourOrigin.topic!==topic||tourOrigin.scope!==scope||tourOrigin.owner!==owner||restoringHistory)){
@@ -391,6 +378,8 @@ function renderGuidance(previousCoach,automatic=false){
  const helpPage=topic==='help-page';
  const label=helpPage?t('How to use Help','Cách dùng trang này'):topic==='level-options'?t('Compare my options','Tìm hiểu từng cách'):helpLabel;
  const helpButton=btn(icon+(helpPage||topic==='level-options'?label:''),'guide-replay','data-value="'+topic+'" aria-label="'+label+'" title="'+label+'"',tour||hasExplanation?'help-launcher page-compass':'help-launcher guide-question');
+ const existing=app.querySelector('.help-launcher');
+ if(existing&&existing.dataset.value!==topic)existing.remove();
  if(!app.querySelector('.help-launcher')){
   if(helpPage)heading.insertAdjacentHTML('afterend',helpButton);
   else if(topic==='level-options')app.querySelector('.first-steps-heading > div').insertAdjacentHTML('beforeend',helpButton);
@@ -398,11 +387,13 @@ function renderGuidance(previousCoach,automatic=false){
   else {const line=heading.parentElement.classList.contains('heading-line')?heading.parentElement:document.createElement('div');if(!line.classList.contains('heading-line')){line.className='heading-line';heading.before(line);line.append(heading);}line.insertAdjacentHTML('beforeend',helpButton);}
  }
  if(!shown){
-  if(scope&&guideStatus(events,topic)==='new')introductions.offer(()=>introducePage(topic,owner));
+  // The clock is already running. Keep timing instructions next to the
+  // controls and let the learner request the longer tour without losing time.
+  if(scope&&topic!=='exam-clock')introductions.offer(()=>introducePage(topic,owner));
   return;
  }
  if(tour&&!tourOrigin){
-  tourOrigin={owner,topic,scope,automatic,y:scrollY,tab:app.querySelector('[data-tabs] [aria-selected="true"]')?.id};
+  tourOrigin={owner,topic,scope,automatic,screen:ui.screen,y:scrollY,tab:app.querySelector('[data-tabs] [aria-selected="true"]')?.id};
   if(scope&&ui.guideReplay===topic)introductions.remember();
  }
  if(tour)revealTab(target);
@@ -1091,7 +1082,7 @@ function speakText(text,onEnd){if(!('speechSynthesis'in window))throw new Error(
 function cloudPanel(){return cloudView({status:ui.cloudStatus,profile,language:language(),open:Boolean(ui.showCloud)});}
 
 function settingsScreen(){return `<section class="page-heading settings-heading"><p class="eyebrow">${t('MAKE YOURSELF AT HOME','TÙY CHỌN CÁ NHÂN')}</p><h1>${t('Settings & backup','Cài đặt và sao lưu')}</h1><p>${t('Choose how you like to learn. Your progress stays with you.','Đổi cách học bất cứ lúc nào. Tiến độ của bạn vẫn được lưu.')}</p></section>${sectionTabs('settings',t('Preferences','Cài đặt'),[
- ['learn',t('Learning','Cách học'),'book',`<section id="learn-settings" class="panel"><h2>${t('Learning preferences','Cách học')}</h2>${modeCards()}<div class="button-row">${btn(t('Goal & reminders','Mục tiêu và nhắc học'),'goals')}${btn(t('Change level','Đổi trình độ'),'start-placement')}</div><label class="auto-tours-setting"><input type="checkbox" data-auto-tours ${introductions.enabled(profile.id)?'checked':''}><span>${t('Show a tour on my first visit to each section','Tự mở hướng dẫn khi vào mục mới')}<small>${t('For this profile on this device. Use the compass to replay any page tour.','Lựa chọn này chỉ áp dụng cho hồ sơ đang dùng trên máy này. Muốn xem lại từng bước, chọn biểu tượng la bàn trên trang cần hướng dẫn.')}</small></span></label></section>`],
+ ['learn',t('Learning','Cách học'),'book',`<section id="learn-settings" class="panel"><h2>${t('Learning preferences','Cách học')}</h2>${modeCards()}<div class="button-row">${btn(t('Goal & reminders','Mục tiêu và nhắc học'),'goals')}${btn(t('Change level','Đổi trình độ'),'start-placement')}</div><label class="auto-tours-setting"><input type="checkbox" data-auto-tours ${introductions.enabled(profile.id)?'checked':''}><span>${t('Show a tour on my first visit to each section','Tự mở hướng dẫn khi vào mục mới')}<small>${t('See where to start on each new screen or question format. Use the compass to replay the steps on this device.','Atlas sẽ chỉ bạn cách bắt đầu khi gặp mục hoặc dạng bài mới. Bấm la bàn để xem lại. Cài đặt này áp dụng cho hồ sơ đang dùng trên máy này.')}</small></span></label></section>`],
  ['display',t('Display & sound','Hiển thị & âm thanh'),'screen',`<section id="device-settings" class="panel"><h2>${t('Display & sound','Hiển thị và âm thanh')}</h2><div class="settings-grid"><label>${t('Guidance language','Ngôn ngữ hướng dẫn')}<select data-setting="language"><option value="en"${selected(profile.settings.language,'en')}>English only</option><option value="vi"${selected(profile.settings.language,'vi')}>Tiếng Việt hỗ trợ</option></select></label><label>${t('Visual quality','Chất lượng hình ảnh')}<select data-setting="quality">${['auto','eco','balanced','ultra'].map(q=>`<option value="${q}"${selected(profile.settings.quality,q)}>${{auto:t('Auto — adapt to this device','Tự động — theo thiết bị'),eco:t('Eco — quiet & lightweight','Tiết kiệm — ít hiệu ứng'),balanced:t('Balanced — a little atmosphere','Cân bằng — hiệu ứng vừa phải'),ultra:t('Ultra — richer atmosphere','Cao — nhiều hiệu ứng')}[q]}</option>`).join('')}</select></label><label>${t('Motion','Chuyển động')}<select data-setting="motion">${[['system',t('Follow device preference','Theo thiết bị')],['reduced',t('Reduce motion','Giảm chuyển động')],['full',t('Allow gentle motion','Cho phép chuyển động nhẹ')]].map(([v,l])=>`<option value="${v}"${selected(profile.settings.motion,v)}>${l}</option>`).join('')}</select></label><label>${t('Read-aloud assistance','Hỗ trợ đọc thành tiếng')}<select data-setting="sound"><option value="false"${selected(String(profile.settings.sound),'false')}>${t('Off','Tắt')}</option><option value="true"${selected(String(profile.settings.sound),'true')}>${t('Available on request','Đọc khi yêu cầu')}</option></select></label></div><p class="fineprint">${t('Auto reduces effects on slower devices. Lessons stay the same. Read-aloud may use your browser’s online voice service when requested.','Ở chế độ tự động, Atlas giảm hiệu ứng khi máy chạy chậm. Nội dung học vẫn giữ nguyên. Khi bạn chọn nghe, trình duyệt có thể dùng dịch vụ đọc trực tuyến.')}</p></section><section class="panel"><h2>${t('About Atlas','Về Atlas')}</h2><p>${t('Practise English from A1 to C2. Levels guide your choice of lessons. You review your own writing and speaking.','Luyện tiếng Anh từ A1 đến C2. Chọn bài theo mức phù hợp và tự đánh giá phần nói, viết.')}</p><details><summary>${t('Content references & rights','Nguồn tham khảo và quyền sử dụng')}</summary>${pack.provenance.map(s=>`<p><a href="${esc(s.url)}" target="_blank" rel="noopener noreferrer">${esc(s.title)}</a><br><small>${esc(s.usage)}</small></p>`).join('')}</details></section>`],
  ['backup',t('Profile & backup','Hồ sơ & sao lưu'),'save',`<section id="backup-settings" class="panel"><h2>${t('Your profile & backups','Hồ sơ và bản sao lưu')}</h2><p class="offline-status" role="status">${ui.offlineReady?t('Offline library ready on this device.','Bạn đã có thể học ngoại tuyến trên máy này.'):t('Offline library not yet confirmed. Keep a connection until the first full download finishes.','Atlas đang kiểm tra xem bạn có thể học ngoại tuyến chưa. Lần đầu tải bài, hãy giữ kết nối đến khi tải xong.')}</p><form class="form-row" data-form="rename"><label>${t('Display name','Tên hiển thị')}<input name="name" value="${esc(profile.name)}" maxlength="40" required></label><button type="submit">${t('Save name','Lưu tên')}</button></form><p>${t('Local progress is private to this browser’s storage, but is accessible to other people using this browser. Export regularly before clearing site data.','Người dùng chung trình duyệt có thể xem tiến độ của bạn. Hãy chọn “Tải bản sao lưu” trước khi xóa dữ liệu trang.')}</p><div class="button-row">${btn(t('Export available learners','Tải bản sao lưu'),'export','','primary')}${btn(t('Import / merge a backup','Khôi phục từ tệp'),'import')}${btn(t('Request persistent device storage','Giữ dữ liệu trên máy'),'persist')}</div><p class="fineprint">${t('Backups contain names and written practice. Keep them somewhere private. Imports keep existing progress and check for conflicting copies.','Tệp chứa tên và bài viết của bạn. Hãy cất tệp ở nơi riêng tư. Khi khôi phục, Atlas kiểm tra xem dữ liệu có khớp nhau không và giữ lại tiến độ hiện có.')}</p>${cloudPanel()}<details class="danger"><summary>${t('Remove this local profile','Xóa hồ sơ trên thiết bị')}</summary><p>${t('Export first if you want a recovery copy. This removes local history only. Cloud copies must be deleted separately. Guardians with dependent profiles cannot be removed until those dependents are removed.','Hãy tải bản sao lưu nếu muốn khôi phục sau này. Bạn sẽ chỉ xóa hồ sơ và lịch sử trên máy này. Bản lưu trong tài khoản cần xóa riêng. Bạn chưa thể xóa hồ sơ người giám hộ khi vẫn còn hồ sơ do người này quản lý.')}</p><form data-form="delete"><label>${t('Type the display name to confirm','Nhập tên hiển thị để xác nhận')}<input name="confirm" autocomplete="off" required></label><button type="submit" class="danger-button">${t('Delete local profile','Xóa hồ sơ thiết bị')}</button></form>${ui.cloudStatus.approved&&profile.cloudOwnerUid===ui.cloudStatus.uid?btn(t('Delete this profile’s cloud copy','Xóa bản đám mây của hồ sơ'),'cloud-delete'):''}</details></section>`],
  ['family',t('Family','Gia đình'),'people',`<section class="panel"><h2>${t('Family care','Đồng hành gia đình')}</h2><p>${t('Create a child profile, choose activities together and follow progress here. Anyone using this browser can switch local profiles.','Tạo hồ sơ cho con để cùng chọn bài và theo dõi tiến độ. Ai dùng chung trình duyệt cũng có thể chuyển giữa các hồ sơ trên máy.')}</p>${profile.kind==='dependent'?`<p>${t('Guardian','Người giám hộ')}: <strong>${esc(profiles.find(p=>p.id===profile.guardianId)?.name??'—')}</strong></p>`:`<ul class="family-list">${profiles.filter(p=>p.guardianId===profile.id).map(p=>`<li><span>${esc(p.name)}</span>${btn(t('Open journal & preferences','Mở nhật ký và tùy chọn'),'dependent',`data-id="${p.id}"`)}</li>`).join('')}</ul>${btn(t('Add a family traveler','Thêm thành viên gia đình'),'profiles')}`}</section>`]
@@ -1279,7 +1270,38 @@ function render(focusHeading=false){
   disclosures:[...form.querySelectorAll('details')].map(detail=>detail.open),
   controls:[...form.elements].filter(el=>el.name&&el.type!=='file').map(el=>({name:el.name,type:el.type,value:el.value,checked:el.checked})),
  })):[];
- const screens={help:helpScreen,paths:()=>pathModule.pathView(pathState,events,profile.journey.region,pathHistory(),language()),workshops:()=>contextModule.contextView(contextState,events,language()),offline:()=>offlineView({language:language(),rows:offlineRows,job:offlineJob,installable:Boolean(installPrompt),installed:matchMedia('(display-mode: standalone)').matches}),guardian:guardianScreen,checks:()=>checkModule.checkView({events,level:profile.journey.region,language:language(),session:checkSession}),goals:()=>goalsView({events,readerReady:learningStart().readerReady,language:language(),level:profile.journey.region,reminder:reminderSettings(t,loadReminder(profile.id),learningGoal(events,learningStart().readerReady).weekly)+reminderForm(t)}),course:()=>courseModule.courseView({state:courseState,language:language(),events}),academic:()=>academicModule.academicView({language:language(),state:academicState(),events}),entry:()=>firstStepsView({language:language(),mode:profile.settings.mode,manual:Boolean(ui.entryManual),revisit:learningStart().established}),memory:()=>memoryView({session:ui.memory,words:littleWords,language:language()}),home:homeScreen,quick:quickScreen,little:littleScreen,family:familyScreen,account:accountScreen,starting:()=>startingView({language:language(),saved:currentSavedPlacement(),level:profile.journey.region}),profiles:profilesScreen,onboard:onboardScreen,atlas:atlasScreen,library:()=>learningHome({language:language(),suggestion:pathModule?.pathChoice(events)||learningGoal(events,true).experience||learningGoal(events,true).direction==='exam'?nextStudy():null,level:profile.journey.region,missions:studyPath(pack,profile.journey.region,progress),pathPage:ui.pathLevel===profile.journey.region&&ui.pathOwner===profile.id?ui.pathPage:undefined,due:progress.due.length}),adventures:atlasScreen,workshop:workshopScreen,mission:missionScreen,journal:journalScreen,review:reviewScreen,settings:settingsScreen,placement:placementScreen,studio:studioScreen,pictures:()=>picturePlayView({language:language(),index:ui.pictureIndex,found:ui.pictureFound,feedback:ui.pictureFeedback})};
+ const screens={
+  help:helpScreen,
+  paths:()=>pathModule.pathView(pathState,events,profile.journey.region,pathHistory(),language()),
+  workshops:()=>contextModule.contextView(contextState,events,language()),
+  offline:()=>offlineView({language:language(),rows:offlineRows,job:offlineJob,installable:Boolean(installPrompt),installed:matchMedia('(display-mode: standalone)').matches}),
+  guardian:guardianScreen,
+  checks:()=>checkModule.checkView({events,level:profile.journey.region,language:language(),session:checkSession}),
+  goals:()=>goalsView({events,readerReady:learningStart().readerReady,language:language(),level:profile.journey.region,reminder:reminderSettings(t,loadReminder(profile.id),learningGoal(events,learningStart().readerReady).weekly)+reminderForm(t)}),
+  course:()=>courseModule.courseView({state:courseState,language:language(),events}),
+  academic:()=>academicModule.academicView({language:language(),state:academicState(),events}),
+  entry:()=>firstStepsView({language:language(),mode:profile.settings.mode,manual:Boolean(ui.entryManual),revisit:learningStart().established}),
+  memory:()=>memoryView({session:ui.memory,words:littleWords,language:language()}),
+  home:homeScreen,
+  quick:quickScreen,
+  little:littleScreen,
+  family:familyScreen,
+  account:accountScreen,
+  starting:()=>startingView({language:language(),saved:currentSavedPlacement(),level:profile.journey.region}),
+  profiles:profilesScreen,
+  onboard:onboardScreen,
+  atlas:atlasScreen,
+  library:()=>learningHome({language:language(),suggestion:pathModule?.pathChoice(events)||learningGoal(events,true).experience||learningGoal(events,true).direction==='exam'?nextStudy():null,level:profile.journey.region,missions:studyPath(pack,profile.journey.region,progress),pathPage:ui.pathLevel===profile.journey.region&&ui.pathOwner===profile.id?ui.pathPage:undefined,due:progress.due.length}),
+  adventures:atlasScreen,
+  workshop:workshopScreen,
+  mission:missionScreen,
+  journal:journalScreen,
+  review:reviewScreen,
+  settings:settingsScreen,
+  placement:placementScreen,
+  studio:studioScreen,
+  pictures:()=>picturePlayView({language:language(),index:ui.pictureIndex,found:ui.pictureFound,feedback:ui.pictureFeedback})
+ };
  document.body.className=`mode-${profile?.settings.mode??'balanced'}`;
  mountScreen(`${ui.notice?`<div class="alert notice" role="status">${esc(ui.notice)} ${btn(t('Dismiss','Đóng'),'dismiss-notice','','text-button')}</div>`:''}${screens[ui.screen]()}`);
 
@@ -1385,6 +1407,7 @@ async function action(name,el){
   const pinned=list.getBoundingClientRect().top<=1;
   selectTab(el);
   if(place)place.tab=el.id;
+  renderGuidance();
   el.focus({preventScroll:true});
   if(pinned){
    const panel=document.getElementById(el.getAttribute('aria-controls'));
@@ -1885,7 +1908,7 @@ async function run(task,initiator=document.activeElement){
  const finishWait=foregroundWait(initiator,t);
  try{await task();}catch(error){finishWait();reportError(error,initiator);}
  finally{
-  ui.busy=false;app.setAttribute('aria-busy','false');finishWait();
+  ui.busy=false;app.setAttribute('aria-busy','false');finishWait();introductions.ready();
   if(pendingHistory){const {state}=pendingHistory;pendingHistory=undefined;queueMicrotask(()=>visitHistory(state));}
  }
 }
@@ -1928,7 +1951,6 @@ async function openSearchHit(hit,input){
   if(place?.screen==='academic')place.tab=null;
   await navigate('academic');
   if(kind!=='track'){
-   introductions.quiet();
    const results=document.getElementById('exam-results');
    results?.focus({preventScroll:true});results?.scrollIntoView({block:'nearest'});
   }
@@ -2067,10 +2089,11 @@ const handleChange=e=>run(async()=>{
 // Firefox can emit change and submit in the same task on Enter. An idle
 // search change must never acquire the foreground lock ahead of submission.
 // Cancel before a navigation click so the new page can still offer its own tour.
+// A drag can begin on ordinary prose, including text selected for a note.
 for(const kind of ['pointerdown','keydown','wheel','touchstart','input','compositionstart','play']){
  app.addEventListener(kind,introductions.quiet,{capture:true,passive:true});
 }
-document.addEventListener('visibilitychange',()=>{if(document.hidden)introductions.quiet();});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)introductions.ready();});
 // Native controls don't pass through action(). Let learners use the lit control
 // immediately, without replacing the form, resetting audio, or moving focus.
 function yieldPageTour(event){

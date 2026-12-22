@@ -215,6 +215,9 @@ function paperView(set, state, events, t) {
     ${hard?`<span class="paper-adaptation">${mobile}</span>`:''}
     ${set.checkpoint && !hard ? `<p class="exam-condition" lang="en" translate="no">${state.familiar ? 'Previously opened checkpoint.' : 'First recorded opening of this checkpoint.'} Word help is closed. Explanations open after submission.${state.resumed ? ' Your answers were restored.' : ''}</p>` : ''}
     ${state.startedAt && !hard ? `<p class="practice-clock" lang="en" translate="no">Elapsed since opening <practice-clock data-start="${state.startedAt}"></practice-clock> · Suggested ${set.targetMinutes} min</p>` : ''}
+    ${state.startedAt!=null?`<p class="exam-clock-guide">${hard?
+      guideText(t('Use the arrows to change questions. **Atlas submits when time runs out.**','Dùng mũi tên để chuyển câu. **Hết giờ, Atlas tự nộp bài.**')):
+      guideText(t('Use the arrows to change questions. Choose **Review** when you are ready to submit.','Dùng mũi tên để chuyển câu. Khi muốn nộp bài, chọn **Xem lại**.'))}</p>`:''}
     <div class="paper-bar">
       ${paperNavigation(set,t,clock)}
       <div class="exam-tools">${sourceNav}${wordHelp}<span><b data-answered>0</b> / ${set.items.length} ${t('answered','câu đã trả lời')}</span></div>

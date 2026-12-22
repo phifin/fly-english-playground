@@ -3,6 +3,7 @@ import { copy, notes, instruction, feedback } from './fixtures.js';
 import { scene } from './scene.js';
 import { readGuidance, writeGuidance } from './guidance.js';
 
+import {observatoryGuide} from './observatory-guide.js';
 import {installContextHelp} from './context-help.js';
 const app = document.querySelector('#app');
 const mountHelp=installContextHelp(app);
@@ -16,6 +17,7 @@ const ui = {
   counterexample: null, reflection: '', transferDraft: '', running: false,
   frame: null, step: null, showResult: false, hover: null,
 };
+const tour=observatoryGuide(app,ui);
 const timers = new Set();
 let resumeRun = null;
 const escape = value => String(value).replace(/[&<>"']/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[ch]);
@@ -102,6 +104,7 @@ function dialog() {
 }
 
 function render() {
+  tour.close();
   const focusKey = document.activeElement?.dataset?.focusKey;
   const selection = focusKey && typeof document.activeElement?.setSelectionRange === 'function' ? [document.activeElement.selectionStart, document.activeElement.selectionEnd] : null;
   const continuingDialog = !!app.querySelector('dialog[open]') && !!ui.dialog;
@@ -117,7 +120,7 @@ function render() {
   document.body.className = `mode-${ui.mode} ${quiet() ? 'quiet' : ''}`;
   app.innerHTML = `<header class="site-header"><a class="brand" href="#atlas-top" aria-label="${t('The Unfolding Atlas home','Trang chủ The Unfolding Atlas')}"><img src="./assets/atlas-mark.svg" alt="" width="39" height="39"/><span>The Unfolding <em>Atlas</em><small>${t('A little light, a new discovery','Ánh sáng nhỏ, khám phá mới')}</small></span></a><div class="header-actions"><button class="journal-button" data-action="journal">${icon('book')}<span>${text.journal}</span><i class="journal-count">${state.discoveries.length}</i></button><button class="icon-button motion-button" data-action="motion" aria-label="${quiet() ? text.living : text.settings}" title="${quiet() ? text.living : text.settings}" aria-pressed="${quiet()}">${icon('settings')}</button><label class="language-picker"><span class="sr-only">${t('Guidance language','Ngôn ngữ hướng dẫn')}</span><select id="language" aria-label="${t('Guidance language','Ngôn ngữ hướng dẫn')}"><option value="en" ${ui.lang === 'en' ? 'selected' : ''}>English</option><option value="vi" ${ui.lang === 'vi' ? 'selected' : ''}>Tiếng Việt</option></select></label></div></header>
     <main><div class="journey-line"><span>${icon('compass')}${text.journey}</span><span class="chapter-number">${text.chapter}</span></div>
-    <section class="introduction"><div><h1>${text.title.replace('\n', '<br/>')}</h1><p>${text.subtitle}</p></div><div class="mode-picker"><span class="eyebrow">${ui.lang === 'vi' ? 'CÁCH BẠN MUỐN CHƠI' : 'YOUR WAY TO PLAY'}</span><div class="mode-tabs" role="group" aria-label="Experience mode">${Object.keys(text.modes).map(mode => `<button data-action="mode" data-value="${mode}" aria-pressed="${ui.mode === mode}">${text.modes[mode]}</button>`).join('')}</div><p>${text.modeDetails[ui.mode]}</p></div></section>
+    <section class="introduction"><div><h1>${text.title.replace('\n', '<br/>')}</h1><p>${text.subtitle}</p><button type="button" class="light-guide" data-action="guide-replay" ${ui.running?'disabled':''}>${icon('compass')}${t('How to play','Cách chơi')}</button></div><div class="mode-picker"><span class="eyebrow">${ui.lang === 'vi' ? 'CÁCH BẠN MUỐN CHƠI' : 'YOUR WAY TO PLAY'}</span><div class="mode-tabs" role="group" aria-label="Experience mode">${Object.keys(text.modes).map(mode => `<button data-action="mode" data-value="${mode}" aria-pressed="${ui.mode === mode}">${text.modes[mode]}</button>`).join('')}</div><p>${text.modeDetails[ui.mode]}</p></div></section>
     <section class="adventure" id="play-space" tabindex="-1" aria-label="The folded observatory"><div class="world-column"><div class="world-heading"><div><span class="location-dot"></span><strong>${ui.lang === 'vi' ? 'Đài quan sát gấp giấy' : 'The folded observatory'}</strong></div><span class="weather">${icon('sun')}${state.weather === 'clear' ? text.clear : text.mist}</span></div>
       <div class="world-stage ${ui.running ? 'is-running' : ''}">${scene({ plan, frame: ui.frame, weather: state.weather, discoveries: state.discoveries, running: ui.running, step: ui.step })}
       <button class="hotspot note-hotspot roof-note" data-action="note" data-value="roof-note" aria-label="${text.note}: ${notes[state.weather][0].title}"><span>${ui.inspected.has(noteKey('roof-note')) ? '✓' : '1'}</span>${icon('book')}</button>
@@ -185,6 +188,7 @@ app.addEventListener('click', event => {
   if (!button || button.disabled) return;
   const { action, value, command } = button.dataset;
   if (ui.running && !['mode', 'note', 'journal', 'dismiss', 'motion', 'translate'].includes(action)) return;
+  if (tour.handle(action)) return;
   if (action === 'mode') { ui.mode = value; }
   else if (action === 'route') { plan = { ...plan, route: value }; ui.showResult = false; ui.counterexample = null; }
   else if (action === 'setting' || action === 'toggle') {

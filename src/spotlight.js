@@ -12,7 +12,8 @@ export function mountSpotlight({root,target,bubble,onEscape,revealTarget=true,pr
  if(!target||!bubble||!target.getClientRects().length)return ()=>{};
  const win=root.ownerDocument.defaultView;
  const shade=root.ownerDocument.createElement('div');shade.className='coach-shade';shade.setAttribute('aria-hidden','true');
- root.append(shade);bubble.classList.add('coach-popover');bubble.setAttribute('role','region');
+ // Keep the two layers in the same stacking context during a page transition.
+ bubble.before(shade);bubble.classList.add('coach-popover');bubble.setAttribute('role','region');
  // This game asks the learner to choose between several cards. Reserve space
  // for Nim above the whole board, including while a web font is settling.
  const memoryBoard=bubble.dataset.guideTopic==='memory'?target.closest('.memory-board'):null;
@@ -22,11 +23,16 @@ export function mountSpotlight({root,target,bubble,onEscape,revealTarget=true,pr
  const tour=['atlas','tour'].includes(bubble.dataset.guideMode);
  const task=target.closest('.activity-panel');
  const answerActions=target.matches('[data-answer="gap"]')?task?.querySelector('.activity-actions'):null;
+ // A book can reopen directly at a question. Leave its first choice or
+ // editor tappable while the spotlight introduces the recording or prompt.
+ const firstAnswer=topic==='book-question'&&bubble.dataset.guideStep==='question'
+  ?target.closest('.book-study')?.querySelector('.book-options button, [data-form="book-answer"] input, [data-action="path-book-tile"]'):null;
  // Only the input is lit, but the adjacent Check and Show an answer buttons
  // must stay usable too. Reserve their space even before the first keystroke.
  function placementAnchor(r){
-  if(!answerActions)return r;
-  const {bottom}=answerActions.getBoundingClientRect();
+  const end=answerActions??firstAnswer;
+  if(!end)return r;
+  const bottom=Math.max(r.bottom,end.getBoundingClientRect().bottom);
   return {top:r.top,left:r.left,right:r.right,width:r.width,bottom,height:bottom-r.top};
  }
  let priorDescription;
@@ -54,7 +60,7 @@ export function mountSpotlight({root,target,bubble,onEscape,revealTarget=true,pr
    if(group.getBoundingClientRect().height>room){
     // At large text sizes even the first set of choices can fill the screen.
     // Keep a usable choice in view together with Skip and Next.
-    next=[...group.querySelectorAll('button:enabled, input:enabled, select:enabled, summary, h2, strong')]
+    next=[...group.querySelectorAll('button:enabled, input:enabled, select:enabled, summary, h2, strong, legend, li, p')]
      .find(el=>el.getClientRects().length&&el.getBoundingClientRect().height<=room)??group;
    }
   }
@@ -75,6 +81,12 @@ export function mountSpotlight({root,target,bubble,onEscape,revealTarget=true,pr
   return {width:v?.width??win.innerWidth,height:v?.height??win.innerHeight,left:v?.offsetLeft??0,top:v?.offsetTop??0};
  }
  function place(){frame=0;if(closed||!target.isConnected)return;
+  if(remeasure){
+   remeasure=false;
+   const nextSize=textSize(),changed=fitGroup();
+   if((changed||tour&&nextSize!==size)&&!manipulating)reveal();
+   size=nextSize;
+  }
   const viewport=view(),r=target.getBoundingClientRect();
   const visible=!manipulating&&r.bottom>viewport.top&&r.top<viewport.top+viewport.height&&r.right>viewport.left&&r.left<viewport.left+viewport.width&&r.width>0;
   shade.hidden=!visible;bubble.hidden=!memoryBoard&&!visible;
@@ -88,7 +100,7 @@ export function mountSpotlight({root,target,bubble,onEscape,revealTarget=true,pr
   // Leave the section switcher exposed if there is room on the other side.
   const tabs=root.querySelector('.section-tabs')?.getBoundingClientRect();
   const coversTabs=tabs&&tabs.bottom>r.top-bubble.scrollHeight-12&&tabs.top<r.top&&tabs.bottom>viewport.top;
-  const preferAbove=!coversTabs&&['home','learning','progress','adventure','review','memory'].includes(topic);
+  const preferAbove=!coversTabs&&(firstAnswer||['home','learning','progress','adventure','review','memory'].includes(topic));
   const anchor=placementAnchor(r);
   const above=r.top-viewport.top-24,below=viewport.top+viewport.height-anchor.bottom-24;
   // In landscape or beside a keyboard, the space on the clear side of
@@ -160,22 +172,18 @@ export function mountSpotlight({root,target,bubble,onEscape,revealTarget=true,pr
   if(!manipulating&&(changed||turned||typing&&next.height<viewHeight-50||tour&&Math.abs(next.height-viewHeight)>90))reveal();
   viewWidth=next.width;viewHeight=next.height;schedule();
  }
+ const textSize=()=>win.getComputedStyle(root.ownerDocument.documentElement).fontSize;
+ let size=textSize(),remeasure=false;
  if(revealTarget)reveal();
  place();
  // Redraws preserve the existing veil. Only a genuinely new guide fades in.
  // The spotlight itself always follows the actual control without spatial lag.
  if(!previous){animateVisual(shade,[{opacity:0},{opacity:1}],motionTiming.guide);animateVisual(bubble,[{opacity:0,transform:'translateY(6px)'},{opacity:1,transform:'none'}],motionTiming.guide);}
  else if(previous.box){const current=bubble.getBoundingClientRect(),dx=Math.max(-8,Math.min(8,previous.box.x-current.x)),dy=Math.max(-8,Math.min(8,previous.box.y-current.y));if(Math.abs(dx)+Math.abs(dy)>1||bubble.dataset.guideMode==='atlas')animateVisual(bubble,[{opacity:.54,transform:`translate(${dx}px,${dy}px)`},{opacity:1,transform:'none'}],motionTiming.guide);}
- // Enlarged type can push the entire group outside the viewport without
- // firing window.resize. Re-anchor on a type change, never on ordinary scroll.
- const textSize=()=>win.getComputedStyle(root.ownerDocument.documentElement).fontSize;
- let size=textSize();
+ // Revealing the target can resize the bubble. Defer layout writes to
+ // the next frame to avoid a ResizeObserver feedback loop.
  const observer=new ResizeObserver(()=>{
-  if(closed)return;
-  const nextSize=textSize(),changed=fitGroup();
-  if((changed||tour&&nextSize!==size)&&!manipulating)reveal();
-  size=nextSize;
-  schedule();
+  if(!closed){remeasure=true;schedule();}
  });
  observer.observe(group);observer.observe(bubble);
  win.addEventListener('resize',resized);win.addEventListener('scroll',schedule,true);win.visualViewport?.addEventListener('resize',resized);win.visualViewport?.addEventListener('scroll',schedule);root.addEventListener('keydown',key);
