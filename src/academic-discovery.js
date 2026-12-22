@@ -24,6 +24,7 @@ export const examPaths = {
 };
 
 // Show the additional skill filter only when its catalogue is available.
+export const warmupLabel='Vocabulary scanning · warm-up';
 let typedPapers, ieltsTypes;
 export function questionTypes(track) {
   if (track!=='ielts') return examPaths[track]?.types;
@@ -31,7 +32,7 @@ export function questionTypes(track) {
   if (typedPapers!==sets) {
     typedPapers=sets;
     const hasVocabulary=sets.some(s=>s.track==='ielts' && s.guide?.types.includes('vocabulary'));
-    ieltsTypes=hasVocabulary ? {...examPaths.ielts.types, vocabulary:'Vocabulary scanning · warm-up'} : examPaths.ielts.types;
+    ieltsTypes=hasVocabulary ? {...examPaths.ielts.types, vocabulary:warmupLabel} : examPaths.ielts.types;
   }
   return ieltsTypes;
 }
@@ -80,7 +81,7 @@ export function paperGuide(set) {
 
 // These terms are only for finding a set. They never translate the question,
 // serialize responses or resolve the lazily constructed bank of scored items.
-const typeKeywords = {
+export const typeKeywords = {
   vocabulary:'Vocabulary scanning lexical meaning từ vựng dò tìm từ',
   claims:'TFNG T F NG True False Not Given Đúng sai không có thông tin không đề cập đối chiếu nhận định',
   views:'YNNG Y N NG Yes No Not Given Ý kiến quan điểm tác giả đồng ý không đề cập',
@@ -119,17 +120,17 @@ function paperIndex(set) {
 }
 
 export const examPageSize = 4;
-export function explorePapers(track, filters = {}, progress = {}) {
+export function matchingPapers(track, filters = {}, progress = {}) {
   const path = examPaths[track];
-  if (!path) return {items:[],total:0,page:0,pages:0};
-  const search = lessonMatcher(filters.query);
+  if (!path) return [];
+  const search = lessonMatcher(String(filters.query??'').replace(/(part|phần|phan)([567])/gi,'$1 $2'));
   const type = Object.hasOwn(questionTypes(track), filters.type) ? filters.type : '';
   const latest = new Map();
   for (const entry of progress.history ?? []) {
     const id = entry.result.set.id;
     if (!latest.has(id)) latest.set(id,entry.result);
   }
-  const matches = availablePapers().filter(set => {
+  return availablePapers().filter(set => {
     if (set.track !== track || set.checkpoint) return false;
     const {types} = paperGuide(set);
     if (type && !types.includes(type)) return false;
@@ -138,8 +139,15 @@ export function explorePapers(track, filters = {}, progress = {}) {
     if (filters.status === 'quick' && paperGuide(set).minutes > 5) return false;
     if (filters.status === 'fresh' && progress.seen?.has(set.id)) return false;
     if (filters.status === 'resume' && !progress.active?.has(set.id)) return false;
+    if (filters.paper) return set.id === filters.paper;
     return !filters.query || search(paperIndex(set));
   });
+}
+
+export function explorePapers(track, filters = {}, progress = {}) {
+  if (!examPaths[track]) return {items:[],total:0,page:0,pages:0};
+  const type = Object.hasOwn(questionTypes(track), filters.type) ? filters.type : '';
+  const matches = matchingPapers(track,filters,progress);
   const pages = Math.ceil(matches.length / examPageSize);
   const page = Math.max(0, Math.min(Math.trunc(Number(filters.page)) || 0, pages - 1));
   return {items:matches.slice(page * examPageSize,(page + 1) * examPageSize),total:matches.length,page,pages,type};

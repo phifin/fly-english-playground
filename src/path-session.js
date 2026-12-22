@@ -5,14 +5,25 @@ import {fieldAction,loadFields,loadDrills} from './field-library.js';
 import {validChoice} from './path-revisions.js';
 import {visitBook} from './book-study.js';
 export {bookDraft} from './book-study.js';
-export {releaseAudio} from './book-room.js';
-export {drillDraft} from './focused-practice.js';
+export {bookSearchScope,releaseAudio} from './book-room.js';
+export {drillDraft,drillIds} from './focused-practice.js';
 export {pathView,pathChoice,pathSuggestion} from './path-view.js';
 
 export async function visitPath(s,name,el,{events,history,level,write,speak,paper}){
  const value=el.dataset.value;
  const {p,proof}=learnerPlan(events,level,history,s.path);
  const view=(page,change={})=>({owner:s.owner,path:p.id,page,...change});
+ if(name==='path-search-book'){
+  const shelf=await visitBook(view('books'),'path-books',{dataset:{kind:el.dataset.kind}},{events,write,speak,paper});
+  if(!shelf?.rows)return shelf;
+  return visitBook(shelf,'path-book-open',el,{events,write,speak,paper});
+ }
+ if(name==='path-search-field'||name==='path-search-drill'){
+  const drill=name==='path-search-drill';
+  const shelf=drill?await loadDrills(view('fields')):await loadFields(view('fields'));
+  if(shelf.failure)return shelf;
+  return fieldAction(shelf,drill?'path-drill-track':'path-field-open',el,{events,write,speak});
+ }
  if(name==='path-books'||name==='path-tab'&&value==='books'||s.page==='books'&&name.startsWith('path-book-')){
   return visitBook({...s,path:p.id},name,el,{events,write,speak,paper});
  }

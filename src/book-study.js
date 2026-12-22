@@ -20,17 +20,20 @@ function index(entry){
   ...(b.goal??[]),...(b.types??[]).flatMap(k=>[k,labels[k]??'']),b.objective,b.skill?.title?.join(' '),b.track,b.section?'section':'',b.checkpoint?'reserved':'',entry.id];
  return {...entry,terms:foldTerms(terms.join(' '))};
 }
+export function extractEntries(groups){
+ return groups.flatMap(group=>{
+   const [level,subject]=group.subject.split('-');
+   return Object.keys(group.counts).map(mode=>({
+    id:[group.id,group.subject,mode].join(':'),title:modes[mode].slice(0,2),level,paths:associated[subject],
+    skills:[modes[mode][2]],kind:'extract',group,mode,active:group.active,summary:{items:group.counts[mode],rounds:group.rounds[mode],goal:themes[subject]}
+   }));
+  });
+}
 export async function listing(kind){
  if(discovery.has(kind))return discovery.get(kind);
  let rows;
  if(kind==='extract'){
-  rows=(await directoryInfo()).extracts.flatMap(group=>{
-   const [level,subject]=group.subject.split('-');
-   return Object.keys(group.counts).map(mode=>({
-    id:[group.id,group.subject,mode].join(':'),title:modes[mode].slice(0,2),level,paths:associated[subject],
-    skills:[modes[mode][2]],kind,group,mode,active:group.active,summary:{items:group.counts[mode],rounds:group.rounds[mode],goal:themes[subject]}
-   }));
-  });
+  rows=extractEntries((await directoryInfo()).extracts);
  }else{
   rows=(await catalogue(kind==='foundation'?'lesson':kind)).entries;
   for(const r of rows)if(r.active&&r.summary.skill)coreSkills.set(r.summary.skill.id,r.summary.skill.title);

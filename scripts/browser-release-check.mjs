@@ -1,3 +1,4 @@
+import {verifyLessonSearch} from './browser-lesson-search.mjs';
 import {verifySectionTabs} from './browser-section-tabs.mjs';
 import {verifyDrills} from './browser-drills.mjs';
 import {verifyIntroductions} from './browser-introductions.mjs';
@@ -1501,6 +1502,7 @@ try {
   await verifyStudioRoom(companionTools);
   await verifyExamPlan(companionTools);
   await verifyExamDiscovery(companionTools);
+  await verifyLessonSearch(companionTools);
   await verifyExamWorkspace(companionTools);
   await verifyIntroductions(companionTools);
   await verifySectionTabs(companionTools);

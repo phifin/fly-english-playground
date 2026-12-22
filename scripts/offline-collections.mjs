@@ -27,6 +27,11 @@ export function offlineCollections(files){
  for(const path of files.keys()){
   if(core.has(path)||path==='assets/picture-readers/0009/0.webp')continue;
   const packs=[];
+  const search=path.match(/^data\/published\/search\/(\w+)-/);
+  if(search)packs.push(...({
+   exams:['exams'],study:['lessons','stories','books','audio','paths'],books:['paths'],
+   context:['workshops'],fields:['paths'],drills:['drills']
+  })[search[1]]);
   if(path==='data/published/catalogue.json'||path==='src/catalogue.js')packs.push('paths','drills','exams');
   if(study.has(path))packs.push('lessons','dictionary','stories','books');
   if(paths.has(path)||path.startsWith('data/published/fields/'))packs.push('paths');

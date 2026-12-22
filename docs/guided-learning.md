@@ -50,6 +50,26 @@ In **Xây cùng Nim**, listen to the request or read it. The guide lights the en
 
 ## Find a lesson and keep your place
 
+### Suggestions as you type
+
+A learner who remembers an exercise but has forgotten where to find it can use **Find lessons / Tìm bài học** in the header. On small screens, tap the magnifying glass. Ctrl + K and ⌘ + K also open the search dialog. Try `ielts ghep tieu de`, `TOEIC part5` or `ke chuyen cuoi tuan`. A question type filters the practice shelf. A paper title shows the selected set and its start button. Opening the search or previewing a set leaves the attempt count unchanged.
+
+To stay in one collection, type in the search field beside its filters. The same matching code runs in exam practice, Everyday English, listening lessons, reading, grammar, conversations, dictation, study paths, Lesson finder, Practice library, Focused practice and English in context. Selecting a level or progress filter restricts the eligible titles. The ranking uses lesson metadata only. The existing dictionary, Help articles and private notebooks keep their own search scopes. The header search stays out of placement, personal checks and open exam papers.
+
+The [WAI combobox guidance](https://www.w3.org/WAI/ARIA/apg/patterns/combobox/) and [modal dialog guidance](https://www.w3.org/WAI/ARIA/apg/patterns/dialog-modal/) informed focus and keyboard behaviour. Suggestions leave the caret in the input. Use the arrows to select a row, Enter to accept it, or Escape to dismiss it. Ordinary shelf forms still submit the typed query on Enter until a row is selected. Global search and the recording picker highlight the first match. Vietnamese composition finishes before lookup. Tap **Ẩn gợi ý** to see the controls below the local field.
+
+### Publishing and verification
+
+`scripts/search-catalogue.mjs` reads the public catalogues and active publication at build time. A new title in an existing collection enters the next build automatically. Held editions, retired practice sets, reserved checkpoints, answer keys and drafts stay outside the search data. A new collection format needs a metadata adapter and an opening route. Six content-addressed files keep unrelated additions out of the exam download. The source preview generates the same data on demand. Restart the preview after changing content.
+
+Each collection loads on first use. Opening global search warms all six. A [Web Worker](https://web.dev/articles/off-main-thread) builds a sorted vocabulary and inverted lists once per collection. Each word prefix narrows the candidate set. The UI shows at most seven matches and ignores stale responses. Static requests carry no search text. Previously cached data can work offline. An uncached collection needs a connection, and an unavailable collection is identified by a partial-results notice.
+
+Run `npm run build` then `node scripts/measure-search.mjs` for a local baseline. On 22 December 2026, the catalogue contained 20,042 searchable entries including groups and question types. The six files measured 453,698 bytes combined with gzip, including 48,588 bytes for exams. A Node 24 run over 600 queries took 5.34 ms at the 95th percentile after indexing. On local Chrome 158 the first global result appeared in 215 ms. The next 30 input-to-result updates took 77 ms at the 95th percentile, including a 65 ms typing delay. Server latency, browser caching and device speed affect these numbers.
+
+The release browser check covers search by Vietnamese prefixes, switching to the correct exam type, selecting a title without starting a paper and touch selection at 320 px with 125% text. Manual checks also covered WebKit, returning to an open Help article, keyboard dismissal, offline reload, a failed exam catalogue request with subsequent recovery and a browser without Worker support. A 40-character account name now uses the avatar at the narrowest width. The first design stacked the search icon above the input. Keeping the icon beside the text preserved space for the first suggestion.
+
+### Saving a lesson
+
 Open **Study → Study paths → Lesson finder** or **Học → Lộ trình → Tìm bài học**. Search Help for “find and save” or “tìm và lưu”. Choose Foundations, Lessons, Listening, Language in use or Exam papers. Open **More filters** (**Bộ lọc**) to select a skill, study path or level. On collections with progress, choose **In progress** (**Đang học**) and search to resume saved work. For excerpts, progress refers to practice rounds within a topic. Open a title to see its worked example. A learner who already knows the idea can skip the prerequisite. A guided attempt or transcript request is recorded as support. Look under Progress for distinct completed lessons and rounds, and under the original category for resumable work and corrections. Exam timing, support restrictions and review stay in the exam room.
 
 On a lesson introduction, choose **Keep offline** or **Giữ ngoại tuyến** and wait for confirmation before disconnecting. Removing pins affects shared public downloads on the device. Profile answers are stored separately. The [content guide](content-engine.md) covers limits and recovery.

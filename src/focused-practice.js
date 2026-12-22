@@ -1,3 +1,4 @@
+import {foldTerms,lessonMatcher} from './lesson-search.js';
 import {shelfPager,shelfSizes,collectionHeading} from './lesson-shelf.js';
 import {questionSteps,answerComparison} from './practice-feedback.js';
 import {escapeText as esc} from './learning-doors.js';
@@ -103,7 +104,7 @@ export async function drillAction(s,name,el,{events,write,speak}){
  if(name==='path-drill-reset')return {...base,offset:0,focus:{}};
  if(name==='path-drill-filter'){
   const form=new FormData(el);
-  return {...base,focus:{area:form.get('area'),context:form.get('context'),level:form.get('level')},offset:0};
+  return {...base,focus:{q:String(form.get('q')??'').trim().slice(0,80),area:form.get('area'),context:form.get('context'),level:form.get('level')},offset:0};
  }
  if(name==='path-drill-page')return {...base,offset:+value};
  if(name==='path-drill-track'&&directory.lookup.has(value))return {...base,trackKey:value};
@@ -130,14 +131,18 @@ export async function drillAction(s,name,el,{events,write,speak}){
 // Each situation has one title. Its original level-specific keys still open
 // exactly the same practice rounds and saved work.
 export function practiceGroups(tracks,filter={}){
- const groups=new Map();
+ const groups=new Map(),match=lessonMatcher(filter.q);
  for(const row of tracks){
+  if(filter.q&&!match(foldTerms([...areas[row.area].slice(0,2),...contexts[row.context],row.level].join(' '))))continue;
   if(['area','level','context'].some(key=>filter[key]&&filter[key]!==row[key]))continue;
   const key=row.area+'-'+row.context;
   if(!groups.has(key))groups.set(key,{area:row.area,context:row.context,tracks:[]});
   groups.get(key).tracks.push(row);
  }
  return [...groups.values()];
+}
+export function drillIds(filter){
+ return practiceGroups(directory.tracks,{...filter,q:''}).flatMap(g=>g.tracks.map(t=>t.key));
 }
 function shelf(s,t,records){
  const {focus:f}=s,rows=practiceGroups(directory.tracks,f);
@@ -159,6 +164,7 @@ function shelf(s,t,records){
  return `${collectionHeading(t('Focused practice','Luyện theo kỹ năng'),t('Choose a situation, then a level for ten questions. Levels reflect sentence length and structure.','Chọn tình huống và trình độ để bắt đầu lượt luyện 10 câu. Atlas gợi ý trình độ dựa vào độ dài và cấu trúc câu.'),'everyday')}
  ${resume?`<div class="path-resume">${button('drill-open',recent,t('Continue','Tiếp tục')+' · '+label(areas,track.area,t)+' · '+track.level+' · '+resume.number,'text-button')}</div>`:''}
  <form class="field-search drill-shelf" data-form="drill-filter" role="search">
+ <label>${t('Skill or situation','Kỹ năng hoặc tình huống')}<input name="q" type="search" maxlength="80" value="${esc(f.q)}" placeholder="${t('Try travel','Thử gõ du lịch')}"></label>
  ${dropdown('area',t('Skill','Kỹ năng'),areas)}${dropdown('context',t('Situation','Tình huống'),contexts)}
  <label>${t('Level','Mức học')}<select name="level">${pick('',t('All','Tất cả'),f.level)}${levels.map(k=>pick(k,k,f.level)).join('')}</select></label>
  <button class="primary">${t('Find rounds','Tìm bài')}</button></form>

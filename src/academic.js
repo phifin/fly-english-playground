@@ -11,7 +11,7 @@ import {paperDeadline, documentGroup, paperState, supportsRehearsal, toolsFor, p
 export {paperDeadline, paperSubmission, supportsRehearsal} from './academic-paper.js';
 import {reviewView} from './academic-review.js';
 export {handleReviewAction} from './academic-review.js';
-import {examPaths, questionTypes, paperGuide, explorePapers, examPageSize, glossForSelection} from './academic-discovery.js';
+import {examPaths, matchingPapers, questionTypes, paperGuide, explorePapers, examPageSize, glossForSelection} from './academic-discovery.js';
 import {academicGlosses} from './academic-glosses.js';
 import {examProgress, lookupSet, nextExamStudy, trackSkills} from './academic-session.js';
 import {sessionMinutes} from './academic-plan.js';
@@ -276,13 +276,20 @@ function setRow(set, progress, records, t) {
     ${button(statusLabel + ' →','academic-start',set.id,'exam-row-start')}</li>`;
 }
 
+export function examSearchScope(track,status,type,events){
+  const papers=matchingPapers(track,{status,type},examProgress(events));
+  return {pack:'exams',tag:track,kinds:['type','paper'],ids:papers.map(p=>p.id),
+    types:[...new Set(papers.flatMap(p=>paperGuide(p).types))]};
+}
+export const isPracticePaper=(track,id)=>availablePapers().some(p=>p.id===id&&p.track===track&&!p.checkpoint);
+
 function practiceLibrary(track, progress, state, records, t) {
   const filters = state.catalog ?? {}, kinds = questionTypes(track), results = explorePapers(track,filters,progress);
   const select = (value,label,current,english = false) => `<option value="${escape(value)}"${value === current ? ' selected' : ''}${english ? ' lang="en" translate="no"' : ''}>${escape(label)}</option>`;
   const types = [['',t('All types','Tất cả')],...Object.entries(kinds)];
   return `<section class="exam-library" aria-labelledby="exam-library-heading"><div class="exam-library-title"><h2 id="exam-library-heading">${t('Find practice sets','Chọn bài luyện')}</h2>
     <span>${t('Word help on selected sets','Một số bài có tra từ')}</span></div>
-    <form class="exam-filters" data-form="academic-filter"><label>${t('Find a topic or skill','Tìm chủ đề hoặc kỹ năng')}<input name="query" type="search" maxlength="90" value="${escape(filters.query)}"></label>
+    <form class="exam-filters" data-form="academic-filter"><label>${t('Title, topic or question type','Tên bài, chủ đề hoặc dạng câu hỏi')}<input name="query" type="search" placeholder="${t('Start typing…','Nhập từ khóa…')}" maxlength="90" value="${escape(filters.query)}"></label>
     <label class="exam-type-picker">${t('Question type','Dạng câu hỏi')}<select data-exam-type-picker>${types.map(([id,label])=>select(id,label,results.type,Boolean(id))).join('')}</select></label>
     <label>${t('Progress','Tiến độ')}<select name="status">${select('',t('Any progress','Tất cả'),filters.status ?? '')}${select('fresh',t('Unopened','Chưa mở'),filters.status)}${select('resume',t('In progress','Đang làm'),filters.status)}${select('completed',t('Completed','Đã làm'),filters.status)}${select('retry',t('With mistakes','Có câu sai'),filters.status)}${select('quick',t('Up to 5 min','Tối đa 5 phút'),filters.status)}</select></label>
     <button type="submit">${t('Find sets','Tìm bài')}</button></form>
@@ -325,7 +332,7 @@ function trackView(track, progress, state, t, language) {
      ['practice',t('Practice','Luyện tập'),'book',`
     ${filtered ? '' : suggestion}
     ${practiceLibrary(track,progress,state,records,t)}
-    ${filtered ? suggestion : ''}`],
+    ${filtered&&!state.catalog?.paper ? suggestion : ''}`],
      ['checks',t('Checkpoints','Kiểm tra'),'check',`
     <section class="exam-checks"><h2>${t('Progress checkpoints','Kiểm tra tiến bộ')}</h2>
       <p>${t('Try a separate set without word help. Choose the timer to track elapsed time.','Tự làm bài mà không tra từ. Chọn Bấm giờ nếu muốn theo dõi thời gian làm bài.')}</p>

@@ -91,7 +91,7 @@ const tours = {
     stop('browse', '[data-study-index] summary, .skill-shelf h3', ['Find your subject', 'Tìm nội dung muốn học'],
       ['Browse by what you want to do, from learning words to reading a story or preparing for an exam.', 'Chọn một mục để xem các bài bên trong. Chẳng hạn, mở Đọc, nghe và nói để tìm truyện hoặc bài nghe.']),
     stop('route', '.path-entry [data-action="path-open"]', ['Follow a study path', 'Học theo lộ trình'],
-      ['Choose a goal for a sequence of short lessons. Use Lesson finder below for a specific skill.', 'Chọn mục tiêu để học theo thứ tự gợi ý. Nếu đã biết tên bài, chọn Tìm bài học ở bên dưới.']),
+      ['Choose a goal for a sequence of short lessons. Use the magnifying glass at the top to search all lessons.', 'Chọn mục tiêu để học theo thứ tự gợi ý. Nếu đã biết tên bài, bấm kính lúp ở đầu trang để tìm nhanh.']),
     stop('review', '.learning-actions [data-action="review"], [data-action="study-begin"]:not(:disabled)', ['Return to practice', 'Làm lại câu từng sai'],
       ['Review gives you another try at earlier difficulties. Guided lessons follow your level.', 'Mở phần ôn tập để xem câu bạn từng trả lời sai. Đọc lời giải rồi thử lại.']),
     stop('level','.guided-lessons .path-lesson',['Lessons at your level','Bài theo trình độ'],
@@ -147,6 +147,8 @@ const tours = {
   'exam-library': [
     stop('sections','.exam-workbench .section-tabs',['Choose what to do','Chọn mục bạn cần'],
       ['Try a practice set, take a checkpoint without word help, review answers or plan your study.', 'Chọn Luyện tập để học từng dạng, Kiểm tra để tự thử sức hoặc Bài đã làm để xem lời giải. Mở Kế hoạch để lên lịch ôn.']),
+    stop('find', '.exam-filters input[name=query]', ['Find a set or a question type', 'Tìm đề hoặc dạng câu hỏi'],
+      ['Type part of a title or a skill. Choose a type to filter the list, or a title to see the set before starting.', 'Gõ vài chữ trong tên đề hoặc dạng câu hỏi. Chọn một dạng để lọc các đề phù hợp, hoặc chọn tên đề để xem thông tin trước khi làm.']),
     stop('type', '.exam-type-picker', ['Target one question type', 'Luyện một dạng câu hỏi'],
       ['Use a question type to narrow the practice sets. Reading passages and questions stay in English.', 'Chọn dạng câu hỏi để chỉ xem bài phù hợp. Bài đọc và câu hỏi vẫn bằng tiếng Anh.']),
     stop('checkpoint', '.exam-checks h2', ['Check progress', 'Kiểm tra tiến bộ'],

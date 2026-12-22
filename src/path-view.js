@@ -58,7 +58,7 @@ function routeWindow(items,s,t){
  const initial=Math.floor(Math.max(0,rows.findIndex(u=>u.id===s.expand))/size);
  const page=Math.max(0,Math.min(s.routePage??initial,pages-1)),start=page*size;
  const label=t('Search these lessons','Tìm trong các bài này');
- const tools=`<form class="route-search" data-form="route-search" role="search">
+ const tools=`<form class="route-search" data-form="route-search" role="search" data-search-ids="${esc(items.map(u=>u.id).join(' '))}">
  <input type="search" name="q" value="${esc(query)}" maxlength="80" placeholder="${label}" aria-label="${label}">
  <button class="primary">${t('Search','Tìm')}</button>
  ${query?button('path-clear-search','',t('Clear','Xóa'),'text-button'):''}</form>

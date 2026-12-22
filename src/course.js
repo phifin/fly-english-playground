@@ -6,10 +6,17 @@ const courseUnits=[...coreUnits,...expressionUnits];
 import {listeningUnits} from './course-listening.js';
 import {guideArt} from './guide-art.js';
 import {libraryAction, libraryForm, libraryView, lessonLexicon, courseBack} from './reading-library.js';
-import {courseHome, courseLevels, listeningHome, selectCourseFocus, skillName, courseObjective} from './course-discovery.js';
+import {courseHome, courseLevels, findLessons, listeningHome, selectCourseFocus, skillName, courseObjective} from './course-discovery.js';
 import {courseReview, readingTask, clipAttribution, meaningPrompt} from './course-corrections.js';
 import {vocabularyProgress} from './reading-progress.js';
-export {readingChecks} from './reading-library.js';
+export {readingChecks,readerIds} from './reading-library.js';
+
+export function courseSearchScope(state){
+ const audio=state.page==='listening';
+ const list=audio?listeningUnits.filter(u=>Boolean(u.script)===(state.voiceMode==='message'))
+  :findLessons(courseUnits,{...state,lessonQuery:''});
+ return {pack:'study',kinds:[audio?'audio':'course'],ids:list.map(u=>u.id)};
+}
 
 const units=new Map([...courseUnits,...listeningUnits].map(u=>[u.id,u]));
 export const courseUnit=id=>units.get(id);

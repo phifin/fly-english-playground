@@ -1,5 +1,8 @@
 import http from 'node:http';
-import { readFile, lstat, realpath } from 'node:fs/promises';
+import {readFileSync} from 'node:fs';
+import {tmpdir} from 'node:os';
+import {createHash} from 'node:crypto';
+import { readFile, lstat, realpath, mkdtemp, rm, writeFile, mkdir } from 'node:fs/promises';
 import { resolve, extname, sep, relative } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { contentTypes, isPublicRelative, contentSecurityPolicy } from './public-files.mjs';
@@ -24,6 +27,24 @@ export async function startServer({ directory = process.argv.includes('--dist') 
   directory = await realpath(resolve(directory));
   const config = (await import(`${pathToFileURL(resolve(directory, 'public-config.js')).href}?serve=${Date.now()}`)).cloudConfig;
   const policy = contentSecurityPolicy(config, { header: true });
+  // Materialise just the generated catalogue for a source preview, once per
+  // server. Never expose source receipts or write generated data to the repo.
+  let preview,temp;
+  async function preparePreview(){
+    const {publication}=await import('./catalogue/publish.mjs');
+    const {searchCatalogue}=await import('./search-catalogue.mjs');
+    temp=await realpath(await mkdtemp(resolve(tmpdir(),'atlas-preview-')));
+    const published=publication({directory:temp});
+    const packs=searchCatalogue(published,key=>JSON.parse(readFileSync(resolve(root,'data/published/'+key+'.json'))));
+    await mkdir(resolve(temp,'data/published/search'),{recursive:true});
+    await mkdir(resolve(temp,'src'));
+    await writeFile(resolve(temp,'data/published/catalogue.json'),published.document);
+    for(const [name,pack] of Object.entries(packs))await writeFile(resolve(temp,'data/published/search/'+name+'.json'),JSON.stringify(pack));
+    const source=await readFile(resolve(root,'src/catalogue.js'),'utf8');
+    const digest=createHash('sha256').update(published.document).digest('hex');
+    await writeFile(resolve(temp,'src/catalogue.js'),source.replace('__ATLAS_CONTENT_DIGEST__',digest));
+    return temp;
+  }
   const server = http.createServer(async (request, response) => {
     let url;
     try { url = new URL(request.url, 'http://127.0.0.1'); }
@@ -34,11 +55,17 @@ export async function startServer({ directory = process.argv.includes('--dist') 
       response.writeHead(308, { Location: basePath + url.search }); response.end(); return;
     }
     if (!pathname.startsWith(basePath)) { response.writeHead(404); response.end('Not found'); return; }
-    const target = publicPath(pathname.slice(basePath.length), directory);
+    let target = publicPath(pathname.slice(basePath.length), directory);
     if (!target) { response.writeHead(404); response.end('Not found'); return; }
     try {
+      const path=relative(directory,target).split(sep).join('/');
+      let tree=directory;
+      if(directory===resolve(root)&&(path==='src/catalogue.js'||path==='data/published/catalogue.json'||path.startsWith('data/published/search/')||path.startsWith('volumes/'))){
+        tree=await (preview??=preparePreview());
+        target=resolve(tree,path);
+      }
       const actual = await realpath(target);
-      if (!actual.startsWith(directory + sep) || !isPublicRelative(relative(directory, actual).split(sep).join('/'))
+      if (!actual.startsWith(tree + sep) || !isPublicRelative(relative(tree, actual).split(sep).join('/'))
           || (await lstat(target)).isSymbolicLink() || !(await lstat(actual)).isFile()) throw new Error('Not a public file');
       const body = await readFile(actual), type = contentTypes[extname(target).toLowerCase()];
       const headers = {
@@ -65,6 +92,7 @@ export async function startServer({ directory = process.argv.includes('--dist') 
   });
   await new Promise((resolveReady, reject) => { server.once('error', reject); server.listen(port, host, resolveReady); });
   console.log(`The Unfolding Atlas · http://${host}:${server.address().port}${basePath}${relative(root, directory) === 'dist' ? ' · built release' : ''}`);
+  server.once('close',()=>{if(temp)void rm(temp,{recursive:true,force:true});});
   return server;
 }
 

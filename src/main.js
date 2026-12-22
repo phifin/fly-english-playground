@@ -1,3 +1,4 @@
+import {installSearch,searchButton} from './search-ui.js';
 import {sectionTabs,selectTab,revealTab,tabKeyboard} from './section-tabs.js';
 import {pageTarget} from './lesson-shelf.js';
 import {guideArt} from './guide-art.js';
@@ -825,9 +826,13 @@ function helpScreen(){
  return (back?btn(t('← Back','← Quay lại'),back==='entry'?'entry-options':'profiles','','back-link'):'')+
   guideBook.userGuideView({language:language(),filter:helpFilter,readerReady:Boolean(start?.readerReady),established:Boolean(start?.established),hasProfile:Boolean(profile),dependent:profile?.kind==='dependent'});
 }
+function canSearch(){
+ return profile&&learningStart().readerReady&&!['placement','checks','entry','onboard','little','memory'].includes(ui.screen)
+  &&!(ui.screen==='academic'&&academic.set);
+}
 function header(){
  const navigation=profile&&learningStart().established&&!['entry','onboard','little','memory','placement'].includes(ui.screen)?`<nav class="main-nav" aria-label="${t('Main navigation','Điều hướng chính')}">${[['home',t('Home','Trang chủ')],['library',t('Study','Học')],['journal',t('Progress','Tiến bộ')],['help',t('Help','Hướng dẫn')]].map(([route,label])=>`<button type="button" data-action="${route}">${label}${route==='review'&&progress.due.length?` <span class="badge">${progress.due.length}</span>`:''}</button>`).join('')}</nav>`:'';
- return `<header class="masthead"><a class="wordmark" href="#" aria-label="The Unfolding Atlas" data-action="home"><img src="./assets/atlas-mark.svg" alt="" width="34" height="34"><span><span class="wordmark-prefix">The Unfolding </span><strong>Atlas</strong></span></a><span class="edition">${t('Play. Learn. Grow.','Chơi vui, học mỗi ngày.')}</span>${navigation}<div class="guidance-switch" role="group" aria-label="${t('Interface language','Ngôn ngữ giao diện')}"><button type="button" data-action="guidance-language" data-value="en" lang="en" aria-label="EN · English" aria-pressed="${language()==='en'}"><span class="language-long">English</span><span class="language-short" aria-hidden="true">EN</span></button><button type="button" data-action="guidance-language" data-value="vi" lang="vi" aria-label="VI · Tiếng Việt" aria-pressed="${language()==='vi'}"><span class="language-long">Tiếng Việt</span><span class="language-short" aria-hidden="true">VI</span></button><span class="language-marker" aria-hidden="true"></span></div>${accountHeader({status:identityStatus(),profile,language:language()})}
+ return `<header class="masthead"><a class="wordmark" href="#" aria-label="The Unfolding Atlas" data-action="home"><img src="./assets/atlas-mark.svg" alt="" width="34" height="34"><span><span class="wordmark-prefix">The Unfolding </span><strong>Atlas</strong></span></a><span class="edition">${t('Play. Learn. Grow.','Chơi vui, học mỗi ngày.')}</span>${navigation}${navigation&&canSearch()?searchButton(t):''}<div class="guidance-switch" role="group" aria-label="${t('Interface language','Ngôn ngữ giao diện')}"><button type="button" data-action="guidance-language" data-value="en" lang="en" aria-label="EN · English" aria-pressed="${language()==='en'}"><span class="language-long">English</span><span class="language-short" aria-hidden="true">EN</span></button><button type="button" data-action="guidance-language" data-value="vi" lang="vi" aria-label="VI · Tiếng Việt" aria-pressed="${language()==='vi'}"><span class="language-long">Tiếng Việt</span><span class="language-short" aria-hidden="true">VI</span></button><span class="language-marker" aria-hidden="true"></span></div>${accountHeader({status:identityStatus(),profile,language:language()})}
  </header>`;
 }
 
@@ -847,6 +852,7 @@ function mountScreen(markup){
   else link.removeAttribute('aria-current');
  }
  shellMain.innerHTML=markup;
+ finder.bind(ui.screen==='course'&&['listening','grammar'].includes(courseState?.page));
  if(place?.screen===ui.screen&&place.tab)selectTab(document.getElementById(place.tab));
  const notice=shellMain.querySelector('.alert.notice');
  if(notice)placeNotice(notice);
@@ -993,7 +999,7 @@ async function saveStudioDraft(){
  draftSave=operation;await operation;
  if(studioState===s&&profile?.id===owner){s.savedDraft=key;await refresh();}
 }
-async function openStudio(page){
+async function openStudio(page,hit){
  if(!profile||!learningStart().readerReady){await navigate('entry');return;}
  const owner=profile.id;
  await saveDraft();
@@ -1001,9 +1007,11 @@ async function openStudio(page){
  if(profile?.id!==owner)return;
  const s={owner,page};
  if(page==='conversations'&&ui.screen==='studio'&&studioState?.owner===owner&&studioState.page==='dialogue'){
-  s.scenePage=studioState.scenePage;s.sceneBand=studioState.sceneBand;
+  s.scenePage=studioState.scenePage;s.sceneBand=studioState.sceneBand;s.sceneQuery=studioState.sceneQuery;
  }
- if(page==='dictation')s.dictation=studioModule.openDictation(events,profile.journey.region);
+ if(page==='dictation')s.dictation=studioModule.openDictation(events,profile.journey.region,hit?.id);
+ if(hit?.kind==='scene'){s.page='dialogue';s.dialogue=studioModule.startDialogue(hit.id,events,false);}
+ if(hit?.kind==='story'){s.page='story';s.story=hit.id;}
  studioState=s;
  await navigate('studio');
 }
@@ -1148,8 +1156,8 @@ function viewBookmark(){
   return {key:[s.page,s.unit,s.book,s.grammarNote].join('/'),course:Object.fromEntries(fields.filter(k=>s[k]!==undefined).map(k=>[k,s[k]]))};
  }
  if(ui.screen==='studio'&&studioState){
-  const {page,story,passage,dialogue,sceneBand,scenePage,dictation}=studioState;
-  return {key:[page,story,dialogue?.scenarioId].join('/'),page,story,passage,sceneBand,scenePage,clip:dictation?.clipId,scenario:dialogue?.scenarioId};
+  const {page,story,passage,dialogue,sceneBand,scenePage,sceneQuery,dictation}=studioState;
+  return {key:[page,story,dialogue?.scenarioId].join('/'),page,story,passage,sceneBand,scenePage,sceneQuery,clip:dictation?.clipId,scenario:dialogue?.scenarioId};
  }
  return {key:''};
 }
@@ -1207,7 +1215,7 @@ async function visitHistory(state){
     courseState=s;await navigate('course');
    }
    else if(destination==='studio'&&studioModule){
-    const s={owner,page:book.page,story:book.story,passage:book.passage,sceneBand:book.sceneBand,scenePage:book.scenePage};
+    const s={owner,page:book.page,story:book.story,passage:book.passage,sceneBand:book.sceneBand,scenePage:book.scenePage,sceneQuery:book.sceneQuery};
     if(s.page==='dictation')s.dictation=studioModule.openDictation(events,profile.journey.region,book.clip);
     if(s.page==='dialogue')s.dialogue=studioModule.startDialogue(book.scenario,events);
     studioState=s;await navigate('studio');
@@ -1370,6 +1378,7 @@ async function action(name,el){
   await rememberGuide(openTour.dataset.guideTopic,'skipped');
   closePageTour(openTour);
  }
+ if(name==='find-lessons'&&canSearch()){introductions.quiet();finder.open();return;}
  if(name==='section-tab'){
   const list=el.closest('[data-tabs]');
   if(!list)return;
@@ -1470,7 +1479,7 @@ async function action(name,el){
  if(name==='adventure-brief'){ui.briefStep=el.dataset.value;render();app.querySelector('[data-brief-focus]')?.focus({preventScroll:true});return;}
  if(name==='course'||name.startsWith('course-')){
   const entering=ui.screen!=='course'||courseState?.owner!==profile?.id;
-  const external=['course','course-focus','course-readings','course-resume-reading','course-listening','course-words','course-vocabulary','course-grammar','course-unit','course-retry','course-last','course-resume'];
+  const external=['course','course-focus','course-readings','course-resume-reading','course-listening','course-words','course-vocabulary','course-grammar','course-unit','course-retry','course-last','course-resume','course-book','course-note'];
   if(entering&&!external.includes(name))return;
   if(!profile||!learningStart().readerReady){await navigate('entry');return;}
   const owner=profile.id,origin=ui.screen;
@@ -1880,6 +1889,65 @@ async function run(task,initiator=document.activeElement){
   if(pendingHistory){const {state}=pendingHistory;pendingHistory=undefined;queueMicrotask(()=>visitHistory(state));}
  }
 }
+// Restrict suggestions to the same catalogue and explicit filters as the shelf.
+function searchScope(input){
+ const form=input.form;
+ if(input.hasAttribute('data-clip-query'))return {pack:'study',kinds:['clip']};
+ if(input.dataset.contextFilter)return {pack:'context',ids:contextModule.contextIds(contextState,events)};
+ const filters=Object.fromEntries(new FormData(form));
+ switch(form.dataset.form){
+  case 'academic-filter':return academicModule.examSearchScope(academic.track,filters.status,form.querySelector('[data-exam-type-picker]').value,events);
+  case 'lesson-search':return courseModule.courseSearchScope(courseState);
+  case 'collection-search':return courseState.page==='grammar'?
+   {pack:'study',kinds:['grammar'],level:courseState.grammarBand??courseState.level}:courseModule.courseSearchScope(courseState);
+  case 'shelf-search':return {pack:'study',kinds:['reader'],ids:courseModule.readerIds(courseState)};
+  case 'scene-search':return {pack:'study',kinds:['scene'],ids:form.dataset.searchIds.split(' ')};
+  case 'route-search':return {pack:'study',kinds:['path'],ids:form.dataset.searchIds.split(' ')};
+  case 'book-filter':return pathModule.bookSearchScope(pathState,filters,events);
+  case 'drill-filter':return {pack:'drills',ids:pathModule.drillIds(filters)};
+  case 'field-search':return {pack:'fields',tag:filters.strand,level:filters.level};
+ }
+}
+
+async function openSearchHit(hit,input){
+ if(!canSearch())return;
+ const owner=profile.id,{id,tag,kind}=hit;
+ const localExam=input?.form?.dataset.form==='academic-filter';
+ if(['track','type','paper'].includes(kind)){
+  const status=localExam?input.form.elements.status.value:'';
+  const type=kind==='type'?id:localExam?academic.catalog?.type:'';
+  const catalog={status,type};
+  if(kind==='paper')Object.assign(catalog,{paper:id,query:hit.title[0]});
+  academicModule??=await import('./academic.js');
+  await academicModule.preparePapers(events);
+  if(owner!==profile?.id)return;
+  if(kind==='paper'&&!academicModule.isPracticePaper(tag,id))throw Error(t('Reconnect to open this set.','Hãy kết nối mạng để mở đề này.'));
+  await saveDraft();
+  if(owner!==profile?.id)return;
+  academic={owner,track:tag,catalog};
+  if(place?.screen==='academic')place.tab=null;
+  await navigate('academic');
+  if(kind!=='track'){
+   introductions.quiet();
+   const results=document.getElementById('exam-results');
+   results?.focus({preventScroll:true});results?.scrollIntoView({block:'nearest'});
+  }
+  return;
+ }
+ if(kind==='context')return input?contextAction('context-open',{dataset:{value:id}}):visitContext({},id);
+ if(kind==='mission')return beginMission(id,null,true);
+ if(['clip','story','scene'].includes(kind)){
+  if(input&&kind==='clip')return studioAction('studio-change-recording',id);
+  if(input&&kind==='scene')return studioAction('studio-scenario',id);
+  return openStudio({clip:'dictation',story:'stories',scene:'conversations'}[kind],hit);
+ }
+ const route={course:'course-unit',audio:'course-unit',reader:'course-book',grammar:'course-note',
+  path:'path-unit',field:input?'path-field-open':'path-search-field',drill:input?'path-drill-track':'path-search-drill',
+  lesson:input?'path-book-open':'path-search-book',listening:input?'path-book-open':'path-search-book',extract:input?'path-book-open':'path-search-book'}[kind];
+ if(route)await action(route,{dataset:{value:id,kind}});
+}
+const finder=installSearch({app,t,scopeFor:searchScope,shortcut:button=>button.click(),
+ select:(hit,input)=>run(()=>openSearchHit(hit,input),{dataset:{action:'open-search-hit'}})});
 app.addEventListener('keydown',tabKeyboard);
 app.addEventListener('click',e=>{
  const summary=e.target.closest('summary[data-study-category]');
@@ -2028,6 +2096,10 @@ app.addEventListener('submit',e=>{e.preventDefault();const form=e.target,data=ne
   if(value!==null)await action(destination,{dataset:{value}});
   return;
  }
+ if(form.dataset.form==='scene-search'&&ui.screen==='studio'){
+  studioState.sceneQuery=String(data.get('q')??'').trim().slice(0,80);studioState.scenePage=0;
+  render();app.querySelector('.scene-tools [role=status]')?.focus();return;
+ }
  if(form.dataset.form==='route-search'){await pathAction('path-route-search',form);return;}
  if(['field-search','field-answer','drill-answer','drill-filter','drill-number','book-answer','book-filter','book-position'].includes(form.dataset.form)){await pathAction('path-'+form.dataset.form,form);return;}
  if(form.dataset.form==='context-check'){await contextAction('context-check',form);return;}
@@ -2090,7 +2162,7 @@ app.addEventListener('submit',e=>{e.preventDefault();const form=e.target,data=ne
  }
  if(form.dataset.form==='academic-filter'&&ui.screen==='academic'){
   const state=academicState();if(state.set||state.record||!academicModule.isAcademicTrack(state.track))return;
-  state.catalog={...state.catalog,query:String(data.get('query')??'').trim().slice(0,90),status:String(data.get('status')??''),page:0};
+  state.catalog={...state.catalog,paper:undefined,query:String(data.get('query')??'').trim().slice(0,90),status:String(data.get('status')??''),page:0};
   render();document.getElementById('exam-results')?.focus();return;
  }
  if(form.dataset.form==='academic-plan'&&ui.screen==='academic'){

@@ -12,6 +12,13 @@ function select(t,name,caption,value,items){
  return `<label><span>${caption}</span><select name="${name}"><option value="">${t('All','Tất cả')}</option>${items.map(([id,text])=>`<option value="${esc(id)}" ${value===id?'selected':''}>${esc(text)}</option>`).join('')}</select></label>`;
 }
 const categories=(s,t)=>`<nav class="path-options book-nav" aria-label="${t('Collections','Bộ bài')}">${Object.entries(shelves).map(([id,v])=>btn('kind',t(...v),id,'',`aria-pressed="${s.kind===id}"`)).join('')}</nav>`;
+export function bookSearchScope(s,filter,events){
+ const {done,ongoing}=bookHistory(events);
+ const started=new Set([...ongoing.values()].map(r=>r.entry)),finished=new Set([...done.values()].map(r=>r.entry));
+ const ids=results(s.rows,{...filter,q:''}).filter(({id})=>!filter.progress||
+  (started.has(id)?'started':finished.has(id)?'done':'new')===filter.progress).map(r=>r.id);
+ return {pack:s.kind==='paper'?'exams':'books',kinds:[s.kind==='foundation'?'lesson':s.kind],ids};
+}
 function browse(s,events,t,level){
  const filter=s.filter??{},all=s.rows??[],{done,ongoing}=bookHistory(events);
  // Excerpt rounds have their own saved unit IDs. The shelf groups them by entry.

@@ -1,3 +1,4 @@
+import {searchCatalogue} from './search-catalogue.mjs';
 import {verifyEducation} from './check-education.mjs';
 import {publication,anchor} from './catalogue/publish.mjs';
 import {atomic} from './catalogue/register.mjs';
@@ -116,6 +117,16 @@ export async function build({ sourceRoot = defaultRoot, config = null } = {}) {
   const published=sourceRoot===resolve(defaultRoot)?publication({directory:destination}):null;
   if(published){
     files.set(anchor,published.document);
+    const packs=searchCatalogue(published,name=>JSON.parse(files.get('data/published/'+name+'.json')));
+    const manifest={};
+    for(const [name,data] of Object.entries(packs)){
+      const bytes=Buffer.from(JSON.stringify(data));
+      const path='data/published/search/'+name+'-'+hash(bytes).slice(0,16)+'.json';
+      files.set(path,bytes);
+      manifest[name]=path;
+    }
+    const provider='src/search-provider.js';
+    files.set(provider,Buffer.from(files.get(provider).toString().replace('/* release packs */ null',JSON.stringify(manifest))));
     const module='src/catalogue.js';
     files.set(module,Buffer.from(files.get(module).toString().replace('__ATLAS_CONTENT_DIGEST__',hash(published.document))));
   }

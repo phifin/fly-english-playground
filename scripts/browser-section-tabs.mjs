@@ -49,7 +49,11 @@ export async function verifySectionTabs({newContext,observe,ready,noError,axe,ba
   await press('ArrowLeft');await panel('exam-toefl','plan');
   assert.equal(await target.inputValue(),'Academic vocabulary');
   await press('Home');await panel('exam-toefl','practice');
-  await go('guide-replay');await go('guide-next');await go('guide-next');await panel('exam-toefl','checks');
+  await go('guide-replay');await go('guide-next');
+  await at('[data-guide-step="find"]').waitFor();
+  assert.equal(await query.getAttribute('data-guide-target')!==null,true);
+  await go('guide-next');await at('[data-guide-step="type"]').waitFor();
+  await go('guide-next');await panel('exam-toefl','checks');
   await go('guide-skip');await panel('exam-toefl','practice');
   assert.equal(await query.inputValue(),'campus');
   await go('guidance-language','en');

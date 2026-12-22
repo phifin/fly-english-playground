@@ -1,3 +1,4 @@
+import {foldTerms,lessonMatcher} from './lesson-search.js';
 import {shelfPager} from './lesson-shelf.js';
 import {storyCredits} from './picture-library-view.js';
 import {studioView} from './studio-view.js';
@@ -64,8 +65,10 @@ function conversationMenu(state, language, events) {
     ...['A1','A2','B1','B2','C1','C2'].map(level => [level,level]),
     ['resume',t('In progress','Đang học')],['done',t('Completed','Đã học')]
   ];
-  const scenes = dialogues.filter(s => current==='all' || current===s.level ||
+  const available = dialogues.filter(s => current==='all' || current===s.level ||
     (current==='resume' && latest.get(s.id)?.complete===false) || (current==='done' && latest.get(s.id)?.complete));
+  const match=lessonMatcher(state.sceneQuery);
+  const scenes=available.filter(s=>match(foldTerms([...s.title,...s.goal,s.level].join(' '))));
   const perPage = 6, total = Math.ceil(scenes.length/perPage);
   const page = Math.max(0,Math.min(state.scenePage||0,total-1));
   const recent = [...latest.values()].reverse().find(d=>!d.complete);
@@ -80,8 +83,11 @@ function conversationMenu(state, language, events) {
   };
   return roomHeading(t('Choose a conversation','Luyện hội thoại'), t('Try a reply and see where it takes you.', 'Chọn lời đáp để xem câu chuyện tiếp diễn ra sao.'),'stories') +
     (recent && current==='all' ? button('studio-scenario',t('Continue','Học tiếp')+' · '+loc(dialogueFor(recent.scenarioId).title),recent.scenarioId,'primary scene-resume'):'')+
-    `<div class="scene-tools"><label>${t('Level or progress','Trình độ hoặc tiến độ')}<select data-scene-filter>${shelves.map(([key,name])=>`<option value="${key}" ${current===key?'selected':''}>${name}</option>`).join('')}</select></label>
-    <span role="status">${scenes.length?t(scenes.length===1?'1 scene':scenes.length+' scenes',scenes.length+' tình huống'):t('No conversations here yet. Try another filter.','Chưa có bài phù hợp. Hãy đổi bộ lọc.')}</span></div>
+    `<form class="route-search" data-form="scene-search" role="search" data-search-ids="${esc(available.map(s=>s.id).join(' '))}">
+    <input type="search" name="q" value="${esc(state.sceneQuery)}" maxlength="80" aria-label="${t('Find a conversation','Tìm hội thoại')}" placeholder="${t('Title or situation','Tên bài hoặc tình huống')}">
+    <button class="primary">${t('Search','Tìm')}</button></form>
+    <div class="scene-tools"><label>${t('Level or progress','Trình độ hoặc tiến độ')}<select data-scene-filter>${shelves.map(([key,name])=>`<option value="${key}" ${current===key?'selected':''}>${name}</option>`).join('')}</select></label>
+    <span role="status" tabindex="-1">${scenes.length?t(scenes.length===1?'1 scene':scenes.length+' scenes',scenes.length+' tình huống'):t('No conversations here yet. Try another filter.','Chưa có bài phù hợp. Hãy đổi bộ lọc.')}</span></div>
     <div class="scene-list">${scenes.slice(page*perPage,(page+1)*perPage).map(line).join('')}</div>
     ${shelfPager('studio-scene-page',page,total,t)}`;
 }
@@ -112,7 +118,10 @@ function dictationView(d, language) {
   const result = d.feedback;
   const corrections = result && !result.correct ? `<dl class="studio-diff">${result.missing.length ? `<div><dt>${t('Listen for','Lắng nghe các từ')}</dt><dd>${english(result.missing.join(' · '))}</dd></div>` : ''}${result.extra.length ? `<div><dt>${t('Check these words in your answer','Kiểm tra các từ này trong câu của bạn')}</dt><dd>${english(result.extra.join(' · '))}</dd></div>` : ''}</dl>` : '';
   return roomHeading(t('Sentence dictation','Nghe chép câu'),t('Listen to a sentence, write it, then compare.', 'Nghe một câu, viết lại điều bạn nghe được rồi chọn “Đối chiếu”.'),'listening') + `<section class="studio-dictation">
+    <div class="recording-options">
+    <label>${t('Find a recording','Tìm đoạn nghe')}<input type="search" data-clip-query maxlength="80" placeholder="${t('Title or level','Tên bài hoặc trình độ')}"></label>
     <label class="studio-picker">${t('Choose a recording','Chọn đoạn nghe')}<select data-dictation-picker>${['A1','A2','B1'].map(level=>`<optgroup label="${level}">${recordings.filter(c=>c.level===level).map(c=>`<option value="${c.id}" ${c.id===d.clipId?'selected':''}>${level} · ${loc(c.label)}</option>`).join('')}</optgroup>`).join('')}</select></label>
+    </div>
     ${player}
     ${result ? `<section class="studio-feedback" tabindex="-1" data-studio-feedback><h2>${result.correct ? t('The words match','Các từ đều khớp') : t('Listen again to these words','Nghe lại những từ này')}</h2><p>${t('Your version','Câu bạn viết')} · ${english(d.answer)}</p>${corrections}<p class="fineprint">${d.transcriptUsed ? t('Practised with the transcript.','Đã luyện cùng lời thoại.') : t('Written after hearing the recording.','Đã viết sau khi nghe bản ghi.')}${d.familiar?' '+t('You have practised this clip before.','Bạn đã luyện bản ghi này trước đây.'):''}</p></section>` : `<form data-form="studio-dictation"><div class="studio-answer-label"><label for="dictation-answer">${t('Write what you hear','Viết lại câu bạn nghe')}</label>${button('studio-repeat-clip',t('Replay','Nghe lại'),undefined,'text-button')}</div><textarea id="dictation-answer" aria-describedby="dictation-check" lang="en" rows="2" name="dictation" data-dictation-answer maxlength="320" autocomplete="off" autocapitalize="sentences" spellcheck="false" required>${esc(d.answer)}</textarea><p role="status" id="dictation-check" hidden tabindex="-1"></p><p class="fineprint">${t('Case and punctuation are optional.','Bạn có thể viết thường và bỏ qua dấu câu.')}</p><button class="primary">${t('Check my answer','Đối chiếu')}</button></form>`}
     <section class="studio-shadow">${result || d.showText ? `<h2>${t('Shadow the speaker','Nói theo người đọc')}</h2><blockquote lang="en" translate="no">${esc(clip.script)}</blockquote><p>${loc(clip.tip)} ${t('Replay, pause, and say it aloud.','Nghe lại một đoạn, nhấn tạm dừng rồi đọc theo thành tiếng.')}</p>${result ? button('studio-dictation-next',t('Next recording →','Bản ghi tiếp theo →'),undefined,'primary') : button('studio-hide-text',t('Hide the transcript','Ẩn lời thoại'))}` : button('studio-show-text',t('Read along and repeat','Xem lời và nói theo'))}</section>

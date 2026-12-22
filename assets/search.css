@@ -1,0 +1,100 @@
+/* A stable entry in the masthead, independent of the four navigation tabs. */
+#app .masthead .open-search {
+ order:1;display:inline-flex;align-items:center;justify-content:center;gap:.58rem;
+ flex:none;border:1px solid #b4c9ba;background:#fffdf7;color:#275542;
+ min-width:44px;min-height:44px;padding:.45rem .75rem;border-radius:14px;white-space:nowrap;font-size:.94rem
+}
+#app .masthead .open-search:hover {background:#ebf2e8;border-color:currentColor}
+.open-search kbd {font:inherit;font-size:.78rem;background:#f0f2e9;border:1px solid #dfe5da;border-radius:6px;padding:.1rem .36rem;color:#476253}
+#app .masthead:has(.open-search) .edition {display:none}
+@media(min-width:901px){
+ #app .masthead:has(.open-search) .main-nav {order:1}
+ #app .masthead:has(.open-search) .guidance-switch {order:2}
+ #app .masthead:has(.open-search) .account-pill {order:3}
+}
+@media(max-width:80rem){.open-search kbd{display:none}}
+@media(max-width:72rem){
+ #app .masthead .open-search {padding:.38rem}
+ .open-search span {display:none}
+}
+@media(min-width:901px) and (max-width:72rem) {
+ #app .masthead:has(.open-search) {gap:.5rem;padding-inline:1.2rem}
+ #app .masthead:has(.open-search) .wordmark-prefix{display:none}
+ #app .masthead:has(.open-search) .main-nav {flex-basis:auto}
+}
+@media(max-width:900px){
+ #app .masthead:has(.open-search) {display:flex;flex-wrap:wrap;gap:.35rem;align-items:center}
+ #app .masthead:has(.open-search) .wordmark {margin-right:auto;flex:none}
+ #app .masthead:has(.open-search) .guidance-switch {order:2}
+ #app .masthead:has(.open-search) .account-pill {order:2;min-width:0;flex:0 1 auto}
+}
+@media(max-width:36rem){
+ #app .masthead:has(.open-search) {padding:.65rem .7rem .25rem;gap:.16rem}
+ #app .masthead:has(.open-search) .guidance-switch:before {display:none}
+ #app .masthead:has(.open-search) .account-pill {max-width:calc(100% - 14rem)}
+}
+@media(max-width:22rem){
+ #app .masthead:has(.open-search) .account-pill .avatar {display:grid;place-items:center}
+ #app .masthead:has(.open-search) .account-pill .account-pill-copy {position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+ #app .masthead:has(.open-search) .account-pill {justify-content:center;min-width:44px;padding:0}
+}
+@media(max-width:20rem){
+ #app .masthead:has(.open-search) .wordmark img {display:none}
+ #app .masthead:has(.open-search) .account-pill {max-width:calc(100% - 12rem)}
+}
+body:has(.lesson-finder[open]) {overflow:hidden}
+.lesson-finder {
+ border:0;border-radius:24px;color:#214c3d;background:#fffdf7;padding:0;
+ width:min(40rem,calc(100% - 1.4rem));max-width:none;
+ max-height:calc(var(--finder-height,100dvh) - 2rem);
+ margin:0 auto;top:calc(var(--finder-offset,0px) + min(10dvh,4rem));bottom:auto;
+ box-shadow:0 18px 70px #0c2d2540;overscroll-behavior:contain
+}
+.lesson-finder::backdrop {background:#102d26a6}
+.finder-body {display:flex;flex-direction:column;gap:.8rem;padding:1rem 1.4rem 1.2rem;
+ max-height:calc(var(--finder-height,100dvh) - min(10dvh,4rem) - 1rem)}
+.finder-heading,.finder-input {display:flex;align-items:center;gap:.65rem;flex:none}
+.finder-heading h2 {margin:0;font-size:1.33rem;line-height:1.25}
+.finder-heading button {margin-left:auto;border:none;min-height:44px;min-width:44px;line-height:1;border-radius:50%;
+ background:#eef2e8;font-size:1.6rem;padding:.2rem;color:inherit}
+.finder-input {flex-direction:row;border:1px solid #8da597;padding:0 .9rem;background:white;border-radius:14px}
+.finder-input:focus-within {border-color:#2f654e;box-shadow:0 0 0 3px #35755724}
+.finder-input input[type=search] {border:none;border-radius:0;padding:.6rem 0;outline:none;box-shadow:none;
+ background:transparent;min-width:0;min-height:50px;width:100%;font-size:1rem;color:#193e33}
+.finder-input svg {flex:none}
+.finder-input input:focus-visible {outline:none}
+.finder-menu [role=option] .finder-note {font-size:.85rem;margin:.16rem 0 0;color:#495f54}
+.finder-start {overflow:auto;padding:.45rem .25rem .2rem}
+.finder-start>div {display:flex;gap:.5rem;flex-wrap:wrap;margin:.6rem 0 1rem}
+.finder-start button {border:1px solid #ccdbc7;background:#f1f4eb;color:inherit;border-radius:20px;min-height:44px;padding:.52rem .85rem;font-size:.94rem}
+.finder-start button:hover,.finder-heading button:hover {background:#deead9}
+.finder-start p {margin:0;font-size:.87rem;line-height:1.5;color:#486358}
+.finder-menu:not([hidden]) {display:flex;min-height:0;flex-direction:column}
+.inline-suggestions {position:fixed;z-index:1200;padding:.55rem;border-radius:16px;color:#204b3d;
+ background:#fffdf7;border:1px solid #b1c5b8;box-shadow:0 10px 32px #1d47382b}
+.finder-menu [role=status] {padding:.25rem .55rem .45rem;font-size:.85rem;line-height:1.4;color:#496456}
+.finder-menu [role=listbox] {overflow:auto;overscroll-behavior:contain;max-height:26rem}
+.finder-menu [role=option] {cursor:pointer;display:flex;align-items:center;justify-content:space-between;
+ gap:.7rem;min-height:48px;border-radius:12px;padding:.55rem .75rem;line-height:1.32}
+.finder-menu [role=option]+[role=option] {border-top:1px solid #e7e9df}
+.finder-menu [role=option] small {display:block;color:#496557;font-size:.8rem;margin-bottom:.2rem}
+.finder-menu [role=option] strong {display:block;font-size:1rem;overflow-wrap:anywhere;text-wrap:pretty}
+.finder-menu [role=option] [aria-hidden] {font-size:1.25rem}
+.finder-menu [data-kind=type] small {color:#82551e;font-weight:650}
+.finder-menu [aria-selected=true] {background:#e3eddf;box-shadow:inset 3px 0 #397157}
+@media(hover:hover){.finder-menu [role=option]:hover {background:#edf2e8}}
+@media(max-width:36rem),(max-height:30rem){
+ .lesson-finder {top:calc(var(--finder-offset,0px) + .6rem);border-radius:18px}
+ .finder-body {max-height:calc(var(--finder-height,100dvh) - 2rem);padding:.65rem .85rem;gap:.45rem}
+ .finder-heading h2 {font-size:1.12rem}
+ .finder-input {padding:0 .6rem;gap:.4rem}
+ .finder-menu [role=option] {padding:.55rem}
+}
+@media(forced-colors:active){.finder-menu [aria-selected=true],.finder-input:focus-within {outline:2px solid Highlight;outline-offset:-3px}}
+
+.finder-menu-top {display:flex;justify-content:space-between;align-items:center;gap:.5rem}
+.finder-menu-top button {background:none;border:none;padding:.3rem .6rem;min-height:44px;color:#265444;white-space:nowrap;font-size:.88rem;text-decoration:underline;text-underline-offset:3px}
+.inline-suggestions [role=listbox] {max-height:min(44dvh,22rem)}
+.recording-options {display:grid;grid-template-columns:minmax(0,2fr) minmax(0,3fr);gap:.8rem;align-items:end}
+.recording-options input,.recording-options select {width:100%;min-width:0;min-height:48px}
+@media(max-width:42rem){.recording-options {grid-template-columns:minmax(0,1fr)}}

@@ -321,6 +321,14 @@ function readingCorrections(book,state,t,events){
   return sourceReview(rows,book.title,text,t);
 }
 
+function matchingBooks(active,query){
+    const range={basic:['A1','A2'],independent:['B1','B2'],advanced:['C1','C2']};
+    const search=lessonMatcher(query);
+    return readingBooks.filter(b=>(active==='all'||(active==='illustrated'&&b.code)||range[active]?.includes(b.level))
+      &&(!query||search(foldTerms([b.level,b.title,b.topicVi,...b.intro,...b.words.flatMap(w=>[w.term,w.vi])].join(' ')))));
+}
+export const readerIds=state=>matchingBooks(state.shelfBand??'all','').map(b=>b.id);
+
 export function libraryView({state,language,events,units,unit}) {
   const vi = language === 'vi', t = (a,b) => vi ? b : a, loc = value => value[vi ? 1 : 0];
   const back = courseBack(state,t);
@@ -342,10 +350,7 @@ export function libraryView({state,language,events,units,unit}) {
     const checked = new Set(readingChecks(events).map(result=>result.book.id));
     const bands={all:['All books','Tất cả'],illustrated:['Picture books with audio','Truyện tranh có lời đọc'],basic:['A1–A2','A1–A2'],independent:['B1–B2','B1–B2'],advanced:['C1–C2','C1–C2']};
     const active=state.shelfBand??'all';
-    const range={basic:['A1','A2'],independent:['B1','B2'],advanced:['C1','C2']};
-    const search=lessonMatcher(state.shelfQuery);
-    const found=readingBooks.filter(b=>(active==='all'||(active==='illustrated'&&b.code)||range[active]?.includes(b.level))
-      &&(!state.shelfQuery||search(foldTerms([b.level,b.title,b.topicVi,...b.intro,...b.words.flatMap(w=>[w.term,w.vi])].join(' ')))));
+    const found=matchingBooks(active,state.shelfQuery);
     const view=pageSlice(found,state.shelfPage,6);
     return section(`${back}<header class="academic-heading course-mast reader-mast"><div><h1>${t('Reading library','Thư viện bài đọc')}</h1><p>${t('Stories, field notes and essays.','Truyện, bút ký và tiểu luận.')}</p><div class="word-tools">${button(t('Listen to fables','Nghe truyện ngụ ngôn'),'studio-stories','','text-button')}</div></div><img class="course-scene" src="./assets/atlas-scenes/reading.webp" alt="" width="560" height="373" decoding="async"></header>
       ${recent ? `<div class="reader-resume"><span>${t('Your bookmark','Trang đang đọc')} · ${last.section+1}/${recent.pages.length}</span>${button(t('Continue','Đọc tiếp')+' · '+recent.title,'course-book',recent.id,'primary')}</div>` : ''}

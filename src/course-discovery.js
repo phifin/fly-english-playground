@@ -52,7 +52,7 @@ export function selectCourseFocus(state,value,units){
 // not need to allocate it. Both interface languages are searchable at once.
 const lessonIndex=new WeakMap();
 const notes=new Map(grammarNotes.map(note=>[note.unit,note]));
-function lessonText(unit){
+export function lessonText(unit){
   if(!lessonIndex.has(unit)){
     const note=notes.get(unit.id);
     const labels=[unit.level,...unit.title,...unit.objective,...(skills[unit.kind]??[]),...(note?.title??[]),note?.pattern];

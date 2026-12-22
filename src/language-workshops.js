@@ -4,7 +4,7 @@ import {escapeText as esc,translate} from './learning-doors.js';
 import {contextExperience,contextHistory} from './context-progress.js';
 import {vocabularyProgress,wordKey} from './reading-progress.js';
 
-const topics={
+export const topics={
  dialogues:['Everyday dialogues','Hội thoại','Follow an exchange and practise the replies.','Nghe hoặc đọc rồi tập đáp lời.'],
  grammar:['Grammar','Ngữ pháp','Find the pattern in a worked example.','Nhận ra cấu trúc câu qua ví dụ.'],
  usage:['Word choice','Cách dùng từ','Compare similar words in real sentences.','Phân biệt các từ dễ nhầm qua ví dụ.'],
@@ -51,13 +51,20 @@ export async function openText(state,id,events,again=false){
   page:Number.isInteger(saved?.page)?Math.min(Math.max(0,saved.page),pages(unit).length-1):0,
   begun:!!(saved?.begun||again),help:!!saved?.help,dirty:false};
 }
-export function contextResults({catalog,filter},events,t){
- const {pending,completed,recent}=contextHistory(events);
+function selectTexts(catalog,filter,{pending,completed}){
  const {level,strand,status,query}=filter,terms=fold(query).split(' ');
- const found=catalog.filter(r=>(!level||r.level===level)&&(!strand||r.strand===strand)
+ return catalog.filter(r=>(!level||r.level===level)&&(!strand||r.strand===strand)
   &&terms.every(term=>r.keywords.includes(term))&&(!status||
    (status==='new'&&!pending.has(r.id)&&!completed.has(r.id))||(status==='done'&&completed.has(r.id))
    ||(status==='resume'&&pending.has(r.id))||(status==='audio'&&r.seconds)));
+}
+export function contextIds({catalog,filter},events){
+ return selectTexts(catalog,{...filter,query:''},contextHistory(events)).map(r=>r.id);
+}
+export function contextResults({catalog,filter},events,t){
+ const {level,strand,status,query}=filter;
+ const {pending,completed,recent}=contextHistory(events);
+ const found=selectTexts(catalog,filter,{pending,completed});
  const count=found.length,max=Math.max(0,Math.ceil(count/pageSize)-1),page=Math.min(max,Math.max(0,filter.page));
  const rows=found.slice(page*pageSize,(page+1)*pageSize);
  const next=recent&&catalog.find(x=>x.id===recent.unit);

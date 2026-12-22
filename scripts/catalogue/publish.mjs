@@ -122,5 +122,5 @@ export function publication({base=root,directory=null,hook}={}){
  assert(gzipSync(document).length<=30000,'Partition the subject index');
  assert(storage.objects<=10000&&storage.bytes<680000000,'Switch publication storage before growing further');
  if(storage.bytes>490000000||storage.largest>ceiling)console.warn('Catalogue close to hosting or book target',storage);
- return {document,paths,storage,counters,head};
+ return {document,paths,storage,counters,head,listings,extracts};
 }
