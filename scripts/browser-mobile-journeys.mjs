@@ -52,6 +52,29 @@ for(const engine of (process.env.ATLAS_MOBILE_ENGINES||'chromium,webkit').split(
    assert.ok(await modal.locator('h2').innerText().then(t=>t.includes('luyện thi')));await shot('foreground-wait');
   }finally{releaseModule();}
   await ready();await skip();await p.locator('[data-action=academic-start]:visible').first().waitFor();
+  const pager=p.locator('.exam-library .shelf-pager'),field=pager.locator('input');
+  await field.fill('2');await field.press('Enter');await ready();
+  assert.equal(await field.inputValue(),'2');
+  for(const width of [390,320,1024]){
+   await p.setViewportSize({width,height:700});
+   await p.evaluate(large=>document.documentElement.style.fontSize=large?'125%':'',width===320);
+   await pager.evaluate(el=>el.scrollIntoView({block:'center'}));
+   await fits();
+   assert.ok(await pager.evaluate(nav=>{
+    const controls=[...nav.querySelectorAll('button,input,form>span,label span')].filter(el=>el.offsetWidth);
+    const boxes=controls.map(el=>el.getBoundingClientRect());
+    const centers=boxes.map(rect=>rect.y+rect.height/2);
+    return controls.filter(el=>el.matches('button,input')&&el.offsetWidth>=44&&el.offsetHeight>=44).length===4&&
+     Math.max(...centers)-Math.min(...centers)<=1&&boxes.every((box,i)=>!i||box.left>=boxes[i-1].right);
+   }),'Page label, field, total and actions align without overlapping at '+width);
+   assert.equal(await p.locator('.exam-shelf .guide-focus').count(),0);
+   assert.ok(await p.locator('.exam-shelf .exam-stats').evaluateAll(rows=>rows.length&&rows.every(el=>!el.innerText.trim().startsWith('·'))));
+   await shot('ielts-page-2-'+width);
+  }
+  await p.setViewportSize({width:360,height:640});
+  await tap('academic-page','2');assert.equal(await field.inputValue(),'3');
+  await tap('academic-page','1');assert.equal(await field.inputValue(),'2');
+  checks.push('Jump to page two with Enter, use both arrows and check the pager at 390, 320 (125% text) and 1024 px');
   await p.goBack();await p.waitForFunction(()=>!!document.querySelector('.study-area[open] summary[data-study-category=exam]'));await ready();
   assert.ok(Math.abs(await p.evaluate(()=>scrollY)-openTop)<8,'Browser Back restores the open area and its reading position');
   checks.push('Slow foreground exam opening, focus release, English exam entry, Back to the selected shelf at its previous position');

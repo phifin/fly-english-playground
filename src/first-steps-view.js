@@ -1,3 +1,4 @@
+import {guideText} from './guide-text.js';
 import {guideArt,guidePortrait} from './guide-art.js';
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const ranges=[['A1','I’m just beginning','Tôi mới bắt đầu'],['A2','I understand simple everyday English','Tôi hiểu những câu đơn giản thường ngày'],['B1','I can follow familiar stories and conversations','Tôi hiểu các câu chuyện và hội thoại về chủ đề quen thuộc'],['B2','I can discuss ideas and read detailed texts','Tôi có thể trao đổi ý kiến và hiểu bài đọc dài'],['C1','I’m comfortable with complex English','Tôi hiểu những ý phức tạp và diễn đạt được ý mình'],['C2','I practise subtle meaning and precise expression','Tôi muốn diễn đạt chính xác cả những sắc thái nhỏ']];
@@ -10,14 +11,14 @@ export function firstStepsView({language='en',manual=false,revisit=false,mode='b
 }
 
 const guidance={
- choice:['Read the short text. Choose one answer, then check it.','Đọc đoạn văn rồi chọn một đáp án. Bấm Kiểm tra để xem kết quả.'],
- gap:['Type the missing word in the box, then check your answer.','Gõ phần còn thiếu vào ô rồi bấm Kiểm tra.'],
- match:['Choose a matching answer for each line. Then check the pairs.','Mở danh sách ở mỗi dòng để ghép hai phần. Ghép đủ các dòng rồi bấm Kiểm tra.'],
- order:['Use the up and down arrows to put the pieces in order. Then check your answer.','Dùng mũi tên ↑ và ↓ để xếp các phần thành câu rồi bấm “Kiểm tra”.'],
- writing:['Write your own answer. Use the checklist to review it; there is no automatic writing score.','Viết xong, đọc lại từng yêu cầu để tự kiểm tra. Atlas không chấm điểm bài viết.'],
+ choice:['Read the short text. Choose one answer, then check it.','Đọc đoạn văn rồi chọn một đáp án. Bấm **Kiểm tra** để xem kết quả.'],
+ gap:['Type the missing word in the box, then check your answer.','Gõ phần còn thiếu vào ô rồi bấm **Kiểm tra**.'],
+ match:['Choose a matching answer for each line. Then check the pairs.','Mở danh sách ở mỗi dòng để ghép hai phần. Ghép đủ các dòng rồi bấm **Kiểm tra**.'],
+ order:['Use the **up and down arrows** to put the pieces in order. Then check your answer.','Dùng mũi tên ↑ và ↓ để xếp các phần thành câu rồi bấm **Kiểm tra**.'],
+ writing:['Write your own answer. Use the checklist to review it; there is **no automatic writing score**.','Viết xong, đọc lại từng yêu cầu để tự kiểm tra. Atlas **không chấm điểm bài viết**.'],
  memory:['Turn over two cards. Look for the same picture.','Lật hai thẻ. Nếu hai hình khác nhau, nhớ vị trí rồi thử tìm một đôi giống nhau.'],
  pictures:['Tap a picture. Listen together, then try the next one.','Chạm vào một hình để nghe tên gọi. Thử đọc theo rồi chọn hình khác nhé!'],
- workshop:['Choose a toy, then tap a glowing place to put it there.','Chọn một món đồ, rồi chạm vào dấu + ở chỗ bạn muốn đặt.'],
+ workshop:['Choose a toy, then tap a glowing place to put it there.','Chọn một món đồ, rồi chạm vào **dấu +** ở chỗ bạn muốn đặt.'],
 };
 export function guideView({topic,automatic=false,language='en',complete=false,help=false,variant=null,request=null,step=null}={}){
  const t=(en,vi)=>language==='vi'?vi:en;
@@ -27,7 +28,7 @@ export function guideView({topic,automatic=false,language='en',complete=false,he
   return `<aside class="guide-bubble screen-tour" data-guide-mode="tour"${automatic?' data-guide-automatic':''} data-guide-topic="${topic}" aria-label="${t('Page tour','Hướng dẫn trang này')}">
     <div class="tour-heading">${guidePortrait()}<div><span class="guide-step-count">${t('Page tour ·','Bước')} ${step.index+1}/${step.total}</span><strong id="guide-tour-title">${t(...step.title)}</strong></div></div>
     ${offerSkip?'':`<button type="button" class="tour-close" data-action="guide-skip" data-value="${topic}" aria-label="${t('Close tour','Đóng hướng dẫn')}" title="${t('Close tour','Đóng hướng dẫn')}"><span aria-hidden="true">×</span></button>`}
-    <p id="guide-tour-copy">${t(...step.copy)}</p><div class="tour-actions">
+    <p id="guide-tour-copy">${guideText(t(...step.copy))}</p><div class="tour-actions">
     ${offerSkip?`<button type="button" data-action="guide-skip" data-value="${topic}">${t('Skip','Bỏ qua')}</button>`:''}
     ${topic==='home'&&step.index===0&&!help?`<button type="button" data-action="atlas-tour">${t('Explore Atlas','Khám phá Atlas')}</button>`:''}
     ${step.index?`<button type="button" data-action="guide-back" data-value="${topic}" aria-describedby="guide-tour-title guide-tour-copy">← ${t('Back','Trước')}</button>`:''}
@@ -36,5 +37,5 @@ export function guideView({topic,automatic=false,language='en',complete=false,he
  const pictureGuidance={explore:['Tap the big picture to hear its name. Say it together, then go to the next picture.','Chạm vào tranh lớn để nghe tên hình. Cùng đọc theo rồi xem tranh tiếp theo nhé!'],find:['Tap the speaker to hear a word, then choose its picture.','Chạm vào loa để nghe một từ rồi chọn hình phù hợp nhé!'],match:['Look at the big picture. Tap the small picture that looks the same.','Nhìn tranh lớn rồi tìm hình nhỏ giống hệt nhé!']};
  const pictureVariant=topic.startsWith('picture-')?topic.slice(8):variant;
  const copy=step?.copy??((topic==='pictures'||topic.startsWith('picture-'))&&pictureGuidance[pictureVariant]?pictureGuidance[pictureVariant]:guidance[topic]);if(!copy)return '';
- return `<aside class="guide-bubble" aria-label="${t('Nim’s guide','Nim hướng dẫn')}" data-guide-topic="${topic}">${guidePortrait(complete)}<div><strong>${complete?t('You did it!','Bạn làm được rồi!'):t('Let’s try it together','Cùng thử nhé')}</strong>${request?`<p class="coach-request" lang="en">${esc(request)}</p>`:''}<p>${complete?t('Your response is saved. Read the feedback, then continue when you’re ready.','Đã lưu câu trả lời. Đọc lời giải rồi chuyển sang câu tiếp theo nhé!'):t(...copy)}</p><div class="guide-actions">${complete?`<button data-action="guide-complete" data-value="${topic}">${t('Got it','Mình hiểu rồi')}</button>`:`<button class="text-button" data-action="guide-skip" data-value="${topic}">${help?t('Close help','Đóng hướng dẫn'):t('I can try on my own','Để mình tự thử')}</button>`}</div></div></aside>`;
+ return `<aside class="guide-bubble" aria-label="${t('Nim’s guide','Nim hướng dẫn')}" data-guide-topic="${topic}">${guidePortrait(complete)}<div><strong>${complete?t('You did it!','Bạn làm được rồi!'):t('Let’s try it together','Cùng thử nhé')}</strong>${request?`<p class="coach-request" lang="en">${esc(request)}</p>`:''}<p>${complete?t('Your response is saved. Read the feedback, then continue when you’re ready.','Đã lưu câu trả lời. Đọc lời giải rồi chuyển sang câu tiếp theo nhé!'):guideText(t(...copy))}</p><div class="guide-actions">${complete?`<button data-action="guide-complete" data-value="${topic}">${t('Got it','Mình hiểu rồi')}</button>`:`<button class="text-button" data-action="guide-skip" data-value="${topic}">${help?t('Close help','Đóng hướng dẫn'):t('I can try on my own','Để mình tự thử')}</button>`}</div></div></aside>`;
 }

@@ -1,5 +1,5 @@
 .user-guide{max-width:60rem;margin:auto;padding-bottom:2rem}
-.user-guide header,.user-guide-count,.user-guide-pages,.user-guide-links{display:flex;align-items:center;justify-content:space-between;gap:.6rem 1rem;flex-wrap:wrap}
+.user-guide header,.user-guide-count,.user-guide-links{display:flex;align-items:center;justify-content:space-between;gap:.6rem 1rem;flex-wrap:wrap}
 .user-guide header{margin:0 0 1rem;justify-content:flex-start}
 .user-guide header h1{margin:0}
 #app .user-guide .page-compass{
@@ -24,7 +24,8 @@
 .user-guide-grid select{display:none}
 .user-guide-count{min-height:44px;font-size:.92rem;color:#465e50;padding-inline:.4rem;margin-bottom:.5rem}
 .user-guide-results details{margin-bottom:.45rem;background:#fffdf7;border-radius:14px}
-.user-guide-results summary{display:flex;align-items:center;justify-content:space-between;list-style:none;padding:.85rem 1.1rem;gap:1.1rem;line-height:1.45;font-weight:700;border-radius:14px}
+.user-guide-results summary{display:flex;align-items:center;justify-content:space-between;list-style:none;padding:.85rem 1.1rem;gap:1.1rem;line-height:1.45;font-weight:500;border-radius:14px}
+.user-guide-results summary>span {min-width:0;text-wrap:pretty}
 .user-guide-results summary::-webkit-details-marker{display:none}
 .user-guide-results summary::after{content:"";display:block;width:.55rem;height:.55rem;border-right:2px solid;border-bottom:2px solid;transform:translateY(-2px) rotate(45deg);flex:none}
 .user-guide-results details[open] summary::after{transform:translateY(2px) rotate(-135deg)}
@@ -34,8 +35,7 @@
 .user-guide-answer p{margin:0 0 .85rem;text-wrap:pretty}
 .user-guide-example{padding:.75rem 1rem;background:#eef1e5;border-radius:10px}
 .user-guide-links{justify-content:flex-start;gap:.65rem}
-.user-guide-links button,.user-guide-pages button{white-space:normal;text-align:start}
-.user-guide-pages{margin-top:1.15rem}
+.user-guide-links button{white-space:normal;text-align:start}
 @media(max-width:680px){
  .user-guide-grid{display:block;margin-top:1rem}
  .user-guide-sections{display:none}

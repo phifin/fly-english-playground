@@ -17,9 +17,22 @@ export function shelfPager(action,page,pages,t){
  return `<nav class="shelf-pager" aria-label="${t('Results pages','Các trang kết quả')}">
  ${button(current-1,t('Previous page','Trang trước'),'←')}
  <form data-form="shelf-page" data-destination="${action}">
- <label>${t('Page','Trang')} <input name="page" type="number" inputmode="numeric" required min="1" max="${pages}" value="${current}" aria-label="${jump}"></label>
+ <label><span>${t('Page','Trang')}</span> <input name="page" type="number" inputmode="numeric" required min="1" max="${pages}" value="${current}" aria-label="${jump}"></label>
  <span>/ ${pages}</span><button type="submit" aria-label="${t('Go to page','Đi đến trang')}">${t('Go','Đi')}</button>
  </form>${button(current+1,t('Next page','Trang sau'),'→')}</nav>`;
+}
+
+// Short lists use the same page count and actions, without an editable field.
+export function pageLinks(action,page,pages,t){
+ if(pages<=1)return '';
+ const help=action==='user-guide-page';
+ const label=help?t('Help pages','Các trang hướng dẫn'):t('Guided lessons','Bài học theo lộ trình');
+ const link=(target,name,content)=>`<button type="button" aria-label="${name}" data-action="${action}" data-value="${target}"${target<0||target>=pages?' disabled':''}>${content}</button>`;
+ return `<nav class="page-links ${help?'user-guide-pages':'path-pages'}" aria-label="${label}">
+  ${link(page-1,t('Previous page','Trang trước'),'← <span>'+t('Previous','Trước')+'</span>')}
+  <span>${page+1} / ${pages}</span>
+  ${link(page+1,t('Next page','Trang sau'),'<span>'+t('Next','Sau')+'</span> →')}
+ </nav>`;
 }
 
 // Short transformations should travel together. Keep arbitrary prose wrappable.

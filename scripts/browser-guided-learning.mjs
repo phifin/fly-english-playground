@@ -64,11 +64,23 @@ export async function verifyGuidedLearning({newContext,observe,ready,noError,axe
   await act('user-guide-clear');assert.equal(await query.inputValue(),'');
   assert.equal(await helpTour.count(),0);
   await page.locator('[data-action=guidance-language][data-value=vi]').tap();await ready(page);
+  await page.setViewportSize({width:320,height:640});
+  await page.evaluate(()=>document.documentElement.style.fontSize='125%');
+  const pages=page.locator('.user-guide-pages');
+  await pages.getByRole('button',{name:'Trang sau'}).tap();await ready(page);
+  await fits();
+  assert.ok(await pages.evaluate(nav=>{
+   const [prev,count,next]=[...nav.children].map(e=>e.getBoundingClientRect());
+   return prev.top===next.top&&prev.height===next.height&&prev.right<count.left&&count.right<next.left&&
+    [...nav.children].every(el=>el.scrollWidth<=el.clientWidth+1);
+  }),'Vietnamese Help paging fits one row with large text');
+  await pages.scrollIntoViewIfNeeded();await shot('pages-vi');
+  await pages.getByRole('button',{name:'Trang trước'}).press('Enter');await ready(page);
+  assert.ok(await pages.getByRole('button',{name:'Trang trước'}).isDisabled());
   await query.pressSequentially('sao luu');
   const backup=page.locator('[data-help-article=backup]');
   await backup.locator('summary').press('Enter');await backup.locator('[data-action=help-replay]').waitFor();
-  await page.setViewportSize({width:320,height:640});
-  await page.evaluate(()=>document.documentElement.style.fontSize='125%');
+  assert.deepEqual(await backup.locator('.user-guide-answer .guide-focus').allTextContents(),['Tải bản sao lưu','Khôi phục từ tệp']);
   await fits();await shot('backup-vi');await axe('Help with an open article',page);
   await act('guide-replay');await mark('search');
   for(const id of ['topics','clear','question','destination','replay']){await act('guide-next');await mark(id);await fits();}

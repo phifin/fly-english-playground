@@ -341,7 +341,7 @@ async function rememberGuide(topic,state='completed'){
 }
 function currentGuideStep(topic){
  if(hasScreenTour(topic))return tourStep(topic,tourPosition,app);
- return guideStep({topic,answer:ui.answer,activity:currentActivity(),stage:ui.screen==='mission'?ui.stage:null,feedback:['mission','quick'].includes(ui.screen)?ui.feedback:null,moved:ui.guideOrderFor===ui.activity,workshopSelected:ui.workshopSelected,little:ui.little,memory:ui.memory});
+ return guideStep({topic,kids:ui.screen==='mission'&&!ui.studySession&&profile.settings.mode==='kids',answer:ui.answer,activity:currentActivity(),stage:ui.screen==='mission'?ui.stage:null,feedback:['mission','quick'].includes(ui.screen)?ui.feedback:null,moved:ui.guideOrderFor===ui.activity,workshopSelected:ui.workshopSelected,little:ui.little,memory:ui.memory});
 }
 function introducePage(topic,owner){
  // A pause in a fresh visit is the invitation. Never interrupt typing, media,

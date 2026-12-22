@@ -22,7 +22,7 @@ button.guide-card:active:not(:disabled){transform:translateY(0);box-shadow:none}
 .guide-bubble{display:grid;grid-template-columns:76px minmax(0,1fr);align-items:center;gap:.75rem;background:#fff7df;border:1px solid #d7c79e;border-radius:18px;padding:.8rem 1rem;margin:1rem 0;color:#315443;max-width:760px;scroll-margin-block:1rem}
 .guide-bubble>.guide-art{max-width:76px}
 .guide-bubble p{line-height:1.55;margin:0;font-size:.95rem}
-.guide-bubble h2,.guide-bubble h3,.guide-bubble strong{margin:0 0 .25rem;font-size:1.05rem;line-height:1.4}
+.guide-bubble h2,.guide-bubble h3,.guide-bubble strong:not(.guide-focus){margin:0 0 .25rem;font-size:1.05rem;line-height:1.4}
 .guide-bubble .button-row{margin:.5rem 0 0;gap:.5rem}
 .guide-bubble button{min-height:44px}
 .guide-step-count{display:block;color:#596d52;font-size:.8rem;margin-bottom:.3rem}
@@ -111,7 +111,10 @@ body:has(.atlas-dialog[open]) #app .alert.notice{visibility:hidden;pointer-event
 @media(max-width:680px){.home-recommendation{grid-template-columns:minmax(0,1fr) 100px;gap:.5rem;padding:1rem}.home-recommendation .guide-art{width:100px}.home-recommendation h2{font-size:1.5rem}.experience-choices .experience-card{display:grid;grid-template-columns:76px minmax(0,1fr);gap:.6rem}.experience-choices .experience-card>.guide-art{width:76px;grid-row:1/3}.experience-choices .experience-card button{grid-column:2}.first-steps-choices .guide-card>span{grid-column:2}.first-steps-choices .guide-card>span[aria-hidden]{display:none}.first-steps-ranges{grid-template-columns:1fr}}
 @media(max-width:360px){.home-recommendation{grid-template-columns:1fr}.home-recommendation>.guide-art{display:none}}
 .home-recommendation .guide-bubble{grid-template-columns:42px minmax(0,1fr);padding:.6rem;margin:.9rem 0 0;border:0;background:#fffdf5}
-.home-recommendation .guide-bubble>.guide-art{width:42px}.home-recommendation .guide-bubble strong{display:none}.home-recommendation .guide-bubble p{font-size:.9rem;margin:0}.home-recommendation .guide-bubble button{font-size:.85rem;padding:.4rem;min-height:44px}.home-recommendation .guide-bubble .guide-actions{margin:0}
+.home-recommendation .guide-bubble>.guide-art{width:42px}.home-recommendation .guide-bubble strong:not(.guide-focus){display:none}.home-recommendation .guide-bubble p{font-size:.9rem;margin:0}.home-recommendation .guide-bubble button{font-size:.85rem;padding:.4rem;min-height:44px}.home-recommendation .guide-bubble .guide-actions{margin:0}
 
 .first-steps-child+.first-steps-choices{margin-top:1rem}
 .word-meaning{display:flow-root}.word-picture{float:inline-end;width:84px;margin:0 0 .5rem .75rem}.word-picture svg{display:block;width:100%;height:auto}
+
+/* Keep action names in the flow of the instruction at its body size. */
+.guide-focus {font-weight:750;font-size:inherit;line-height:inherit}

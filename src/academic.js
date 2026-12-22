@@ -1,3 +1,4 @@
+import {guideText} from './guide-text.js';
 import {sectionTabs} from './section-tabs.js';
 import {shelfPager} from './lesson-shelf.js';
 import {availablePapers} from './academic-catalogue.js';
@@ -248,12 +249,12 @@ function studySuggestion(track, progress, state, t) {
     resume:t('Your unfinished answers are saved here.','Đã lưu câu trả lời.'),
     check:t('You have practised in this track. This unopened checkpoint fits your study time.','Thử một bài kiểm tra mới vừa với thời gian bạn đã chọn.'),
     new:plan ? t('An unopened set selected for your study time.','Bài mới, vừa thời gian bạn đã chọn.') :
-      t('Start with a set you have yet to open.','Bài mới cho bạn.'),
+      t('You haven’t opened this set yet.','Bạn chưa làm bài này.'),
     transfer:t('Practise a skill from a recent mistake in a different set','Luyện lại kỹ năng còn yếu'),
     revisit:t('You have opened every practice set in this track. Revisit this one.','Bạn đã mở hết các bài. Hãy thử làm lại bài này.')
   }[next.reason];
   return `<section class="exam-next exam-suggestion"><div class="exam-recommendation"><h2>${next.reason === 'resume' ? t('Continue your practice','Tiếp tục bài đang làm') : t('Suggested practice','Bài luyện gợi ý')}</h2>
-    <h3>${english(guide.objective)}</h3><p class="exam-rec-meta">${english(next.set.title[0])} · ${next.set.count ?? next.set.items.length} ${t('questions','câu')}</p>
+    <h3>${english(guide.objective)}</h3><p class="exam-rec-meta">${english(next.set.title[0])} <span class="exam-count">${next.set.count ?? next.set.items.length} ${t('questions','câu')}</span></p>
     <p>${reason}${next.reason === 'transfer' ? ' · ' + english(academicSkills[next.skill][0]) : ''}</p>
     ${button(next.reason === 'resume' ? t('Resume this set','Làm tiếp') : t('Start practice','Bắt đầu luyện'),'academic-start',next.set.id,'primary')}</div>
     </section>`;
@@ -271,8 +272,10 @@ function setRow(set, progress, records, t) {
   const status = [open && t('In progress','Đang làm'),previous && t('Last result','Lần gần nhất') + ' ' + scoreText(previous),
     earlier && t('Previously','Lần trước') + ' ' + scoreText(earlier)].filter(Boolean).join(' · ');
   const statusLabel = open ? t('Resume','Làm tiếp') : previous ? t('Practise again','Luyện lại') : t('Practise','Luyện tập');
-  return `<li><div><p class="exam-row-type" lang="en" translate="no">${escape(guide.types.map(id => questionTypes(set.track)[id]).join(' · '))}</p>
-    <h3>${english(set.sources || set.indexed ? set.title[0] : guide.objective)}</h3><p class="exam-row-info">${english(set.sources || set.indexed ? guide.objective : set.title[0])} <span>· ${set.count ?? set.items.length} ${t('questions','câu')} · ${t('about','khoảng')} ${guide.minutes} ${t('min','phút')}${status ? ' · <b>' + escape(status) + '</b>' : ''}</span></p></div>
+  return `<li><div><p class="exam-row-type" lang="en" translate="no">${escape(guide.types.map(id => questionTypes(set.track)[id]).join('\u00a0· '))}</p>
+    <h3>${english(set.sources || set.indexed ? set.title[0] : guide.objective)}</h3>
+    <p class="exam-row-info">${english(set.sources || set.indexed ? guide.objective : set.title[0])}</p>
+    <p class="exam-row-info exam-stats"><span>${set.count ?? set.items.length} ${t('questions','câu')} · ${t('about','khoảng')} ${guide.minutes} ${t('min','phút')}</span>${status ? '<b>' + escape(status) + '</b>' : ''}</p></div>
     ${button(statusLabel + ' →','academic-start',set.id,'exam-row-start')}</li>`;
 }
 
@@ -305,8 +308,8 @@ function checkpointView(set, progress, records, t) {
   const open = progress.active.has(set.id), previous = records.find(r => r.result.set.id === set.id);
   return `<article class="exam-check"><div>
     <h3>${english(set.title[0])}</h3><p>${set.section==='reading'?'<strong>'+t('Full reading section','Trọn phần Đọc')+'</strong> · ':''}${english(paperGuide(set).objective)}.</p>
-    <p>${set.count ?? set.items.length} ${t('questions','câu')} · ${set.targetMinutes} ${t('min','phút')}
-      · ${progress.seen.has(set.id) ? t('Previously opened','Đã từng mở') : t('Unopened','Chưa mở')}${previous ? ' · ' + t('Last result','Lần gần nhất') + ' ' + scoreText(previous) : ''}</p></div>
+    <p class="exam-stats"><span>${set.count ?? set.items.length} ${t('questions','câu')} · ${set.targetMinutes} ${t('min','phút')}</span>
+      <span>${progress.seen.has(set.id) ? t('Previously opened','Đã từng mở') : t('Unopened','Chưa mở')}</span>${previous ? '<span>' + t('Last result','Lần gần nhất') + ' ' + scoreText(previous) + '</span>' : ''}</p></div>
     <div class="exam-controls">${button(open ? t('Resume checkpoint','Làm tiếp') : t('Open checkpoint','Làm bài'),'academic-start',set.id)}
     ${open ? '' : button(t('Time this attempt','Bấm giờ'),'academic-timed',set.id,'text-button')}
     ${!open && supportsRehearsal(set)?button(t('Timed rehearsal','Thi thử tính giờ'),'academic-rehearse',set.id,'text-button'):''}</div></article>`;
@@ -335,8 +338,8 @@ function trackView(track, progress, state, t, language) {
     ${filtered&&!state.catalog?.paper ? suggestion : ''}`],
      ['checks',t('Checkpoints','Kiểm tra'),'check',`
     <section class="exam-checks"><h2>${t('Progress checkpoints','Kiểm tra tiến bộ')}</h2>
-      <p>${t('Try a separate set without word help. Choose the timer to track elapsed time.','Tự làm bài mà không tra từ. Chọn Bấm giờ nếu muốn theo dõi thời gian làm bài.')}</p>
-      ${track==='school'?'':`<details class="exam-timing"><summary>${t('How timed rehearsals work','Cách tính giờ và chấm điểm khi thi thử')}</summary><p>${t('Time continues if you leave. Unanswered questions score zero. Only sets marked “Full reading section” use the complete section length and time.','Đồng hồ vẫn chạy khi bạn rời trang. Câu bỏ trống không được điểm. Chỉ đề ghi “Trọn phần Đọc” mới có đủ số câu và thời gian của cả phần thi.')}</p></details>`}
+      <p>${guideText(t('Choose **Open checkpoint** to work at your own pace or **Time this attempt** to track elapsed time. Word help is off for both.','Chọn **Làm bài** để bắt đầu hoặc **Bấm giờ** để xem mình làm bài mất bao lâu. Bạn không thể tra từ trong bài kiểm tra.'))}</p>
+      ${track==='school'?'':`<details class="exam-timing"><summary>${t('How timed rehearsals work','Cách tính giờ và chấm điểm khi thi thử')}</summary><p>${guideText(t('In a timed rehearsal, the countdown continues if you leave. **Atlas submits when time runs out.** Unanswered questions score zero. Only “Full reading section” sets use the full length and time.','Khi chọn “Thi thử tính giờ”, đồng hồ đếm ngược kể cả khi bạn rời bài. **Hết giờ, Atlas tự nộp bài.** Câu bỏ trống không được điểm. Chỉ đề ghi “Trọn phần Đọc” mới có đủ số câu và thời gian của cả phần thi.'))}</p></details>`}
       ${checks.map(set => checkpointView(set,progress,records,t)).join('')}
     </section>`,checks.length],
      ['history',t('History','Bài đã làm'),'history',`${skillSummary(records,t)}

@@ -1,3 +1,4 @@
+import {pageLinks} from './lesson-shelf.js';
 import {sectionTabs} from './section-tabs.js';
 import {escapeText as esc, skillLinks, translate} from './learning-doors.js';
 
@@ -47,7 +48,7 @@ export function learningHome({language='en',level='A1',missions=[],due=0,pathPag
   const pages=Math.max(1,Math.ceil(missions.length/pathPageSize));
   const page=Math.max(0,Math.min(pages-1,Number.isInteger(pathPage)?pathPage:Math.floor(Math.max(0,next)/pathPageSize)));
   const first=page*pathPageSize;
-  const paging=pages>1?`<nav class="path-pages" aria-label="${t('Guided lessons','Bài học theo lộ trình')}"><button data-action="study-page" data-value="${page-1}" ${page===0?'disabled':''}>← ${t('Previous','Trang trước')}</button><span>${page+1} / ${pages}</span><button data-action="study-page" data-value="${page+1}" ${page===pages-1?'disabled':''}>${t('Next','Trang sau')} →</button></nav>`:'';
+  const paging=pageLinks('study-page',page,pages,t);
   function lesson({mission,complete,finished=0,drafted=false},index){
     const count=mission.activities?.length??5;
     const status=complete?t('Completed','Đã học'):finished?t(`${finished} of ${count} activities`,`${finished}/${count} hoạt động`):drafted?t('In progress','Đang học'):'';
