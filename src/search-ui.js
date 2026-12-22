@@ -3,7 +3,7 @@ import {escapeText as esc} from './learning-doors.js';
 const magnifier='<svg aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg>';
 export function searchButton(t){
  const label=t('Find lessons','Tìm bài học');
- return `<button type="button" class="open-search" data-action="find-lessons" aria-haspopup="dialog" aria-keyshortcuts="Control+k Meta+k" aria-label="${label}" title="${label}">${magnifier}<span>${label}</span><kbd>${navigator.platform?.includes('Mac')?'⌘':'Ctrl'} K</kbd></button>`;
+ return `<button type="button" class="open-search" data-action="find-lessons" aria-haspopup="dialog" aria-keyshortcuts="Control+k Meta+k" title="${label}">${magnifier}<span>${label}</span><kbd>${navigator.platform?.includes('Mac')?'⌘':'Ctrl'} K</kbd></button>`;
 }
 
 function palette(t){

@@ -17,6 +17,10 @@ export async function verifyLessonSearch({newContext,observe,ready,noError,axe,b
   await act('entry-beginner');
   if(await at('[data-action=guide-skip]').isVisible())await act('guide-skip');
   assert.equal(requests.length,0);
+  const trigger=at('.open-search');
+  const label=await trigger.locator('span').textContent();
+  const shortcut=await trigger.locator('kbd').textContent();
+  assert.equal(await page.getByRole('button',{name:label+' '+shortcut,exact:true}).count(),1);
   await act('find-lessons');
   await box.fill('TOEIC part 5');await box.fill('ielts ghep tieu de');
   await hits.first().waitFor();
@@ -37,6 +41,7 @@ export async function verifyLessonSearch({newContext,observe,ready,noError,axe,b
   assert.equal(await at('[data-form=academic-paper]').count(),0);
   await page.setViewportSize({width:320,height:640});
   await page.evaluate(()=>document.documentElement.style.fontSize='125%');
+  assert.equal(await page.getByRole('button',{name:label,exact:true}).and(trigger).count(),1);
   await page.keyboard.press('Control+k');await box.fill('ke chuyen cuoi tuan');await hits.first().waitFor();
   await shot('mobile');
   assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));

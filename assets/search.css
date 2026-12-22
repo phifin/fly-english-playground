@@ -15,7 +15,8 @@
 @media(max-width:80rem){.open-search kbd{display:none}}
 @media(max-width:72rem){
  #app .masthead .open-search {padding:.38rem}
- .open-search span {display:none}
+ /* Keep the same name for the icon button and its desktop label. */
+ .open-search span {position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
 }
 @media(min-width:901px) and (max-width:72rem) {
  #app .masthead:has(.open-search) {gap:.5rem;padding-inline:1.2rem}
