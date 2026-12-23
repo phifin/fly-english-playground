@@ -1,3 +1,9 @@
+// A first-visit introduction mounts on the next frame. A flow that intends
+// to dismiss it must see that frame before asking whether Skip is available.
+export async function guideFrame(page){
+ await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>resolve())));
+}
+
 // Use the same tabs and disclosures as the learner, without forcing hidden controls.
 export async function revealStudyAction(page,action,value) {
  const selector='[data-action="'+action+'"]'+(value===undefined?'':'[data-value="'+value+'"]');

@@ -5,6 +5,7 @@ import { join, resolve, dirname, relative } from 'node:path';
 import { tmpdir } from 'node:os';
 import { createHash, webcrypto } from 'node:crypto';
 import vm from 'node:vm';
+import { staticDependencies } from '../scripts/offline-collections.mjs';
 import { build } from '../scripts/build.mjs';
 import { publicPath, startServer, normalizeBasePath } from '../scripts/serve.mjs';
 import { contentSecurityPolicy, isPublicRelative } from '../scripts/public-files.mjs';
@@ -36,6 +37,16 @@ async function scratch(t) {
   for (const [path, body] of Object.entries(files)) { await mkdir(dirname(join(directory, path)), { recursive: true }); await writeFile(join(directory, path), body); }
   return directory;
 }
+
+test('startup hints follow static imports once and leave optional content lazy',()=>{
+  const files=new Map([
+    ['src/main.js',`import {a} from './a.js'; import '../shared.js'; const later=()=>import('./lesson.js');`],
+    ['src/a.js',`export {a} from '../shared.js'`],
+    ['shared.js',`import './src/main.js';`],
+    ['src/lesson.js','']
+  ]);
+  assert.deepEqual(staticDependencies(files,['src/main.js']),new Set(['src/main.js','src/a.js','shared.js']));
+});
 
 test('public server paths exclude staging, private files, unknown documents and traversal', () => {
   for (const path of ['/', '/index.html', '/observatory.html', '/atlas.css', '/src/cloud.js', '/data/published/atlas.json']) assert.ok(publicPath(path));

@@ -61,7 +61,10 @@ export async function verifySectionTabs({newContext,observe,ready,noError,axe,ba
   await tab('checks');await panel('exam-toefl','checks');await shot('checks-en-zoom');
   await go('journal');await tab('skills');await panel('progress','skills');
   await tab('games');await panel('progress','games');
-  await go('account');await tab('learners');await panel('account','learners');await tab('account');
+  await go('account');await tab('learners');await panel('account','learners');
+  await at('[data-guide-automatic][data-guide-topic="learners"]').waitFor();
+  await shot('learners-zoom');
+  await tab('account');
   await go('settings');await tab('display');await panel('settings','display');await shot('settings-zoom');
   check('Independent page sections support touch and keyboard, preserve unsaved filters and plan text, and restore the original tab after a tour and browser Back.');
  }finally{await ctx.close();}

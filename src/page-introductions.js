@@ -9,6 +9,12 @@ export function introductionKey(topic,{path,courseKind,track}={}){
  return topic;
 }
 
+// Let the destination finish mounting, including the standalone puzzle.
+// A background tab naturally waits for its next visible frame.
+const nextFrame=callback=>globalThis.requestAnimationFrame
+ ?requestAnimationFrame(callback):setTimeout(callback,16);
+const cancelFrame=id=>globalThis.cancelAnimationFrame
+ ?cancelAnimationFrame(id):clearTimeout(id);
 export function pageIntroductions(storage=()=>globalThis.localStorage){
  const fallback=new Map();
  const key=id=>'atlas-page-tours-v1:'+id;
@@ -26,7 +32,8 @@ export function pageIntroductions(storage=()=>globalThis.localStorage){
  }
  let visit=null,timer,pending;
  function quiet(){
-  clearTimeout(timer);timer=null;pending=null;
+  if(timer!=null)cancelFrame(timer);
+  timer=null;pending=null;
   if(visit)visit.quiet=true;
  }
  function enter(owner,scope,restoring=false){
@@ -53,19 +60,20 @@ export function pageIntroductions(storage=()=>globalThis.localStorage){
   if(!eligible())return;
   // A redraw should not restart the wait. Retry after a slow transition.
   if(timer!=null||pending)return;
-  timer=setTimeout(()=>{
+  timer=nextFrame(()=>{
    timer=null;
    if(visit!==current||current.quiet||!eligible())return;
    const result=show();
    if(visit!==current)return;
    if(result==='defer')pending=show;
    else if(result)remember();
-  },180);
+  });
  }
  function ready(){
   if(pending){const show=pending;pending=null;offer(show);}
  }
  return {enter,quiet,offer,remember,ready,
+  get scheduled(){return timer!=null||Boolean(pending);},
   enabled:owner=>read(owner).enabled!==false,
   setEnabled(owner,enabled){quiet();save(owner,{...read(owner),enabled});},
   forget(owner){

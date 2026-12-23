@@ -1,4 +1,4 @@
-import {revealStudyAction} from './browser-study-path.mjs';
+import {guideFrame,revealStudyAction} from './browser-study-path.mjs';
 import assert from 'node:assert/strict';
 import {fileURLToPath} from 'node:url';
 
@@ -7,7 +7,7 @@ export async function verifyStudioRoom({newContext,observe,ready,noError,axe,bas
   observe(page);
   const control=(name,value)=>page.locator('[data-action="'+name+'"]'+(value===undefined?'':'[data-value="'+value+'"]')+':visible').first();
   const act=async(name,value)=>{await revealStudyAction(page,name,value);await control(name,value).click();await ready(page);await noError(page);};
-  const skip=async()=>{if(await control('guide-skip').isVisible())await act('guide-skip');};
+  const skip=async()=>{await guideFrame(page);if(await control('guide-skip').isVisible())await act('guide-skip');};
   const study=async()=>{await act('library');await skip();};
   const submit=async()=>{await page.locator('form[data-form="studio-dictation"] button:not([type="button"])').click();await ready(page);await noError(page);};
   const events=()=>page.evaluate(async()=>{
@@ -54,7 +54,7 @@ export async function verifyStudioRoom({newContext,observe,ready,noError,axe,bas
     const checks=(await events()).filter(e=>e.payload?.experience==='studio-dictation-v1').map(e=>e.payload);
     assert.deepEqual(checks.map(p=>[p.heard,p.transcriptUsed,p.correct]),[[true,false,false],[false,true,true]]);
     await axe('Dictation feedback with Vietnamese guidance',page);
-    await page.setViewportSize({width:1366,height:790});await act('studio-stories');await act('studio-story','north-wind');
+    await page.setViewportSize({width:1366,height:790});await act('studio-stories');await act('studio-story','north-wind');await skip();
     await page.locator('[data-disclosure="narration-north-wind"] summary').click();
     await act('studio-passage','3');
     await page.waitForFunction(()=>{const a=document.querySelector('audio[data-studio-narration]');return a.paused&&a.currentTime>=31.5&&a.currentTime<33;});

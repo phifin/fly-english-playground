@@ -37,3 +37,6 @@ html:lang(vi) .journey-line,html:lang(vi) .eyebrow,html:lang(vi) .brand small{le
 .tour-actions [data-guide-forward]{margin-left:auto;background:#315e4b;color:white}
 .tour-actions [data-guide-forward]:hover{background:#244a3b}
 @media(forced-colors:active){.coach-shade{box-shadow:none;border:2px solid Highlight}}
+
+button.coach-return{position:fixed;z-index:1001;max-width:calc(100vw - 24px);min-height:44px;padding:.55rem 1rem;border-radius:2rem;background:#285747;color:white;box-shadow:0 3px 12px #182d2438}
+button.coach-return[hidden]{display:none}

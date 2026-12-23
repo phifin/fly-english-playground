@@ -22,6 +22,53 @@ export async function verifyMotion({newContext,observe,ready,noError,axe,base,di
   await shot('level-setup-320');await play('entry-beginner');await dismiss();
   await play('account');await play('settings');await play('section-tab','display');await page.locator('[data-setting="quality"]').selectOption('balanced');await ready(page);await page.locator('[data-setting="motion"]').selectOption('full');await ready(page);
   await play('home');await dismiss();await settle();
+  await page.setViewportSize({width:320,height:568});
+  await play('help');
+  await page.locator('[data-guide-step="search"]').waitFor();
+  await play('guide-next');
+  const forward=page.locator('[data-guide-forward]');
+  const aligned=async()=>page.waitForFunction(()=>{
+   const t=document.querySelector('[data-guide-target]').getBoundingClientRect();
+   const b=document.querySelector('.coach-popover').getBoundingClientRect();
+   return t.top>=11&&t.bottom<=innerHeight-11&&(b.bottom<=t.top-5||b.top>=t.bottom+5)&&b.height>0;
+  });
+  await aligned();
+  assert.equal(await forward.locator('[data-guide-arrow]').innerText(),'↓');
+  await forward.press('Enter');await ready(page);await aligned();
+  // Watch the real page, including the disclosure that opens for this step.
+  await page.evaluate(()=>{
+   window.guideFrames=[];
+   window.readGuideFrame=()=>{
+    const b=document.querySelector('.coach-popover').getBoundingClientRect();
+    guideFrames.push({y:scrollY,top:b.top});
+   };
+   addEventListener('scroll',readGuideFrame);
+  });
+  await play('guide-next');await aligned();await settle();
+  const movement=await page.evaluate(()=>{
+   removeEventListener('scroll',readGuideFrame);
+   return guideFrames;
+  });
+  assert.ok(movement.length>1,'An off-screen step must have intermediate scroll positions');
+  assert.ok(movement.every((f,i)=>!i||f.y>=movement[i-1].y),'Advancing never reverses direction');
+  const tops=movement.map(f=>f.top);
+  assert.ok(Math.max(...tops)-Math.min(...tops)<3,'The explanation stays in place while the page moves');
+  await shot('help-scroll');
+  // Manual reading can leave the current step without advancing or losing it.
+  await page.evaluate(()=>scrollTo(0,0));
+  const locate=page.locator('.coach-return');
+  await locate.waitFor();
+  await page.evaluate(()=>{
+   document.querySelector('.coach-return').click();
+   window.dispatchEvent(new WheelEvent('wheel',{deltaY:-40}));
+  });
+  await page.waitForTimeout(560);
+  assert.equal(await page.evaluate(()=>scrollY),0,'A manual gesture cancels the pending return');
+  await locate.tap();await aligned();
+  assert.equal(await page.locator('.coach-popover').getAttribute('data-guide-step'),'destination');
+  assert.ok(await forward.evaluate(el=>el===document.activeElement));
+  await page.keyboard.press('Escape');await ready(page);
+  await play('home');await settle();
   await page.setViewportSize({width:1280,height:800});
   await page.evaluate(()=>{window.__atlasFreeze=true;});await play('library');
   assert.equal(await page.evaluate(()=>document.getAnimations().some(a=>a.id==='atlas-view'&&a.playState==='paused')),true,'Navigation creates an actual finite transition');

@@ -1,4 +1,4 @@
-import {revealStudyAction} from './browser-study-path.mjs';
+import {guideFrame,revealStudyAction} from './browser-study-path.mjs';
 import {checkPaintedSpotlight} from './browser-spotlight-pixels.mjs';
 import assert from 'node:assert/strict';
 import {fileURLToPath} from 'node:url';
@@ -26,7 +26,7 @@ export async function verifyLayout({newContext,observe,ready,noError,axe,base,di
   assert.ok(b.y>=0&&b.bottom<=v.height,`${label} must fit the initial viewport: ${JSON.stringify(b)}`);
   bounds.push({label,viewport:v,bounds:b});
  };
- const dismissGuide=async()=>{const b=page.locator('.coach-popover [data-action="guide-skip"]');if(await b.count()){await b.click();await ready(page);}};
+ const dismissGuide=async()=>{await guideFrame(page);const b=page.locator('.coach-popover [data-action="guide-skip"]');if(await b.count()){await b.click();await ready(page);}};
  try{
   await page.goto(base.href);await ready(page);await play('guidance-language','vi');await shot('landing-vi-mobile');
   await play('start-traveler');await visibleAction('[data-form="create-profile"] button[value="play"]','Guest entry');
@@ -82,7 +82,7 @@ export async function verifyLayout({newContext,observe,ready,noError,axe,base,di
   await visibleAction('.story-next .primary','Adventure immediate action');
   assert.equal(await page.locator('.story-next .primary').getAttribute('data-action'),'activity','A new adventure offers a task, not a collection reward');
   assert.equal(await page.locator('.scene-meter progress').getAttribute('value'),'0','First adventure starts with no completed tasks');
-  await play('guide-replay');
+  await dismissGuide();await play('guide-replay');
   await coachContract();
   const stopRows=await page.locator('.scene-stop').evaluateAll(elements=>elements.map(el=>Math.round(el.getBoundingClientRect().top)));
   assert.equal(new Set(stopRows).size,1,'Phone story navigation is one compact row');
@@ -188,7 +188,7 @@ export async function verifyLayout({newContext,observe,ready,noError,axe,base,di
   }),'Keyboard skip link is visible and usable at 200%');
   await page.evaluate(()=>document.documentElement.style.fontSize='');
   // Native family controls remain available when adding another learner.
-  await play('account');await play('start-traveler');
+  await play('account');await play('start-traveler');await dismissGuide();
   const form=page.locator('[data-form="create-profile"]');await form.locator('.family-options > summary').click();await ready(page);
   const kind=form.locator('[name="kind"]');await kind.focus();
   const appearance=await kind.evaluate(el=>{const s=getComputedStyle(el);return {height:el.getBoundingClientRect().height,padding:parseFloat(s.paddingRight),focus:s.outlineStyle!=='none'||s.boxShadow!=='none'};});

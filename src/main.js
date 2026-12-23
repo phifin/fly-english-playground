@@ -6,7 +6,7 @@ import {guideArt} from './guide-art.js';
 import {adventureLibrary} from './adventure-library.js';
 import {learningHome,studyPath} from './learning-home.js';
 import {mountSpotlight} from './spotlight.js';
-import {captureVisual,finishVisual,installMotion,animateVisual} from './motion.js';
+import {captureCoach,captureVisual,finishVisual,installMotion,animateVisual} from './motion.js';
 import {guideStep} from './guide-step.js';
 import {introductionKey,pageIntroductions} from './page-introductions.js';
 import {hasScreenTour,tourStep} from './screen-tour.js';
@@ -264,7 +264,10 @@ function showAtlasStop(previous) {
  rememberStop(atlasTour.owner,step.id);
  shellMain.insertAdjacentHTML('beforeend',atlasCoach(atlasTour,language()));
  const bubble=app.querySelector('[data-guide-mode="atlas"]');
- coachCleanup=mountSpotlight({root:app,target,bubble,previous,onEscape:()=>run(()=>tourAction('atlas-pause'))});
+ const next=atlasTour.route[atlasTour.index+1];
+ // Looking ahead must never open a tab or a disclosure.
+ const upcoming=next&&{...next,target:next.route===step.route?app.querySelector(next.target):null};
+ coachCleanup=mountSpotlight({root:app,target,bubble,previous,upcoming,onEscape:()=>run(()=>tourAction('atlas-pause'))});
  bubble.querySelector('[data-guide-forward]').focus({preventScroll:true});
 }
 async function tourAction(name,stop){
@@ -330,6 +333,7 @@ function introducePage(topic,owner){
  // Wait for the destination, including a deferred download. Never interrupt
  // typing, media, a second guide or an overlay that needs a response.
  if(document.hidden||ui.busy)return 'defer';
+ if(!document.getSelection()?.isCollapsed&&app.contains(document.getSelection()?.anchorNode))return false;
  if(atlasTour||restoringHistory||errorDialog||ui.responseValidation||
     guideOwner()!==owner||guideTopic()!==topic||app.querySelector('.coach-popover')||
     document.querySelector('dialog[open]')||(document.activeElement?.matches('input,textarea,select,[contenteditable=true]')&&
@@ -405,14 +409,14 @@ function renderGuidance(previousCoach,automatic=false){
  // Keep the sentence under the learner's fingers while more words are being moved.
  const arranging=topic==='order'&&step?.id==='check'&&ui.guideScrollKey!=null&&document.activeElement?.matches('[data-action="move"]');
  const revealTarget=ui.guideScrollKey!==scrollKey&&!arranging;ui.guideScrollKey=scrollKey;
- const unmount=mountSpotlight({root:app,target,bubble,revealTarget,previous:previousCoach,onEscape:()=>run(()=>action('guide-skip',bubble.querySelector('button')))});
+ const unmount=mountSpotlight({root:app,target,bubble,revealTarget,upcoming:step?.next,previous:previousCoach,onEscape:()=>run(()=>action('guide-skip',bubble.querySelector('button')))});
  coachCleanup=undoPreview?()=>{unmount();undoPreview();}:unmount;
 }
 function refreshGuidance({preserveViewport=false}={}){
  // Typing and IME composition are one interaction, not one tutorial step per
  // character. Wait until the editor is left before pointing at another control.
  if(preserveViewport&&document.activeElement?.matches('[data-answer="gap"],[data-answer="writing"]'))return;
- const old=app.querySelector('.coach-popover'),previous=old&&!old.hidden?{box:old.getBoundingClientRect().toJSON()}:null;
+ const old=app.querySelector('.coach-popover'),previous=captureCoach(old);
  const topic=guideTopic(),step=currentGuideStep(topic);
  // Further keystrokes within one step do not rebuild its overlay or restart motion.
  if(old&&old.dataset.guideTopic===topic&&old.dataset.guideStep===(step?.id??'start'))return;
@@ -1335,7 +1339,7 @@ function render(focusHeading=false){
  }
  app.setAttribute('aria-busy',String(ui.busy));
  const taskPage=ui.screen==='academic'?(academic.record?'correction':academic.set?'paper':academic.track):ui.screen==='course'?courseState?.page:ui.screen==='studio'?studioState?.page:'';
- finishVisual(app,visual,[context,taskPage,ui.entering,ui.stage,ui.activity,ui.quick?.index,ui.placement.length].join(':'),restoringHistory);
+ finishVisual(app,visual,[context,taskPage,ui.entering,ui.stage,ui.activity,ui.quick?.index,ui.placement.length].join(':'),restoringHistory,introductions.scheduled);
 }
 
 async function submit(){
@@ -1749,7 +1753,13 @@ async function action(name,el){
  if(name==='memory-flip'){
   const previous=ui.memory,next=flipMemory(previous,Number(el.dataset.value),littleWords);if(JSON.stringify(next)===JSON.stringify(previous))return;
   await append('mission',{experience:'memory-pairs-v1',session:next});ui.memory=next;if(next.turns>previous.turns)await rememberGuide('memory');render();
-  if(next.found.length===3&&previous.found.length<3)await showDialog({title:t('Three pairs, well spotted!','Tìm đủ ba đôi rồi!'),message:t('Say the picture names together, then try a new set.','Cùng đọc tên các hình bằng tiếng Anh, rồi thử bộ thẻ mới nhé.'),confirmLabel:t('Keep playing','Chơi tiếp'),celebrate:true});return;
+  if(next.found.length===3&&previous.found.length<3){
+   // The completion dialog already explains the next action. A second
+   // overlay would steal focus as soon as the learner dismisses it.
+   introductions.quiet();
+   await showDialog({title:t('Three pairs, well spotted!','Tìm đủ ba đôi rồi!'),message:t('Say the picture names together, then try a new set.','Cùng đọc tên các hình bằng tiếng Anh, rồi thử bộ thẻ mới nhé.'),confirmLabel:t('Keep playing','Chơi tiếp'),celebrate:true});
+  }
+  return;
  }
 
  if(name.startsWith('little-')){await handleLittle(name,el.dataset.value);return;}
@@ -2098,12 +2108,19 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden)introducti
 // immediately, without replacing the form, resetting audio, or moving focus.
 function yieldPageTour(event){
  const help=tourOrigin?.topic==='help-page';
- if((!tourOrigin?.automatic&&!help)||!event.target.closest('input,textarea,select,summary,audio,video,[contenteditable=true]'))return;
+ if((!tourOrigin?.automatic&&!help)||!event.target.closest('input,textarea,select,summary,audio,video,[data-read-source],[contenteditable=true]'))return;
  const bubble=app.querySelector('[data-guide-mode="tour"]');
  if(help&&event.target.matches('summary'))event.target.closest('[data-help-preview]')?.removeAttribute('data-help-preview');
  if(bubble)closePageTour(bubble);
 }
 for(const kind of ['pointerdown','focusin','input','play','change'])app.addEventListener(kind,yieldPageTour,true);
+// Highlighting text for a note is already a deliberate action. Leave the
+// selection and the toolbar usable, even when the first tour just opened.
+document.addEventListener('selectionchange',()=>{
+ if(!tourOrigin?.automatic)return;
+ const selection=document.getSelection(),bubble=app.querySelector('[data-guide-automatic]');
+ if(bubble&&selection&&!selection.isCollapsed&&app.contains(selection.anchorNode)&&!bubble.contains(selection.anchorNode))closePageTour(bubble);
+});
 app.addEventListener('change',event=>{
  if(event.target.matches('[data-auto-tours]')&&profile){introductions.setEnabled(profile.id,event.target.checked);return;}
  if(event.target.matches('[data-help-group],[data-tour-jump],[data-exam-type-picker],[data-little-topic],[data-studio-item],[data-scene-filter],[data-dictation-picker],[data-setting],[data-journey],[data-match],[data-check]'))handleChange(event);
@@ -2240,10 +2257,13 @@ async function boot(){
    if(!response.ok)throw new Error(t('The learning library could not load. Try again when connected.','Chưa tải được thư viện học. Hãy thử lại khi có mạng.'));
    return response.json();
   }
-  const [base,worlds,edition]=await loadLearningLibrary(loadCollection);
+  const [[base,worlds,edition],local]=await Promise.all([
+   loadLearningLibrary(loadCollection),
+   openStore().then(async db=>({db,profiles:await db.listProfiles()}))
+  ]);
   pack=edition?applyPracticeEdition(base,edition):base;boards=worlds.boards;
   if(pack.schemaVersion!==1||!pack.missions?.length||!Array.isArray(boards)||pack.missions.some(m=>!boards.some(b=>b.missionId===m.id)))throw new Error('The atlas library is incomplete.');
-  store=await openStore();profiles=accessibleProfiles(await store.listProfiles(),{});cloud=createCloud({store,onStatus:s=>{cloudStatusChanged(s).catch(reportError);}});ui.cloudStatus=cloud.status();
+  store=local.db;profiles=accessibleProfiles(local.profiles,{});cloud=createCloud({store,onStatus:s=>{cloudStatusChanged(s).catch(reportError);}});ui.cloudStatus=cloud.status();
   let active;try{active=localStorage.getItem('atlas-active-profile');}catch{}
   if(active&&profiles.some(p=>p.id===active))await selectProfile(active);else ui.screen='profiles';
   setPreferences();render(true);if(ui.cloudStatus.configured)cloud.restoreSession().catch(()=>{});registerOffline({onReady:()=>{ui.offlineReady=true;if(ui.screen==='settings'||ui.screen==='offline')renderBackground();},onUpdate:()=>{ui.notice=t('An atlas update is ready. It will activate after all atlas tabs close; your progress stays saved.','Đã có phiên bản mới. Đóng tất cả các thẻ Atlas rồi mở lại để cập nhật. Bạn vẫn giữ được tiến độ.');render();}}).catch(()=>{});

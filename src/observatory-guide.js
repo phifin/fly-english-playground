@@ -1,3 +1,4 @@
+import {captureCoach} from './motion.js';
 import {guideView} from './first-steps-view.js';
 import {pageIntroductions} from './page-introductions.js';
 import {mountSpotlight} from './spotlight.js';
@@ -42,12 +43,13 @@ export function observatoryGuide(root,ui){
    .filter(step=>step.target?.getClientRects().length);
   if(!steps[position])return false;
   if(!bubble)origin=scrollY;
+  const previous=captureCoach(bubble);
   close();index=position;
   const step={...steps[index],tour:true,index,total:steps.length};
   root.insertAdjacentHTML('beforeend',guideView({topic:'observatory',language:ui.lang,automatic,step}));
   bubble=root.querySelector('[data-guide-topic]');
   bubble.dataset.guideStep=step.id;
-  unmount=mountSpotlight({root,target:step.target,bubble,onEscape:()=>close(true)});
+  unmount=mountSpotlight({root,target:step.target,bubble,previous,upcoming:steps[index+1],onEscape:()=>close(true)});
   bubble.querySelector('[data-guide-forward]').focus({preventScroll:true});
   return !bubble.hidden;
  }

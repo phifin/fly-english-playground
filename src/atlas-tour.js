@@ -123,6 +123,6 @@ export function atlasCoach({route,index},language) {
     <div class="tour-actions">
       <button type="button" data-action="atlas-skip">${t('Skip tour','Bỏ qua')}</button>
       ${index?`<button type="button" data-action="atlas-back">${t('Back','Trước')}</button>`:''}
-      <button type="button" data-action="${last?'atlas-finish':'atlas-next'}" data-guide-forward aria-describedby="guide-tour-title guide-tour-copy">${last?t('Finish','Xong'):t('Next','Tiếp')} →</button>
+      <button type="button" data-action="${last?'atlas-finish':'atlas-next'}" data-guide-forward aria-describedby="guide-tour-title guide-tour-copy">${last?t('Finish','Xong'):t('Next','Tiếp')} <span data-guide-arrow aria-hidden="true">→</span></button>
     </div></aside>`;
 }

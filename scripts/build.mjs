@@ -20,7 +20,8 @@ import {checkPlacement} from './accept-placement.mjs';
 import {verifyCompanionEditions} from './check-companion-editions.mjs';
 import {verifyPreservedEditions} from './check-course-editions.mjs';
 import {checkLittle} from './accept-little.mjs';
-import {offlineCollections} from './offline-collections.mjs';
+import {libraryFiles} from '../src/warm-library.js';
+import {offlineCollections,staticDependencies} from './offline-collections.mjs';
 import {checkPracticeRelease} from './validate-practice-edition.mjs';
 
 const defaultRoot = fileURLToPath(new URL('../', import.meta.url));
@@ -58,6 +59,22 @@ function bundleInterfaceStyles(files) {
     return '    <link rel="stylesheet" href="./' + bundle + '" />\n';
   });
   files.set('index.html', Buffer.from(bundled));
+}
+
+// Let the HTML scanner start exactly the requests boot will consume. Keep
+// optional lessons, media and dynamic imports out of the initial queue.
+function prepareStartup(files){
+  const hints=[];
+  for(const file of libraryFiles){
+    const path='data/published/'+file;
+    files.set(path,Buffer.from(JSON.stringify(JSON.parse(files.get(path)))));
+    hints.push(`    <link rel="preload" as="fetch" href="./${path}" crossorigin="anonymous" />`);
+  }
+  for(const path of staticDependencies(files,['src/main.js'])){
+    hints.push(`    <link rel="modulepreload" href="./${path}" />`);
+  }
+  const html=files.get('index.html').toString('utf8');
+  files.set('index.html',Buffer.from(html.replace('</head>',hints.join('\n')+'\n</head>')));
 }
 
 export async function build({ sourceRoot = defaultRoot, config = null } = {}) {
@@ -131,6 +148,7 @@ export async function build({ sourceRoot = defaultRoot, config = null } = {}) {
     files.set(module,Buffer.from(files.get(module).toString().replace('__ATLAS_CONTENT_DIGEST__',hash(published.document))));
   }
   bundleInterfaceStyles(files);
+  if(published)prepareStartup(files);
   const releaseId = hash([...files].map(([path, body]) => `${path}:${hash(body)}`).join('\n')).slice(0, 20);
   for (const path of ['index.html', '404.html', 'observatory.html'].filter(path => files.has(path))) {
     let html = files.get(path).toString('utf8');

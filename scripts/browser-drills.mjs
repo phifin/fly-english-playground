@@ -1,3 +1,4 @@
+import {guideFrame} from './browser-study-path.mjs';
 import assert from 'node:assert/strict';
 import {fileURLToPath} from 'node:url';
 
@@ -13,7 +14,7 @@ export async function verifyDrills({newContext,observe,ready,noError,axe,base,di
   const btn=at(`[data-action="${name}"]${value==null?'':'[data-value="'+value+'"]'}:visible`).first();
   await btn.click();await complete();
  };
- const skip=async()=>{if(await at('[data-action="guide-skip"]:visible').count())await go('guide-skip');};
+ const skip=async()=>{await guideFrame(page);if(await at('[data-action="guide-skip"]:visible').count())await go('guide-skip');};
  const shot=async id=>{
   assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),id+' overflows');
   await page.screenshot({path:fileURLToPath(new URL('release-drill-'+id+'.png',directory))});
@@ -75,7 +76,7 @@ export async function verifyDrills({newContext,observe,ready,noError,axe,base,di
   };
   await search('where does');
   await at('.path-node:has([data-action=path-unit][data-value=particles]) summary').first().click();await go('path-unit','particles');
-  await at('details:has([data-action="path-begin"]) summary').first().click();await go('path-begin',2);await go('path-answer',3);
+  await at('details:has([data-action="path-begin"]) summary').first().click();await go('path-begin',2);await skip();await go('path-answer',3);
   assert.match(await at('.path-example[role=status]').innerText(),/pronoun/i);
   await go('path-return');await search('between beats');
   await at('.path-node:has([data-action=path-unit][data-value=dictation]) summary').first().click();await go('path-unit','dictation');

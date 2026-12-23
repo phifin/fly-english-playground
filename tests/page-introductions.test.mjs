@@ -99,10 +99,10 @@ test('a repaint cannot starve the first visit, deferred offers wait for the actu
  const db=local(),visits=pageIntroductions(()=>db),seen=[];
  let busy=true,calls=0;
  const show=()=>{calls++;return busy?'defer':seen.push('lesson');};
- visits.enter('a','lesson');visits.offer(show);t.mock.timers.tick(120);
- visits.enter('a','lesson');visits.offer(show);t.mock.timers.tick(90);
+ visits.enter('a','lesson');visits.offer(show);t.mock.timers.tick(10);
+ visits.enter('a','lesson');visits.offer(show);t.mock.timers.tick(6);
  assert.equal(calls,1);
- busy=false;visits.ready();t.mock.timers.tick(200);
+ busy=false;visits.ready();t.mock.timers.tick(16);
  assert.equal(calls,2);
  assert.deepEqual(seen,['lesson']);
  visits.enter('a','new');visits.offer(()=>{seen.push('new');return 'defer';});t.mock.timers.tick(200);
@@ -136,7 +136,7 @@ test('interaction and history stay quiet through redraws, navigation cancels sta
   visits.enter('a',name,back);
   visits.offer(()=>seen.push(name));
  }
- open('first');t.mock.timers.tick(80);
+ open('first');t.mock.timers.tick(4);
  open('second');visits.quiet();open('second');t.mock.timers.tick(900);
  open('third',true);open('third');t.mock.timers.tick(900);
  open('leaving');visits.enter(null,null);t.mock.timers.tick(900);

@@ -1,3 +1,4 @@
+import {guideFrame} from './browser-study-path.mjs';
 import assert from 'node:assert/strict';
 import {mkdir,writeFile} from 'node:fs/promises';
 import {resolve} from 'node:path';
@@ -13,7 +14,7 @@ for(const engine of (process.env.ATLAS_MOBILE_ENGINES||'chromium,webkit').split(
  const ready=()=>p.waitForFunction(()=>document.querySelector('#app')?.getAttribute('aria-busy')==='false');
  const button=(action,value)=>p.locator('[data-action="'+action+'"]'+(value?'[data-value="'+value+'"]':'')+':visible').first();
  const tap=async(action,value)=>{await button(action,value).tap();await ready();};
- const skip=async()=>{if(await button('guide-skip').isVisible())await tap('guide-skip');};
+ const skip=async()=>{await guideFrame(p);if(await button('guide-skip').isVisible())await tap('guide-skip');};
  const shot=name=>p.screenshot({path:dir+'/'+engine+'-'+name+'.png'});
  const fits=async()=>assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'Fits the current visual width');
  const details=name=>p.locator('[data-study-category="'+name+'"]');

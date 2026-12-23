@@ -32,6 +32,10 @@ In the [360 × 640 publication check](https://github.com/phifin/fly-english-play
 
 Nim highlights the first action as soon as a new screen is ready. Select it directly or use **Next / Tiếp** to see more. **Skip / Bỏ qua**, × and Escape close the explanation. The compass beside the heading replays it. In **Settings → Learning preferences** (**Cài đặt → Cách học**) clear the first-visit option to stop automatic page tours for this profile on this device.
 
+When the next control is outside the visible area, **Next** points up or down. Select it to follow the step. Moving the pointer never advances the explanation. Scrolling by hand interrupts the movement. **Return to step** brings the same target back into view.
+
+Nếu bước sau nằm ngoài màn hình, mũi tên cạnh **Tiếp** cho biết trang sẽ cuộn lên hay xuống. Bấm **Tiếp** khi bạn đã đọc xong. Bạn có thể tự cuộn để dừng lại. Nếu đã cuộn qua vùng sáng, bấm **Về bước đang xem** để tìm lại đúng chỗ.
+
 From **Everyday English / Tiếng Anh hằng ngày**, select the suggested lesson to start. To choose another, search for `chào tạm biệt` and open **Gặp gỡ và chào tạm biệt**. Nim points to the example sentences, a word card with audio and save controls, then **Làm bài luyện tập**. Starting practice introduces answering, finding blanks and checking. Returning to a saved lesson highlights **Tiếp tục bài đang làm**. Advancing the explanation alone never starts an attempt or reveals a solution.
 
 - `src/page-guide.js` maps the current screen, selected tab and exercise phase to a tour. A direct search result gets the same introduction as a lesson reached through its collection. Entry, lesson, response, result, review and independent tools can each have a different first step. Use `src/task-tours.js` and `src/screen-tour.js` for bilingual copy anchored to real controls.
@@ -97,11 +101,29 @@ Explore Atlas on Home, Account and Help has 20 stops for readers and 10 for shar
 
 Help / Hướng dẫn is the fourth navigation item, with a public link before profile creation. Search in either language, omit Vietnamese accents if useful or choose one of eight topics. The guide shows up to seven articles per results page. It covers setup, study, references, activity mechanics, the four exam tracks, corrections, goals, reminders, games, family access, synchronization, offline use and recovery. Examples and links open on request. Available actions depend on whether a learner is present and ready to read. A backup search followed by a Settings walkthrough and browser Back returns to the expanded article.
 
+### Opening the first guide and moving between steps
+
+- The release builder walks the static imports of the entry module for [module preloads](https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Attributes/rel/modulepreload). It preloads the three required data files as fetch requests. Lesson bundles, recordings and search packs stay on demand. The local profile read can run alongside the data requests.
+- Each first visit has one cancellable frame request. Input wins, including selecting text to highlight a passage. An unfinished operation defers the offer until its controls are ready. The guide does not compete with a completion dialog or the clock in a timed paper.
+- When a learner changes steps, keep the current scroll position if the target and its explanation fit. Otherwise move to the nearest fitting position. Keep the explanation still while the page moves. The highlight follows the real control. The [W3C guidance on interaction-triggered motion](https://www.w3.org/WAI/WCAG22/Understanding/animation-from-interactions.html) informs the immediate placement used with reduced motion. Eco and reduced data use the same behavior.
+- At 320 × 568 in Chrome and WebKit, the Help tour reached the question, its destination and the paging controls. Scrolling away from the final step and tapping the return button brought back that same step. The motion check samples intermediate positions and interrupts a return with a wheel event. The family and offline checks exercise the assignment button and the next illustrated page while a guide is open.
+
+**Cold visits measured on 23 December 2026.** Run `node scripts/measure-first-visit.mjs` with `ATLAS_BASELINE_URL`, `ATLAS_URL` and `ATLAS_PLAYWRIGHT_MODULE` set to the previous preview, the new preview and the Playwright module. Each preview used five fresh Chrome contexts at 390 × 844, alternating order, with service workers blocked, 75 ms simulated latency and a download limit of 1.5 MB/s.
+
+| Median time | Release `71cd4afa3c0722a30c3d` | Release `c1591652d02134272c37` |
+| --- | ---: | ---: |
+| Navigation to first library request | 551 ms | 93 ms |
+| Navigation to app ready | 1,911 ms | 1,716 ms |
+| App ready to positioned guide | 190 ms | 16 ms |
+| Navigation to positioned guide | 2,100 ms | 1,731 ms |
+
+Each row is a separate median. Every visit requested the three startup data files once. The release copies went from 483,802 to 365,473 bytes before transport compression, with identical parsed data. The timing probe records the first nonempty spotlight rectangle alongside a visible guide in the DOM. A lab run cannot predict network timing on Pages, physical phone performance or how quickly a learner understands the next step.
+
 ### How to use Help · Cách dùng trang này
 
-On a first visit, pause on **Help** to let Nim show the search field. Choose **How to use Help** beside the title to repeat the walkthrough. Use **Next** to see the topic picker and a question. The tour previews the answer so you can see which button goes to the destination and which shows another walkthrough. Select a highlighted control to use it immediately. **Back**, **Skip**, **Finish** and Escape leave your previous search, page and open question intact. The tour also points out the page arrows, **Show all** and **Explore Atlas** when available. Visitors without a learner profile see only the actions they can use.
+On your first visit to **Help**, Nim highlights the search field. Choose **How to use Help** beside the title to repeat the walkthrough. Use **Next** to see the topic picker and a question. The tour previews the answer so you can see which button goes to the destination and which shows another walkthrough. Select a highlighted control to use it immediately. **Back**, **Skip**, **Finish** and Escape leave your previous search, page and open question intact. The tour also points out the page arrows, **Show all** and **Explore Atlas** when available. Visitors without a learner profile see only the actions they can use.
 
-Khi mở **Hướng dẫn** lần đầu, đợi một chút để Nim chỉ ô tìm kiếm. Muốn xem lại, bấm **Cách dùng trang này** cạnh tiêu đề. Chọn **Luyện thi**, gõ “IELTS” rồi mở câu hỏi **Bắt đầu luyện đọc IELTS**. Bấm **Mở IELTS** để đến phần luyện thi. Dùng nút Quay lại của trình duyệt để đọc tiếp câu trả lời. Với những mục có nút **Giới thiệu mục này**, chọn nút đó để Nim chỉ từng bước ngay tại nơi bạn học. **Khám phá Atlas** dẫn bạn đi tham quan toàn bộ ứng dụng.
+Lần đầu bạn mở **Hướng dẫn**, Nim sẽ làm sáng ô tìm kiếm. Muốn xem lại, bấm **Cách dùng trang này** cạnh tiêu đề. Chọn **Luyện thi**, gõ “IELTS” rồi mở câu hỏi **Bắt đầu luyện đọc IELTS**. Bấm **Mở IELTS** để đến phần luyện thi. Dùng nút Quay lại của trình duyệt để đọc tiếp câu trả lời. Với những mục có nút **Giới thiệu mục này**, chọn nút đó để Nim chỉ từng bước ngay tại nơi bạn học. **Khám phá Atlas** dẫn bạn đi tham quan toàn bộ ứng dụng.
 
 The earlier desktop tour stopped after search because its only other target was a hidden mobile select. In a 1463 × 927 browser window the second step now highlights **Luyện thi**. Resizing to 360 × 640 moves the highlight to the topic selector. In Chrome and WebKit, opening IELTS from the preview and going back restored the expanded answer and filter. At 320 px with 125% text, the highlighted backup link stayed clear of the coach. These observations used simulated viewports.
 

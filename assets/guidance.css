@@ -79,3 +79,6 @@
 #app .auto-tours-setting {display:flex; flex-flow:row nowrap; align-items:flex-start; gap:.75rem; padding:.85rem 0; margin-top:.8rem; border-top:1px solid #d8dfd7; cursor:pointer; text-wrap:pretty}
 #app .auto-tours-setting input {flex:none; width:1.35rem; height:1.35rem; min-height:0; margin:.12rem 0; accent-color:#345e50}
 #app .auto-tours-setting small {display:block; margin-top:.25rem; color:#496058; font-weight:400; line-height:1.5}
+
+button.coach-return{position:fixed;z-index:1001;max-width:calc(100vw - 24px);min-height:44px;padding:.55rem 1rem;border-radius:2rem;background:#285747;color:white;box-shadow:0 3px 12px #182d2438}
+button.coach-return[hidden]{display:none}

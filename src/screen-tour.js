@@ -266,5 +266,5 @@ export function tourStep(topic, position, root) {
   }).filter(Boolean);
   if (!available.length) return null;
   const index = Math.min(Math.max(0, position), available.length - 1);
-  return {...available[index], index, total: available.length, tour: true};
+  return {...available[index], next: available[index+1], index, total: available.length, tour: true};
 }

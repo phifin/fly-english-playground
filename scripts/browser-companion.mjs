@@ -1,5 +1,5 @@
 import {verifyOfflineResume} from './browser-offline-resume.mjs';
-import {revealStudyAction} from './browser-study-path.mjs';
+import {guideFrame,revealStudyAction} from './browser-study-path.mjs';
 import assert from 'node:assert/strict';
 import {fileURLToPath} from 'node:url';
 
@@ -7,7 +7,7 @@ export async function verifyCompanion({newContext,observe,ready,noError,axe,base
  const context=await newContext({viewport:{width:390,height:844},hasTouch:true}),page=await context.newPage();observe(page);
  const control=(action,value)=>page.locator('[data-action="'+action+'"]'+(value===undefined?'':'[data-value="'+value+'"]')+':visible').first();
  const act=async(a,v)=>{await revealStudyAction(page,a,v);await control(a,v).click();await ready(page);await noError(page);};
- const skip=async()=>{if(await page.locator('.coach-popover').count())await act('guide-skip');};
+ const skip=async()=>{await guideFrame(page);if(await page.locator('.coach-popover').count())await act('guide-skip');};
  const send=async(name)=>{await page.locator('form[data-form="'+name+'"] button:not([type="button"])').first().click();await ready(page);await noError(page);};
  try{
   await page.goto(base.href);await ready(page);
@@ -18,7 +18,7 @@ export async function verifyCompanion({newContext,observe,ready,noError,axe,base
   await send('learning-goal');assert.equal(await page.locator('[data-home-recommended]').getAttribute('data-action'),'studio-stories');
   await page.reload();await ready(page);assert.equal(await page.locator('[data-home-recommended]').getAttribute('data-action'),'studio-stories');
   await act('goals');await page.locator('[name="direction"]').selectOption('practice');await page.locator('[name="minutes"]').selectOption('5');
-  await act('section-tab','reminders');await page.locator('details:has([data-form="study-reminder"]) summary').click();
+  await act('section-tab','reminders');await skip();await page.locator('details:has([data-form="study-reminder"]) summary').click();
   const download=page.waitForEvent('download');await send('study-reminder');assert.equal((await download).suggestedFilename(),'atlas-study.ics');
   await act('section-tab','goal');await page.locator('[name="trackTime"]').check();await send('learning-goal');
   for(const [width,height] of [[2560,1440],[1280,530],[820,1180],[390,844],[320,740]]){
@@ -60,7 +60,9 @@ export async function verifyCompanion({newContext,observe,ready,noError,axe,base
   await page.locator('[name="guardianId"]').selectOption({label:'Family reader'});await send('create-profile');await act('entry-pictures');
   await act('account');await act('section-tab','learners');await page.locator('.learner-picker button').filter({hasText:'Family reader'}).click();await ready(page);
   await act('account');await act('guardian');assert.equal(await page.locator('[name="task"] option').count(),1);
-  await act('section-tab','assignment');await send('family-assignment');await act('account');await act('section-tab','learners');await page.locator('.learner-picker button').filter({hasText:'Family picture learner'}).click();await ready(page);
+  await act('section-tab','assignment');
+  await page.locator('[data-guide-topic="assignment"][data-guide-automatic]').waitFor();
+  await send('family-assignment');await act('account');await act('section-tab','learners');await page.locator('.learner-picker button').filter({hasText:'Family picture learner'}).click();await ready(page);
   assert.match(await page.locator('.assignment-note').innerText(),/Gợi ý từ người giám hộ/);
   await page.evaluate(()=>Promise.all(document.getAnimations().filter(a=>a.id==='atlas-view').map(a=>a.finished.catch(()=>{}))));
   await axe('Assigned picture activity on child Home',page);

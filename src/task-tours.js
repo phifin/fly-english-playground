@@ -33,9 +33,9 @@ const drills=step('track','.drill-levels button, .drill-theme button, .drill-fil
 const game=step('game','.game-choice button, button.game-choice','Choose a game','Chọn trò chơi',
  'Start with **Picture games** for a child who is learning to read. Open a story for written clues.',
  'Nếu bé chưa biết đọc, chọn **Chơi với tranh**. Nếu bé đã đọc được câu ngắn, thử “Phiêu lưu qua truyện”.');
-const chooseProfile=step('choose','.learner-cards button, .learner-picker .section-heading button','Choose your profile','Chọn đúng người học',
- 'Choose your name or add a new learner. Check the name before you start so your work is saved separately.',
- 'Chọn tên của bạn hoặc thêm hồ sơ mới. Kiểm tra tên trước khi học để tránh lưu nhầm bài.');
+const chooseProfile=step('choose','.learner-cards, .learner-picker:not(:has(.learner-cards)) .section-heading button','Your profile','Hồ sơ của bạn',
+ 'Select a name or add one.',
+ 'Chọn tên hoặc thêm hồ sơ.');
 const childTask=step('assign','[data-form="family-assignment"] select','Choose an activity','Chọn bài cho bé',
  'Choose an activity. Check the child’s name before assigning it. It will appear on their Home page.',
  'Chọn hoạt động, kiểm tra lại tên bé rồi bấm **Giao bài**. Bé sẽ thấy bài trên Trang chủ.');
@@ -280,7 +280,7 @@ export const taskTours={
  'exam-plan':[savePlan,step('method','.exam-resources [data-action="path-open"]','Learn the format','Làm quen với đề',
   'Open **Learn the format and strategies** to work through an example before trying a full set.',
   'Mở **Dạng đề và cách làm** để thử từng dạng câu hỏi trước khi làm cả đề.')],
- 'exam-history':[step('record','.exam-records h2','Open a submitted set','Xem bài đã nộp',
+ 'exam-history':[step('record','.exam-records [data-action="academic-record"], .exam-records:not(:has([data-action="academic-record"])) h2','Open a submitted set','Xem bài đã nộp',
   'After submitting a set, choose **Review answers** here to see the explanation for each question.',
   'Sau khi nộp bài, vào đây và bấm **Xem bài làm** để đọc lời giải từng câu.')],
  'exam-paper':[
@@ -326,9 +326,9 @@ export const taskTours={
   'Bấm vào đây nếu muốn thử mức gợi ý. Sau này, bạn có thể vào “Học” để đổi trình độ.')],
 
  welcome:[
-  step('begin','.welcome-actions','Start here','Bắt đầu ở đây',
-   'Use the **first button** to start on this device or continue with the name shown. You can sign in later.',
-   'Bấm **nút đầu tiên** để bắt đầu học hoặc học tiếp với tên đang hiện. Bạn có thể đăng nhập sau.'),
+  step('begin','.welcome-primary','Start here','Bắt đầu ở đây',
+   'Select the **highlighted button** to start or continue on this device. You can sign in later.',
+   'Bấm **nút đang sáng** để bắt đầu học trên máy này. Bạn có thể đăng nhập sau.'),
   step('help','.welcome-help','Find your way','Bạn muốn làm gì?',
    'Open **Help** to look up a task, such as changing level or finding a lesson.',
    'Mở **Hướng dẫn** để tìm cách làm một việc cụ thể, chẳng hạn đổi trình độ hay tìm bài.')
@@ -353,7 +353,7 @@ export const taskTours={
   action('own','placement-manual','Choose your own level','Tự chọn trình độ',
    'If you already know your level, select it here.',
    'Nếu đã biết trình độ, bạn có thể chọn ngay mức phù hợp ở đây.')],
- 'study-level':[step('start','.study-path .path-lesson, #study-path-heading','Choose a short lesson','Chọn bài theo trình độ',
+ 'study-level':[step('start','.study-path .path-lesson:enabled, .study-path:not(:has(.path-lesson:enabled)) #study-path-heading','Choose a short lesson','Chọn bài theo trình độ',
   'Read the goal under each title. Choose a lesson to start or resume it.',
   'Đọc mục tiêu dưới mỗi tên bài. Bấm vào **tên bài** để bắt đầu hoặc làm tiếp.')],
  'quick-finish':[step('continue','[data-quick-complete] .primary','Five answers saved','Đã lưu cả năm câu',
@@ -372,7 +372,7 @@ export const taskTours={
   action('read','notebook-details','Review before retrying','Xem trước khi làm lại',
    'Open the details to see your previous answer. You can choose to practise again.',
    'Mở chi tiết để xem câu trả lời lần trước. Sau đó thử làm lại câu này.')],
- reminders:[step('set','.home-reminder-tools summary, #panel-goals-reminders h2','Choose a reminder','Đặt giờ nhắc',
+ reminders:[step('set','.home-reminder-tools summary, #panel-goals-reminders:not(:has(.home-reminder-tools)) h2','Choose a reminder','Đặt giờ nhắc',
   'Set a time and at least one day. Home reminders only appear in this browser.',
   'Chọn giờ và ít nhất một ngày trong tuần rồi bật nhắc học. Lời nhắc này chỉ hiện trên Trang chủ của trình duyệt này.')],
  learners:[chooseProfile],

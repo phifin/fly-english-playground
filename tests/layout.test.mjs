@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {positionCoach} from '../src/spotlight.js';
+import {positionCoach,tourOffset} from '../src/spotlight.js';
 import {learningHome} from '../src/learning-home.js';
 import {adventureLibrary} from '../src/adventure-library.js';
 test('coach respects visual viewport offsets from zoom or an onscreen keyboard',()=>{
@@ -30,4 +30,13 @@ test('construction guidance can stay above a tray instead of covering other toys
  const target={left:1066,top:430,bottom:565};
  const p=positionCoach(target,{height:135},{width:1440,height:1000},{preferAbove:true});
  assert.ok(p.top+135<target.top);assert.ok(p.left+p.width<=1428);
+});
+
+test('tour only scrolls to the nearest clear side and leaves visible steps in place',()=>{
+ assert.equal(tourOffset(75,48,215,568),0);
+ assert.equal(tourOffset(475,48,215,568),0);
+ assert.equal(tourOffset(800,48,215,568),292);
+ assert.equal(tourOffset(-200,48,215,568),-212);
+ assert.equal(tourOffset(115,64,180,320),63);
+ assert.equal(tourOffset(0,600,200,320),-12);
 });
