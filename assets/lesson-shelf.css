@@ -39,17 +39,27 @@
 .book-refine label:nth-child(-n+2),.book-refine label:last-child:nth-child(3) {grid-column:1/-1}
 #app .book-refine summary {padding:.5rem .1rem;min-height:44px}
 
-/* A fixed leading mark makes titles line up across different levels. */
+/* Keep each miniature in a fixed square so titles align before the sheet loads. */
+.lesson-stamp {
+ width:clamp(3rem,5.3vw,4.1rem);aspect-ratio:1;display:grid;place-items:center;
+ pointer-events:none;flex:none;
+}
+.lesson-stamp::before {
+ content:"";width:calc(100% * var(--sw) / 266);aspect-ratio:var(--sw) / var(--sh);
+ background-image:url('./atlas-scenes/topic-stamps.webp');background-repeat:no-repeat;
+ background-size:calc(100% * 1254 / var(--sw)) auto;
+ background-position:calc(100% * var(--sx) / (1254 - var(--sw))) calc(100% * var(--sy) / (1254 - var(--sh)));
+}
 #app :is(.route-list,.shelf-list,.course-catalog) {row-gap:0}
 #app :is(.route-list,.shelf-list) .path-line,#app .course-catalog li {
  background:transparent;box-shadow:none;border-radius:.45rem;
  padding:1rem clamp(.75rem,2vw,1.15rem);gap:.9rem;color:#24483c;
 }
-#app .course-catalog li {grid-template-columns:2.65rem minmax(0,1fr) auto}
-#app .course-catalog .course-audio-level {
- color:#305447;display:grid;justify-items:center;align-content:center;gap:.25rem;
- font-size:.85rem;line-height:1.1;min-height:3.35rem;font-weight:750;
-}
+#app .course-catalog li {grid-template-columns:auto minmax(0,1fr) auto}
+.path-line .lesson-stamp {width:clamp(2.65rem,4.25vw,3.4rem)}
+:is(.book-pick,.book-history) .path-line>span:first-child {background:transparent}
+#app .drill-group h3 {display:flex;gap:.7rem;align-items:center}
+.drill-group .lesson-stamp {width:2.8rem}
 /* Draw the divider outside rounded hover/focus feedback. */
 #app :is(.route-list,.shelf-list) .path-line,#app .course-catalog li,#app .context-row {position:relative}
 #app :is(.route-list,.shelf-list) .path-line::before,#app .course-catalog li::before,#app .context-row::before {
@@ -64,8 +74,8 @@
 #app :is(.route-list,.shelf-list) .path-line small {font-size:.94rem;line-height:1.43;color:#415d4e}
 #app .shelf-list .path-line>span:first-child {border-radius:.7rem;min-width:2.65rem;min-height:2.65rem}
 #app :is(.route-list,.shelf-list) .path-line>span:first-child {background:transparent;color:var(--atlas-accent)}
-#app .shelf-list .path-line[data-progress=started]>span:first-child {background:#f6e0ac}
-#app .shelf-list .path-line[data-progress=done]>span:first-child {background:#285942;color:#fff}
+#app .shelf-list .path-line[data-progress=started]>span:first-child {color:#90550c}
+#app .shelf-list .path-line[data-progress=done]>span:first-child {color:#285942}
 @media(min-width:52rem){
  #app .wide-shelf {grid-template-columns:repeat(2,minmax(0,1fr));gap:.8rem}
  #app .wide-shelf .path-line {min-height:7.1rem}
@@ -80,7 +90,7 @@
 }
 @media(max-width:32rem){
  #app :is(.route-list,.shelf-list) .path-line,#app .course-catalog li {gap:.55rem;padding:.85rem .7rem}
- #app .course-catalog li {grid-template-columns:2.25rem minmax(0,1fr)}
+ #app .course-catalog li {grid-template-columns:auto minmax(0,1fr)}
  #app .course-arrow {display:none}
  #app .shelf-list .path-line>span:first-child {min-width:2.25rem;min-height:2.25rem}
  #app .book-filter select {padding-inline:.35rem}

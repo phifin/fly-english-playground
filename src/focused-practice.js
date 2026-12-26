@@ -1,3 +1,4 @@
+import {lessonStamp} from './lesson-art.js';
 import {foldTerms,lessonMatcher} from './lesson-search.js';
 import {shelfPager,shelfSizes,collectionHeading} from './lesson-shelf.js';
 import {questionSteps,answerComparison} from './practice-feedback.js';
@@ -153,7 +154,7 @@ function shelf(s,t,records){
  const row=({area,context,tracks})=>{
   const skill=label(areas,area,t),topic=label(contexts,context,t);
   return `<section class="drill-group">${common?'':`<small>${skill}</small>`}
-  <h3>${topic}</h3>${common?'':`<p>${t(...goals[area])}</p>`}
+  <h3>${lessonStamp('',context)}${topic}</h3>${common?'':`<p>${t(...goals[area])}</p>`}
   <div class="drill-levels">${tracks.map(r=>{
    const count=t(`${r.count} ${r.count===1?'round':'rounds'}`,`${r.count} lượt`);
    return `<button type="button" data-action="path-drill-track" data-value="${r.key}" aria-label="${esc(`${r.level} ${count} · ${topic} · ${skill}`)}"><strong>${r.level}</strong> <small>${count}</small></button>`;

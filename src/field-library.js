@@ -1,3 +1,4 @@
+import {lessonStamp} from './lesson-art.js';
 import {shelfPager,shelfSizes,collectionHeading} from './lesson-shelf.js';
 import {questionSteps,answerComparison} from './practice-feedback.js';
 import {sourceKey,validMarks,markedText,watchSelection,selectionMark,maxMarks} from './passage-marks.js';
@@ -106,7 +107,7 @@ function shelf(s,events,t){
  if(filter.strand)rows.sort((a,b)=>Number(done.has(a.id))-Number(done.has(b.id)));
  const recentId=[...drafts.keys()].at(-1),recent=catalog.find(x=>x.id===recentId);
  const option=(k,label,value)=>`<option value="${k}" ${value===k?'selected':''}>${esc(label)}</option>`;
- const row=r=>`<button class="path-line" data-progress="${drafts.has(r.id)?'started':done.has(r.id)?'done':'new'}" data-action="path-field-open"  data-value="${r.id}"><span>${r.level}</span><span><strong lang="en">${esc(r.title)}</strong><small>${t(...strands[fieldKinds[r.kind].strand])} · ${drafts.has(r.id)?t('In progress','Đang làm'):done.has(r.id)?t('Completed','Đã làm'):t('5 activities','5 hoạt động')}</small></span><b aria-hidden="true">›</b></button>`;
+ const row=r=>`<button class="path-line" data-progress="${drafts.has(r.id)?'started':done.has(r.id)?'done':'new'}" data-action="path-field-open"  data-value="${r.id}"><span>${lessonStamp(r.title,fieldKinds[r.kind].strand)}${r.level}</span><span><strong lang="en">${esc(r.title)}</strong><small>${t(...strands[fieldKinds[r.kind].strand])} · ${drafts.has(r.id)?t('In progress','Đang làm'):done.has(r.id)?t('Completed','Đã làm'):t('5 activities','5 hoạt động')}</small></span><b aria-hidden="true">›</b></button>`;
  return `${collectionHeading(t('Practice library','Kho bài luyện'),t('Choose a topic and practise using words in the original passage. You can look back at the text.','Chọn chủ đề, đọc đoạn trích rồi luyện dùng từ. Bạn có thể mở lại đoạn trích trong lúc làm bài.'),'reading')}
  <div class="path-count">${button('deepen','',t('Focused practice →','Luyện theo kỹ năng →'),'primary')}<small>${t('10 questions per round','Mỗi lượt 10 câu')}</small></div>
 

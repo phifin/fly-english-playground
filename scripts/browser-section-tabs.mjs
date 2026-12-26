@@ -38,6 +38,13 @@ export async function verifySectionTabs({newContext,observe,ready,noError,axe,ba
   await query.fill('campus');
   await at('#tab-exam-toefl-practice').focus();await press('ArrowRight');await panel('exam-toefl','checks');
   assert.ok(await at('.exam-check').first().isVisible());
+  await at('.exam-track-heading img').evaluate(img=>img.decode());
+  assert.ok(await at('.exam-check').evaluateAll(rows=>rows.every(row=>{
+    const stamp=row.querySelector('.lesson-stamp[aria-hidden=true]');
+    if(!stamp||!getComputedStyle(stamp,'::before').backgroundImage.includes('topic-stamps.webp'))return false;
+    const art=stamp.getBoundingClientRect(), title=row.querySelector('h3').getBoundingClientRect();
+    return art.width>=40&&art.height>=40&&art.right<=title.left&&title.right<=innerWidth;
+  })),'Stamps leave room for checkpoint titles on a phone');
   assert.equal(await at('.exam-records').isVisible(),false);
   await shot('checks-vi');await axe('Progress checkpoints in a separate tab',page);
   await press('ArrowRight');await panel('exam-toefl','history');
@@ -59,6 +66,11 @@ export async function verifySectionTabs({newContext,observe,ready,noError,axe,ba
   await go('guidance-language','en');
   await page.setViewportSize({width:320,height:568});await page.evaluate(()=>document.documentElement.style.fontSize='125%');
   await tab('checks');await panel('exam-toefl','checks');await shot('checks-en-zoom');
+  assert.equal(await at('#tab-exam-toefl-checks span').evaluate(label=>{
+    const range=document.createRange();
+    range.selectNodeContents(label);
+    return range.getClientRects().length;
+  }),1,'Keep the English checkpoint label intact with enlarged text');
   await go('journal');await tab('skills');await panel('progress','skills');
   await tab('games');await panel('progress','games');
   await go('account');await tab('learners');await panel('account','learners');

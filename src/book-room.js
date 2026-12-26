@@ -1,3 +1,4 @@
+import {lessonStamp} from './lesson-art.js';
 import {shelfPager,shelfSizes,collectionHeading} from './lesson-shelf.js';
 import {answerComparison} from './practice-feedback.js';
 import {escapeText as esc} from './learning-doors.js';
@@ -40,7 +41,11 @@ function browse(s,events,t,level){
   if(entry.kind==='extract')return [started.has(entry.id)?t('Resume','Học tiếp'):finished.has(entry.id)?t('Practised','Đã luyện'):null,t(...b.goal),b.rounds.toLocaleString()+' '+t('rounds','lượt'),b.items.toLocaleString()+' '+t('questions','câu')].filter(Boolean).join(' · ');
   return [ongoing.has(entry.id)?t('Resume','Học tiếp'):done.has(entry.id)?t('Completed','Đã làm'):null,b.seconds?Math.round(b.seconds)+' s':null,t(...b.goal)].filter(Boolean).join(' · ');
  };
- const row=(entry,record,review)=>`<button type="button" class="path-line" data-progress="${progress(entry.id)}" data-action="path-book-${review?'review':record?'resume':'open'}" data-value="${esc(entry.id)}" data-number="${Number(record?.position)||1}"><span>${entry.level}</span><span><strong>${title(entry,t)}</strong><small>${esc(description(entry))}${entry.active?'':' · '+t('Previous edition','Bản trước')}${record?' · '+(entry.kind==='extract'?'#'+record.position+' · ':'')+record.answers.length+'/'+(entry.kind==='extract'?t('round','lượt'):entry.summary.items):''}</small></span><b aria-hidden="true">›</b></button>`;
+ const stamp=entry=>{
+  if(entry.kind==='extract')return lessonStamp('',entry.group.subject.split('-')[1]);
+  return lessonStamp(entry.title[0],entry.kind==='lesson'?entry.skills[0]:entry.summary.track??entry.kind);
+ };
+ const row=(entry,record,review)=>`<button type="button" class="path-line" data-progress="${progress(entry.id)}" data-action="path-book-${review?'review':record?'resume':'open'}" data-value="${esc(entry.id)}" data-number="${Number(record?.position)||1}"><span>${stamp(entry)}${entry.level}</span><span><strong>${title(entry,t)}</strong><small>${esc(description(entry))}${entry.active?'':' · '+t('Previous edition','Bản trước')}${record?' · '+(entry.kind==='extract'?'#'+record.position+' · ':'')+record.answers.length+'/'+(entry.kind==='extract'?t('round','lượt'):entry.summary.items):''}</small></span><b aria-hidden="true">›</b></button>`;
  const story=s.kind==='extract'?t('Read a short extract, practise one language skill and check the exact wording. For independent readers.','Tự đọc một đoạn ngắn, làm bài rồi xem lại câu trong bản gốc để kiểm tra.'):
   s.kind==='listening'?t('Play a short scene. Catch the details before reading the transcript.','Nghe một đoạn ngắn và tìm chi tiết được hỏi. Sau đó mở lời thoại để kiểm tra.'):
   s.kind==='foundation'?t('Learn one building block, then use it across different goals.','Luyện một kỹ năng cơ bản rồi thử dùng kỹ năng đó trong nhiều bài khác nhau.'):

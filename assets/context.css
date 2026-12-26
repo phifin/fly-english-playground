@@ -24,13 +24,14 @@ main :is(.context-shelf,.context-lesson) h1 { font-size:clamp(1.7rem,4.5vw,2.65r
 .context-summary { min-height:3.3rem; margin-block:.4rem; font-size:.95rem; padding-inline:.4rem; }
 .context-rows { display:grid; gap:0 2rem; grid-template-columns:repeat(2,minmax(0,1fr)); }
 #app .context-row {
-  display:grid; grid-template-columns:1fr; align-content:space-between; gap:.7rem;
+  display:grid; grid-template-columns:auto minmax(0,1fr); align-content:space-between; gap:.7rem 1rem;
   background:transparent; box-shadow:none; border:0; border-radius:.45rem;
   text-align:start; padding:1.2rem .8rem; color:var(--atlas-ink); line-height:1.45; font-weight:500;
 }
 .context-row strong { display:block; margin:.28rem 0; font:800 1.24rem/1.28 var(--display-font); text-wrap:pretty; }
 .context-row small,.context-lesson small{ font-size:.88rem; font-weight:650; color:#49614f; }
-.context-row>small { display:flex; align-items:center; justify-content:space-between; gap:.7rem; }
+.context-row .lesson-stamp {grid-row:1/3; align-self:start}
+.context-row>small { grid-column:2; display:flex; align-items:center; justify-content:space-between; gap:.7rem; }
 .context-row b { font-size:1.3rem; line-height:1; }
 .context-row span span { display:block; text-wrap:pretty; font-size:.96rem; color:var(--atlas-muted); }
 .context-resume { max-width:100%; margin-top:1rem; text-align:start; }

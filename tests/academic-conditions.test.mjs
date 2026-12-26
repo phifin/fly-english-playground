@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
+import {lessonStamp} from '../src/lesson-art.js';
 import {academicSets} from '../src/academic-content.js';
 import {academicGlosses, academicView} from '../src/academic.js';
 import {academicDraft, examProgress, lookupSet, nextExamStudy, restorePaper, trackSkills} from '../src/academic-session.js';
@@ -13,6 +14,30 @@ const op = (n,setId,sessionId,timed=false) => event(n,'academic-open-v1',{setId,
 const finish = (n,set,sessionId,overrides={}) => event(n,'academic-practice-v1',{setId:set.id,sessionId,
   conditionsVersion:1,supported:false,resumed:false,answers:set.items.map(q=>q.keys[0]),...overrides});
 const roof = lookupSet('roof-v1'), check = lookupSet('replica-check-v1');
+
+test('catalogue art follows the subject, never questions or learner responses',()=>{
+  assert.equal(lessonStamp('An experiment in a garden','ielts'),lessonStamp('','garden'));
+  assert.notEqual(lessonStamp('Orbits and motion','ielts'),lessonStamp('Cooling Canal Yard','ielts'));
+  assert.equal(lessonStamp('Unfamiliar title','listening'),lessonStamp('','audio'));
+  assert.doesNotMatch(lessonStamp('<unknown>','__proto__'),/unknown|proto/);
+});
+
+test('a resumed set keeps its thumbnail and counts filled answers, including incorrect ones',()=>{
+  const state={track:'ielts'};
+  const events=[op(1,roof.id,'first'),event(2,'academic-draft-v1',{
+    activityId:'academic-paper:'+roof.id,setId:roof.id,sessionId:'first',answers:['unsure','  ','','','']
+  },'draft')];
+  for(const language of ['vi','en']){
+    const html=academicView({state,events,language});
+    assert.ok(html.split(lessonStamp(roof.title[0],state.track)).length>=3);
+    assert.match(html,/<progress aria-hidden="true" max="5" value="1">/);
+    assert.ok(html.includes(language==='vi'?'Đã trả lời 1/5 câu':'1 of 5 answered'));
+    assert.doesNotMatch(html,/unsure/);
+    assert.doesNotMatch(academicView({state:{set:roof.id},language,events}),/lesson-stamp|atlas-town/);
+    const reopened=academicView({state,language,events:[...events,op(3,roof.id,'second')]});
+    assert.match(reopened,/<progress aria-hidden="true" max="5" value="0">/);
+  }
+});
 
 test('every ordinary English paper offers contextual phrases without revealing a scored key; checkpoints withhold them',()=>{
   for(const set of academicSets) {

@@ -1,6 +1,7 @@
+import {lessonStamp} from './lesson-art.js';
 import {guideText} from './guide-text.js';
 import {guideArt} from './guide-art.js';
-import {sectionTabs} from './section-tabs.js';
+import {sectionTabs,sectionIcon} from './section-tabs.js';
 import {shelfPager} from './lesson-shelf.js';
 import {availablePapers} from './academic-catalogue.js';
 export {editionPolicy} from './academic-policy.js';
@@ -282,26 +283,35 @@ function studySuggestion(track, progress, t) {
     </section>`;
   }
   const reason = {
-    resume:t('Your unfinished answers are saved here.','Đã lưu câu trả lời.'),
     check:t('You have practised in this track. This unopened checkpoint fits your study time.','Thử một bài kiểm tra mới vừa với thời gian bạn đã chọn.'),
     new:plan ? t('An unopened set selected for your study time.','Bài mới, vừa thời gian bạn đã chọn.') :
       t('You haven’t opened this set yet.','Bạn chưa làm bài này.'),
     transfer:t('Practise a skill from a recent mistake in a different set','Luyện lại kỹ năng còn yếu'),
     revisit:t('You have opened every practice set in this track. Revisit this one.','Bạn đã mở hết các bài. Hãy thử làm lại bài này.')
   }[next.reason];
-  return `<section class="exam-next exam-suggestion"><div class="exam-recommendation"><h2>${next.reason === 'resume' ? t('Continue your practice','Tiếp tục bài đang làm') : t('Suggested practice','Bài luyện gợi ý')}</h2>
-    <h3>${english(guide.objective)}</h3><p class="exam-rec-meta">${english(next.set.title[0])} <span class="exam-count">${next.set.count ?? next.set.items.length} ${t('questions','câu')}</span></p>
-    <p>${reason}${next.reason === 'transfer' ? ' · ' + english(academicSkills[next.skill][0]) : ''}</p>
-    ${button(next.reason === 'resume' ? t('Resume this set','Làm tiếp') : t('Start practice','Bắt đầu luyện'),'academic-start',next.set.id,'primary')}</div>
+  const total = next.set.count ?? next.set.items.length;
+  const saved = progress.active.get(next.set.id)?.draft?.answers;
+  const answered = saved?.filter(value=>value.trim()).length ?? 0;
+  const resume = next.reason === 'resume';
+  const message = resume ? `<p class="exam-saved"><progress aria-hidden="true" max="${total}" value="${answered}"></progress>${t(`${answered} of ${total} answered`,`Đã trả lời ${answered}/${total} câu`)}</p>` :
+    `<p>${reason}${next.reason === 'transfer' ? ' · ' + english(academicSkills[next.skill][0]) : ''}</p>`;
+  return `<section class="exam-next exam-suggestion"><div class="exam-recommendation">
+    ${paperStamp(next.set)}
+    <h2>${resume ? t('Continue your practice','Tiếp tục bài đang làm') : t('Suggested practice','Bài luyện gợi ý')}</h2>
+    <h3>${english(guide.objective)}</h3>
+    <p class="exam-rec-meta">${english(next.set.title[0])}${resume?'':` <span class="exam-count">${total} ${t('questions','câu')}</span>`}</p>
+    ${message}
+    ${button(resume ? t('Resume this set','Làm tiếp') : t('Start practice','Bắt đầu luyện'),'academic-start',next.set.id,'primary')}
     ${lessonLink(track,'intro',t('Review the basics','Xem lại hướng dẫn từ đầu')+' →','text-button exam-basics')}
-    </section>`;
+    </div></section>`;
 }
 
-const trackSymbols = {book:'<path d="M3 6q5-3 9 0 4-3 9 0v13q-5-2-9 0-4-2-9 0zM12 6v13m-6-9 3 0m6 0h3"/>',
-  mail:'<path d="M3 9h15v11H3zM3 9l7.5 6L18 9M7 6h14v11"/>',
-  campus:'<path d="m2 8 10-5 10 5-10 5zM6 11v6q6 5 12 0v-6m3-2v8"/>',
-  pencil:'<path d="M4 20l4-1 12-12-3-3L5 16zM14 7l3 3M11 21h10"/>'};
-const trackIcon = track => `<svg class="exam-symbol" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">${trackSymbols[examPaths[track].icon]}</svg>`;
+const paperStamp = set => lessonStamp(set.title[0],set.track);
+function paperStats(set,t,minutes,approximate=false) {
+  const questions = set.count ?? set.items.length;
+  const time = approximate ? t('about','khoảng')+' ' : '';
+  return `<span class="exam-count">${sectionIcon('list')}${questions} ${t('questions','câu')}</span><span class="exam-minutes">${sectionIcon('time')}${time}${minutes} ${t('min','phút')}</span>`;
+}
 
 function setRow(set, progress, records, t) {
   const [previous, earlier] = records.filter(e => e.result.set.id === set.id);
@@ -309,10 +319,10 @@ function setRow(set, progress, records, t) {
   const status = [open && t('In progress','Đang làm'),previous && t('Last result','Lần gần nhất') + ' ' + scoreText(previous),
     earlier && t('Previously','Lần trước') + ' ' + scoreText(earlier)].filter(Boolean).join(' · ');
   const statusLabel = open ? t('Resume','Làm tiếp') : previous ? t('Practise again','Luyện lại') : t('Practise','Luyện tập');
-  return `<li><div><p class="exam-row-type" lang="en" translate="no">${escape(guide.types.map(id => questionTypes(set.track)[id]).join('\u00a0· '))}</p>
+  return `<li>${paperStamp(set)}<div><p class="exam-row-type" lang="en" translate="no">${escape(guide.types.map(id => questionTypes(set.track)[id]).join('\u00a0· '))}</p>
     <h3>${english(set.sources || set.indexed ? set.title[0] : guide.objective)}</h3>
     <p class="exam-row-info">${english(set.sources || set.indexed ? guide.objective : set.title[0])}</p>
-    <p class="exam-row-info exam-stats"><span>${set.count ?? set.items.length} ${t('questions','câu')} · ${t('about','khoảng')} ${guide.minutes} ${t('min','phút')}</span>${status ? '<b>' + escape(status) + '</b>' : ''}</p></div>
+    <p class="exam-row-info exam-stats">${paperStats(set,t,guide.minutes,true)}${status ? '<b>' + escape(status) + '</b>' : ''}</p></div>
     ${button(statusLabel + ' →','academic-start',set.id,'exam-row-start')}</li>`;
 }
 
@@ -348,9 +358,9 @@ function practiceLibrary(track, progress, state, records, t, basics) {
 
 function checkpointView(set, progress, records, t) {
   const open = progress.active.has(set.id), previous = records.find(r => r.result.set.id === set.id);
-  return `<article class="exam-check"><div>
+  return `<article class="exam-check">${paperStamp(set)}<div>
     <h3>${english(set.title[0])}</h3><p>${set.section==='reading'?'<strong>'+t('Full reading section','Trọn phần Đọc')+'</strong> · ':''}${english(paperGuide(set).objective)}.</p>
-    <p class="exam-stats"><span>${set.count ?? set.items.length} ${t('questions','câu')} · ${set.targetMinutes} ${t('min','phút')}</span>
+    <p class="exam-stats">${paperStats(set,t,set.targetMinutes)}
       <span>${progress.seen.has(set.id) ? t('Previously opened','Đã từng mở') : t('Unopened','Chưa mở')}</span>${previous ? '<span>' + t('Last result','Lần gần nhất') + ' ' + scoreText(previous) + '</span>' : ''}</p></div>
     <div class="exam-controls">${button(open ? t('Resume checkpoint','Làm tiếp') : t('Open checkpoint','Làm bài'),'academic-start',set.id)}
     ${open ? '' : button(t('Time this attempt','Bấm giờ'),'academic-timed',set.id,'text-button')}
@@ -373,8 +383,10 @@ function trackView(track, progress, state, t, language) {
   const [title,localTitle,description,localDescription]=academicTracks[track];
   const heading=escape(t(title,localTitle)).replace(/ · (.+)$/u,' <span class="exam-parts">($1)</span>');
   const basics = filtered && lessonLink(track,'intro',t('Start from the basics','Học từ đầu')+' →','text-button exam-basics-link');
-  return `<section class="academic-room exam-workbench exam-${track}">${button('← ' + t('Exam practice','Luyện thi'),'academic-home','','back-link')}
-    <header class="exam-track-heading"><span class="exam-track-emblem">${trackIcon(track)}</span><div><h1>${heading}</h1><p>${escape(t(description,localDescription))}</p></div></header>
+  return `<section class="academic-room exam-workbench exam-${track}">
+    <header class="exam-track-heading">${button('← ' + t('Exam practice','Luyện thi'),'academic-home','','back-link')}
+      <div><h1>${heading}</h1><p>${escape(t(description,localDescription))}</p></div>
+      <img src="./assets/atlas-scenes/atlas-town.webp" width="870" height="290" alt="" decoding="async"></header>
     ${sectionTabs('exam-'+track,t('Exam preparation','Luyện thi'),[
      ['practice',t('Practice','Luyện tập'),'book',`
     ${filtered?'':studySuggestion(track,progress,t)}
@@ -387,7 +399,7 @@ function trackView(track, progress, state, t, language) {
     </section>`,checks.length],
      ['history',t('History','Bài đã làm'),'history',`${skillSummary(records,t)}
     <section class="exam-records"><h2>${t('Your practice history','Bài đã làm')}</h2>${records.length ? `<ol class="academic-history">${records.slice(0,historyLimit).map(e =>
-      `<li><div>${new Date(e.at).toLocaleDateString(language === 'vi' ? 'vi-VN' : 'en-GB')} · ${english(e.result.set.title[0])} · ${scoreText(e)}<small>${conditions(e,t)}</small></div>${button(t('Review answers','Xem bài làm'),'academic-record',e.id,'text-button')}</li>`).join('')}</ol>
+      `<li>${paperStamp(e.result.set)}<div>${new Date(e.at).toLocaleDateString(language === 'vi' ? 'vi-VN' : 'en-GB')} · ${english(e.result.set.title[0])} · ${scoreText(e)}<small>${conditions(e,t)}</small></div>${button(t('Review answers','Xem bài làm'),'academic-record',e.id,'text-button')}</li>`).join('')}</ol>
       ${historyLimit < records.length ? button(t('Show earlier attempts','Xem các lần trước'),'academic-history-more',historyLimit+5) : ''}` :
       `<p>${t('Finish a set to see your answers and explanations here.','Sau khi nộp bài, bạn có thể mở lại từng câu ở đây để xem đáp án và lời giải.')}</p>`}</section>`,records.length],
      ['plan',t('Study plan','Kế hoạch'),'sliders',`<div class="exam-next exam-planning">
@@ -411,6 +423,6 @@ export function academicView({language, state, events}) {
     <header class="exam-entrance-heading"><div><h1>${t('Exam practice','Luyện thi')}</h1><p>${t('Choose a skill or resume a paper.','Chọn kỹ năng hoặc làm tiếp bài đang dở.')}</p></div>
       <img src="./assets/atlas-scenes/exam.webp" width="320" height="192" alt="" decoding="async"></header>
     ${progress.plan ? `<div class="exam-plan-link"><strong>${t('My exam plan','Kế hoạch ôn thi của tôi')}</strong> ${english(academicTracks[progress.plan.track][0])} · ${progress.plan.minutes} min ${button(t('Continue my plan','Tiếp tục ôn theo kế hoạch'),'academic-track',progress.plan.track)}</div>` : ''}
-    <div class="exam-paths">${Object.entries(examPaths).map(([id,path]) => `<button class="exam-path exam-${id}" data-action="academic-track" data-value="${id}"><span class="exam-track-emblem">${trackIcon(id)}</span><span class="exam-path-copy" lang="en" translate="no"><strong>${escape(path.label)}</strong><span>${escape(path.section)}</span></span><span class="exam-path-arrow" aria-hidden="true">→</span></button>`).join('')}</div>
+    <div class="exam-paths">${Object.entries(examPaths).map(([id,path]) => `<button class="exam-path exam-${id}" data-action="academic-track" data-value="${id}">${lessonStamp('',id)}<span class="exam-path-copy" lang="en" translate="no"><strong>${escape(path.label)}</strong><span>${escape(path.section)}</span></span><span class="exam-path-arrow" aria-hidden="true">→</span></button>`).join('')}</div>
     <p class="fineprint">${t('Practice and checkpoints cover selected skills. School exam formats vary by school and year.','Mỗi bài giúp bạn luyện một số kỹ năng. Cấu trúc đề thi chuyên có thể khác nhau tùy trường và năm thi.')}</p></section>`;
 }

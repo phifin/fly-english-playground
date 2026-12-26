@@ -1,3 +1,4 @@
+import {lessonStamp} from './lesson-art.js';
 import {shelfPager,collectionHeading} from './lesson-shelf.js';
 import {questionSteps,answerComparison} from './practice-feedback.js';
 import {escapeText as esc,translate} from './learning-doors.js';
@@ -76,7 +77,7 @@ export function contextResults({catalog,filter},events,t){
   return terms.length>=2?t('Words to learn','Từ trong bài')+' · '+esc(terms.slice(0,3).join(', ')):purpose(r.strand,t);
  };
  const card=r=>`<button class="context-row" data-topic="${r.strand}" data-action="context-open" data-value="${r.id}">
-  <span><small>${r.level} · ${label(r.strand,t)}${statusLabel(r)?' · '+statusLabel(r):''}</small>
+  ${lessonStamp(r.title,r.strand)}<span><small>${r.level} · ${label(r.strand,t)}${statusLabel(r)?' · '+statusLabel(r):''}</small>
   <strong lang="en">${esc(r.title)}</strong><span>${focus(r)}</span></span>
   <small>${r.seconds?t('Audio ','Nghe ')+duration(r.seconds):Math.max(1,Math.ceil(r.words/115))+t(' min read',' phút đọc')} <b aria-hidden="true">→</b></small></button>`;
  return `${next&&!query&&!strand&&!level&&!status&&!page?button('open',t('Continue · ','Học tiếp · ')+next.title,next.id,'context-resume'):''}

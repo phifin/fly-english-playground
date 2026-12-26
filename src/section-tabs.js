@@ -17,10 +17,14 @@ const icons={
  time:'M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0M12 7v6l4 2'
 };
 
+export function sectionIcon(icon){
+ return `<svg aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.7" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="${icons[icon]}"/></svg>`;
+}
+
 export function sectionTabs(group,label,items,initial=items[0][0]){
  const id=key=>group+'-'+key;
  const controls=items.map(([key,title,icon,,count])=>
-  `<button type="button" role="tab" id="tab-${id(key)}" aria-controls="panel-${id(key)}" aria-selected="${key===initial}" tabindex="${key===initial?0:-1}" data-action="section-tab" data-value="${key}"><svg aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.7" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="${icons[icon]}"/></svg><span>${esc(title)}</span>${Number.isInteger(count)?'<small>'+count+'</small>':''}</button>`).join('');
+  `<button type="button" role="tab" id="tab-${id(key)}" aria-controls="panel-${id(key)}" aria-selected="${key===initial}" tabindex="${key===initial?0:-1}" data-action="section-tab" data-value="${key}">${sectionIcon(icon)}<span>${esc(title)}</span>${Number.isInteger(count)?'<small>'+count+'</small>':''}</button>`).join('');
  return `<div role="tablist" class="section-tabs" data-tabs="${group}" aria-label="${esc(label)}">${controls}</div>`+
   items.map(([key,,,body])=>`<div role="tabpanel" class="section-panel" tabindex="0" aria-labelledby="tab-${id(key)}" id="panel-${id(key)}"${key===initial?'':' hidden'}>${body}</div>`).join('');
 }

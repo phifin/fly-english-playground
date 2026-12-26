@@ -35,6 +35,8 @@ export function offlineCollections(files){
    context:['workshops'],fields:['paths'],drills:['drills']
   })[search[1]]);
   if(path==='data/published/catalogue.json'||path==='src/catalogue.js')packs.push('paths','drills','exams');
+  if(path==='assets/atlas-scenes/atlas-town.webp')packs.push('exams');
+  if(path==='assets/atlas-scenes/topic-stamps.webp'||path==='src/lesson-art.js')packs.push('exams','lessons','audio','paths','drills','workshops');
   if(study.has(path))packs.push('lessons','dictionary','stories','books');
   if(paths.has(path)||path.startsWith('data/published/fields/'))packs.push('paths');
   if(paths.has(path)||path.startsWith('data/published/drills/'))packs.push('drills');
