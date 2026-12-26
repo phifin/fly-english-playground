@@ -1088,7 +1088,7 @@ async function studioAction(name,value){
   }
   if(name==='studio-dictation-next'||name==='studio-change-recording'){
    await saveStudioDraft();if(!current())return;
-   s.dictation=studioModule.openDictation(events,profile.journey.region,value??d.clipId,name==='studio-dictation-next');s.savedDraft='';render(true);return;
+   s.dictation=studioModule.openDictation(events,profile.journey.region,value??d.clipId,name==='studio-dictation-next');s.savedDraft='';render(name==='studio-dictation-next');return;
   }
   if(name==='studio-show-text'){
    const previous=d.transcriptUsed;d.transcriptUsed=true;
@@ -1284,6 +1284,7 @@ function formIdentity(form){
   const page=form.elements.namedItem('page');
   return [name,destination,page.defaultValue,page.max].join(':');
  }
+ if(name==='studio-dictation')return name+':'+form.dataset.clipId;
  if(name==='route-search')return name+':'+form.elements.namedItem('q').defaultValue;
  return name;
 }
@@ -1343,6 +1344,9 @@ function render(focusHeading=false){
  document.body.className=`mode-${profile?.settings.mode??'balanced'}`;
  mountScreen(`${ui.notice?`<div class="alert notice" role="status">${esc(ui.notice)} ${btn(t('Dismiss','Đóng'),'dismiss-notice','','text-button')}</div>`:''}${screens[ui.screen]()}`);
 
+ if(ui.screen==='studio'&&studioState.page==='dictation'){
+  studioModule.bindRecordingPicker(app,id=>run(()=>studioAction('studio-change-recording',id)));
+ }
  stopPlan?.();stopPlan=null;
  if(ui.screen==='home'&&profile)stopPlan=watchHomePlan(app.querySelector('[data-home-plan]'),profile.id,homePlan.bind(null,profile.id));
  mountHelp();
@@ -2122,7 +2126,6 @@ const handleChange=e=>run(async()=>{
  if(el.hasAttribute('data-little-topic')){ui.littleTopic=Number(el.value);return;}
  if(el.hasAttribute('data-studio-item')){ui.studioId=el.value;globalThis.speechSynthesis?.cancel();render();}
  if(el.hasAttribute('data-scene-filter')){await studioAction('studio-scene-band',el.value);return;}
- if(el.hasAttribute('data-dictation-picker')){await studioAction('studio-change-recording',el.value);return;}
  if(el.dataset.setting==='language')await changeGuidance(el.value);
  else if(el.dataset.setting){await saveDraft();profile=await store.updateProfile(profile.id,{settings:{[el.dataset.setting]:el.dataset.setting==='sound'?el.value==='true':el.value}});setPreferences();render();}
  if(el.dataset.journey){profile=await store.updateProfile(profile.id,{journey:{[el.dataset.journey]:el.value}});render();}
@@ -2142,7 +2145,7 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden)introducti
 // immediately, without replacing the form, resetting audio, or moving focus.
 function yieldPageTour(event){
  const help=tourOrigin?.topic==='help-page';
- if((!tourOrigin?.automatic&&!help)||!event.target.closest('input,textarea,select,summary,audio,video,button[data-explanation],[data-read-source],[contenteditable=true]'))return;
+ if((!tourOrigin?.automatic&&!help)||!event.target.closest('input,textarea,select,[data-dictation-picker],summary,audio,video,button[data-explanation],[data-read-source],[contenteditable=true]'))return;
  const bubble=app.querySelector('[data-guide-mode="tour"]');
  if(help&&event.target.matches('summary'))event.target.closest('[data-help-preview]')?.removeAttribute('data-help-preview');
  if(bubble)closePageTour(bubble);
@@ -2157,7 +2160,7 @@ document.addEventListener('selectionchange',()=>{
 });
 app.addEventListener('change',event=>{
  if(event.target.matches('[data-auto-tours]')&&profile){introductions.setEnabled(profile.id,event.target.checked);return;}
- if(event.target.matches('[data-help-group],[data-tour-jump],[data-exam-type-picker],[data-little-topic],[data-studio-item],[data-scene-filter],[data-dictation-picker],[data-setting],[data-journey],[data-match],[data-check]'))handleChange(event);
+ if(event.target.matches('[data-help-group],[data-tour-jump],[data-exam-type-picker],[data-little-topic],[data-studio-item],[data-scene-filter],[data-setting],[data-journey],[data-match],[data-check]'))handleChange(event);
 });
 importInput.addEventListener('change',handleChange);
 app.addEventListener('compositionend',e=>{

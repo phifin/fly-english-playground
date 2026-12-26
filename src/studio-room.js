@@ -112,6 +112,76 @@ function recordingCredits(clip,t) {
 function audioPlayer(path, label, attr, t) {
   return `<audio controls preload="none" ${attr} aria-label="${esc(label)}" src="${esc(path)}"></audio><p data-studio-audio-error hidden role="status">${t('Audio playback was interrupted. Try the audio player or open the transcript to continue.', 'Âm thanh bị ngắt. Hãy phát lại bằng nút trên thanh nghe hoặc mở lời thoại để học tiếp.')}</p>`;
 }
+// Keep the list in the page. A native picker can disappear when the viewport
+// resizes (for example as the keyboard retracts after searching).
+export function bindRecordingPicker(root, choose) {
+  const trigger=root.querySelector('[data-dictation-picker]');
+  if(!trigger)return;
+  const list=root.querySelector('#recording-list'), options=[...list.children];
+  const selected=options.findIndex(option=>option.getAttribute('aria-selected')==='true');
+  let cursor=selected, prefix='', typedAt=0;
+  function highlight(index) {
+    options[cursor].removeAttribute('data-active');
+    cursor=index;
+    const option=options[cursor];
+    option.setAttribute('data-active','');
+    trigger.setAttribute('aria-activedescendant',option.id);
+    option.scrollIntoView({block:'nearest',behavior:'instant'});
+  }
+  function open() {
+    trigger.focus({preventScroll:true});
+    const {top,bottom}=trigger.getBoundingClientRect();
+    list.toggleAttribute('data-above',top>innerHeight-bottom && innerHeight-bottom<320);
+    list.hidden=false;
+    trigger.setAttribute('aria-expanded','true');
+    const current=options[selected];
+    list.scrollTop=current.offsetTop-(list.clientHeight-current.offsetHeight)/2;
+    highlight(selected);
+  }
+  function close() {
+    list.hidden=true;
+    prefix='';
+    trigger.setAttribute('aria-expanded','false');
+    trigger.removeAttribute('aria-activedescendant');
+  }
+  function commit(option) {
+    close();
+    if(option!==options[selected])choose(option.dataset.clip);
+  }
+  trigger.addEventListener('click',()=>list.hidden?open():close());
+  trigger.addEventListener('blur',close);
+  // Keep keyboard focus on the combobox until a click confirms the choice.
+  list.addEventListener('mousedown',event=>event.preventDefault());
+  list.addEventListener('click',event=>{
+    const option=event.target.closest('[role="option"]');
+    if(option)commit(option);
+  });
+  trigger.addEventListener('keydown',event=>{
+    const {key}=event;
+    if(event.isComposing||event.ctrlKey||event.metaKey)return;
+    if(event.timeStamp-typedAt>=700)prefix='';
+    if(!list.hidden && (key==='Escape'||key==='Enter'||(key===' '&&!prefix))){
+      event.preventDefault();
+      if(key==='Escape')close();else commit(options[cursor]);
+      return;
+    }
+    const typing=key.length===1 && (key!==' '||prefix) && !event.altKey;
+    if(!typing && !['ArrowDown','ArrowUp','Home','End'].includes(key))return;
+    event.preventDefault();
+    if(list.hidden)open();
+    if(typing){
+      prefix+=key;
+      typedAt=event.timeStamp;
+      const query=foldTerms(prefix);
+      const match=options.findIndex(o=>foldTerms(o.textContent).includes(query));
+      if(match!==-1)highlight(match);
+    }else{
+      prefix='';
+      const next={ArrowDown:cursor+1,ArrowUp:cursor-1,Home:0,End:options.length-1};
+      highlight(Math.max(0,Math.min(options.length-1,next[key])));
+    }
+  });
+}
 function dictationView(d, language) {
   const t = tFor(language), loc = textFor(language), clip = recordingFor(d.clipId);
   const player = audioPlayer(clip.media?'./'+clip.media:'./assets/listening/'+clip.id+'.mp3', loc(clip.label), `data-dictation-audio="${clip.id}"`,t);
@@ -120,10 +190,16 @@ function dictationView(d, language) {
   return roomHeading(t('Sentence dictation','Nghe chép câu'),t('Listen to a sentence, write it, then compare.', 'Nghe một câu, viết lại điều bạn nghe được rồi chọn “Đối chiếu”.'),'listening') + `<section class="studio-dictation">
     <div class="recording-options">
     <label>${t('Find a recording','Tìm đoạn nghe')}<input type="search" data-clip-query maxlength="80" placeholder="${t('Title or level','Tên bài hoặc trình độ')}"></label>
-    <label class="studio-picker">${t('Choose a recording','Chọn đoạn nghe')}<select data-dictation-picker>${['A1','A2','B1'].map(level=>`<optgroup label="${level}">${recordings.filter(c=>c.level===level).map(c=>`<option value="${c.id}" ${c.id===d.clipId?'selected':''}>${level} · ${loc(c.label)}</option>`).join('')}</optgroup>`).join('')}</select></label>
+    <div class="studio-picker">
+      <label id="recording-label" for="recording-choice">${t('Choose a recording','Chọn đoạn nghe')}</label>
+      <button type="button" id="recording-choice" name="recording" data-dictation-picker role="combobox" aria-expanded="false" aria-controls="recording-list">${clip.level} · ${loc(clip.label)}</button>
+      <div id="recording-list" role="listbox" aria-labelledby="recording-label" hidden>
+        ${recordings.map((c,i)=>`<div role="option" id="recording-${i}" data-clip="${esc(c.id)}" aria-selected="${c.id===d.clipId}">${c.level} · ${loc(c.label)}</div>`).join('')}
+      </div>
+    </div>
     </div>
     ${player}
-    ${result ? `<section class="studio-feedback" tabindex="-1" data-studio-feedback><h2>${result.correct ? t('The words match','Các từ đều khớp') : t('Listen again to these words','Nghe lại những từ này')}</h2><p>${t('Your version','Câu bạn viết')} · ${english(d.answer)}</p>${corrections}<p class="fineprint">${d.transcriptUsed ? t('Practised with the transcript.','Đã luyện cùng lời thoại.') : t('Written after hearing the recording.','Đã viết sau khi nghe bản ghi.')}${d.familiar?' '+t('You have practised this clip before.','Bạn đã luyện bản ghi này trước đây.'):''}</p></section>` : `<form data-form="studio-dictation"><div class="studio-answer-label"><label for="dictation-answer">${t('Write what you hear','Viết lại câu bạn nghe')}</label>${button('studio-repeat-clip',t('Replay','Nghe lại'),undefined,'text-button')}</div><textarea id="dictation-answer" aria-describedby="dictation-check" lang="en" rows="2" name="dictation" data-dictation-answer maxlength="320" autocomplete="off" autocapitalize="sentences" spellcheck="false" required>${esc(d.answer)}</textarea><p role="status" id="dictation-check" hidden tabindex="-1"></p><p class="fineprint">${t('Case and punctuation are optional.','Bạn có thể viết thường và bỏ qua dấu câu.')}</p><button class="primary">${t('Check my answer','Đối chiếu')}</button></form>`}
+    ${result ? `<section class="studio-feedback" tabindex="-1" data-studio-feedback><h2>${result.correct ? t('The words match','Các từ đều khớp') : t('Listen again to these words','Nghe lại những từ này')}</h2><p>${t('Your version','Câu bạn viết')} · ${english(d.answer)}</p>${corrections}<p class="fineprint">${d.transcriptUsed ? t('Practised with the transcript.','Đã luyện cùng lời thoại.') : t('Written after hearing the recording.','Đã viết sau khi nghe bản ghi.')}${d.familiar?' '+t('You have practised this clip before.','Bạn đã luyện bản ghi này trước đây.'):''}</p></section>` : `<form data-form="studio-dictation" data-clip-id="${esc(clip.id)}"><div class="studio-answer-label"><label for="dictation-answer">${t('Write what you hear','Viết lại câu bạn nghe')}</label>${button('studio-repeat-clip',t('Replay','Nghe lại'),undefined,'text-button')}</div><textarea id="dictation-answer" aria-describedby="dictation-check" lang="en" rows="2" name="dictation" data-dictation-answer maxlength="320" autocomplete="off" autocapitalize="sentences" spellcheck="false" required>${esc(d.answer)}</textarea><p role="status" id="dictation-check" hidden tabindex="-1"></p><p class="fineprint">${t('Case and punctuation are optional.','Bạn có thể viết thường và bỏ qua dấu câu.')}</p><button class="primary">${t('Check my answer','Đối chiếu')}</button></form>`}
     <section class="studio-shadow">${result || d.showText ? `<h2>${t('Shadow the speaker','Nói theo người đọc')}</h2><blockquote lang="en" translate="no">${esc(clip.script)}</blockquote><p>${loc(clip.tip)} ${t('Replay, pause, and say it aloud.','Nghe lại một đoạn, nhấn tạm dừng rồi đọc theo thành tiếng.')}</p>${result ? button('studio-dictation-next',t('Next recording →','Bản ghi tiếp theo →'),undefined,'primary') : button('studio-hide-text',t('Hide the transcript','Ẩn lời thoại'))}` : button('studio-show-text',t('Read along and repeat','Xem lời và nói theo'))}</section>
     ${recordingCredits(clip,t)}
   </section>`;

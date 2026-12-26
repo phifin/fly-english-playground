@@ -38,7 +38,29 @@
 .studio-story-panel .studio-object { width:clamp(3rem,9vw,5rem); }
 .studio-room audio { display:block; width:min(100%, 32rem); margin:1rem 0; }
 .studio-dictation label { display:grid; font-weight:700; gap:.38rem; }
-.studio-picker select { width:min(100%,29rem); }
+.studio-picker {position:relative;display:grid;gap:.38rem;min-width:0}
+.studio-picker [role=combobox] {
+ display:flex;align-items:center;justify-content:space-between;gap:.8rem;
+ padding:.8rem .9rem;text-align:start;white-space:normal;overflow-wrap:anywhere;
+ font-size:1rem;border:1px solid #849c8c;background:#fffef8;color:var(--atlas-accent);
+}
+.studio-picker [role=combobox]::after {
+ content:'';flex:none;width:.45rem;height:.45rem;margin-inline-end:.25rem;
+ border:solid currentColor;border-width:0 2px 2px 0;transform:translateY(-.12rem) rotate(45deg);
+}
+.studio-picker [aria-expanded=true]::after {transform:translateY(.12rem) rotate(225deg)}
+.studio-picker [role=listbox] {
+ position:absolute;z-index:5;inset:calc(100% + .35rem) 0 auto;max-height:min(18rem,42dvh);
+ overflow:auto;overscroll-behavior:contain;background:#fffef8;border:1px solid #849c8c;
+ border-radius:.75rem;box-shadow:0 6px 18px #163f321a;padding-block:.25rem;
+}
+.studio-picker [role=listbox][data-above] {top:auto;bottom:calc(100% + .35rem)}
+.studio-picker [role=option] {cursor:pointer;display:flex;align-items:center;gap:.5rem;padding:.5rem .9rem;min-height:44px;overflow-wrap:anywhere}
+.studio-picker [role=option][aria-selected=true] {font-weight:750}
+.studio-picker [aria-selected=true]::after {content:'✓';margin-inline-start:auto}
+.studio-picker [role=option]:hover,.studio-picker [data-active] {background:var(--atlas-hover)}
+.studio-picker [data-active] {box-shadow:inset 3px 0 var(--atlas-accent)}
+@media(forced-colors:active){.studio-picker [data-active] {outline:2px solid Highlight;outline-offset:-2px}}
 .studio-dictation textarea { padding:.65rem; min-width:0; resize:vertical; width:100%; font:inherit; }
 .studio-dictation form,.studio-feedback { padding-block:.5rem; }
 .studio-diff { display:grid; gap:.5rem; }
@@ -61,8 +83,6 @@
  .studio-heading h1 {margin:0}
  .studio-heading .context-heading h1 {flex:0 1 auto}
  .studio-heading p {line-height:1.45}
- .studio-picker {display:flex;flex-wrap:wrap;align-items:center;gap:.15rem .6rem}
- .studio-picker select {flex:1 1 10rem;min-width:0}
  .studio-dictation textarea {font-size:max(1rem,16px)}
  .studio-heading .guide-art { width:4rem; }
  .studio-card { padding:1rem; }
@@ -110,7 +130,6 @@
  .studio-room header h1 {margin-bottom:.32rem}
  .studio-line {padding:.85rem 1rem}
  .studio-line p {font-size:1.1rem}
- .studio-room .studio-picker {display:grid;grid-template-columns:minmax(0,1fr)}
  .scene-tools {align-items:end}
  .scene-tools label {flex-direction:column;align-items:start}
  .scene-tools span {padding-bottom:.65rem}

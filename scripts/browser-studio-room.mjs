@@ -97,7 +97,29 @@ export async function verifyStudioRoom({newContext,observe,ready,noError,axe,bas
     await page.evaluate(()=>document.documentElement.style.fontSize='');
     assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),true);
     await act('studio-dictation');
-    await page.locator('[data-dictation-picker]').selectOption('picture-0008-v1-4');await ready(page);
+    // Open the real menu. Setting a native select's value directly missed
+    // the popup closing as the viewport changed after leaving search.
+    const picker=page.locator('[data-dictation-picker]'),list=page.locator('#recording-list');
+    const option=id=>list.locator('[data-clip="'+id+'"]');
+    await picker.tap();await list.waitFor();
+    await option('picture-0156-v1-1').tap();await ready(page);
+    await input.fill('My animal draft');
+    await picker.tap();await list.waitFor();
+    await page.setViewportSize({width:320,height:720});
+    await guideFrame(page);
+    assert.equal(await list.isVisible(),true);
+    assert.equal(await picker.getAttribute('aria-expanded'),'true');
+    await screenshot('recordings-vi');await axe('Open recording picker on a phone',page);
+    await page.keyboard.press('ArrowDown');await page.keyboard.press('Escape');
+    assert.equal(await list.isVisible(),false);
+    assert.equal(await clip.getAttribute('data-dictation-audio'),'picture-0156-v1-1');
+    assert.equal(await input.inputValue(),'My animal draft');
+    await picker.click();await option('picture-0008-v1-4').click();await ready(page);
+    assert.equal(await input.inputValue(),'');
+    await picker.click();await option('picture-0156-v1-1').click();await ready(page);
+    assert.equal(await input.inputValue(),'My animal draft');
+    await picker.press('Space');await page.keyboard.type('dong tac');await page.keyboard.press('Enter');await ready(page);
+    assert.equal(await clip.getAttribute('data-dictation-audio'),'picture-0008-v1-4');
     await clip.evaluate(a=>{a.muted=true;a.playbackRate=2;return a.play();});
     await page.waitForFunction(()=>document.querySelector('[data-dictation-audio]').ended);
     await input.fill("She's stretching.");await submit();await page.locator('.studio-feedback').waitFor();
