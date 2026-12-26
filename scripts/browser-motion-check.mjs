@@ -34,13 +34,15 @@ export async function verifyMotion({newContext,observe,ready,noError,axe,base,di
   });
   await aligned();
   assert.equal(await forward.locator('[data-guide-arrow]').innerText(),'↓');
-  await forward.press('Enter');await ready(page);await aligned();
-  // Watch the real page, including the disclosure that opens for this step.
+  await forward.press('Enter');await ready(page);await aligned();await settle();
+  await page.locator('[data-guide-step="question"]').waitFor();
+  // The previous target can fit a frame before its scroll event arrives.
+  // Measure the destination throughout its own scroll, including the disclosure.
   await page.evaluate(()=>{
    window.guideFrames=[];
    window.readGuideFrame=()=>{
-    const b=document.querySelector('.coach-popover').getBoundingClientRect();
-    guideFrames.push({y:scrollY,top:b.top});
+    const coach=document.querySelector('.coach-popover[data-guide-step="destination"]');
+    if(coach)guideFrames.push({y:scrollY,top:coach.getBoundingClientRect().top});
    };
    addEventListener('scroll',readGuideFrame);
   });
@@ -49,10 +51,10 @@ export async function verifyMotion({newContext,observe,ready,noError,axe,base,di
    removeEventListener('scroll',readGuideFrame);
    return guideFrames;
   });
-  assert.ok(movement.length>1,'An off-screen step must have intermediate scroll positions');
+  assert.ok(movement.length>1&&movement.at(-1).y>movement[0].y,'An off-screen step must have intermediate scroll positions');
   assert.ok(movement.every((f,i)=>!i||f.y>=movement[i-1].y),'Advancing never reverses direction');
   const tops=movement.map(f=>f.top);
-  assert.ok(Math.max(...tops)-Math.min(...tops)<3,'The explanation stays in place while the page moves');
+  assert.ok(Math.max(...tops)-Math.min(...tops)<3,'The explanation stays in place while the page moves. Frames '+JSON.stringify(movement));
   await shot('help-scroll');
   // Manual reading can leave the current step without advancing or losing it.
   await page.evaluate(()=>scrollTo(0,0));
