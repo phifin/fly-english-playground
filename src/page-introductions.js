@@ -5,6 +5,7 @@ export function introductionKey(topic,{path,courseKind,track}={}){
  if(topic==='path-room')return 'path-'+path.page;
  if(topic==='everyday')return 'everyday-start'; // The earlier tour only explained filters.
  if(topic==='lesson-start'||topic==='lesson-questions')return topic+'-'+courseKind;
+ if(topic==='exam-library'&&track)return 'exam-start-'+track; // The former tour introduced filters first.
  if(topic.startsWith('exam-')&&track)return topic+'-'+track;
  return topic;
 }

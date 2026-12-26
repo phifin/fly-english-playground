@@ -20,7 +20,10 @@ export const panelGuides={
 
 function pathGuide(path,has){
  if(path.failure)return 'unavailable';
- if(path.page==='lesson')return path.index==null?'path-intro':'path-question';
+ if(path.page==='lesson'){
+  if(path.index!=null)return 'path-question';
+  return has('[data-exam-next]')?'exam-overview':'path-intro';
+ }
  if(path.study){
   if(path.finished)return 'book-results';
   if(path.index<0)return 'book-intro';

@@ -80,7 +80,32 @@ async function pathAction(name,el){
   return;
  }
  const owner=profile.id;
- const state=ui.screen==='paths'&&pathState?.owner===owner?pathState:{owner,page:'overview'};
+ let state=ui.screen==='paths'&&pathState?.owner===owner?pathState:{owner,page:'overview'};
+ // An exam lesson is a detour from this exact shelf, not a change to the
+ // learner's chosen study path. Keep its filters with the history entry.
+ if(name==='path-unit'&&ui.screen==='academic'&&el.hasAttribute?.('data-exam-lesson')){
+  const {track,catalog}=academicState();
+  const form=app.querySelector('[data-form="academic-filter"]');
+  const examEntry={catalog:{...catalog},unit:el.dataset.value,scroll:scrollY,
+   query:form.elements.query.value,status:form.elements.status.value};
+  state={owner,page:'program',path:track,examEntry};
+ }
+ if(name==='path-return'&&state.from?.examEntry){
+  const {path:track,examEntry}=state.from;
+  await academicModule.preparePapers(events);
+  if(profile?.id!==owner)return;
+  academic={owner,track,catalog:{...examEntry.catalog}};
+  await navigate('academic');
+  const form=app.querySelector('[data-form="academic-filter"]');
+  if(!form||profile?.id!==owner)return;
+  form.elements.query.value=examEntry.query;
+  form.elements.status.value=examEntry.status;
+  const link=app.querySelector('[data-exam-lesson][data-value="'+CSS.escape(examEntry.unit)+'"]');
+  window.scrollTo({top:examEntry.scroll,behavior:'instant'});
+  link?.focus({preventScroll:true});
+  link?.scrollIntoView({block:'nearest',behavior:'instant'});
+  return;
+ }
  await saveDraft();
  pathModule??=await import('./path-session.js');
  if(!academicModule&&events.some(e=>e.payload?.experience==='academic-practice-v1')){
@@ -92,6 +117,15 @@ async function pathAction(name,el){
   write:async(kind,payload)=>{if(profile?.id===owner)await append(kind,payload);},
   paper:async(track,type,id,reserved)=>{
    if(profile?.id!==owner)return;
+   if(state.from?.examEntry&&type&&!id&&track===state.from.path){
+    // The learner just chose independent practice. Go straight to the
+    // matching sets, without mounting the unfiltered screen in between.
+    academic={owner,track,catalog:{type,fromMethod:true}};
+    await navigate('academic');
+    const list=document.getElementById('exam-results');
+    list?.focus({preventScroll:true});list?.scrollIntoView({block:'start',behavior:'instant'});
+    return;
+   }
    await action('academic-track',{dataset:{value:track}});
    if(profile?.id!==owner||academic.track!==track)return;
    if(reserved){
@@ -2202,7 +2236,7 @@ app.addEventListener('submit',e=>{e.preventDefault();const form=e.target,data=ne
  }
  if(form.dataset.form==='academic-filter'&&ui.screen==='academic'){
   const state=academicState();if(state.set||state.record||!academicModule.isAcademicTrack(state.track))return;
-  state.catalog={...state.catalog,paper:undefined,query:String(data.get('query')??'').trim().slice(0,90),status:String(data.get('status')??''),page:0};
+  state.catalog={...state.catalog,fromMethod:false,paper:undefined,query:String(data.get('query')??'').trim().slice(0,90),status:String(data.get('status')??''),page:0};
   render();document.getElementById('exam-results')?.focus();return;
  }
  if(form.dataset.form==='academic-plan'&&ui.screen==='academic'){

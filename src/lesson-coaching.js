@@ -245,7 +245,7 @@ const coaching = {
   'Ai nói việc cắt giảm chỉ là tạm thời? Ai phản đối ý kiến ấy?'
  ],
  'ielts-intro':[
-  'Đọc một đoạn ngắn trước khi thử làm bài có bấm giờ. Với mỗi nhận định, tìm câu liên quan trong đoạn. So từng chi tiết xem hai câu có cùng ý không.',
+  'Đọc nhận định rồi tìm câu liên quan trong bài. So sánh từng chi tiết, nhất là thời gian và số lượng. Trong ví dụ này, bạn có biết thư viện mở lúc mấy giờ vào cuối tuần không?',
   'Hoạt động nào đòi hỏi bạn đọc một đoạn văn để tìm câu trả lời?'
  ],
  'ielts-claims':[

@@ -53,6 +53,16 @@ The short Home tour highlights the actual subject and game buttons. On a short s
 
 Study offers short lessons at the learner’s level, a direct Lesson finder link and longer Study paths. Within a path, filter by core skills, topic or exam lessons, or unfinished work. The meter counts completed lessons across the whole path. The filtered count shows how many entries are visible. Choosing a filter leaves the saved study plan and evidence alone.
 
+### A first exam lesson
+
+From **Study → Exam preparation** (**Học → Luyện thi**), choose IELTS, TOEIC, TOEFL or school English. In Practice, **Start from the basics / Học từ đầu** opens the existing introductory lesson directly. **Start practice / Làm bài ngay** opens the suggested paper. Once there is a saved paper or history, the suggestion takes priority and **Review the basics / Xem lại hướng dẫn từ đầu** stays available.
+
+1. **Overview / Làm quen** explains the task and shows an example. The questions about the exam are optional.
+2. **Method / Cách làm** opens a worked example for one question type. The first question offers a clue. Read the explanation after answering, retry a mistake or continue independently.
+3. **Practice / Tự luyện** lists matching sets. Selecting a set starts or resumes a paper. Opening the guide, reading examples and filtering sets leave the exam clock and exam history untouched.
+
+To study another type, select it in **Question type / Dạng câu hỏi**. Use the lesson link under **How to answer / Xem cách làm**. Returning to the list restores the applied search, filters and page. Only question types with a corresponding lesson offer a link. The longer route remains under **Study plan / Kế hoạch**.
+
 Open **Học → Lộ trình học → Luyện thi → IELTS Academic**. In the first lesson, compare “on weekdays” with “every day”. The text gives no weekend hours. Atlas explains why the correct conclusion for this example is *Not Given*. The English audio control uses the device voice to read the same two sentences shown on screen. The format summary folds away. Learners can start at a chosen question. A path answer opens feedback immediately, including the answer given, a correction when needed and the reason. Try again creates a new turn and preserves the original. Learners can reopen the example or proceed to the next question.
 
 In five-question practice, read the source, edit the response and select Check. The task heading and markers identify the current question. On a wide screen the source stays beside the response. Daily English counts nonblank answers in the current form. The jump button focuses the first unanswered item or the final check button, without submitting. The count says nothing about correctness. Practice library, books, English in Context and focused practice share the comparison of answers and retain their own explanations and evidence.

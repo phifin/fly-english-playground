@@ -194,11 +194,22 @@ export const taskTours={
    'Nghe lại rồi dựa vào các câu hỏi bên dưới để tự kể lại ý chính.')
  ],
 
+ 'exam-overview':[
+  step('start','.lesson-method > p','Get to know the task','Đọc hướng dẫn trước',
+   'Start here. Use the numbered steps above to go straight to the method or practice sets.',
+   'Đọc phần này trước. Bạn có thể chọn **Cách làm** hoặc **Tự luyện** ở đầu trang để bỏ qua phần đã biết.'),
+  step('example','.lesson-spread .path-example','See an example','Xem ví dụ',
+   'Read the English example and the explanation. You can play it aloud.',
+   'Đọc ví dụ tiếng Anh và phần giải thích bên dưới. Muốn nghe câu mẫu, bấm **Nghe ví dụ tiếng Anh**.'),
+  step('method','[data-exam-next]','Try a question type','Học một dạng câu hỏi',
+   'Select **Learn the method** for a worked example. The first question has a clue.',
+   'Bấm **Học cách làm** để xem cách giải từng bước. Câu đầu tiên có gợi ý để bạn thử làm.')
+ ],
  'path-intro':[
-  step('method','.lesson-method h2','First, read the method','Bắt đầu ở “Cách làm”',
+  step('method','.lesson-method > p','First, read the method','Bắt đầu ở “Cách làm”',
    'Read the steps here, then see how they work in the example.',
    'Đọc các bước ở phần **Cách làm**. Sau đó xem người giải áp dụng từng bước thế nào.'),
-  step('try','.path-example h2','Compare with the example','Đọc ví dụ có lời giải',
+  step('try','.lesson-spread .path-example','Compare with the example','Đọc ví dụ có lời giải',
    'Try answering before reading the explanation. You can play the English example aloud.',
    'Thử tự trả lời trước khi đọc lời giải. Bạn có thể bấm **Nghe ví dụ tiếng Anh** để nghe câu mẫu.'),
   step('begin','.lesson-start .primary','Try one question','Thử làm một câu',
@@ -259,6 +270,9 @@ export const taskTours={
   'Kiểm tra kết nối rồi thử lại. Bạn cũng có thể quay về bộ bài đã tải trên máy.')],
 
  'exam-matches':[
+  step('method','.exam-methods:not([data-from-method]) .exam-method','See how to answer','Học cách làm trước',
+   'Select the question type for an example and a guided question. You can also open a practice set directly.',
+   'Bấm vào tên dạng bài để xem ví dụ và thử một câu có gợi ý. Nếu đã biết cách làm, bạn có thể mở bài luyện bên dưới.'),
   step('open','.exam-shelf .exam-row-start','Open a matching set','Mở bài tìm được',
    'Check the question type and time estimate above. Use this button to start or resume the set.',
    'Xem dạng câu hỏi và thời gian dự kiến trên thẻ bài. Bấm vào đây để **bắt đầu** hoặc làm tiếp.'),

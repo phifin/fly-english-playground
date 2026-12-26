@@ -1510,7 +1510,7 @@ try {
   await verifyLibraryRoom(companionTools);
   await verifyStudioRoom(companionTools);
   await verifyExamPlan(companionTools);
-  await verifyExamDiscovery(companionTools);
+  await verifyExamDiscovery({...companionTools,readImportState});
   await verifyLessonSearch(companionTools);
   await verifyExamWorkspace(companionTools);
   await verifyIntroductions(companionTools);

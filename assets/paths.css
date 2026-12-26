@@ -218,3 +218,17 @@
 .book-study h1 { font-size:clamp(1.35rem,3vw,2rem) }
 .book-study .book-options button { min-height:48px; line-height:1.4 }
 .field-layout .lesson-steps { margin-top:0 }
+
+/* The three stops are real destinations. There is no prerequisite lock. */
+.path-room .exam-steps {display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:.3rem; max-width:38rem; margin:.5rem 0 1.25rem; background:#eeefe5; border-radius:.85rem; padding:.25rem}
+.path-room .exam-steps>* {display:flex; align-items:center; justify-content:center; gap:.5rem; min-height:46px; padding:.45rem; border:0; margin:0; text-align:center; text-wrap:balance; border-radius:.65rem; font:700 .95rem/1.3 Nunito,system-ui,sans-serif; color:#3b6151; background:transparent}
+.path-room .exam-steps button:hover {background:#fffdf7}
+.path-room .exam-steps [aria-current] {background:#305f4e; color:#fff}
+.exam-steps span {border:1px solid; border-radius:50%; width:1.5em; line-height:1.4; flex:none}
+.exam-continue {display:flex; align-items:center; justify-content:space-between; gap:.8rem; flex-wrap:wrap; padding:1rem 0; margin-top:1.1rem; border-block:1px solid #c6d2c4}
+.exam-continue strong {display:block; font-size:1.13rem; line-height:1.4; text-wrap:pretty}
+.exam-overview-check {margin:.55rem 0}
+.exam-overview-check summary {cursor:pointer; padding:.7rem 0; color:#365c4c; font-weight:700; text-wrap:pretty}
+@media(max-width:31rem){
+ .path-room .exam-steps>* {flex-direction:column; padding:.38rem .15rem; font-size:.87rem; gap:.23rem}
+}

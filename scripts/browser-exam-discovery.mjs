@@ -8,7 +8,7 @@ export async function chooseExamType(page,value) {
   else await page.locator(`[data-action="academic-type"][data-value="${value}"]`).click();
 }
 
-export async function verifyExamDiscovery({newContext,observe,ready,noError,axe,base,directory,check}) {
+export async function verifyExamDiscovery({newContext,observe,ready,noError,axe,base,directory,check,readImportState}) {
   const context = await newContext({viewport:{width:1440,height:900},hasTouch:true,reducedMotion:'reduce'});
   const page = await context.newPage();
   observe(page);
@@ -26,6 +26,38 @@ export async function verifyExamDiscovery({newContext,observe,ready,noError,axe,
     await page.locator('[data-form="create-profile"] button[type="submit"]').first().click();await ready(page);await go('entry-beginner');await skip();
     await go('library');await skip();await go('academic-track','ielts');
     assert.equal(await page.locator('main h1').innerText(),'IELTS Academic Reading');
+    const activity=async()=> (await page.evaluate(readImportState)).snapshot.events.map(e=>e.payload?.experience);
+    const attempts=async()=> (await activity()).filter(name=>/^academic-(open|practice|resume)-|^path-plan-/.test(name));
+    const before=await attempts();
+    await page.locator('[data-guide-target][data-exam-lesson][data-value="ielts-intro"]').waitFor();
+    await shoot('beginner');
+    await go('path-unit','ielts-intro');await skip();
+    await page.locator('.reading-example').waitFor();
+    await page.locator('[data-exam-next]').focus();await page.keyboard.press('Enter');await ready(page);await skip();
+    await page.locator('.exam-steps [aria-current="step"]').waitFor();
+    await page.setViewportSize({width:320,height:630});await go('guidance-language','vi');
+    await shoot('method-vi');await axe('Exam method on a phone',page);
+    assert.ok(await withinViewport());
+    await go('path-begin','0');await skip();await shoot('guided-question');
+    await go('path-unit','ielts-claims');await skip();await go('path-begin','0');
+    assert.equal((await activity()).filter(e=>e==='path-open-v1').length,1,'Reviewing the model resumes the current question');
+    await go('path-answer','2');await page.locator('.lesson-result.revise').waitFor();
+    await go('path-begin','0');await go('path-answer','1');await page.locator('.lesson-result.correct').waitFor();
+    await go('path-paper','claims');
+    await page.locator('[data-guide-topic="exam-matches"][data-guide-step="open"]').waitFor();
+    await skip();
+    assert.equal(await page.locator('[data-exam-type-picker]').inputValue(),'claims');
+    await go('academic-page','1');
+    await filter.locator('[name=query]').fill('garden');
+    await filter.locator('[name=status]').selectOption('fresh');
+    await go('path-unit','ielts-claims');await go('path-return');
+    assert.equal(await filter.locator('[name=query]').inputValue(),'garden');
+    assert.equal(await filter.locator('[name=status]').inputValue(),'fresh');
+    assert.match(await results.innerText(),/5–8/);
+    assert.equal(await page.locator('[data-exam-type-picker]').inputValue(),'claims');
+    assert.deepEqual(await attempts(),before,'Lessons and matching sets cannot start a paper or replace a learning plan');
+    await go('guidance-language','en');await page.setViewportSize({width:1440,height:900});
+    check('New exam learners can start with a model, return to a pending question, retry and find matching papers. The type and page survive a lesson detour without opening an exam.');
     await go('academic-home');await page.locator('.exam-entrance-heading img').evaluate(img=>img.decode());
     await shoot('entrance');await axe('Illustrated exam entrance',page);
     await go('academic-track','ielts');
