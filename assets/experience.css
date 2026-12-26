@@ -21,7 +21,7 @@ html:lang(vi) p,html:lang(vi) label,html:lang(vi) button{line-height:1.55}
 .practice-sheet .choice[aria-pressed=true] .choice-letter { background:#32604f; color:#fff }
 .practice-sheet .choice[aria-pressed=true] { outline:2px solid #32604f; outline-offset:-2px }
 .practice-sheet .choice:focus-visible { outline:3px solid #915810; outline-offset:2px }
-:is(.quick-session,.study-session) .practice-sheet .source-card { background:#f6eedb; border-radius:.9rem; padding:.9rem 1rem }
+:is(.quick-session,.study-session) .practice-sheet .source-card { border-inline-start:3px solid #b58d49; padding:.55rem 1rem }
 :is(.quick-session,.study-session) .practice-sheet .source-card p { font-size:1.16rem; line-height:1.55 }
 :is(.quick-session,.study-session) .activity-panel { border-radius:1.25rem }
 @media(min-width:960px) {

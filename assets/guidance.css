@@ -6,7 +6,7 @@
 #app .page-compass::before {content:none}
 #app .page-compass:is(:hover,:focus-visible), #app .guide-question:is(:hover,:focus-visible){background:#e4ebde}
 #app button.page-compass:active {background:#d6e3cd}
-#app .first-steps-heading .page-compass {width:auto; border-radius:12px; padding:.45rem .75rem; background:#e6eee0; margin-top:.7rem; font-size:.94rem; font-weight:700}
+#app .first-steps-heading .page-compass {width:auto; border-radius:12px; padding:.45rem .75rem; text-decoration:underline; text-underline-offset:.24em; margin-top:.7rem; font-size:.94rem; font-weight:700}
 #app .first-steps-heading .page-compass:hover {background:#d5e5cb}
 #app .heading-line {gap:.12rem .3rem; min-width:0}
 /* Wrap the words inside the heading. Never strand its compass on a new row. */

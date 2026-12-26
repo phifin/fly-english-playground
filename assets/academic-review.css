@@ -5,9 +5,8 @@
 .correction-room .correction-heading {
   justify-content: space-between;
   gap: 1rem;
-  padding: clamp(1.15rem, 2.8vw, 2.25rem);
-  background: #f2e8cf;
-  border-radius: 1.25rem;
+  padding: 1rem 0 1.5rem;
+  border-bottom: var(--atlas-rule);
 }
 .correction-result-title {min-width: 0}
 .correction-result-title > p:first-child, .correction-conditions {
@@ -36,7 +35,7 @@
   border: 0;
   border-radius: 1.5rem;
 }
-.correction-filters button[aria-pressed=true] {color: #fff; background: #28513e}
+.correction-filters button[aria-pressed=true] {color:var(--atlas-accent);font-weight:800;text-decoration:underline;text-underline-offset:.3em}
 .correction-room .correction-list {margin: 0; padding: 0; list-style: none; max-width: none}
 .correction-list > li {
   margin: 0;
@@ -45,13 +44,7 @@
   background: transparent;
   border-bottom: 1px solid #d9ddcf;
 }
-.correction-list > li:has(.correction-detail[open]) {
-  margin: .5rem 0;
-  border-radius: 1rem;
-  border-bottom-color: transparent;
-  background: #fffcf5;
-  box-shadow: 0 2px 7px #273e2b0d;
-}
+.correction-detail[open] .correction-prompt {font-weight: 800; color:var(--atlas-accent)}
 .correction-detail {border: 0; margin: 0; padding: 0}
 .correction-detail > summary {
   display: flex;
@@ -116,10 +109,8 @@
 .correction-material > div {
   padding: .9rem clamp(.85rem, 2vw, 1.2rem);
   border-inline-start: .23rem solid #93ac8c;
-  background: #edf2e6;
-  border-radius: 0 .65rem .65rem 0;
 }
-.correction-material > .correction-model {background: #f8eddb; border-color: #cfb383}
+.correction-material > .correction-model {border-color: #bf915e}
 .correction-material figure {padding: 0; margin: .7rem 0 0}
 .correction-material figcaption {margin-bottom: .2rem}
 .correction-material blockquote, .correction-model p {
@@ -157,7 +148,7 @@
 /* A focused return to the original edition from either a reader or an exam. */
 source-review {display:block}
 .full-source-link {display:inline-flex;gap:.7rem;align-items:center;min-height:44px;line-height:1.4;
-  margin-block:.4rem .15rem;padding:.62rem .85rem;background:#e3ecd9;color:#234e40;
+  margin-block:.4rem .15rem;padding:.62rem .85rem;background:transparent;color:#234e40;text-decoration:underline;text-underline-offset:.25em;
   font-weight:700;text-align:start;border:none;border-radius:.75rem;box-shadow:none}
 .full-source-link:hover,.full-source-link:focus-visible {background:#d4e6cd}
 .full-source-link:active {background:#c5dbbd}
@@ -171,9 +162,9 @@ body:has(#full-source[open]) {overflow:hidden}
 #full-source[open] {display:flex;flex-direction:column}
 #full-source::backdrop {background:#182f27b0}
 #full-source>header {display:flex;align-items:center;gap:1rem;justify-content:space-between;
-  padding:.65rem clamp(.8rem,3vw,1.5rem);background:#ecf0e3;flex:none}
+  padding:.65rem clamp(.8rem,3vw,1.5rem);border-bottom:var(--atlas-rule);flex:none}
 #full-source>header h2 {font-size:clamp(1.05rem,3vw,1.25rem);line-height:1.35;margin:0;overflow-wrap:anywhere}
-#full-source>header button {min-height:44px;flex:none;background:#fffbf2;border:none;color:#254d40;padding:.6rem .85rem;box-shadow:none}
+#full-source>header button {min-height:44px;flex:none;background:transparent;border:none;color:#254d40;padding:.6rem .85rem;box-shadow:none}
 #full-source>header button:hover {background:#d4e6cd}
 .source-scroll {overflow:auto;overscroll-behavior:contain;min-height:0;padding:.45rem clamp(.65rem,2.25vw,1.25rem) 1rem}
 .source-scroll:focus-visible {outline:2px solid var(--focus);outline-offset:-3px}

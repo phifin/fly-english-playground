@@ -2,7 +2,7 @@
 #app .section-tabs {
  display:flex; gap:.3rem; align-items:stretch; isolation:isolate; z-index:4;
  margin:0 0 clamp(.85rem,2vw,1.35rem); padding:.3rem 0;
- background:#f7f5ee; border-bottom:1px solid #c8d4c9;
+ background:var(--atlas-canvas); border-bottom:1px solid var(--atlas-line);
 }
 #app .section-tabs [role=tab] {
  position:relative; display:flex; align-items:center; justify-content:center; gap:.52rem;
@@ -10,17 +10,18 @@
  font-size:1rem; line-height:1.32; font-weight:650; text-align:center; text-wrap:balance;
  background:transparent; border:0; border-radius:.78rem; color:#456459;
 }
-#app .section-tabs [role=tab]:hover {background:#eaece2}
-#app .section-tabs [aria-selected=true] {background:#dce9db;color:#174a3e;font-weight:800}
+#app .section-tabs [role=tab]:hover {background:var(--atlas-hover);color:var(--atlas-accent)}
+#app .section-tabs [aria-selected=true] {color:var(--atlas-accent);font-weight:800}
 #app .section-tabs [aria-selected=true]::after {
  content:'';position:absolute;inset:auto .7rem calc(-.3rem - 2px);height:3px;border-radius:3px;background:currentColor;
 }
 #app .section-tabs svg {flex:none}
 #app .section-tabs small {
- border-radius:1rem; padding:.07rem .46rem; color:#315848; background:#e7ebde;
+ color:var(--atlas-muted);
  font-size:.82rem; font-weight:750; font-variant-numeric:tabular-nums;
 }
-#app .section-tabs [aria-selected=true] small {color:#fffaf0;background:#31634f}
+#app .section-tabs small::before {content:'('}
+#app .section-tabs small::after {content:')'}
 #app .section-panel {min-width:0; scroll-margin-block-start:5rem}
 #app .section-panel[hidden] {display:none}
 #app .section-panel:focus-visible,#app .section-tabs button:focus-visible {outline:3px solid #8c5b16;outline-offset:2px}
@@ -49,8 +50,8 @@ main:has(> [data-tabs=progress]) {width:min(100%,65rem);margin-inline:auto}
 #app .exam-check button[data-action=academic-start]:hover {background:#194434}
 @media(min-width:45rem){
  #app .section-panel .course-side {display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:.6rem}
- #app .section-panel .course-side button {background:#eeefe4; border:0; border-radius:.85rem; padding:1rem}
- #app .section-panel .course-side button:hover {background:#dee8d8}
+ #app .section-panel .course-side button {background:transparent; border:0; padding:1rem}
+ #app .section-panel .course-side button:hover {background:var(--atlas-hover)}
  #app .section-panel .guided-lessons {grid-template-columns:repeat(2,minmax(0,1fr))}
 }
 @media(max-width:48rem){
@@ -65,7 +66,6 @@ main:has(> [data-tabs=progress]) {width:min(100%,65rem);margin-inline:auto}
 @media(max-width:31rem){
  #app .section-tabs svg {display:none}
  #app .section-tabs [role=tab] {font-size:.9rem;overflow-wrap:normal}
- #app .section-tabs small {padding-inline:.32rem}
  #app .section-tabs [role=tab] span {overflow-wrap:anywhere}
 }
 @media(min-height:40rem){

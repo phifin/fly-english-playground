@@ -17,6 +17,19 @@ for(const engine of (process.env.ATLAS_MOBILE_ENGINES||'chromium,webkit').split(
  const skip=async()=>{await guideFrame(p);if(await button('guide-skip').isVisible())await tap('guide-skip');};
  const shot=name=>p.screenshot({path:dir+'/'+engine+'-'+name+'.png'});
  const fits=async()=>assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'Fits the current visual width');
+ // Sticky navigation must conceal scrolled content. The controls and lists
+ // below it share the page surface, including when a group is expanded.
+ const checkSurface=async selectors=>{
+  // A touch browser can keep :active through the frame after tap().
+  await p.waitForFunction(list=>list.every(s=>!document.querySelector(s)?.matches(':active')),selectors);
+  const painted=await p.evaluate(selectors=>selectors.filter(selector=>{
+   const el=document.querySelector(selector);
+   if(!el||!el.getClientRects().length)return true;
+   const style=getComputedStyle(el);
+   return style.backgroundColor!=='rgba(0, 0, 0, 0)'||style.backgroundImage!=='none'||style.boxShadow!=='none';
+  }),selectors);
+  assert.deepEqual(painted,[],'Expected visible controls and sections on the page canvas');
+ };
  const details=name=>p.locator('[data-study-category="'+name+'"]');
  try{
   await p.goto(base);await ready();
@@ -41,6 +54,8 @@ for(const engine of (process.env.ATLAS_MOBILE_ENGINES||'chromium,webkit').split(
   }finally{await wideFont.evaluate(el=>el.remove());}
   await details('reading').tap();assert.equal(await button('studio-dictation').isVisible(),true);
   await details('exam').tap();assert.equal(await p.locator('.study-area[open]').count(),1);
+  await checkSurface(['.study-area[open]','.study-area[open] summary','.path-entry','.section-tabs [aria-selected=true]']);
+  assert.ok(await p.locator('.section-tabs').evaluate(el=>getComputedStyle(el).backgroundColor===getComputedStyle(document.body).backgroundColor));
   const ielts=button('academic-track','ielts');await ielts.scrollIntoViewIfNeeded();
   measure.rowInset=await ielts.evaluate(e=>parseFloat(getComputedStyle(e).paddingLeft));assert.ok(measure.rowInset>=10);
   const openTop=await p.evaluate(()=>scrollY);await shot('study-exams');
@@ -53,6 +68,7 @@ for(const engine of (process.env.ATLAS_MOBILE_ENGINES||'chromium,webkit').split(
    assert.ok(await modal.locator('h2').innerText().then(t=>t.includes('luyện thi')));await shot('foreground-wait');
   }finally{releaseModule();}
   await ready();await skip();await p.locator('[data-action=academic-start]:visible').first().waitFor();
+  await checkSurface(['.exam-start','.exam-start .exam-recommendation','.exam-filters','.exam-shelf li']);
   const pager=p.locator('.exam-library .shelf-pager'),field=pager.locator('input');
   await field.fill('2');await field.press('Enter');await ready();
   assert.equal(await field.inputValue(),'2');
@@ -107,6 +123,8 @@ for(const engine of (process.env.ATLAS_MOBILE_ENGINES||'chromium,webkit').split(
   assert.ok((await p.locator('.context-lesson').innerText()).includes(title));
   checks.push('Last page of the context collection, visible loading for the index and lesson, retry of a failed request');
   await tap('home');await tap('course');await skip();await tap('course-band','A2');await tap('course-focus','grammar');
+  await checkSurface(['.course-mast','.course-levels','.course-catalog li']);
+  assert.ok(await p.locator('.course-levels [aria-pressed=true]').evaluate(el=>getComputedStyle(el).textDecorationLine.includes('underline')));
   await tap('course-unit','course-a2-last-weekend-v1');await skip();
   for(const width of [1320,360,320]){
    await p.setViewportSize({width,height:700});

@@ -1,22 +1,18 @@
 /* Shared discovery surfaces. Examination and reading text have their own measure. */
 :root {
-  --atlas-ink: #203f36;
-  --atlas-muted: #495e50;
-  --atlas-line: #c9cfc0;
-  --atlas-paper: #fffbf2;
+  --row-inset: clamp(.75rem, 2vw, 1rem);
 }
 .experience-home, .learning-home, .arrival-doors { max-width: 1140px; }
 .welcome { max-width: 1200px; margin-inline: auto; }
 .welcome:has(.arrival-panorama) {
-  background: #e9eddf;
   grid-template-columns: minmax(0, .93fr) minmax(0, 1.15fr);
   padding: 0;
   gap: 0;
   border-radius: 22px;
 }
-.welcome .welcome-copy { padding: clamp(1.3rem, 3.4vw, 3.2rem); }
+.welcome .welcome-copy { padding: clamp(1.3rem, 3.4vw, 3.2rem) 1rem clamp(1.3rem, 3.4vw, 3.2rem) 0; }
 .welcome .welcome-world:has(.arrival-panorama) {
-  width: 100%; max-width: none; align-self: stretch; margin: 0; padding: 0; overflow: hidden; border-radius: 0; background: none;
+  width: 100%; max-width: none; align-self: stretch; margin: 0; padding: 0; overflow: hidden; border-radius: 16px; background: none;
 }
 .welcome-world .arrival-panorama {
   display: block; width: 100%; height: 100%; object-fit: cover; object-position: right center;
@@ -25,11 +21,11 @@
 .home-heading h1 { margin: 0; font-size: clamp(1.75rem, 3vw, 2.55rem); }
 .home-recommendation.daily-hero {
   grid-template-columns: minmax(0, 1fr) minmax(0, 1.04fr); padding: 0; gap: 0;
-  background: #e8eddf; overflow: hidden; color: var(--atlas-ink); border-radius: 18px;
+  background: transparent; overflow: visible; color: var(--atlas-ink); border-radius: 0;
 }
-.daily-hero > div:first-child { padding: clamp(1.1rem, 2.9vw, 2.3rem); }
+.daily-hero > div:first-child { padding: clamp(1.1rem, 2.9vw, 2.3rem) 1rem clamp(1.1rem, 2.9vw, 2.3rem) 0; }
 .daily-hero .home-panorama { align-self: stretch; max-width: none; min-height: 160px; }
-.home-panorama img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: 73% center; }
+.home-panorama img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: 73% center; border-radius: 14px; }
 .daily-hero h2 { font-size: clamp(1.5rem, 2.7vw, 2.35rem); line-height: 1.2; max-width: 24ch; }
 .daily-hero p { max-width: 44ch; color: var(--atlas-muted); text-wrap: pretty; }
 .home-study { margin-block: 1.5rem; }
@@ -62,11 +58,11 @@
 .atlas-tour-link .guide-portrait { width: 1.75rem; height: 2rem; flex: none; }
 .experience-home .atlas-tour-link:is(:hover,:focus-visible), .home-next button:is(:hover,:focus-visible),
 .shelf-heading button:is(:hover,:focus-visible) { background: #e7ecde; }
-.experience-home .atlas-tour-link[data-tour-continue] { background: #e3ecdb; }
+.experience-home .atlas-tour-link[data-tour-continue] { text-decoration: underline; text-underline-offset: .24em; }
 .home-play { margin: clamp(1.4rem,2.3vw,2.3rem) 0 1rem; }
 .play-doors { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: clamp(.65rem,1.5vw,1.15rem); }
 .game-choice {
-  position: relative; min-width: 0; border-radius: 15px; background: #efeee3; color: var(--atlas-ink);
+  position: relative; min-width: 0; border-radius: 15px; background: transparent; color: var(--atlas-ink);
 }
 .game-preview {
   display: flex; justify-content: center; align-items: center; gap: 4%; overflow: hidden;
@@ -107,27 +103,26 @@
 }
 .learning-home .study-start button {
   display: inline-flex; min-height: 44px; width: auto; align-items: center; padding: .55rem .9rem;
-  background: #e9eddf; color: var(--atlas-ink); border-radius: 13px; gap: .55rem;
+  background: transparent; color: var(--atlas-ink); border-radius: .65rem; gap: .55rem;
 }
 .learning-home .study-start .primary { background: #315e4b; color: white; padding-inline: 1rem; }
 .learning-home .study-start button:not(.primary):hover { background: #dde7d6; }
 .learning-home .study-start .primary:is(:hover,:focus-visible) { background: #204c3b; }
 /* The topic index and guided path remain independent when a topic opens. */
-:root { --row-inset: clamp(.75rem, 2vw, 1rem); }
 .study-directory {
   display: grid; grid-template-columns: minmax(0,1.15fr) minmax(0,1fr); align-items: start;
   gap: clamp(2rem,5vw,4.75rem);
 }
 .study-directory h2 { font-size: clamp(1.22rem,2vw,1.46rem); margin: 0; line-height: 1.32; }
-.study-shelves { display: grid; gap: .75rem; margin-top: .9rem; }
+.study-shelves { display: grid; gap: 0; margin-top: .55rem; }
 .study-area {
-  min-width: 0; margin: 0; padding: 0; border: 0; border-radius: 16px;
-  background: #efefe5; overflow: clip;
+  min-width: 0; margin: 0; padding: 0; border: 0;
 }
+.study-area + .study-area { border-top: var(--atlas-rule); }
 .study-area summary {
   display: grid; grid-template-columns: clamp(6rem,10vw,8.4rem) minmax(0,1fr) auto;
   align-items: center; gap: clamp(.7rem,1.4vw,1.2rem); list-style: none; cursor: pointer;
-  padding: .48rem 0 .48rem .48rem; border-radius: 16px;
+  padding: .85rem 0 .85rem .45rem; border-radius: .6rem;
 }
 .study-area summary::-webkit-details-marker { display: none; }
 .study-area summary img {
@@ -142,11 +137,12 @@
   transform: rotate(45deg); margin: -.22rem var(--row-inset) 0 .1rem;
 }
 .study-area[open] summary i { transform: rotate(225deg); margin-top: .22rem; }
-.study-area summary:is(:hover,:focus-visible), .study-area[open] summary { background: #e0e9d9; }
-.study-area summary:active, .study-area[open] summary:hover { background: #d9e4d0; }
+.study-area[open] summary strong { color: var(--atlas-accent); }
+.study-area summary:is(:hover,:focus-visible) strong { text-decoration: underline; text-underline-offset: .21em; }
+.study-area summary:active { background: #d9e4d0; }
 .study-area summary:focus-visible, .study-area button:focus-visible { outline-offset: -3px; }
-.study-groups { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); padding: .95rem .5rem .65rem; gap: .8rem .35rem; }
-.study-groups h3 { margin: 0 0 .3rem; padding: 0 .75rem; font-size: .93rem; color: #4b624d; }
+.study-groups { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); padding: .4rem 0 1rem; gap: .8rem .35rem; }
+.study-groups h3 { margin: 0 0 .2rem; padding: 0 .75rem; font-size: .93rem; color: #4b624d; }
 .study-area ul { margin: 0; padding: 0; list-style: none; }
 .study-area li button {
   display: flex; justify-content: space-between; align-items: center; width: 100%; min-height: 44px;
@@ -166,7 +162,7 @@
 }
 .path-number {
   font: 800 1rem/1 var(--display-font); min-width: 2rem; height: 2rem;
-  display: grid; place-items: center; color: #365943; background: #e5eadd; border-radius: 100%;
+  display: grid; place-items: center; color: var(--atlas-accent); font-variant-numeric: tabular-nums;
 }
 .path-description { display: grid; gap: .25rem; }
 .path-description strong { font: 800 1.09rem/1.32 var(--display-font); }
@@ -228,14 +224,14 @@
 }
 .language-short { display: none; }
 @media(max-width: 840px) {
-  .welcome .welcome-copy { padding: 1.2rem; }
+  .welcome .welcome-copy { padding: 1.2rem 0; }
 }
 @media(max-width: 650px) {
   .welcome:has(.arrival-panorama) { grid-template-columns: 1fr; }
   .welcome .welcome-world:has(.arrival-panorama) { display: block; height: clamp(5rem, 24vw, 9rem); }
   .welcome .arrival-panorama { object-position: center 62%; }
   .home-recommendation.daily-hero { grid-template-columns: 1fr; }
-  .daily-hero > div:first-child { padding: 1rem; }
+  .daily-hero > div:first-child { padding: 1rem 0; }
   .daily-hero .home-panorama { min-height: 0; height: clamp(3.9rem, 17vw, 6rem); }
   .home-panorama img { object-position: center 66%; }
   .illustrated-doors { grid-template-columns: 1fr; gap: .6rem; }
@@ -251,7 +247,7 @@
 .review-word-row { border-block: 1px solid var(--atlas-line); padding: .7rem 0; }
 .notebook-tabs { margin-block: .65rem .9rem; }
 .notebook-tabs button { background: transparent; border: 0; border-radius: .5rem; min-height: 44px; padding: .45rem .8rem; }
-.notebook-tabs [aria-pressed="true"] { color: #fff; background: #315e4b; }
+.notebook-tabs [aria-pressed="true"] { color: var(--atlas-accent); font-weight: 800; text-decoration: underline; text-underline-offset: .3em; }
 .metric-heading { font-size: 1.1rem; margin: .75rem 0 .35rem; }
 .heading-line .guide-question, .activity-top .guide-question {
   display: inline-grid; place-items: center; padding: 0; width: 44px; height: 44px; min-width: 44px;

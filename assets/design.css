@@ -1,5 +1,17 @@
 /* Product primitives: expressive display, quiet reading, task-first layouts. */
 :root{--display-font:'Nunito',var(--reading-font);--space-section:clamp(1.5rem,4vw,3rem);--focus:#176a57}
+/* One canvas for navigation, catalogues and study. Only floating UI needs
+   an opaque surface. Rows use whitespace and a rule between neighbours. */
+:root {
+  --atlas-canvas: #f8f7f1;
+  --atlas-ink: #203f36;
+  --atlas-muted: #495e50;
+  --atlas-line: #c9cfc0;
+  --atlas-paper: #fffdf7;
+  --atlas-rule: 1px solid #d8ded2;
+  --atlas-hover: #eaf0e6;
+  --atlas-accent: #205d49;
+}
 /* A confirmation is waiting for the player, not performing background work. */
 body:has(.atlas-dialog[open]) #app .busy-indicator{display:none}
 html:lang(vi) h1,html:lang(vi) h2,html:lang(vi) h3{font-family:var(--display-font)}

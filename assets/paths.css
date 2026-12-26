@@ -1,7 +1,7 @@
 .path-entry,.path-tabs,.path-options,.path-actions,.path-count,.path-level,.field-search,.field-answer{
  display:flex;align-items:center;gap:.65rem;flex-wrap:wrap
 }
-.path-entry{margin:1rem 0 1.5rem;background:#e6eddf;padding:.55rem .8rem;gap:.3rem .6rem;border-radius:1.2rem}
+.path-entry{margin:1rem 0 1.5rem;padding:0;gap:.15rem .35rem}
 .path-entry button{border:0;background:transparent;border-radius:.8rem;min-height:46px;padding:.6rem .85rem;font-weight:700}
 .path-entry button:first-child{display:flex;flex:1 auto;align-items:center;gap:.7rem;flex-wrap:wrap;text-align:left}
 .path-entry button span{font-size:.91rem;font-weight:500;color:#436557}.path-entry b{margin-left:auto}
@@ -19,8 +19,8 @@
 .path-room button:not(.primary,.help-launcher,.context-help),.path-entry button{color:var(--ink)}
 .path-tabs{border-bottom:1px solid #d3dbc9;padding:0 0 .6rem;margin:0 0 1.6rem;gap:.32rem}
 .path-tabs button,.path-options button,.path-room .path-link{background:transparent;border:0;border-radius:.75rem;padding:.65rem 1rem;font-size:.96rem;line-height:1.35;font-weight:680}
-.path-room button[aria-current=page],.path-room .path-options button[aria-pressed=true]{color:#fffdf7;background:#275942}
-.path-room .path-link{display:inline-flex;align-items:center;justify-content:center;background:#e5edde;text-align:left;gap:.8rem}
+.path-room button[aria-current=page],.path-room .path-options button[aria-pressed=true]{color:var(--atlas-accent);font-weight:800;text-decoration:underline;text-underline-offset:.3em;text-decoration-thickness:2px}
+.path-room .path-link{display:inline-flex;align-items:center;justify-content:center;text-decoration:underline;text-underline-offset:.25em;text-align:left;gap:.8rem}
 .path-room .path-link::after{content:'↗';font-size:1.1rem}
 .path-room .back-link{padding:.5rem .5rem;margin-bottom:.4rem}
 .path-overview,.path-hero,.path-columns,.field-layout{display:grid;grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr);gap:clamp(1.2rem,4vw,3.5rem);align-items:start}
@@ -35,9 +35,8 @@
 .path-count{justify-content:space-between;margin:.5rem 0}.path-count h2{margin:0}
 .path-hero{grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);align-items:center}
 .path-hero img{width:100%;max-height:14rem;object-fit:cover;border-radius:1.4rem}
-.path-choice,.path-next,.path-example,.path-clue,.path-resume,.path-scenario{background:#edf1e5;padding:clamp(.95rem,2.4vw,1.6rem);margin:1rem 0;border-radius:1.1rem}
-.path-choice .path-options{margin:.6rem 0 .2rem}.path-choice{background:#f2ebd9}
-.path-choice .path-options button:not([aria-pressed=true]),.path-options button:not([aria-pressed=true]){background:#fffdf7;box-shadow:0 1px 2px #2244311f}
+.path-choice,.path-next,.path-example,.path-clue,.path-resume,.path-scenario{padding:1.1rem 0;margin:1rem 0;border-block-start:var(--atlas-rule)}
+.path-choice .path-options{margin:.6rem 0 .2rem}
 .path-next{margin:0}.path-next p:last-child,.path-example p:last-child{margin-bottom:0}
 .path-level{font-size:.92rem;gap:.25rem}.path-settings{margin-block:.75rem;border-block:1px solid var(--line)}
 .path-room .path-source small,.field-source small{display:block;margin:.9rem 0 .6rem}
@@ -51,7 +50,7 @@
 .path-actions{margin:1.25rem 0}.path-answers{display:grid;gap:.65rem;margin:.9rem 0}
 .path-answers button{width:100%;text-align:left;line-height:1.5;padding:.9rem 1.1rem;min-height:54px;background:#fffdf8;font-size:1.08rem;border-color:#c7d1c0}
 .path-room .path-prompt{font-size:1.24rem;color:#193e32;margin:.9rem 0;font-weight:650}
-.path-scenario{background:#f3ead4;font-size:1.05rem;font-weight:550;white-space:pre-line}
+.path-scenario{font-size:1.05rem;font-weight:550;white-space:pre-line}
 .path-room mark{background:#ffe29a;color:#243d30;padding:.05rem .08rem;border-radius:3px}
 .field-search{align-items:end;gap:.9rem;margin:1.4rem 0 .35rem}.field-search label{flex:1 1 10rem;font-size:.9rem}
 .field-search label:first-child{flex:2 1 15rem}.field-search input,.field-search select{display:block;width:100%;margin-top:.35rem}
@@ -78,9 +77,15 @@
  .field-search label:first-child,.field-search button{grid-column:1/-1}.field-source[open]{max-height:36vh;overflow-y:auto;margin-bottom:.9rem}
  .field-source[open] summary{position:sticky;top:0;background:var(--paper)}.path-room .path-answers button{font-size:1rem}
 }
-.study-directory .path-entry{margin-top:0}.path-entry button:first-child{flex-basis:100%;flex-wrap:wrap;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:.15rem .6rem}
+.study-directory .path-entry{margin-top:0}
+@media(min-width:981px){
+ .study-directory .path-entry{border-inline-start:var(--atlas-rule);padding-inline-start:clamp(1.25rem,3vw,2.5rem)}
+ .study-directory .path-entry button:first-child{padding-top:0}
+}
+.path-entry button[data-action=path-tab]{text-decoration:underline;text-decoration-color:#94aa9a;text-underline-offset:.28em}
+.path-entry button:first-child{flex-basis:100%;flex-wrap:wrap;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:.15rem .6rem}
 .path-entry button:first-child span{grid-column:1}.path-entry button:first-child b{grid-column:2;grid-row:1/3}
-.path-entry button:first-child strong{font:800 1.2rem/1.35 var(--display-font)}
+.path-entry button:first-child strong{font:800 clamp(1.22rem,2vw,1.46rem)/1.32 var(--display-font)}
 .path-guide-art{float:right;width:5.2rem;margin:0 0 .6rem .9rem}.path-guide-art svg{display:block;width:100%;height:auto}
 .path-room .path-map-actions{display:flex}.path-room .path-map-actions button{flex:0 auto}
 @media(max-width:740px){
@@ -111,7 +116,7 @@
 .book-intro,.book-layout{display:grid;grid-template-columns:minmax(0,.83fr) minmax(0,1.17fr);gap:clamp(1.25rem,4vw,3.5rem);align-items:start}
 .book-intro{grid-template-columns:minmax(0,1fr) minmax(7rem,14rem);align-items:center;max-width:55rem}
 .book-intro svg{width:100%;height:auto;max-height:9.8rem}
-.book-nav{margin:.6rem 0 1.1rem;padding:.35rem;background:#e9efdf;border-radius:1rem;gap:.18rem}
+.book-nav{margin:.6rem 0 1.1rem;padding:.35rem 0;gap:.18rem}
 .book-nav button{min-height:44px;padding-inline:.85rem}
 .book-layout h2{margin:.1rem 0 .55rem}
 .book-layout .path-line,.book-history .path-line{padding-inline:.7rem}
@@ -119,7 +124,8 @@
 .book-filter label{min-width:0;display:flex;flex-direction:column;justify-content:space-between;gap:.3rem;font-size:.92rem;font-weight:700}
 .book-filter select,.book-filter input{width:100%;min-height:46px;border:1px solid #779284;border-radius:.75rem;background:#fffef9;color:#203f34;padding:.6rem;font:500 1rem/1.4 Nunito,system-ui,sans-serif}
 .book-filter>*{grid-column:1/-1}
-.book-pick,.book-alert,.book-sound,.book-feedback{background:#edf3e7;padding:1rem 1.15rem;border-radius:1rem;margin-block:1.3rem}
+.book-pick,.book-sound{padding:1rem 0;border-top:var(--atlas-rule);margin-block:1rem}
+.book-alert,.book-feedback{background:#edf3e7;padding:1rem 1.15rem;border-radius:1rem;margin-block:1.3rem}
 .book-pick .path-cap{margin-top:0}
 .book-pages{justify-content:space-between;margin:1rem 0}
 .book-position{max-width:7em!important}
@@ -147,8 +153,8 @@
 /* Path discovery and the transition from modelling to a single attempt. */
 .route-meter { width:100%; height:.55rem; accent-color:#32604f; display:block; margin:.65rem 0 1rem }
 .route-filter { display:flex; flex-wrap:wrap; align-items:stretch; gap:.3rem }
-.route-filter button { min-height:44px; font-size:.91rem; padding:.45rem .72rem; border:0; background:#e9eee1 }
-.route-filter button[aria-pressed=true] { background:#275942; color:white }
+.route-filter button { min-height:44px; font-size:.91rem; padding:.45rem .72rem; border:0; background:transparent }
+.route-filter button[aria-pressed=true] {color:var(--atlas-accent);font-weight:800;text-decoration:underline;text-underline-offset:.32em}
 .route-filter + p { font-size:.9rem; color:#426151 }
 .path-choice small { display:block; margin-block:.5rem }
 .path-room.lesson-intro { max-width:60rem }
@@ -158,7 +164,7 @@
 .lesson-intro .heading-line h1 { flex:0 1 auto; margin-right:0 }
 .path-room .lesson-goal { max-width:80ch; margin-block:.3rem 1.25rem; color:#3d5c50 }
 .lesson-spread { display:grid; grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr); gap:clamp(1rem,3vw,2.1rem) }
-.lesson-spread .path-example { margin:0; padding:1.15rem 1.4rem; background:#e6eee1 }
+.lesson-spread .path-example { margin:0; padding:1.15rem 0; border-color:var(--atlas-line) }
 .lesson-spread .path-example .text-button { padding:.4rem .55rem; margin-left:-.55rem; min-height:44px; color:#235943 }
 .lesson-spread h2 { font-size:1.21rem; margin:.1rem 0 .7rem }
 .lesson-method { padding:1.15rem 0 }
@@ -179,8 +185,8 @@
 .lesson-steps .done { background:#397463 }
 .lesson-practice .path-clue { background:#f5ecd6; padding:.75rem 1rem; border-radius:.75rem }
 .path-clue strong { color:#805219; margin-right:.4rem }
-.lesson-practice .path-answers button { display:flex; align-items:center; gap:.85rem; box-shadow:0 2px #cbd4c7; border-radius:.85rem }
-.lesson-practice .path-answers button::before { content:attr(data-letter); flex:none; border-radius:50%; background:#e6eddf; color:#224b40; font-size:.87rem; font-weight:bold; display:grid; place-items:center; width:2rem; height:2rem }
+.lesson-practice .path-answers button { display:flex; align-items:center; gap:.85rem; box-shadow:none; border-radius:.65rem }
+.lesson-practice .path-answers button::before { content:attr(data-letter); flex:none; color:#224b40; font-size:.87rem; font-weight:bold; display:grid; place-items:center; width:2rem; height:2rem }
 .lesson-practice .path-answers button:active { box-shadow:none; background:#d3e4cb }
 .lesson-result.revise { background:#f6ecd7 }
 .lesson-result.revise h2 { color:#784615 }
@@ -208,11 +214,11 @@
 }
 
 .answer-comparison { display:flex; align-items:stretch; flex-wrap:wrap; gap:.5rem; margin:.85rem 0 }
-.answer-comparison>div { flex:1 1 12rem; min-width:0; padding:.75rem .95rem; border-radius:.8rem; background:#fffdf7 }
+.answer-comparison>div { flex:1 1 12rem; min-width:0; padding:.75rem .95rem; border-inline-start:2px solid #93a898 }
 .answer-comparison dt { color:#405f53; font-size:.88rem }
 .answer-comparison dd { margin:.2rem 0 0; font-weight:650; line-height:1.5; overflow-wrap:anywhere }
-.answer-comparison>div+div { background:#dcebd7; color:#174734 }
-.path-room [data-outcome=miss] { background:#f6ecd7 }
+.answer-comparison>div+div { border-color:#397463; color:#174734 }
+.path-room [data-outcome=miss] { border-color:#b06c34 }
 .path-room .drill-source,.field-layout .path-example p[lang=en] { font-size:1.1rem; line-height:1.65 }
 .book-study .book-hint { background:#f6ecd7; color:#493b26; border-radius:.8rem; padding:.7rem 1rem }
 .book-study h1 { font-size:clamp(1.35rem,3vw,2rem) }
@@ -220,10 +226,10 @@
 .field-layout .lesson-steps { margin-top:0 }
 
 /* The three stops are real destinations. There is no prerequisite lock. */
-.path-room .exam-steps {display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:.3rem; max-width:38rem; margin:.5rem 0 1.25rem; background:#eeefe5; border-radius:.85rem; padding:.25rem}
+.path-room .exam-steps {display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:.3rem; max-width:38rem; margin:.5rem 0 1.25rem; border-bottom:var(--atlas-rule); padding:.25rem 0}
 .path-room .exam-steps>* {display:flex; align-items:center; justify-content:center; gap:.5rem; min-height:46px; padding:.45rem; border:0; margin:0; text-align:center; text-wrap:balance; border-radius:.65rem; font:700 .95rem/1.3 Nunito,system-ui,sans-serif; color:#3b6151; background:transparent}
 .path-room .exam-steps button:hover {background:#fffdf7}
-.path-room .exam-steps [aria-current] {background:#305f4e; color:#fff}
+.path-room .exam-steps [aria-current] {color:var(--atlas-accent);box-shadow:inset 0 -3px currentColor;border-radius:0}
 .exam-steps span {border:1px solid; border-radius:50%; width:1.5em; line-height:1.4; flex:none}
 .exam-continue {display:flex; align-items:center; justify-content:space-between; gap:.8rem; flex-wrap:wrap; padding:1rem 0; margin-top:1.1rem; border-block:1px solid #c6d2c4}
 .exam-continue strong {display:block; font-size:1.13rem; line-height:1.4; text-wrap:pretty}
