@@ -12,7 +12,7 @@ const player=step('play','audio[controls]','Listen first','Nghe trước',
 const review=step('compare','.course-review-list .course-verdict, .course-review-list li strong','Check your answer','Đối chiếu câu trả lời',
  'Compare your answer with the correction. Read the explanation before trying again.',
  'So câu bạn đã trả lời với đáp án. Đọc lời giải bên dưới để biết vì sao.');
-const example=step('model','.path-example strong','Read the example','Xem ví dụ trước',
+const example=step('model','.path-example','Read the example','Xem ví dụ trước',
  'Read the example and its explanation. Then try the same skill in the first question.',
  'Đọc câu mẫu và lời giải. Sau đó thử áp dụng cách làm này ở câu đầu tiên.');
 const paperNav=step('move','.paper-navigation [data-step="1"], .paper-navigation [data-step="-1"]','Change questions','Chuyển câu',

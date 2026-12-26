@@ -52,6 +52,11 @@ export function mountSpotlight({root,target,bubble,onEscape,revealTarget=true,pr
  // Keep the other sign-in choice and the immediately following tabs
  // reachable even on a phone too short for the coach to fit above.
  function adjacentControls(){
+  // Keep the model and its actions together. Otherwise scrolling down
+  // to practise can flip the coach over the button mid-tap.
+  if(topic==='book-intro'||topic==='field-example'){
+   return (upcoming?.target??group).closest('.path-actions');
+  }
   if(topic==='welcome')return group.closest('.welcome-actions');
   if(topic==='exam-library'&&group.matches('[data-exam-lesson]'))return root.querySelector('.exam-direct');
   if(group.matches('[data-action="guardian-child"]'))return root.querySelector('[data-tabs="family"]');
@@ -254,7 +259,12 @@ export function mountSpotlight({root,target,bubble,onEscape,revealTarget=true,pr
    bubble.style.width=Math.min(320,viewport.width-24)+'px';
    const height=Math.min(bubble.scrollHeight+4,viewport.height*.6);
    if(tour){
-    move(tourOffset(r.top-viewport.top,r.height,height,viewport.height),smooth);
+    const top=r.top-viewport.top;
+    // At large text sizes the example and both actions may occupy the
+    // entire phone. Keep Next and Skip visible above the example, then
+    // let the learner scroll through the rest or advance to the action.
+    const longExample=group.matches('.path-example')&&nearbyControls&&r.height+height+36>viewport.height;
+    move(longExample?top-height-24:tourOffset(top,r.height,height,viewport.height),smooth);
     return;
    }
    const free=viewport.height-r.height-24;

@@ -28,6 +28,10 @@ async function visit(engine,width,language,offline){
  };
  const button=(a,v)=>at('[data-action="'+a+'"]'+(v!=null?'[data-value="'+v+'"]':'')+':visible').first();
  const go=async(a,v)=>{const el=button(a,v);if(width<500)await el.tap();else{await el.focus();await el.press('Enter');}await ready();};
+ const reachable=el=>el.evaluate(node=>{
+  const r=node.getBoundingClientRect();
+  return node.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2));
+ });
  const skip=async()=>{await guideFrame(page);if(await button('guide-skip').isVisible())await go('guide-skip');};
  const shot=async(name,check=false)=>{
   const file=tag+'-'+name+'.png';
@@ -65,7 +69,22 @@ async function visit(engine,width,language,offline){
    await q.fill('zzzwontmatch');await q.press('Enter');await ready();
    assert.equal(await at('.path-list [data-action=path-book-open]').count(),0);
    await go('path-book-clear');await go('path-book-kind','foundation');
-   await go('path-book-open','learn-agreement');await shot('grammar');
+   await go('path-book-open','learn-agreement');
+   await at('[data-guide-topic="book-intro"][data-guide-automatic]').waitFor();
+   await shot('grammar');
+   assert.ok(await reachable(at('.book-study .path-example')),'The worked example should be clear of the coach');
+   assert.ok(await reachable(button('path-book-start')),'Start must be tappable without dismissing the example');
+   if(width===320){
+    await page.evaluate(()=>document.documentElement.style.fontSize='125%');
+    await page.waitForFunction(()=>{
+     const coach=document.querySelector('[data-guide-topic="book-intro"]');
+     return coach&&coach.scrollHeight<=coach.clientHeight+1;
+    });
+    await shot('grammar-large');
+    assert.ok(await reachable(button('guide-next')),'Next stays visible with larger text');
+    await page.evaluate(()=>document.documentElement.style.removeProperty('font-size'));
+    await guideFrame(page);
+   }
    await go('path-book-start');await go('path-book-choice',0);
    await shot('guided',true);await go('path-book-next');await go('path-book-help');await choose();
    await choose();await choose();await shot('review',true);await go('path-book-list');
@@ -100,10 +119,7 @@ async function visit(engine,width,language,offline){
    await page.waitForTimeout(350);
    const option=button('path-book-choice',0);
    if(await at('[data-guide-topic="book-question"][data-guide-automatic]').isVisible()){
-    assert.ok(await option.evaluate(el=>{
-     const r=el.getBoundingClientRect();
-     return el.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2));
-    }),'A book introduction must leave the first answer usable');
+    assert.ok(await reachable(option),'A book introduction must leave the first answer usable');
    }
    await shot('resumed');
    assert.match(await at('.book-study .path-cap').innerText(),/2 \/ 4/);
