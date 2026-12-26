@@ -1,4 +1,4 @@
-import {revealStudyAction} from './browser-study-path.mjs';
+import {guideFrame,revealStudyAction} from './browser-study-path.mjs';
 import assert from 'node:assert/strict';
 import {fileURLToPath} from 'node:url';
 import {courseUnit} from '../src/course.js';
@@ -10,7 +10,7 @@ export async function verifyLibraryRoom({newContext, observe, ready, noError, ax
   const button = (name,value) => page.locator('[data-action="'+name+'"]'+(value === undefined ? '' : '[data-value="'+value+'"]')+':visible').first();
   const act = async (name,value) => {await revealStudyAction(page,name,value);await button(name,value).click();await ready(page);await noError(page);};
   const submit = async name => {await page.locator('[data-form="'+name+'"] button:not([type="button"])').first().click();await ready(page);await noError(page);};
-  const skip = async () => {if(await button('guide-skip').isVisible())await act('guide-skip');};
+  const skip = async () => {await guideFrame(page);if(await button('guide-skip').isVisible())await act('guide-skip');};
   const shot = name => page.screenshot({path:fileURLToPath(new URL('release-library-'+name+'.png',directory))});
   try {
     await page.goto(base.href);await ready(page);

@@ -13,6 +13,7 @@ export async function revealStudyAction(page,action,value) {
   return choices.find(e=>e.closest('.section-panel[hidden]'))?.closest('.section-panel')?.getAttribute('aria-labelledby');
  },selector);
  if(tab){
+  await guideFrame(page);
   const skip=page.locator('[data-guide-mode=tour] [data-action=guide-skip]:visible');
   if(await skip.count())await skip.click();
   await page.locator('#'+tab).click();

@@ -1,4 +1,4 @@
-import {revealStudyAction} from './browser-study-path.mjs';
+import {guideFrame,revealStudyAction} from './browser-study-path.mjs';
 import assert from 'node:assert/strict';
 import {fileURLToPath} from 'node:url';
 
@@ -7,7 +7,7 @@ export async function verifyExamPlan({newContext,observe,ready,noError,axe,base,
   observe(p);
   const control=(name,value)=>p.locator('[data-action="'+name+'"]'+(value===undefined?'':'[data-value="'+value+'"]')+':visible').first();
   const go=async(name,value)=>{await revealStudyAction(p,name,value);await control(name,value).click();await ready(p);await noError(p);};
-  const skip=async()=>{if(await control('guide-skip').isVisible())await go('guide-skip');};
+  const skip=async()=>{await guideFrame(p);if(await control('guide-skip').isVisible())await go('guide-skip');};
   const send=async(name)=>{await p.locator('form[data-form="'+name+'"] button[type="submit"]').first().click();await ready(p);await noError(p);};
   const paper=p.locator('[data-form="academic-paper"]');
   const openTrack=async(track)=>{await go('library');await skip();await go('academic');await go('academic-track',track);};

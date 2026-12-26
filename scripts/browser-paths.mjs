@@ -1,3 +1,4 @@
+import {guideFrame} from './browser-study-path.mjs';
 import assert from 'node:assert/strict';
 import {fileURLToPath} from 'node:url';
 
@@ -19,7 +20,7 @@ export async function verifyPaths({newContext,observe,ready,noError,axe,base,dir
   await page.screenshot({path:fileURLToPath(new URL('release-path-'+id+'.png',directory))});
  };
  const step=async(i,answer=1)=>{await go('path-begin',i);await go('path-answer',answer);};
- const skip=async()=>{if(await at('[data-action="guide-skip"]:visible').count())await go('guide-skip');};
+ const skip=async()=>{await guideFrame(page);if(await at('[data-action="guide-skip"]:visible').count())await go('guide-skip');};
  try{
   await page.goto(base.href);await ready(page);
   await go('guidance-language','vi');await go('start-traveler');

@@ -32,6 +32,8 @@ In the [360 × 640 publication check](https://github.com/phifin/fly-english-play
 
 Nim highlights the first action as soon as a new screen is ready. Select it directly or use **Next / Tiếp** to see more. **Skip / Bỏ qua**, × and Escape close the explanation. The compass beside the heading replays it. In **Settings → Learning preferences** (**Cài đặt → Cách học**) clear the first-visit option to stop automatic page tours for this profile on this device.
 
+On pages with a **?** beside the heading, select it or use Tab to focus it for a brief explanation. This closes the automatic tour. Press Escape to dismiss the explanation. Use the compass to replay the steps. In **Mistakes / Sổ câu sai**, Nim points to **To revisit / Cần ôn** when entries exist and explains where corrections will appear when the notebook is empty.
+
 When the next control is outside the visible area, **Next** points up or down. Select it to follow the step. Moving the pointer never advances the explanation. Scrolling by hand interrupts the movement. **Return to step** brings the same target back into view.
 
 Nếu bước sau nằm ngoài màn hình, mũi tên cạnh **Tiếp** cho biết trang sẽ cuộn lên hay xuống. Bấm **Tiếp** khi bạn đã đọc xong. Bạn có thể tự cuộn để dừng lại. Nếu đã cuộn qua vùng sáng, bấm **Về bước đang xem** để tìm lại đúng chỗ.
@@ -108,14 +110,14 @@ Help / Hướng dẫn is the fourth navigation item, with a public link before p
 - When a learner changes steps, keep the current scroll position if the target and its explanation fit. Otherwise move to the nearest fitting position. Keep the explanation still while the page moves. The highlight follows the real control. The [W3C guidance on interaction-triggered motion](https://www.w3.org/WAI/WCAG22/Understanding/animation-from-interactions.html) informs the immediate placement used with reduced motion. Eco and reduced data use the same behavior.
 - At 320 × 568 in Chrome and WebKit, the Help tour reached the question, its destination and the paging controls. Scrolling away from the final step and tapping the return button brought back that same step. The motion check samples intermediate positions and interrupts a return with a wheel event. The family and offline checks exercise the assignment button and the next illustrated page while a guide is open.
 
-**Cold visits measured on 23 December 2026.** Run `node scripts/measure-first-visit.mjs` with `ATLAS_BASELINE_URL`, `ATLAS_URL` and `ATLAS_PLAYWRIGHT_MODULE` set to the previous preview, the new preview and the Playwright module. Each preview used five fresh Chrome contexts at 390 × 844, alternating order, with service workers blocked, 75 ms simulated latency and a download limit of 1.5 MB/s.
+**Cold visits measured on 26 December 2026.** Run `node scripts/measure-first-visit.mjs` with `ATLAS_BASELINE_URL`, `ATLAS_URL` and `ATLAS_PLAYWRIGHT_MODULE` set to the previous preview, the new preview and the Playwright module. Each preview used five fresh Chrome contexts at 390 × 844, alternating order, with service workers blocked, 75 ms simulated latency and a download limit of 1.5 MB/s.
 
-| Median time | Release `71cd4afa3c0722a30c3d` | Release `c1591652d02134272c37` |
+| Median time | Release `71cd4afa3c0722a30c3d` | Release `8141b7c96ce38302c432` |
 | --- | ---: | ---: |
-| Navigation to first library request | 551 ms | 93 ms |
-| Navigation to app ready | 1,911 ms | 1,716 ms |
-| App ready to positioned guide | 190 ms | 16 ms |
-| Navigation to positioned guide | 2,100 ms | 1,731 ms |
+| Navigation to first library request | 542 ms | 95 ms |
+| Navigation to app ready | 1,891 ms | 1,734 ms |
+| App ready to positioned guide | 189 ms | 13 ms |
+| Navigation to positioned guide | 2,081 ms | 1,747 ms |
 
 Each row is a separate median. Every visit requested the three startup data files once. The release copies went from 483,802 to 365,473 bytes before transport compression, with identical parsed data. The timing probe records the first nonempty spotlight rectangle alongside a visible guide in the DOM. A lab run cannot predict network timing on Pages, physical phone performance or how quickly a learner understands the next step.
 

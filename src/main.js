@@ -336,7 +336,7 @@ function introducePage(topic,owner){
  if(!document.getSelection()?.isCollapsed&&app.contains(document.getSelection()?.anchorNode))return false;
  if(atlasTour||restoringHistory||errorDialog||ui.responseValidation||
     guideOwner()!==owner||guideTopic()!==topic||app.querySelector('.coach-popover')||
-    document.querySelector('dialog[open]')||(document.activeElement?.matches('input,textarea,select,[contenteditable=true]')&&
+    document.querySelector('dialog[open],#atlas-context-tip')||(document.activeElement?.matches('input,textarea,select,button[data-explanation],[contenteditable=true]')&&
     !(topic==='new-learner'&&document.activeElement.matches('#traveler-name:placeholder-shown')))||
     [...app.querySelectorAll('audio,video')].some(media=>!media.paused))return false;
  tourPosition=0;ui.guideScrollKey=null;
@@ -2108,12 +2108,12 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden)introducti
 // immediately, without replacing the form, resetting audio, or moving focus.
 function yieldPageTour(event){
  const help=tourOrigin?.topic==='help-page';
- if((!tourOrigin?.automatic&&!help)||!event.target.closest('input,textarea,select,summary,audio,video,[data-read-source],[contenteditable=true]'))return;
+ if((!tourOrigin?.automatic&&!help)||!event.target.closest('input,textarea,select,summary,audio,video,button[data-explanation],[data-read-source],[contenteditable=true]'))return;
  const bubble=app.querySelector('[data-guide-mode="tour"]');
  if(help&&event.target.matches('summary'))event.target.closest('[data-help-preview]')?.removeAttribute('data-help-preview');
  if(bubble)closePageTour(bubble);
 }
-for(const kind of ['pointerdown','focusin','input','play','change'])app.addEventListener(kind,yieldPageTour,true);
+for(const kind of ['pointerdown','focusin','click','input','play','change'])app.addEventListener(kind,yieldPageTour,true);
 // Highlighting text for a note is already a deliberate action. Leave the
 // selection and the toolbar usable, even when the first tour just opened.
 document.addEventListener('selectionchange',()=>{

@@ -1,4 +1,4 @@
-import {revealStudyAction} from './browser-study-path.mjs';
+import {guideFrame,revealStudyAction} from './browser-study-path.mjs';
 import assert from 'node:assert/strict';
 import {fileURLToPath} from 'node:url';
 
@@ -15,7 +15,7 @@ export async function verifyExamDiscovery({newContext,observe,ready,noError,axe,
   const control = (name,value) => page.locator('[data-action="'+name+'"]'+(value===undefined?'':'[data-value="'+value+'"]')+':visible').first();
   const go = async(name,value) => {await revealStudyAction(page,name,value);await control(name,value).click();await ready(page);await noError(page);};
   const shoot = name => page.screenshot({path:fileURLToPath(new URL('release-exam-discovery-'+name+'.png',directory))});
-  const skip = async() => {if(await control('guide-skip').isVisible())await go('guide-skip');};
+  const skip = async() => {await guideFrame(page);if(await control('guide-skip').isVisible())await go('guide-skip');};
   const results = page.locator('#exam-results');
   const filter = page.locator('[data-form="academic-filter"]');
   const submitFilter = async() => {await filter.locator('[type=submit]').click();await ready(page);};

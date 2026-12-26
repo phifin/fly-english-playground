@@ -1,4 +1,4 @@
-import {revealStudyAction} from './browser-study-path.mjs';
+import {guideFrame,revealStudyAction} from './browser-study-path.mjs';
 import assert from 'node:assert/strict';import {fileURLToPath} from 'node:url';
 export async function verifyMotion({newContext,observe,ready,noError,axe,base,directory,check,readImportState,report}){
  const context=await newContext({viewport:{width:1280,height:800},hasTouch:true,reducedMotion:'no-preference'}),page=await context.newPage();observe(page);
@@ -6,7 +6,7 @@ export async function verifyMotion({newContext,observe,ready,noError,axe,base,di
  const control=(name,value)=>page.locator(`[data-action="${name}"]${value===undefined?'':`[data-value="${value}"]`}:visible`).first();
  const play=async(name,value)=>{await revealStudyAction(page,name,value);await control(name,value).click();await ready(page);await noError(page);};
  const settle=async()=>page.evaluate(async()=>{await Promise.all(document.getAnimations().filter(a=>Number.isFinite(a.effect?.getComputedTiming().endTime)).map(a=>a.finished.catch(()=>{})));});
- const dismiss=async()=>{if(await page.locator('.coach-popover [data-action="guide-skip"]').count())await play('guide-skip');};
+ const dismiss=async()=>{await guideFrame(page);if(await page.locator('.coach-popover [data-action="guide-skip"]').count())await play('guide-skip');};
  try{
   // Freeze actual WAAPI timelines when requested, without changing app state.
   // This captures real intermediate frames rather than synthetic CSS mockups.

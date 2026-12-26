@@ -1,4 +1,5 @@
 // Exercise the actual accepted catalogue under a Pages prefix. No personal accounts.
+import {guideFrame} from './browser-study-path.mjs';
 import {strict as assert} from 'node:assert';
 import {mkdir,writeFile} from 'node:fs/promises';
 import {pathToFileURL} from 'node:url';
@@ -27,7 +28,7 @@ async function visit(engine,width,language,offline){
  };
  const button=(a,v)=>at('[data-action="'+a+'"]'+(v!=null?'[data-value="'+v+'"]':'')+':visible').first();
  const go=async(a,v)=>{const el=button(a,v);if(width<500)await el.tap();else{await el.focus();await el.press('Enter');}await ready();};
- const skip=async()=>{if(await button('guide-skip').isVisible())await go('guide-skip');};
+ const skip=async()=>{await guideFrame(page);if(await button('guide-skip').isVisible())await go('guide-skip');};
  const shot=async(name,check=false)=>{
   const file=tag+'-'+name+'.png';
   await page.screenshot({path:dir+'/'+file,fullPage:true});shots.push(file);

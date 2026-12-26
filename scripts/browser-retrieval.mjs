@@ -1,5 +1,6 @@
 // Same local HTTP origin shape and browser. Navigation time includes the
 // control, render and Playwright scheduling. Parse timings are separate.
+import {guideFrame} from './browser-study-path.mjs';
 import {writeFile,mkdir} from 'node:fs/promises';
 import {pathToFileURL} from 'node:url';
 import {resolve} from 'node:path';
@@ -22,7 +23,7 @@ async function sample(label,offline){
  const go=async(name,value)=>{
   await at(`[data-action="${name}"]${value==null?'':'[data-value="'+value+'"]'}:visible`).first().click();await ready();
  };
- const skip=async()=>{if(await at('[data-action=guide-skip]:visible').count())await go('guide-skip');};
+ const skip=async()=>{await guideFrame(page);if(await at('[data-action=guide-skip]:visible').count())await go('guide-skip');};
  const cdp=await ctx.newCDPSession(page);
  if(report.network){
   await cdp.send('Network.enable');

@@ -1,4 +1,4 @@
-import {revealStudyAction} from './browser-study-path.mjs';
+import {guideFrame,revealStudyAction} from './browser-study-path.mjs';
 import assert from 'node:assert/strict';
 import {fileURLToPath} from 'node:url';
 export async function verifyAcademicUX({newContext,observe,ready,noError,axe,base,directory,check,readImportState}){
@@ -6,7 +6,7 @@ export async function verifyAcademicUX({newContext,observe,ready,noError,axe,bas
  const button=(action,value)=>p.locator(`[data-action="${action}"]${value===undefined?'':`[data-value="${value}"]`}:visible`).first();
  const click=async(a,v)=>{await revealStudyAction(p,a,v);await button(a,v).click();await ready(p);await noError(p);};
  const shot=async name=>p.screenshot({path:fileURLToPath(new URL('release-academic-'+name+'.png',directory))});
- const skip=async()=>{if(await button('guide-skip').count())await click('guide-skip');};
+ const skip=async()=>{await guideFrame(p);if(await button('guide-skip').count())await click('guide-skip');};
  const state=async()=>(await p.evaluate(readImportState)).snapshot;
  try{
   await p.goto(base.href);await ready(p);
@@ -44,8 +44,13 @@ export async function verifyAcademicUX({newContext,observe,ready,noError,axe,bas
   await click('academic-track','toeic');await click('academic-home');await click('academic-track','school');await click('academic-start','rewrites-v1');
   for(const [i,word] of ['not until','had the meeting','despite being','sooner had the','no account'].entries())await answer(i,word);
   await form.locator('button[type="submit"]').click();await ready(p);await p.locator('.academic-review').waitFor();assert.ok((await p.locator('.academic-heading').innerText()).includes('5 / 5'));
-  await click('library');await click('review');await skip();const tip=p.getByRole('tooltip'),help=p.locator('button.context-help');
-  await help.hover();await tip.waitFor();await help.click();await p.mouse.move(0,0);assert.equal(await help.getAttribute('aria-expanded'),'true');
+  await click('library');await click('review');
+  await p.locator('[data-guide-topic="mistakes"][data-guide-automatic]').waitFor();
+  assert.equal(await p.locator('[data-guide-target][data-action="notebook-filter"]').getAttribute('data-value'),'open');
+  const tip=p.getByRole('tooltip'),help=p.locator('button.context-help');
+  await help.hover();await tip.waitFor();await help.click();
+  assert.equal(await p.locator('[data-guide-automatic]').count(),0,'Opening contextual help releases the first-visit guide');
+  await p.mouse.move(0,0);assert.equal(await help.getAttribute('aria-expanded'),'true');
   await p.keyboard.press('Escape');await tip.waitFor({state:'detached'});await help.blur();await help.focus();await tip.waitFor();
   await p.keyboard.press('Escape');await click('guidance-language','vi');
   await p.setViewportSize({width:320,height:640});await help.tap();await tip.waitFor();assert.match(await tip.innerText(),/Câu bạn/);
@@ -62,6 +67,13 @@ export async function verifyAcademicUX({newContext,observe,ready,noError,axe,bas
   assert.equal(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),true);
   await click('account');await click('start-traveler');await p.locator('#traveler-name').fill('Another reader');await p.locator('[data-form="create-profile"] [type="submit"]').click();await ready(p);await click('entry-beginner');await skip();
   await click('library');await skip();await click('academic');await click('academic-track','ielts');assert.equal(await p.locator('[data-action="academic-record"]').count(),0,'Another learner cannot see the first learner’s academic results');
+  await click('library');await click('review');await skip();await click('section-tab','mistakes');
+  await p.locator('[data-guide-topic="mistakes"][data-guide-automatic][data-guide-step="empty"]').waitFor();
+  assert.equal(await p.locator('[data-action="notebook-filter"]').count(),0);
+  await help.focus();await tip.waitFor();
+  assert.equal(await p.locator('[data-guide-automatic]').count(),0,'Keyboard focus also gives the explanation priority');
+  await p.keyboard.press('Escape');await tip.waitFor({state:'detached'});
+  await click('guide-replay','mistakes');await p.locator('[data-guide-topic="mistakes"][data-guide-step="empty"]').waitFor();
   check('Public recovery, first Adventure invitation, scroll boundaries, saved exam results and keyboard, pointer and touch explanations work through normal navigation.');
  }finally{await ctx.close();}
 }

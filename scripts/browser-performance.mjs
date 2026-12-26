@@ -1,3 +1,4 @@
+import {guideFrame} from './browser-study-path.mjs';
 import {mkdir,writeFile} from 'node:fs/promises';
 import {pathToFileURL} from 'node:url';
 import {resolve} from 'node:path';
@@ -23,7 +24,7 @@ async function sample(url,label,index){
  const ready=()=>page.waitForFunction(()=>document.querySelector('#app')?.getAttribute('aria-busy')==='false');
  const button=(name,value)=>page.locator(`[data-action="${name}"]${value===undefined?'':`[data-value="${value}"]`}:visible`).first();
  const act=async(name,value)=>{await button(name,value).click();await ready();};
- const skip=async()=>{if(await page.locator('.coach-popover [data-action="guide-skip"]').count())await act('guide-skip');};
+ const skip=async()=>{await guideFrame(page);if(await page.locator('.coach-popover [data-action="guide-skip"]').count())await act('guide-skip');};
  const metrics=async()=>Object.fromEntries((await cdp.send('Performance.getMetrics')).metrics.map(m=>[m.name,m.value]));
  const measure=async(name,fn)=>{const before=await metrics(),p=await page.evaluate(()=>({frames:__probe.frames.length,long:__probe.longTasks.length,roots:__probe.rootReplacements,editors:__probe.removedEditors}));await fn();await page.evaluate(()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r))));const after=await metrics(),q=await page.evaluate(p=>({frameGaps:__probe.frames.slice(p.frames),longTasks:__probe.longTasks.slice(p.long),rootReplacements:__probe.rootReplacements-p.roots,removedEditors:__probe.removedEditors-p.editors}),p);run.segments.push({name,...Object.fromEntries(['TaskDuration','ScriptDuration','LayoutDuration','RecalcStyleDuration','LayoutCount','RecalcStyleCount'].map(k=>[k,k.endsWith('Duration')?Math.round((after[k]-before[k])*1000*10)/10:after[k]-before[k]])),...q});};
  try{
