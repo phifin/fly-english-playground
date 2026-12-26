@@ -1,3 +1,23 @@
+/* Shared by Atlas and the standalone puzzle. Keep the native scroll area
+   and leave high-contrast mode in control of both size and colour. */
+@media (forced-colors:none) {
+  :root {--scroll-thumb:#70897c; --scroll-hover:#416b58; --scroll-active:#245340}
+  .context-tip {--scroll-thumb:#b8cdbf; --scroll-hover:#e2eee5; --scroll-active:#fffdf4}
+  @supports selector(::-webkit-scrollbar) {
+    ::-webkit-scrollbar {width:8px; height:8px}
+    ::-webkit-scrollbar-track, ::-webkit-scrollbar-corner {background:transparent}
+    ::-webkit-scrollbar-thumb {
+      background:var(--scroll-thumb) padding-box;
+      border:2px solid transparent; border-radius:999px; min-height:28px; min-width:28px;
+    }
+    ::-webkit-scrollbar-thumb:hover {background-color:var(--scroll-hover); border-width:1px}
+    ::-webkit-scrollbar-thumb:active {background-color:var(--scroll-active); border-width:1px}
+  }
+  @supports not selector(::-webkit-scrollbar) {
+    * {scrollbar-width:thin; scrollbar-color:var(--scroll-thumb) transparent}
+  }
+}
+
 /* Loading is the whole viewport until the first real screen is ready. */
 main#main.atlas-boot {
   box-sizing:border-box; width:100%; max-width:none; min-height:100vh; min-height:100dvh;
@@ -297,7 +317,7 @@ body:has(.exam-source-sheet[open]) {overflow:hidden}
 @media (min-width:741px) and (min-height:490px) {
  .exam-sheet .exam-reading-task>:is(#exam-source,#exam-questions) {
    position:static;min-width:0;max-height:calc(100dvh - 5rem);overflow:auto;
-   scrollbar-gutter:stable;scrollbar-width:thin;scrollbar-color:#849887 transparent;
+   scrollbar-gutter:stable;
    padding:.85rem clamp(.8rem,1.6vw,1.25rem) 1rem;scroll-padding-block:.85rem;box-sizing:border-box;
  }
  .exam-reading-task>:is(#exam-source,#exam-questions):focus-visible {outline:2px solid #416b5a;outline-offset:3px;border-radius:.9rem}
@@ -306,7 +326,6 @@ body:has(.exam-source-sheet[open]) {overflow:hidden}
  .exam-filters .exam-type-picker {grid-column:1/-1}
  .exam-filters button {width:100%}
 }
-@media (forced-colors:active) {.exam-sheet .exam-reading-task>:is(#exam-source,#exam-questions) {scrollbar-color:auto}}
 
 /* The question bar stays in view as passage and form scroll separately. */
 .exam-workbench .exam-study-link,.correction-room .exam-study-link {

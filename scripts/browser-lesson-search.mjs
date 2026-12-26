@@ -22,6 +22,17 @@ export async function verifyLessonSearch({newContext,observe,ready,noError,axe,b
   const shortcut=await trigger.locator('kbd').textContent();
   assert.equal(await page.getByRole('button',{name:label+' '+shortcut,exact:true}).count(),1);
   await act('find-lessons');
+  await page.setViewportSize({width:1280,height:590});
+  await box.fill('z');await hits.first().waitFor();
+  const list=at('.lesson-finder [role=listbox]');
+  await shot('scrollbar');
+  await box.press('ArrowUp'); // Wrap from the first suggestion to the last.
+  assert.ok(await list.evaluate(el=>{
+   const last=el.lastElementChild, row=last.getBoundingClientRect(), view=el.getBoundingClientRect();
+   return el.scrollTop>0&&last.matches('[aria-selected=true]')&&row.top>=view.top-1&&row.bottom<=view.bottom+1
+    &&el.scrollWidth<=el.clientWidth+1;
+  }),'The last suggestion is fully visible after keyboard navigation in a short window');
+  await page.setViewportSize({width:1366,height:820});
   await box.fill('TOEIC part 5');await box.fill('ielts ghep tieu de');
   await hits.first().waitFor();
   assert.match(await hits.first().innerText(),/Matching headings/);

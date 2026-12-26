@@ -175,8 +175,7 @@ body:has(#full-source[open]) {overflow:hidden}
 #full-source>header h2 {font-size:clamp(1.05rem,3vw,1.25rem);line-height:1.35;margin:0;overflow-wrap:anywhere}
 #full-source>header button {min-height:44px;flex:none;background:#fffbf2;border:none;color:#254d40;padding:.6rem .85rem;box-shadow:none}
 #full-source>header button:hover {background:#d4e6cd}
-.source-scroll {overflow:auto;overscroll-behavior:contain;min-height:0;padding:.45rem clamp(.65rem,2.25vw,1.25rem) 1rem;
-  scrollbar-width:thin;scrollbar-color:#758c7c transparent}
+.source-scroll {overflow:auto;overscroll-behavior:contain;min-height:0;padding:.45rem clamp(.65rem,2.25vw,1.25rem) 1rem}
 .source-scroll:focus-visible {outline:2px solid var(--focus);outline-offset:-3px}
 .source-scroll .academic-reading {border-radius:0;padding:0;background:transparent}
 .source-scroll [data-source-block] {margin:.3rem auto;max-width:68ch;padding:.7rem .95rem;line-height:1.75;border-radius:.85rem}
@@ -189,5 +188,4 @@ body:has(#full-source[open]) {overflow:hidden}
 }
 @media(forced-colors:active) {
   .source-scroll [data-related] {outline:2px solid Highlight}
-  .source-scroll {scrollbar-color:auto}
 }
