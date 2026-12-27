@@ -115,7 +115,9 @@ export function mountSpotlight({root,target,bubble,onEscape,revealTarget=true,pr
    if(group.getBoundingClientRect().height>room){
     // At large text sizes even the first set of choices can fill the screen.
     // Keep a usable choice in view together with Skip and Next.
-    next=[...group.querySelectorAll('button:enabled, input:enabled, select:enabled, summary, h2, strong, legend, li, p')]
+    const chosen=group.matches('.entry-modes')&&group.querySelector('input:checked')?.closest('label');
+    next=chosen&&chosen.getBoundingClientRect().height<=room?chosen:
+     [...group.querySelectorAll('button:enabled, input:enabled, select:enabled, summary, h2, strong, legend, li, p')]
      .find(el=>el.getClientRects().length&&el.getBoundingClientRect().height<=room)??group;
    }
   }

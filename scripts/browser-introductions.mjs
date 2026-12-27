@@ -14,7 +14,7 @@ export async function verifyIntroductions({newContext,observe,ready,noError,axe,
   await ready(page);await noError(page);
  };
  const automatic=at('[data-guide-automatic]');
- const expectTour=async(topic,step)=>{
+ const expectTour=async(topic,step,shot=step)=>{
   await at('[data-guide-automatic][data-guide-topic="'+topic+'"][data-guide-step="'+step+'"]').waitFor({timeout:5000});
   await page.waitForFunction(()=>{
    const rect=s=>document.querySelector(s)?.getBoundingClientRect();
@@ -25,7 +25,7 @@ export async function verifyIntroductions({newContext,observe,ready,noError,axe,
     controls.every(r=>r.top>=coach.top&&r.bottom<=coach.bottom+1&&r.left>=0&&r.right<=innerWidth+1)&&
     document.documentElement.scrollWidth<=innerWidth+1;
   },null,{timeout:4000});
-  await page.screenshot({path:fileURLToPath(new URL('release-intro-'+step+'.png',directory))});
+  await page.screenshot({path:fileURLToPath(new URL('release-intro-'+shot+'.png',directory))});
  };
  const quiet=async()=>{
   await page.waitForTimeout(1050);
@@ -35,6 +35,10 @@ export async function verifyIntroductions({newContext,observe,ready,noError,axe,
   await page.goto(base.href);await ready(page);
   await expectTour('welcome','begin');
   await go('start-traveler');await expectTour('new-learner','name');
+  assert.ok(await at('.entry-companion').isVisible(),'Keep Nim beside the greeting on a small phone');
+  await go('guide-next');await expectTour('new-learner','mode','learner-mode');
+  assert.ok(await at('[data-guide-target] input[name=mode]:checked').count(),'Show the selected style with its explanation');
+  await page.keyboard.press('Escape');await ready(page);
   await at('#traveler-name').fill('Minh');
   await at('button[value="play"]').tap();await ready(page);
   await expectTour('level-options','basics');

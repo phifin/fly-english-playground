@@ -27,3 +27,76 @@
 @media(max-width:350px){.masthead .account-pill{max-width:170px}.account-pill-copy small{font-size:.6rem}.entry-choices>.google-signin,.entry-choices>.welcome-primary{width:100%}.account-summary button{max-width:100%}}
 @media(prefers-reduced-motion:reduce){.google-signin,.account-pill,.learner-card{transition:none!important}}
 @media(forced-colors:active){.google-signin,.masthead .account-pill,.learner-card{border:1px solid ButtonText}.learner-card[aria-current=true]{outline:2px solid Highlight}}
+
+/* New learner. The same illustration moves beside the greeting on phones. */
+.entry-scene {
+ display:grid;
+ grid-template-columns:minmax(0,31rem) minmax(0,1fr);
+ max-width:64rem;
+ margin:clamp(0rem,3vh - 1rem,2rem) auto 1.5rem;
+ gap:1rem clamp(2rem,7vw,6rem);
+}
+.entry-scene > .back-link {justify-self:start;margin:0;padding-inline:0}
+.entry-companion {
+ grid-column:2;grid-row:2/4;align-self:center;justify-self:center;
+ width:100%;height:auto;max-width:28rem;
+}
+.entry-scene .heading-line {grid-column:1;justify-self:start}
+.entry-scene .heading-line h1 {padding-inline-end:.2rem;font-size:clamp(1.85rem,3.3vw,2.35rem);line-height:1.24}
+.traveler-form {grid-column:1;display:grid;gap:1rem;min-width:0}
+.traveler-form .entry-name,.entry-modes legend {
+ font-size:.96rem;font-weight:700;color:var(--ink);line-height:1.45;
+}
+.entry-name > span > span {white-space:nowrap;font-size:.88rem;color:#54695e;font-weight:400}
+.traveler-form #traveler-name {font-size:1rem;font-weight:400;width:100%}
+.entry-modes {padding:0;margin:0;border:0;min-width:0}
+.entry-modes legend {padding:0;margin:0 0 .4rem}
+.traveler-form .entry-modes label {
+ display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;
+ margin:0;gap:1rem;padding:.5rem 1rem .5rem .75rem;
+ cursor:pointer;border:1.5px solid transparent;border-radius:.9rem;
+}
+.traveler-form .entry-modes label + label {margin-top:.22rem}
+.entry-modes label .lesson-stamp {width:3.05rem}
+.entry-modes strong,.entry-modes small {display:block}
+.entry-modes strong {font:800 1.05rem/1.35 var(--display-font)}
+.entry-modes small {color:#485f54;font-size:.88rem;font-weight:400;line-height:1.45;margin-top:.08rem;text-wrap:pretty}
+.entry-modes input[type=radio] {
+ appearance:auto;accent-color:#27634e;min-height:0;width:1.2rem;height:1.2rem;margin:0;padding:0;cursor:pointer
+}
+@media (hover:hover) {
+ .entry-modes label:hover {border-color:#a8b7a6}
+}
+.entry-modes label:has(input:checked) {background:#e8f0e4;border-color:#427660}
+.entry-modes label:has(input:focus-visible) {outline:2px solid var(--focus);outline-offset:2px}
+.traveler-form .primary {width:100%;font-weight:700}
+.traveler-form .local-save-note {
+ display:flex;align-items:flex-start;gap:.6rem;margin:0;
+ font-size:.82rem;line-height:1.5;color:#52665c;text-wrap:balance
+}
+.local-save-note svg {flex:none;margin-top:.1rem}
+.family-options {font-size:.9rem;min-width:0}
+.family-options summary {padding:.5rem 0}
+.family-options label {margin-top:.5rem}
+.entry-scene .google-entry {grid-column:1}
+@media(max-width:53rem) {
+ .entry-scene {
+  max-width:33rem;grid-template-columns:minmax(0,1fr) clamp(6rem,23vw,8rem);
+  margin:0 auto 1rem;gap:.3rem .4rem;
+ }
+ .entry-companion {grid-row:1/3}
+ .entry-scene .heading-line h1 {font-size:clamp(1.55rem,5.9vw,2.05rem)}
+ .traveler-form {grid-column:1/-1;margin-top:.85rem;gap:.85rem}
+}
+@media(max-width:30rem) {
+ .traveler-form .entry-modes label {gap:.7rem;padding:.55rem .65rem}
+ .entry-modes label .lesson-stamp {width:2.55rem}
+ .entry-modes small {font-size:.85rem}
+ .entry-modes strong {font-size:1rem}
+}
+@media(max-width:23rem) {
+ .entry-scene {grid-template-columns:minmax(0,1fr) 23vw}
+ .entry-scene .heading-line h1 {font-size:1.25rem}
+ .traveler-form .entry-modes label {gap:.5rem;padding-inline:.45rem}
+ .entry-modes label .lesson-stamp {width:2rem}
+}

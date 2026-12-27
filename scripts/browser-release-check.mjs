@@ -546,7 +546,16 @@ try {
     const form = arrivalPage.locator('[data-form="create-profile"]');
     assert.match(await form.locator('label').filter({ has: name }).innerText(), /Bạn|Tên|[Bb]iệt danh/,
       'Essential traveler guidance must be Vietnamese before profile creation.');
+    await arrivalPage.locator('.entry-companion').evaluate(image=>image.decode());
+    const modes=form.locator('.entry-modes');
+    assert.equal(await modes.locator('small:visible').count(),3);
+    assert.equal(await modes.locator('input:checked').inputValue(),'balanced');
+    await modes.locator('label').first().click();
+    assert.equal(await modes.locator('input:checked').inputValue(),'kids');
     await languageButton('en').click(); await ready(arrivalPage);
+    assert.equal(await modes.locator('input:checked').inputValue(),'kids');
+    await modes.locator('input:checked').press('ArrowRight');
+    assert.equal(await modes.locator('input:checked').inputValue(),'balanced');
     assert.equal(await name.inputValue(), travelerName, 'Switching guidance must preserve a partly entered traveler name.');
     assert.equal(await form.isVisible(), true, 'The entry form stays visible without a disclosure gate.');
     await languageButton('vi').click(); await ready(arrivalPage);
@@ -555,6 +564,7 @@ try {
     await name.focus();await arrivalPage.evaluate(() => window.dispatchEvent(new Event('online')));await ready(arrivalPage);
     assert.equal(await name.evaluate(element=>element===document.activeElement),true,'Background feedback preserves the active form field.');
     assert.equal(await name.inputValue(),travelerName);
+    await arrivalPage.screenshot({path:fileURLToPath(new URL('release-learner-vi.png',directory)),fullPage:true});
     await axe('Vietnamese traveler creation at 390px', arrivalPage);
     await form.locator('button[type="submit"][value="play"]').click(); await ready(arrivalPage);
     await arrivalPage.locator('[data-level-setup]').waitFor();await arrivalPage.locator('[data-action="entry-beginner"]').click();await ready(arrivalPage);

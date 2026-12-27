@@ -33,7 +33,7 @@ A growing library needs a meaningful index and a bounded results view. Prefer th
 - Use English for exam titles, instructions, passages, options and original explanations. Label requested translations and record assistance when it is used. A reserved assessment has no vocabulary help. Preserve unfamiliarity, timing and prior exposure as distinct facts. Give missing-information answers a limited context and an explanation of what remains unstated.
 - Keep data local first, preserve earlier editions, and use the existing private family sync and static delivery. Size illustrations for their on-screen use. Load specialist tools and optional recordings on demand. Keep original artwork provenance with the change.
 
-The harbor, café, reading nook, exam desk and workshop artwork was generated for this project using its existing Nim illustration as a character reference. The shipped files are optimized local WebP assets. The six reader covers use original shapes drawn for the subjects of the books. The original learning texts, recordings and fonts retain their existing credits.
+The harbor, café, reading nook, exam desk, workshop and learner welcome artwork was generated for this project using its existing Nim illustration as a character reference. The shipped files are optimized local WebP assets. The six reader covers use original shapes drawn for the subjects of the books. The original learning texts, recordings and fonts retain their existing credits.
 
 ## Why these patterns
 

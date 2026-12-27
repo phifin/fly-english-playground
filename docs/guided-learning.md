@@ -28,6 +28,12 @@ The [W3C tabs pattern](https://www.w3.org/WAI/ARIA/apg/patterns/tabs/) describes
 
 In the [360 × 640 publication check](https://github.com/phifin/fly-english-playground/actions/runs/50611682137), wider Vietnamese lettering pushed **Ôn câu sai** below **Luyện nhanh 5 câu**. The bottom of **Luyện thi** fell outside the viewport. The two actions now share a row. A personalized recommendation gets a row of its own. With wider lettering in Chrome the Vietnamese exam row ended at 625 px. WebKit also showed all three categories. At 320 px with 125% text, labels wrapped inside the buttons and the page scrolled vertically. The mobile test repeats the check with wider action labels.
 
+### Creating a learner
+
+Enter a nickname or leave the field blank for **Explorer**. Select a whole row to choose a learning style. **Learn & play** is selected initially. Choose **Continue** to pick a starting level. The compass replays both steps without clearing your choices.
+
+Nhập biệt danh hoặc để trống để dùng tên **Nhà khám phá**. Bấm vào một trong ba hàng để chọn cách học. Atlas chọn sẵn **Học và chơi**. Bấm **Tiếp tục** để chọn mức học. Bấm biểu tượng la bàn để xem lại hướng dẫn mà vẫn giữ tên và cách học đã chọn.
+
 ### First visits to a section
 
 Nim highlights the first action as soon as a new screen is ready. Select it directly or use **Next / Tiếp** to see more. **Skip / Bỏ qua**, × and Escape close the explanation. The compass beside the heading replays it. In **Settings → Learning preferences** (**Cài đặt → Cách học**) clear the first-visit option to stop automatic page tours for this profile on this device.

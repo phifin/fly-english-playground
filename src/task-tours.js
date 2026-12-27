@@ -348,12 +348,12 @@ export const taskTours={
    'Mở **Hướng dẫn** để tìm cách làm một việc cụ thể, chẳng hạn đổi trình độ hay tìm bài.')
  ],
  'new-learner':[
-  step('name','#traveler-name','Pick a nickname','Chọn tên để dễ nhận ra',
-   'Enter a nickname or leave this box blank. Each learner can have a separate profile.',
-   'Bạn có thể nhập biệt danh hoặc để trống. Nếu dùng chung máy, hãy chọn tên dễ nhận ra.'),
-  step('mode','.entry-modes legend','Choose how to learn','Chọn cách học',
-   'Pick the style you prefer. You will choose your English level separately.',
-   'Chọn cách học bạn thích rồi bấm nút bên dưới. Bạn sẽ chọn **trình độ tiếng Anh** ở bước sau.')
+  step('name','#traveler-name','What should I call you?','Mình gọi bạn là gì nhỉ?',
+   'Type a nickname or leave this blank to use **Explorer**.',
+   'Bạn có thể nhập biệt danh hoặc để trống để dùng tên **Nhà khám phá**.'),
+  step('mode','.entry-modes','Choose how to learn','Chọn cách học',
+   'Pick a learning style, then select **Continue** to choose your starting level.',
+   'Chọn cách học bạn thích rồi bấm **Tiếp tục** để chọn mức học.')
  ],
  onboard:[step('style','.mode-card','Choose a style','Chọn cách học',
   'Choose the style that feels comfortable. You can change it in Settings.',

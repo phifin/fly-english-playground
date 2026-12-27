@@ -21,6 +21,7 @@ import {createMemory,restoreMemory,flipMemory,memoryView} from './memory-play.js
 import {openStore,STORE_LIMITS} from './storage.js';
 import {LEVELS,REGIONS,assess,solution,indexContent,availableMissions,nextMission,nextActivity,newEvent,placementRecommendation,suggestPractice} from './learning.js';
 import {emblem,islandArt} from './world.js';
+import {lessonStamp} from './lesson-art.js';
 import {applyQuality} from './quality.js';
 import {createCloud,cloudErrorMessage} from './cloud.js';
 import {offlineMessage,offlineProgressText,offlineView,calendarReminder,reminderForm} from './offline-learning.js';
@@ -958,7 +959,54 @@ function profilesScreen(){
 
 }
 
-function entryScreen(){return `<section class="entry-scene panel"><div class="entry-companion" aria-hidden="true">${islandArt('A1',1)}</div><div class="entry-form"><button class="back-link" data-action="entry-back">← ${t('Back','Quay lại')}</button><p class="eyebrow">${t('A QUICK HELLO','LÀM QUEN MỘT CHÚT')}</p><h1>${t('Let’s get you started.','Bắt đầu thôi!')}</h1><p>${t('What should we call you?','Bạn muốn Nim gọi bạn là gì?')}</p><form data-form="create-profile" class="traveler-form"><label for="traveler-name">${t('Nickname (optional)','Biệt danh (tùy chọn)')}<input id="traveler-name" name="name" maxlength="40" autocomplete="off" placeholder="${t('Explorer','Nhà khám phá')}"></label><fieldset class="entry-modes"><legend>${t('What feels right for you?','Bạn muốn học theo cách nào?')}</legend>${[['kids',t('Play with Nim','Chơi cùng Nim'),t('Picture games and simple prompts','Chơi với tranh và nghe gợi ý')],['balanced',t('Learn & play','Học và chơi'),t('Mix lessons with stories','Vừa học vừa khám phá truyện')],['serious',t('Focus on English','Học tập trung'),t('Go straight to practice','Vào thẳng bài luyện')]].map(([id,title,copy])=>`<label><input type="radio" name="mode" value="${id}" ${id==='balanced'?'checked':''}><span><strong>${title}</strong><small>${copy}</small></span></label>`).join('')}</fieldset>${profiles.length?`<details class="family-options"><summary>${t('Set up a guardian connection (optional)','Liên kết người giám hộ (tùy chọn)')}</summary><label>${t('Profile type','Loại hồ sơ')}<select name="kind"><option value="independent">${t('Personal traveler','Hồ sơ cá nhân')}</option><option value="dependent">${t('Guardian managed','Người giám hộ quản lý')}</option></select></label><label>${t('Guardian','Người giám hộ')}<select name="guardianId"><option value="">${t('Choose a guardian','Chọn người giám hộ')}</option>${profiles.filter(p=>p.kind==='independent').map(p=>`<option value="${p.id}">${esc(p.name)}</option>`).join('')}</select></label></details>`:''}${ui.cloudStatus.approved?`<label class="entry-cloud-choice"><input type="checkbox" name="cloudSave" checked> <span>${t('Save this new learner to','Lưu người học mới vào')} <strong translate="no">${esc(ui.cloudStatus.email??ui.cloudStatus.displayName??'')}</strong></span></label>`:''}<div class="button-row"><button class="primary" type="submit" name="start" value="play">${t('Continue →','Tiếp tục →')}</button></div><p class="local-save-note">${t('Progress is saved in this browser. Anyone sharing it can open local learners.','Trình duyệt này sẽ lưu tiến độ của bạn. Người dùng chung trình duyệt cũng có thể mở hồ sơ này.')}</p></form>${ui.showCloud?cloudView({status:ui.cloudStatus,profile:null,language:language(),presentation:'inline'}):''}</div></section>`;}
+function entryScreen(){
+ const modes=[
+  ['kids','fox',t('Play with Nim','Chơi cùng Nim'),t('Listen for clues and play with pictures.','Nghe gợi ý và chơi với tranh.')],
+  ['balanced','boat',t('Learn & play','Học và chơi'),t('Mix lessons with games and stories.','Xen kẽ bài học với trò chơi và truyện.')],
+  ['serious','notes',t('Focus on English','Học tập trung'),t('Practise and review your answers.','Làm bài và xem lại lời giải.')]
+ ];
+ const family=profiles.length?`<details class="family-options">
+  <summary>${t('Set up a guardian connection (optional)','Liên kết người giám hộ (tùy chọn)')}</summary>
+  <label>${t('Profile type','Loại hồ sơ')}<select name="kind">
+   <option value="independent">${t('Personal traveler','Hồ sơ cá nhân')}</option>
+   <option value="dependent">${t('Guardian managed','Người giám hộ quản lý')}</option>
+  </select></label>
+  <label>${t('Guardian','Người giám hộ')}<select name="guardianId">
+   <option value="">${t('Choose a guardian','Chọn người giám hộ')}</option>
+   ${profiles.filter(p=>p.kind==='independent').map(p=>`<option value="${p.id}">${esc(p.name)}</option>`).join('')}
+  </select></label>
+ </details>`:'';
+ const cloud=ui.cloudStatus.approved?`<label class="entry-cloud-choice">
+  <input type="checkbox" name="cloudSave" checked>
+  <span>${t('Save this new learner to','Lưu người học mới vào')} <strong translate="no">${esc(ui.cloudStatus.email??ui.cloudStatus.displayName??'')}</strong></span>
+ </label>`:'';
+ return `<section class="entry-scene">
+  <button class="back-link" data-action="entry-back">← ${t('Back','Quay lại')}</button>
+  <img class="entry-companion" src="./assets/atlas-scenes/nim-welcome.webp" width="848" height="848" alt="">
+  <div class="heading-line"><h1>${t('Hi, I’m Nim!','Chào bạn, mình là Nim!')}</h1></div>
+  <form data-form="create-profile" class="traveler-form">
+   <label class="entry-name" for="traveler-name">
+    <span>${t('Your nickname','Biệt danh của bạn')} <span>${t('(optional)','(tùy chọn)')}</span></span>
+    <input id="traveler-name" name="name" maxlength="40" autocomplete="off" placeholder="${t('Explorer','Nhà khám phá')}">
+   </label>
+   <fieldset class="entry-modes">
+    <legend>${t('How would you like to learn?','Bạn thích học theo cách nào?')}</legend>
+    ${modes.map(([id,art,title,copy])=>`<label>
+     ${lessonStamp('',art)}
+     <span><strong>${title}</strong><small>${copy}</small></span>
+     <input type="radio" name="mode" value="${id}" ${id==='balanced'?'checked':''}>
+    </label>`).join('')}
+   </fieldset>
+   ${family}${cloud}
+   <button class="primary" type="submit" name="start" value="play">${t('Continue →','Tiếp tục →')}</button>
+   <p class="local-save-note">
+    <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" width="18" height="18"><rect x="2" y="4" width="20" height="13" rx="2"/><path d="M12 17v4m-5 0h10"/></svg>
+    ${t('Progress is saved in this browser. Anyone using it can open your profile.','Trình duyệt này lưu tiến độ của bạn. Người dùng chung cũng có thể mở hồ sơ này.')}
+   </p>
+  </form>
+  ${ui.showCloud?cloudView({status:ui.cloudStatus,profile:null,language:language(),presentation:'inline'}):''}
+ </section>`;
+}
 
 function modeCards(){return `<div class="mode-cards">${[
  ['kids',t('Play first','Chơi để học'),t('Explore pictures and build with a grown-up.','Cùng người lớn xem tranh và xây bến cảng.')],
