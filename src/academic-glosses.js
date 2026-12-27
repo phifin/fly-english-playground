@@ -113,7 +113,8 @@ const notes = {
 export function academicGlosses(set) {
   return (set.notes ?? notes[set.id] ?? []).map(([term, meaning, vi]) => {
     const passages = [...set.docs, ...set.items.map(item => item.prompt)];
-    const sentence = passages.flatMap(text => text.split(/(?<=[.!?])\s+|\n/u)).find(text =>
+    // Keep punctuation without requiring lookbehind in the lazy exam module.
+    const sentence = passages.flatMap(text => text.replace(/([.!?])\s+/gu,'$1\n').split('\n')).find(text =>
       text.toLowerCase().includes(term.toLowerCase()));
     return {term, meaning, vi, context: sentence ?? '', source: 'academic', origin: set.title[0]};
   });

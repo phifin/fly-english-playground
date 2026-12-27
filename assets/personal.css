@@ -86,9 +86,6 @@ main .stats-grid .stat span { font-size: .94rem; line-height: 1.36; text-wrap: p
 main .journal-summary { margin: 1rem 0 1.5rem; }
 main .journal-summary h2, main .progress-section h2, main .journal-grid h2, main .review-sheet h2 { font-size: clamp(1.18rem,2.2vw,1.45rem); line-height: 1.32; margin: 0 0 .65rem; }
 main .journal-summary p { margin-block: .35rem; }
-main .week-strip { display: grid; grid-template-columns: repeat(7,minmax(0,1fr)); gap: .4rem; max-width: 34rem; margin: .85rem 0 .25rem; }
-main .week-strip li { min-width: 0; padding: .45rem .06rem; line-height: 1.42; background: transparent; color: #385246; }
-main .week-strip .studied { background: #375e4a; color: white; }
 main .progress-section, .review-sheet > .notebook-section { margin-top: 1.55rem; }
 main .progress-section .companion-actions { gap: .6rem; margin-block: .9rem; }
 main .progress-section .evidence-list > li { padding: 1rem 0; line-height: 1.55; }
@@ -115,7 +112,6 @@ main .panel > .settings-grid { margin-block: 1.35rem; gap: 1.25rem; }
   .account-page .account-tools { grid-template-columns: minmax(0,1fr); gap: .1rem; }
   .account-page .account-tools button { padding: .65rem .9rem; }
   main .stats-grid { grid-template-columns: repeat(2,minmax(0,1fr)); column-gap: .8rem; }
-  main .week-strip { gap: .23rem; }
   main .progress-next { gap: .65rem; }
   main .progress-next button { padding: .65rem .85rem; }
 }
@@ -179,4 +175,87 @@ main .companion-actions button { text-wrap:pretty; }
 }
 @container(max-width:15rem) {
  .home-reminder-tools .reminder-days {grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+
+/* A single line of personal progress sits outside the Study / Play switch. */
+main .today-line { display: flex; align-items: center; flex-wrap: wrap; gap: .1rem .9rem; border-block: var(--atlas-rule); margin: .45rem 0 .7rem; padding: .35rem 0; }
+main .today-link { display: flex; align-items: center; flex: 1 1 auto; min-width: 0; padding: .2rem .45rem; gap: .9rem; border: 0; background: transparent; text-align: left; }
+.day-stamp { flex: none; width: 3rem; height: auto; }
+.today-copy, .today-totals { display: flex; align-items: baseline; flex-wrap: wrap; gap: .15rem 1rem; }
+.today-copy strong { font: 800 1.1rem/1.35 var(--display-font); }
+.today-totals { overflow: hidden; font-weight: 550; font-variant-numeric: tabular-nums; gap: .1rem 1.3rem; }
+.today-totals span { position: relative; white-space: nowrap; }
+.today-totals span + span::before { content: ''; position: absolute; top: 18%; bottom: 18%; left: -.65rem; border-left: 1px solid #aab9a8; }
+.today-more { margin-left: auto; font-weight: 750; white-space: nowrap; }
+.day-actions { display: flex; gap: .35rem; align-items: center; }
+main .day-actions .set-clock { background: transparent; }
+main .set-clock, .today-more { color: #315e4c; font-size: .93rem; }
+main .set-clock { text-decoration: underline; text-underline-offset: .21em; text-decoration-color: #92a598; }
+main .today-link:is(:hover,:focus-visible) .today-more { text-decoration: underline; text-underline-offset: .22em; }
+main .today-link:is(:hover,:focus-visible) .day-stamp { transform: rotate(6deg); }
+main .today-link:active { background: #e5ebdf; }
+main .day-journal { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1fr); gap: clamp(1.5rem,4vw,3.2rem); margin-top: .4rem; border-top: 0; padding: .6rem 0 1rem; }
+.week-controls, .week-note, .day-label { display: flex; align-items: center; justify-content: space-between; gap: .4rem; }
+.week-controls h2 { text-align: center; }
+main .week-controls h2 { margin: 0; }
+main .week-controls button { padding: 0; width: 44px; height: 44px; flex: none; font-size: 1.25rem; }
+main .week-strip { display: grid; grid-template-columns: repeat(7,minmax(0,1fr)); gap: .25rem; list-style: none; margin: .65rem 0; padding: 0; }
+main .week-strip li { min-width: 0; }
+main .week-strip button { display: grid; place-items: center; gap: .2rem; width: 100%; min-width: 0; font-size: .85rem; font-weight: 600; line-height: 1.3; padding: .45rem 0; border: 0; border-radius: .7rem; background: transparent; color: #405e54; }
+main .week-strip b { font-size: 1.07rem; font-variant-numeric: tabular-nums; }
+.week-strip button span:last-child { display: grid; place-items: center; width: 1.25rem; height: 1.25rem; border-radius: 50%; font-weight: 800; }
+.week-strip .studied button span:last-child { color: #184b37; background: #fbd285; }
+main .week-strip button:is(:hover,:focus-visible) { background: #e5ebdf; }
+main .week-strip button[aria-pressed=true] { background: #315e4c; color: #fff; }
+main .week-strip button[aria-current=date] b { text-decoration: underline; text-underline-offset: .16em; }
+.week-note span span { display: inline-block; }
+.week-note { flex-wrap: wrap; gap: .1rem .65rem; }
+.week-note, .day-detail p { font-size: .91rem; color: #425f54; line-height: 1.5; }
+.day-detail { align-self: stretch; padding-inline-start: clamp(1.5rem,4vw,3.2rem); border-inline-start: var(--atlas-rule); }
+.day-detail .set-clock { padding: .25rem .3rem; }
+.day-label { min-height: 44px; font: 800 1.15rem/1.35 var(--display-font); flex-wrap: wrap; }
+.day-label button { padding: .3rem; font-size: .9rem; }
+.day-totals { display: flex; align-items: flex-start; flex-wrap: wrap; gap: .5rem clamp(.9rem,2.3vw,2.2rem); margin: .75rem 0; }
+.day-totals div { display: flex; flex-direction: column-reverse; }
+.day-totals dt { color: #425f54; font-size: .9rem; }
+.day-totals dd { font: 800 clamp(1.42rem,2.1vw,1.85rem)/2.5rem var(--display-font); font-variant-numeric: tabular-nums; margin: 0; }
+.day-totals [data-day-time] { font-size: 1.25rem; }
+.day-detail .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+@media(max-width: 850px) {
+ main .day-journal { grid-template-columns: minmax(0,1fr); max-width: 36rem; margin-inline: auto; gap: 1rem; }
+ .day-detail { padding-inline-start: 0; border-inline-start: 0; border-top: var(--atlas-rule); padding-top: .55rem; }
+ .day-totals { justify-content: space-between; margin: .45rem 0; }
+ .today-copy { display: grid; }
+}
+@media(max-width: 650px) {
+ main .today-line { gap: 0; padding: .1rem 0; margin: .3rem 0; }
+ main .today-link { padding: .35rem .2rem; gap: .45rem; }
+ .day-stamp { width: 2.35rem; }
+ main .today-line:has(.set-clock) .today-more { padding-inline-end: .65rem; border-inline-end: 1px solid #aab9a8; }
+ .today-totals { font-size: .9rem; gap: .15rem .8rem; }
+ .today-totals span + span::before { left: -.4rem; }
+ .today-copy strong { font-size: 1rem; }
+ main .today-line .set-clock { padding-inline: .25rem; font-size: .87rem; }
+ main .today-link .today-more { font-size: .85rem; }
+ main .today-line .set-clock { margin-left: auto; }
+ main .week-strip { gap: .1rem; }
+ .week-strip button span:first-child { font-size: min(.85rem,3.8vw); }
+ .day-totals dt { font-size: .83rem; }
+ .day-totals { gap: .35rem; }
+ .day-totals [data-day-time] { font-size: 1.1rem; }
+}
+
+@media(max-width: 480px) {
+ main .today-link { display: grid; grid-template-columns: auto 1fr auto; gap: .1rem .45rem; }
+ .day-stamp { grid-row: 1 / 3; }
+ .today-copy { display: contents; }
+ .today-more { grid-column: 3; grid-row: 1; }
+ .today-totals { grid-column: 2 / -1; grid-row: 2; }
+ .today-copy .attendance { display: inline-block; }
+}
+@media(max-width: 365px) {
+ main .today-link { flex-basis: 100%; }
+ .today-copy .first-day { display: none; }
+ main .today-line:has(.set-clock) .today-more { border: 0; padding: 0; }
+ main .today-line .set-clock { margin-left: 2.6rem; padding-block: .15rem; }
 }

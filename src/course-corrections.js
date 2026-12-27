@@ -6,7 +6,7 @@ export const clipAttribution=(c,t)=>`<small><a href="https://tatoeba.org/en/sent
 export function completedSentence(item){
   if(!item.prompt.includes('___'))return '';
   const quoted=item.prompt.match(/“([^”]*___[^”]*)”/);
-  const sentence=quoted?.[1]??item.prompt.split(/(?<=[.!?][”"]?)\s+/u).find(s=>s.includes('___'));
+  const sentence=quoted?.[1]??item.prompt.replace(/([.!?][”"]?)\s+/gu,'$1\n').split('\n').find(s=>s.includes('___'));
   if(!sentence)return '';
   const text=sentence.includes(':')?sentence.slice(sentence.lastIndexOf(':')+1).trim():sentence;
   const answer=item.keys[0];

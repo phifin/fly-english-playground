@@ -16,6 +16,13 @@ function safePublicPath(path) {
     || /^data\/published\/[A-Za-z0-9_./-]+\.(json|mp3|ogg|wav)$/.test(path);
 }
 
+function installWithShell(entry) {
+  // Recordings and reference volumes remain on demand, even with legacy
+  // manifests that do not assign them to a downloadable collection.
+  if (/^assets\/(listening|narration)\//.test(entry.path) || entry.path.startsWith('data/published/reference/')) return false;
+  return !entry.collections || entry.install === true;
+}
+
 function validateManifest(manifest) {
   if (manifest?.schemaVersion !== 1 || manifest.releaseId !== RELEASE_ID
       || !Array.isArray(manifest.files) || manifest.files.length > 2000) throw new Error('Invalid offline manifest.');
@@ -25,7 +32,7 @@ function validateManifest(manifest) {
     if (!safePublicPath(entry.path) || seen.has(entry.path) || !/^[a-f0-9]{64}$/.test(entry.sha256)
         || !Number.isSafeInteger(entry.bytes) || entry.bytes < 0) throw new Error('Invalid offline file.');
     if(entry.collections!==undefined&&(!Array.isArray(entry.collections)||!entry.collections.length||entry.collections.some(id=>!COLLECTIONS.includes(id))))throw new Error('Unknown offline collection.');
-    seen.add(entry.path); bytes += entry.bytes; if (!entry.collections) core += entry.bytes;
+    seen.add(entry.path); bytes += entry.bytes; if (installWithShell(entry)) core += entry.bytes;
   }
   if (!seen.has('index.html') || bytes > 112 * 1024 * 1024 || core > 6 * 1024 * 1024) throw new Error('Offline shell is missing or exceeds its cache budget.');
   return {...manifest,byPath:new Map(manifest.files.map(entry=>[entry.path,entry]))};
@@ -37,6 +44,17 @@ async function matchesResource(response, entry) {
   if (buffer.byteLength !== entry.bytes) return false;
   const bytes = new Uint8Array(await crypto.subtle.digest('SHA-256', buffer));
   return [...bytes].map(byte => byte.toString(16).padStart(2, '0')).join('') === entry.sha256;
+}
+
+// A failed module can remain failed for this entire document in WebKit.
+// Retry transient fetches here, before the response reaches the module loader.
+async function downloadResource(entry) {
+  const download = () => fetch(new URL(entry.path, SCOPE).href, { cache: 'no-store', credentials: 'omit', redirect: 'error' });
+  if (!entry.path.endsWith('.js')) return download();
+  const response = await download().catch(() => null);
+  if (response && response.status < 500) return response;
+  await new Promise(resolve => setTimeout(resolve, 250));
+  return download();
 }
 
 function unavailable() {
@@ -53,7 +71,6 @@ self.addEventListener('install', event => {
     const manifest = validateManifest(await response.clone().json());
     const cache = await caches.open(CACHE_NAME);
     try {
-      // Sequential downloads bound peak decoded-memory use on older devices.
       const prior=(await caches.keys()).filter(name=>name.startsWith(CACHE_PREFIX)&&name!==CACHE_NAME).reverse();
       // Index saved URLs once. An update on a device with no downloaded
       // books should not probe Cache Storage for hundreds of missing pages.
@@ -62,18 +79,26 @@ self.addEventListener('install', event => {
         const previous=await caches.open(name);
         for(const request of await previous.keys())if(!saved.has(request.url))saved.set(request.url,previous);
       }
-      for (const entry of manifest.files) {
-        const url = new URL(entry.path, SCOPE).href;
-        const previous=await saved.get(url)?.match(url);
-        if(previous&&await matchesResource(previous,entry)){
-          await cache.put(url,previous);
-          continue;
+      // Keep code for every entry screen in this release. Only three files
+      // can be in flight, and all writes settle before a failed install exits.
+      const queue=manifest.files.filter(entry=>installWithShell(entry)||saved.has(new URL(entry.path,SCOPE).href));
+      let cursor=0,failure;
+      async function installFiles(){
+        while(!failure&&cursor<queue.length){
+          const entry=queue[cursor++],url=new URL(entry.path,SCOPE).href;
+          const previous=await saved.get(url)?.match(url);
+          if(previous&&await matchesResource(previous,entry)){
+            await cache.put(url,previous);
+            continue;
+          }
+          if(!installWithShell(entry))continue;
+          const resource=await downloadResource(entry);
+          if(!await matchesResource(resource,entry))throw new Error(`Offline file failed integrity check: ${entry.path}`);
+          await cache.put(url,resource);
         }
-        if(entry.collections||entry.path.startsWith('data/published/reference/')||/^assets\/(listening|narration)\//.test(entry.path))continue;
-        const resource = await fetch(url, { cache: 'no-store', credentials: 'omit', redirect: 'error' });
-        if (!await matchesResource(resource, entry)) throw new Error(`Offline file failed integrity check: ${entry.path}`);
-        await cache.put(url, resource);
       }
+      await Promise.all(Array.from({length:3},()=>installFiles().catch(error=>{failure=error;})));
+      if(failure)throw failure;
       await cache.put(MANIFEST_URL, response);
     } catch (error) { await caches.delete(CACHE_NAME); throw error; }
     // No automatic skipWaiting: an update must not replace an active lesson.
@@ -174,7 +199,7 @@ self.addEventListener('fetch', event => {
       if (cached) return serveMedia(cached,range,entry.bytes);
       // A partial cache loss must never combine this release's shell with a
       // newer deployment's modules or content. Recover only the exact file.
-      const resource = await fetch(new URL(path, SCOPE).href, { cache: 'no-store', credentials: 'omit', redirect: 'error' });
+      const resource = await downloadResource(entry);
       if (!await matchesResource(resource, entry)) return unavailable();
       try { await cache.put(new URL(path, SCOPE).href, resource.clone()); } catch { /* A verified response still works when device caching is full. */ }
       return serveMedia(resource,range,entry.bytes);

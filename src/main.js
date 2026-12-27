@@ -24,7 +24,7 @@ import {emblem,islandArt} from './world.js';
 import {applyQuality} from './quality.js';
 import {createCloud,cloudErrorMessage} from './cloud.js';
 import {offlineMessage,offlineProgressText,offlineView,calendarReminder,reminderForm} from './offline-learning.js';
-import {registerOffline} from './offline.js';
+import {registerOffline,loadSection,recoveryShelf,reopenSection,takeSection} from './offline.js';
 import {createExpedition,replayExpedition,findRoute} from './expedition.js';
 import {explorationView,parseWorldPlan} from './exploration-view.js';
 import {journeyProgress} from './journey.js';
@@ -48,8 +48,9 @@ import {journalView,reviewView} from './progress-view.js';
 import {learningEvidence} from './learning-notebook.js';
 import {guardianChildren, assignmentTask, familyAssignment, childAssignmentView, guardianView} from './guardian.js';
 import {studyDoors} from './learning-doors.js';
-import {dueReminder,storeReminder,loadReminder,dismissReminder,watchHomePlan,saveReminderForm,reminderSettings} from './study-reminders.js';
-import {dailySuggestion,studyWeek,planLine, goalPayload, goalsView, learningGoal} from './companion.js';
+import {dueReminder,storeReminder,loadReminder,dismissReminder,watchStudyDate,saveReminderForm,reminderSettings} from './study-reminders.js';
+import {studyLog,localDay,shiftDay} from './daily-study.js';
+import {dailySuggestion,studyWeek,planLine,weekView,todayView, goalPayload, goalsView, learningGoal} from './companion.js';
 import {studyTimeMeter} from './study-time.js';
 import {homeView} from './home-view.js';
 import {quickActivities,savedQuick} from './quick-practice.js';
@@ -108,7 +109,7 @@ async function pathAction(name,el){
   return;
  }
  await saveDraft();
- pathModule??=await import('./path-session.js');
+ pathModule??=await loadSection(()=>import('./path-session.js'));
  if(!academicModule&&events.some(e=>e.payload?.experience==='academic-practice-v1')){
   try{academicModule=await import('./academic.js');}catch{} // Open the lessons even without offline papers.
  }
@@ -184,7 +185,7 @@ async function visitContext(filter={},id,again=false){
  if(!profile||!learningStart().readerReady){await navigate('entry');return;}
  const owner=profile.id;
  await saveDraft();
- contextModule??=await import('./language-workshops.js');
+ contextModule??=await loadSection(()=>import('./language-workshops.js'));
  let next;
  try{
   next=await contextModule.loadShelf(owner,filter);
@@ -221,11 +222,13 @@ const studyMeter=studyTimeMeter((owner,payload)=>{
  timeWrite=timeWrite.then(()=>store.appendEvent(owner,newEvent('mission',payload))).catch(error=>{if(profile?.id===owner)reportError(error);});
 });
 function timeOnTask(){
- if(!profile||timingOwner!==profile.id||document.hidden)return null;
+ if(!profile||timingOwner!==profile.id||document.hidden||atlasTour||tourOrigin)return null;
  const active=(ui.screen==='paths'&&(pathState?.unit||pathState?.field||pathState?.round))||(ui.screen==='workshops'&&contextState?.unit&&!contextState.done)
   ||(ui.screen==='course'&&['reader','book-check','practice','word-practice','lesson','grammar-note'].includes(courseState?.page))
   ||(ui.screen==='academic'&&academic.set&&!academic.record)||(ui.screen==='checks'&&checkSession)
   ||(ui.screen==='studio'&&['story','dictation','dialogue','retell'].includes(studioState?.page))
+  ||(ui.screen==='little'&&(ui.pictureStory?.book||ui.little&&ui.little.index<ui.little.deck.length))
+  ||(ui.screen==='memory'&&ui.memory?.found.length<3)
   ||(ui.screen==='quick'&&ui.quick?.index<5)||(ui.screen==='mission'&&['activity','clue'].includes(ui.stage));
  return active?profile.id:null;
 }
@@ -338,7 +341,7 @@ async function tourAction(name,stop){
  const {route,index}=atlasTour;
  const destination=route[index].route;
  try{
-  if(destination==='help'&&!guideBook)guideBook=await import('./user-guide.js');
+  if(destination==='help'&&!guideBook)guideBook=await loadSection(()=>import('./user-guide.js'));
   if(atlasTour?.owner!==profile?.id||profile?.id!==owner)return;
   if(destination===ui.screen){
    const previous=captureVisual(app).coach;
@@ -437,7 +440,7 @@ function renderGuidance(previousCoach,automatic=false){
   tourOrigin={owner,topic,scope,automatic,screen:ui.screen,y:scrollY,tab:app.querySelector('[data-tabs] [aria-selected="true"]')?.id};
   if(scope&&ui.guideReplay===topic)introductions.remember();
  }
- if(tour)revealTab(target);
+ if(tour){studyMeter.enter(null);revealTab(target);}
  const undoPreview=helpPage&&guideBook.previewHelpAnswer(target);
  app.querySelector('main').insertAdjacentHTML('beforeend',guideView({topic,automatic:tourOrigin?.automatic,language:language(),help:ui.guideReplay===topic,variant:ui.screen==='little'?ui.little?.mode:null,request:topic==='workshop'?app.querySelector('.workshop-brief')?.textContent:null,step}));
  const bubble=app.querySelector('[data-guide-topic]');
@@ -484,11 +487,36 @@ function nextStudy(){
  if(learningStart().readerReady){const pick=pathModule?.pathSuggestion(events,profile.journey.region,pathHistory(),language());if(pick)return pick;}
  return dailySuggestion({events,progress,readerReady:learningStart().readerReady,level:profile.journey.region,quick:savedQuick(events,content().activities),language:language(),course:courseModule});
 }
+// The event array belongs to one learner and is replaced on every store refresh.
+let logCache;
+function myStudyLog(){
+ const zone=Intl.DateTimeFormat().resolvedOptions().timeZone;
+ if(logCache?.events!==events||logCache.zone!==zone||logCache.units!==pathModule?.units){
+  const units=pathModule?.units;
+  logCache={events,zone,units,value:studyLog(events,{...content(),units})};
+ }
+ return logCache.value;
+}
+function dayJournal(){
+ const goal=learningGoal(events,learningStart().readerReady);
+ return weekView(myStudyLog(),goal.weekly,language(),place?.day,goal.trackTime);
+}
+function chooseStudyDate(el){
+ const today=localDay(),current=place.day??today,action=el.dataset.action;
+ const value=Number(el.dataset.value);
+ const day=action==='study-today'?today:action==='study-week'?shiftDay(current,value):value;
+ if(!Number.isFinite(day)||day>today)return;
+ place.day=day===today?null:day;
+ const root=app.querySelector('[data-day-journal]');
+ root.innerHTML=dayJournal();
+ const arrow=action==='study-week'&&root.querySelector('[data-action="study-week"][data-value="'+value+'"]:enabled');
+ (arrow||root.querySelector('[aria-pressed="true"]')).focus({preventScroll:true});
+}
 function homePlan(owner=profile?.id){
  if(!profile||profile.id!==owner||ui.screen!=='home')return '';
  const goal=learningGoal(events,learningStart().readerReady),reminder=loadReminder(profile.id);
  if(!goal.experience&&goal.direction!=='exam'&&!reminder)return '';
- const week=ui.evidenceIncomplete?null:studyWeek(myEvidence().dates);
+ const week=studyWeek(myStudyLog());
  const due=week&&dueReminder(reminder,week,goal.weekly);
  return planLine(goal,week,language())+(due?'<div class="plan-reminder"><span>'+t('Time for your practice','Đến giờ học rồi')+'</span>'+btn(t('Dismiss for today','Ẩn hôm nay'),'reminder-dismiss','','text-button')+'</div>':'');
 }
@@ -497,7 +525,8 @@ function homeScreen(){
  const readerReady=learningStart().readerReady,suggestion=nextStudy();
  const planHtml='<div data-home-plan aria-live="polite">'+homePlan()+'</div>';
  const assignment=childAssignmentView(familyAssignment(profile,events,{words:littleWords,course:courseModule,studio:studioEvidenceModule}),language());
- return homeView({language:language(),name:profile.name,readerReady,suggestion,assignment,planHtml});
+ const todayHtml=todayView(myStudyLog(),timingOwner===profile.id,language());
+ return homeView({language:language(),name:profile.name,readerReady,suggestion,assignment,planHtml,todayHtml});
 }
 let familyStudy=null;
 function myChildren(){return guardianChildren(profile,profiles,ui.cloudStatus);}
@@ -576,7 +605,7 @@ async function handleLittle(name,value){
  const previous=ui.little;
  if(name==='little-books'||name.startsWith('little-book-')){
   const owner=profile.id;
-  pictureLibrary??=await import('./picture-library-view.js');
+  pictureLibrary??=await loadSection(()=>import('./picture-library-view.js'));
   if(owner!==profile?.id||ui.screen!=='little')return;
   const next=await pictureLibrary.turnPictureBook(name,value,ui.pictureStory,events,payload=>append('mission',payload));
   if(owner===profile?.id&&ui.screen==='little'&&next){ui.pictureStory={...next,owner};render(true);}
@@ -609,6 +638,10 @@ function errorMessage(error){
  const messages={STORAGE_QUOTA:['This device is out of storage. Your saved progress is safe. Export a backup and free some space before trying again.','Máy đã hết chỗ lưu. Tiến độ đã lưu vẫn còn. Hãy tải bản sao lưu, dọn bớt dung lượng rồi thử lại.'],STORAGE_UNAVAILABLE:['This browser cannot save your journey. Check its storage or private-browsing settings, then try again.','Trình duyệt chưa lưu được tiến độ. Hãy kiểm tra quyền lưu dữ liệu hoặc thoát chế độ duyệt web riêng tư rồi thử lại.'],STORAGE_FAILED:['Your progress could not be saved. Keep this page open and try again; export a backup if possible.','Chưa lưu được tiến độ. Hãy giữ trang này mở và thử lại. Nếu có thể, hãy tải bản sao lưu.']};
  if(messages[error?.code])return t(...messages[error.code]);
  if(error?.code==='BACKUP_JSON')return t('This backup could not be read. Choose an original Atlas JSON backup; your existing journey has not changed.','Chưa đọc được tệp. Hãy chọn tệp sao lưu JSON gốc bạn đã tải từ Atlas. Dữ liệu hiện có vẫn được giữ nguyên.');
+ if(error?.code==='SECTION_VERSION'||(error?.code==='SECTION_NETWORK'&&ui.updateReady))return t('Close all Atlas tabs and reopen the site to use the latest version. If this keeps happening, try an updated browser.','Đóng các thẻ Atlas rồi mở lại trang để dùng bản mới. Nếu vẫn gặp lỗi, hãy thử cập nhật trình duyệt.');
+ if(error?.code==='SECTION_NETWORK')return navigator.onLine?
+  t('The download was interrupted. Try again. If it still fails, close all Atlas tabs and reopen the site.','Chưa tải xong nội dung. Bạn thử mở lại mục này nhé. Nếu vẫn gặp lỗi, đóng các thẻ Atlas rồi mở lại trang.'):
+  t('You’re offline. Reconnect and try again, or go back to choose a downloaded lesson.','Bạn đang ngoại tuyến. Kết nối lại rồi thử lại hoặc quay lại chọn bài đã tải.');
  if(error instanceof SyntaxError||error?.message?.includes('dynamically imported module'))return t('This section could not load. Reconnect and try again, or use a downloaded collection.','Chưa mở được mục này. Kiểm tra kết nối mạng rồi thử lại hoặc chọn bộ bài đã tải về.');
  return error?.message??String(error);
 }
@@ -624,6 +657,7 @@ async function refresh(){
  profiles=nextProfiles;profile=nextProfile;events=nextEvents;progress=journeyProgress(events,pack,boards);if(id&&!profile)ui.screen='profiles';if(preferencesChanged)setPreferences();
  timingOwner=profile&&learningGoal(events,true).trackTime?profile.id:null;
 }
+let requestedShelf=takeSection();
 async function selectProfile(id){contextState=null;pathState=null;familyStudy=null;checkSession=null;checkDraftValue='';ui.noteId=null;ui.noteLimit=12;ui.noteFilter='all';ui.noteQuery='';academic={};courseState=null;ui.littleTopic=0;ui.briefStep=null;ui.linkConfirm=false;ui.error='';ui.errorSource=null;ui.notice='';globalThis.speechSynthesis?.cancel();++refreshGeneration;const candidate=await store.getProfile(id);if(!candidate||!accessibleProfiles(await store.listProfiles(),ui.cloudStatus).some(p=>p.id===id))throw new Error(t('Sign in to the account that owns this learner.','Hãy đăng nhập bằng tài khoản đã liên kết với hồ sơ này.'));profile=candidate;setActive(id);ui.workshopProfile=null;ui.screen='home';ui.mission=null;ui.activity=null;ui.guideReplay=null;ui.guideCelebrate=null;ui.entryManual=false;await refresh();
  if(profile?.id===id&&events.some(e=>typeof e.payload?.experience==='string'&&e.payload.experience.startsWith('course-'))){
   try{courseModule??=await import('./course.js');}catch{} // The core is still usable offline.
@@ -635,16 +669,25 @@ async function selectProfile(id){contextState=null;pathState=null;familyStudy=nu
  ui.evidenceIncomplete=false;
  await preparePlan();
  if(profile?.id!==id)return;
- ui.screen=learningDestination('home',learningStart());setPreferences();}
-async function preparePlan(){
- const owner=profile.id,goal=learningGoal(events,learningStart().readerReady);
- const paths=events.some(e=>e.payload?.experience==='path-plan-v1');
- if(paths&&!pathModule)try{pathModule=await import('./path-session.js');}catch{}
- if(paths||goal.experience||goal.direction==='exam'||loadReminder(owner)){
-  const complete=await loadEvidenceModules(events);
-  if(profile?.id===owner)ui.evidenceIncomplete=!complete;
-  if(goal.direction==='everyday'&&!courseModule)try{courseModule=await import('./course.js');}catch{}
+ ui.screen=learningDestination('home',learningStart());setPreferences();
+ const request=requestedShelf;requestedShelf=null;
+ if(request?.owner===id&&learningStart().readerReady&&ui.screen==='home'){
+  try{
+   await action(request.shelf.action,{dataset:request.shelf});
+  }catch(error){
+   if(profile?.id===id){ui.screen='library';ui.notice=errorMessage(error);}
+  }
  }
+}
+async function preparePlan(){
+ const goal=learningGoal(events,learningStart().readerReady);
+ const paths=events.some(e=>['path-plan-v1','path-answer-v1'].includes(e.payload?.experience));
+ if(paths&&!pathModule)try{pathModule=await import('./path-session.js');}catch{}
+ if(paths&&events.some(e=>e.payload?.experience==='academic-practice-v1')){
+  // Only exam-aware path suggestions need the old paper editions on Home.
+  await loadEvidenceModules(events);
+ }
+ if(goal.direction==='everyday'&&!courseModule)try{courseModule=await import('./course.js');}catch{}
 }
 function setPreferences(){qualityCleanup();document.documentElement.lang=language();const skip=document.querySelector('.skip-link');if(skip)skip.textContent=t('Skip to content','Đến nội dung chính');if(profile)qualityCleanup=applyQuality(profile.settings);}
 async function changeGuidance(value){
@@ -812,8 +855,14 @@ async function saveDraft(){
 function draftStatus(){const el=app.querySelector('.draft-status');if(!el||!['mission','quick'].includes(ui.screen)||ui.stage!=='activity')return;const saved=ui.feedback||JSON.stringify({answer:ui.answer,supported:ui.supported})===ui.draftKey;const message=saved?t('Saved on this device','Đã lưu trên thiết bị'):t('Draft not yet saved…','Bản nháp chưa lưu…');if(el.textContent!==message)el.textContent=message;}
 function queueDraft(){clearTimeout(draftTimer);draftStatus();draftTimer=setTimeout(()=>{if(!ui.busy&&!ui.submitting)saveDraft().then(draftStatus).catch(reportError);},1500);}
 async function navigate(screen){await saveDraft();
+ if(profile&&['home','journal','review'].includes(screen)){
+  const owner=profile.id;
+  studyMeter.enter(null);
+  if(timingOwner===owner){await timeWrite;await refresh();}
+  if(profile?.id!==owner)return;
+ }
  if(screen==='home'&&profile){const owner=profile.id;await preparePlan();if(profile?.id!==owner)return;}
- if(['journal','review'].includes(screen)){const owner=profile?.id;studyMeter.enter(null);if(timingOwner===owner){await timeWrite;await refresh();}const complete=await loadEvidenceModules(events);if(profile?.id!==owner)return;ui.evidenceIncomplete=!complete;ui.noteId=null;ui.noteLimit=12;}
+ if(['journal','review'].includes(screen)){const owner=profile?.id;const complete=await loadEvidenceModules(events);if(profile?.id!==owner)return;ui.evidenceIncomplete=!complete;ui.noteId=null;ui.noteLimit=12;}
  globalThis.speechSynthesis?.cancel();ui.screen=learningDestination(screen==='atlas'?'workshop':screen,learningStart());ui.guideReplay=null;ui.guideCelebrate=null;ui.error='';ui.notice='';ui.feedback=null;ui.showModel=false;render(true);}
 function initActivity(a){
  globalThis.speechSynthesis?.cancel();
@@ -847,7 +896,7 @@ async function runWorld(added){const board=currentBoard(),prior=progress.worlds.
 let guideBook, helpFilter={};
 async function openHelp(filter={}){
  const owner=profile?.id;
- guideBook??=await import('./user-guide.js');
+ guideBook??=await loadSection(()=>import('./user-guide.js'));
  if(owner!==profile?.id)return;
  helpFilter=filter;
  await navigate('help');
@@ -1003,7 +1052,7 @@ function offlineEvidenceNote(){
 function myEvidence(){
  const lang=language(),now=Date.now(),minute=Math.floor(now/60000);
  if(!evidenceCache||events!==evidenceCache.events||lang!==evidenceCache.language||minute!==evidenceCache.minute){
-  evidenceCache={events,language:lang,minute,value:learningEvidence({events,progress,activities:content().activities,course:courseModule,academic:academicModule,checks:checkModule,studio:studioEvidenceModule,language:lang,now})};
+  evidenceCache={events,language:lang,minute,value:learningEvidence({events,log:myStudyLog(),progress,activities:content().activities,course:courseModule,academic:academicModule,checks:checkModule,studio:studioEvidenceModule,language:lang,now})};
  }
  return evidenceCache.value;
 }
@@ -1012,7 +1061,7 @@ function progressViewState(){
   note:(learningStart().readerReady?btn(t('My skill map','Bản đồ kỹ năng'),'path-tab','data-value="map"','text-button'):'')+(ui.evidenceIncomplete?offlineEvidenceNote():'')};
 }
 function journalScreen(){
- return journalView({...progressViewState(),missions:pack.missions,readerReady:learningStart().readerReady,
+ return journalView({...progressViewState(),dayHtml:dayJournal(),missions:pack.missions,readerReady:learningStart().readerReady,
   level:profile.journey.region,creations:workshopCollection()});
 }
 function reviewScreen(){
@@ -1035,7 +1084,7 @@ async function openStudio(page,hit){
  if(!profile||!learningStart().readerReady){await navigate('entry');return;}
  const owner=profile.id;
  await saveDraft();
- studioModule??=await import('./studio-room.js');
+ studioModule??=await loadSection(()=>import('./studio-room.js'));
  if(profile?.id!==owner)return;
  const s={owner,page};
  if(page==='conversations'&&ui.screen==='studio'&&studioState?.owner===owner&&studioState.page==='dialogue'){
@@ -1351,7 +1400,11 @@ function render(focusHeading=false){
   studioModule.bindRecordingPicker(app,id=>run(()=>studioAction('studio-change-recording',id)));
  }
  stopPlan?.();stopPlan=null;
- if(ui.screen==='home'&&profile)stopPlan=watchHomePlan(app.querySelector('[data-home-plan]'),profile.id,homePlan.bind(null,profile.id));
+ if(profile&&['home','journal'].includes(ui.screen)){
+  const home=ui.screen==='home';
+  stopPlan=watchStudyDate(app.querySelector(home?'[data-home-plan]':'[data-day-journal]'),profile.id,
+   home?homePlan.bind(null,profile.id):null,renderBackground);
+ }
  mountHelp();
  for(const detail of app.querySelectorAll('details')){const key=disclosureKey(detail);if(disclosures.has(key))detail.open=disclosures.get(key);}
  for(const saved of forms){
@@ -1483,7 +1536,7 @@ async function action(name,el){
  if(name==='check-ins'){
   if(!profile||!learningStart().readerReady){await navigate('entry');return;}
   const owner=profile.id;
-  checkModule??=await import('./check-ins.js');
+  checkModule??=await loadSection(()=>import('./check-ins.js'));
   if(profile?.id!==owner)return;
   checkSession=null;checkDraftValue='';await navigate('checks');return;
  }
@@ -1543,6 +1596,17 @@ async function action(name,el){
   }else el.textContent=t('Could not save. Try again','Chưa lưu được. Thử lại');
   return;
  }
+ if(name==='daily-progress'&&ui.screen==='home'){await navigate('journal');return;}
+ if(['study-date','study-week','study-today'].includes(name)&&ui.screen==='journal'&&place){chooseStudyDate(el);return;}
+ if(name==='study-clock'&&profile&&['home','journal'].includes(ui.screen)){
+  const owner=profile.id;
+  await append('mission',{experience:'study-clock-v1',enabled:el.dataset.value==='on'});
+  if(profile?.id!==owner)return;
+  render();
+  const target=app.querySelector(ui.screen==='home'?'.today-link':'.day-journal .set-clock');
+  target?.focus({preventScroll:true});
+  return;
+ }
  if(name==='goals'){await navigate('goals');return;}
  if(profile&&readingActionBlocked(name,learningStart())){await navigate('entry');return;}
  if(name==='adventure-brief'){ui.briefStep=el.dataset.value;render();app.querySelector('[data-brief-focus]')?.focus({preventScroll:true});return;}
@@ -1553,7 +1617,7 @@ async function action(name,el){
   if(!profile||!learningStart().readerReady){await navigate('entry');return;}
   const owner=profile.id,origin=ui.screen;
   if(entering){
-   courseModule??=await import('./course.js');
+   courseModule??=await loadSection(()=>import('./course.js'));
    if(owner!==profile?.id||origin!==ui.screen)return;
    courseState=courseModule.newCourseState(owner,profile.journey.region);
    if(['home','library','journal','review','studio'].includes(origin))courseState.origin=origin;
@@ -1617,7 +1681,7 @@ async function action(name,el){
   return;
  }
  if(name==='academic'||(['academic-record','academic-track'].includes(name)&&ui.screen!=='academic')){
-  const learner=profile?.id;academicModule??=await import('./academic.js');
+  const learner=profile?.id;academicModule??=await loadSection(()=>import('./academic.js'));
   await academicModule.preparePapers(events);
   if(!learner||profile?.id!==learner)return;
   const record=name==='academic-record'?academicModule.academicHistory(events).find(row=>row.id===el.dataset.value):null;
@@ -1785,7 +1849,7 @@ async function action(name,el){
    if(origin.tab)selectTab(document.getElementById(origin.tab));
    app.querySelector('.help-launcher')?.focus({preventScroll:true});window.scrollTo({top:origin.y,behavior:'instant'});
   }else(target?.matches('button,input,textarea,select')?target:app.querySelector('.help-launcher'))?.focus({preventScroll:true});
-  tourPosition=0;tourOrigin=null;return;
+  tourPosition=0;tourOrigin=null;studyMeter.enter(timeOnTask());return;
  }
  if(name==='memory-open'||name==='memory-again'){
   await saveDraft();const saved=[...events].reverse().find(e=>e.kind==='mission'&&e.payload?.experience==='memory-pairs-v1'&&restoreMemory(e.payload.session,littleWords));
@@ -1952,7 +2016,27 @@ function reportError(error,returnFocus=document.activeElement){
  ui.errorSource=error;ui.error=errorMessage(error);
  if(errorDialog){const copy=document.querySelector('.atlas-dialog.error #atlas-dialog-message');if(copy)copy.textContent=ui.error;return;}
  coachCleanup();coachCleanup=()=>{};app.querySelector('.coach-popover')?.remove();
- errorDialog=showDialog({title:t('Let’s get you back on track','Cùng tiếp tục nhé'),message:ui.error,confirmLabel:t('Back to what I was doing','Quay lại'),error:true,returnFocus}).then(()=>{errorDialog=null;ui.error='';ui.errorSource=null;});
+ // Reopen only the same navigation control for the same learner. Never
+ // simulate a form submission or an assessment action in response to an error.
+ const owner=profile?.id;
+ const entry=returnFocus?.dataset;
+ const lesson=entry?.action==='path-unit'&&returnFocus.hasAttribute('data-exam-lesson')&&ui.screen==='academic'&&!academic.set;
+ const shelf=lesson?recoveryShelf('academic-track',academic.track):recoveryShelf(entry?.action,entry?.value);
+ const retry=error?.code==='SECTION_NETWORK'&&!ui.updateReady&&returnFocus?.matches?.('button[data-action]')&&
+  (shelf||entry.action==='path-unit');
+ const reload=retry&&owner&&shelf&&/importing a module script failed/i.test(error.cause?.message)&&
+  (['home','library'].includes(ui.screen)||lesson);
+ const back=t('Back to what I was doing','Quay lại');
+ errorDialog=showDialog({
+  title:error?.code?.startsWith('SECTION_')?t('Couldn’t open this section','Chưa mở được mục này'):t('Let’s get you back on track','Cùng tiếp tục nhé'),
+  message:reload?t('Check your connection, then reload Atlas to reopen this section. Your saved work will be kept.','Kiểm tra kết nối rồi tải lại trang để mở lại mục này. Tiến độ đã lưu vẫn được giữ nguyên.'):ui.error,
+  confirmLabel:reload?t('Reload and retry','Tải lại và thử lại'):retry?t('Try again','Thử lại'):back,cancelLabel:retry?back:null,error:true,returnFocus
+ }).then(confirmed=>{
+  errorDialog=null;ui.error='';ui.errorSource=null;
+  if(!confirmed||!retry||profile?.id!==owner)return;
+  if(reload&&navigator.onLine){reopenSection(owner,shelf);return;}
+  if(returnFocus.isConnected)returnFocus.click();
+ });
 }
 async function run(task,initiator=document.activeElement){
  if(ui.busy)return;
@@ -1993,7 +2077,7 @@ async function openSearchHit(hit,input){
   const type=kind==='type'?id:localExam?academic.catalog?.type:'';
   const catalog={status,type};
   if(kind==='paper')Object.assign(catalog,{paper:id,query:hit.title[0]});
-  academicModule??=await import('./academic.js');
+  academicModule??=await loadSection(()=>import('./academic.js'));
   await academicModule.preparePapers(events);
   if(owner!==profile?.id)return;
   if(kind==='paper'&&!academicModule.isPracticePaper(tag,id))throw Error(t('Reconnect to open this set.','Hãy kết nối mạng để mở đề này.'));
@@ -2283,6 +2367,11 @@ app.addEventListener('submit',e=>{e.preventDefault();const form=e.target,data=ne
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&profile)saveDraft().catch(reportError);if(!document.hidden&&profile)refresh().then(()=>{if(!ui.entering)renderBackground();}).catch(reportError);});
 for(const type of ['pointerdown','keydown','scroll','timeupdate'])document.addEventListener(type,event=>{
  if(!timingOwner||document.hidden||!event.isTrusted)return;
+ if(atlasTour||tourOrigin||event.target.closest?.('.coach-popover,.help-launcher')){
+  studyMeter.enter(null);
+  return;
+ }
+ studyMeter.enter(timeOnTask());
  if(type==='timeupdate'&&(event.target.tagName!=='AUDIO'||event.target.paused))return;
  studyMeter.interact();
 },{capture:true,passive:true});
@@ -2308,7 +2397,7 @@ async function boot(){
   store=local.db;profiles=accessibleProfiles(local.profiles,{});cloud=createCloud({store,onStatus:s=>{cloudStatusChanged(s).catch(reportError);}});ui.cloudStatus=cloud.status();
   let active;try{active=localStorage.getItem('atlas-active-profile');}catch{}
   if(active&&profiles.some(p=>p.id===active))await selectProfile(active);else ui.screen='profiles';
-  setPreferences();render(true);if(ui.cloudStatus.configured)cloud.restoreSession().catch(()=>{});registerOffline({onReady:()=>{ui.offlineReady=true;if(ui.screen==='settings'||ui.screen==='offline')renderBackground();},onUpdate:()=>{ui.notice=t('An atlas update is ready. It will activate after all atlas tabs close; your progress stays saved.','Đã có phiên bản mới. Đóng tất cả các thẻ Atlas rồi mở lại để cập nhật. Bạn vẫn giữ được tiến độ.');render();}}).catch(()=>{});
+  setPreferences();render(true);if(ui.cloudStatus.configured)cloud.restoreSession().catch(()=>{});registerOffline({onReady:()=>{ui.offlineReady=true;if(ui.screen==='settings'||ui.screen==='offline')renderBackground();},onUpdate:()=>{ui.updateReady=true;ui.notice=t('An atlas update is ready. It will activate after all atlas tabs close; your progress stays saved.','Đã có phiên bản mới. Đóng tất cả các thẻ Atlas rồi mở lại để cập nhật. Bạn vẫn giữ được tiến độ.');render();}}).catch(()=>{});
  }catch(error){app.innerHTML=`<main class="startup-error panel"><img src="./assets/atlas-mark.svg" alt="" width="50"><h1>${t('The atlas needs a moment.','Bản đồ cần thêm một chút thời gian.')}</h1><p>${esc(errorMessage(error))}</p><p>${t('Your saved journey has not been reset. Check your connection and allow browser storage for this site.','Tiến độ đã lưu vẫn còn. Hãy kiểm tra kết nối mạng và cho phép trang này lưu dữ liệu.')}</p><button type="button" id="reload">${t('Try again','Thử lại')}</button></main>`;document.querySelector('#reload').onclick=()=>location.reload();}
 }
 installWorkshopInput(app,{onPlace:(prop,slot)=>run(async()=>{if(ui.screen!=='workshop')return;ui.workshopSelected=prop;await workshopAction('workshop-place',slot);})});

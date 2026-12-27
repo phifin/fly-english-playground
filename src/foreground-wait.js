@@ -9,7 +9,7 @@ const labels=[
  [['Opening your lesson','Đang mở bài học'],'open-search-hit path-unit path-begin path-book-open path-book-resume path-book-start path-book-required path-book-review path-book-another path-book-repeat path-field-open path-field-again path-drill-open path-drill-again context-open context-again context-retry course-unit course-resume course-practise course-retry course-last'],
  [['Opening your study materials','Đang mở học liệu'],'library course course-focus course-readings course-book course-words course-grammar course-listening course-vocabulary course-resume-reading course-note-practice course-home course-read-result'],
  [['Preparing listening practice','Đang chuẩn bị bài luyện nghe'],'studio studio-stories studio-dictation studio-conversations studio-story studio-scenario studio-replay studio-narration studio-passage studio-dictation-next studio-change-recording'],
- [['Gathering your learning record','Đang mở sổ học tập'],'journal review guardian guardian-child checks check-start check-record'],
+ [['Gathering your learning record','Đang mở sổ học tập'],'daily-progress journal review guardian guardian-child checks check-start check-record'],
  [['Preparing your activity','Đang chuẩn bị hoạt động'],'begin activity study-begin quick-start little-open little-books little-book-open adventures atlas memory-open picture-play start-placement'],
  [['Returning to your page','Đang mở lại trang'],'history-restore'],
  [['Opening Help','Đang mở hướng dẫn'],'help help-replay atlas-tour'],

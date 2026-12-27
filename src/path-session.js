@@ -4,6 +4,7 @@ import {units,route,planModes,learnerPlan,track,projects} from './path-model.js'
 import {fieldAction,loadFields,loadDrills} from './field-library.js';
 import {validChoice} from './path-revisions.js';
 import {visitBook} from './book-study.js';
+export {units};
 export {bookDraft} from './book-study.js';
 export {bookSearchScope,releaseAudio} from './book-room.js';
 export {drillDraft,drillIds} from './focused-practice.js';

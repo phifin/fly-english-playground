@@ -43,7 +43,9 @@ export function scoredPaper(set,payload){
       item.why[0]+' “Differing” also describes things that vary from one another.',
       item.why[1]+' “Differing” cũng có thể dùng để chỉ những sự vật khác nhau.'
     ]};
-    revised.set(set,{...set,items:set.items.with(index,replacement)});
+    const items=set.items.slice();
+    items[index]=replacement;
+    revised.set(set,{...set,items});
   }
   return revised.get(set);
 }

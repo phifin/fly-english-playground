@@ -77,8 +77,8 @@ const tours = {
       ['Open a picture to explore its lessons. For example, choose **Exam preparation** to find IELTS and TOEIC.', 'Chọn một hình để xem các bài trong mục đó. Ví dụ, để ôn IELTS hoặc TOEIC, chọn **Luyện thi**.']),
     stop('play', '.home-play .play-doors', ['Play with Nim', 'Chơi cùng Nim'],
       ['Start with **Picture games** for a child who cannot read yet. Tap a game to play or Next to keep looking.', 'Bé chưa biết đọc có thể bắt đầu với **Chơi với tranh**. Chọn một trò để chơi ngay hoặc bấm Tiếp để xem cách theo dõi tiến bộ.']),
-    stop('progress', '.home-next [data-action="journal"], .main-nav [data-action="journal"]', ['Your progress', 'Tiến bộ của bạn'],
-      ['Open Progress to see your study days. Use the **compass** beside the heading to replay this tour.', 'Vào Tiến bộ để xem bạn đã học những ngày nào. Bấm **la bàn** cạnh tiêu đề nếu muốn Nim hướng dẫn lại.'])
+    stop('progress', '.today-link', ['Your day at a glance', 'Hôm nay bạn đã học gì?'],
+      ['Choose **History** to see activities and answers for any day. Turn on **Track time** to include study time.', 'Bấm **Xem lịch** để xem số bài và số câu từng ngày. Muốn biết mình đã học bao lâu, chọn **Bật tính giờ** nếu bạn chưa bật.'])
   ],
   learning: [
     stop('short', '.learning-actions .primary', ['Start practising', 'Bắt đầu học'],
@@ -93,6 +93,8 @@ const tours = {
       ['Open a short lesson here, or switch back to browse by subject.', 'Chọn tên bài để luyện theo trình độ hiện tại. Muốn tìm nội dung khác, chọn **Theo chủ đề**.'])
   ],
   progress: [
+    stop('days','.week-strip',['Pick a date','Chọn ngày muốn xem'],
+      ['A check marks a day you studied. Choose a date to see the totals. The arrows move by seven days.', 'Ngày bạn đã học có dấu ✓. Bấm một ngày để xem số bài, số câu và thời gian học. Dùng hai mũi tên để xem bảy ngày khác.']),
     stop('review', '[data-progress-review]', ['Review your learning', 'Ôn nội dung đã học'],
       ['Your notebook brings together mistakes and words that are due for another try.', 'Mở phần ôn tập để xem các từ đã đến ngày ôn và tìm lại những câu từng làm sai.']),
     stop('evidence', '.metric-heading, .stats-grid .stat', ['What the numbers mean', 'Đọc kết quả học tập'],

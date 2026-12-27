@@ -149,6 +149,18 @@ A single visible question-type menu replaces the desktop wall of exam buttons. S
 
 The desktop reading workspace has separate keyboard-focusable scrolling columns at 741 px and wider when height permits. Phones retain the question link and temporary reading sheet. Selecting a supported word offers optional help in practice. The answered count is completion feedback only. Review keeps the short evidence, then opens the full paper or book in a single dialog with the relevant blocks highlighted. For absent facts the highlighted material provides context only. Closing returns focus to the same correction with filters, explanation and answers intact. Linked TOEIC evidence can highlight several documents. Readers retain illustrated page audio. Everyday short situations already include their full prompt or situation inline. English in Context keeps its existing return from the original source.
 
+## Opening a lesson after an interruption
+
+The offline worker keeps matching copies of the app modules for Home, study sections, exams and games before activating a release. The page still imports individual sections on demand. Large collections and audio keep their separate downloads. An older tab can keep studying while another release is waiting.
+
+Atlas retries a failed section download once. Choose **Try again** to reopen the same entry. If the browser retains a failed download, **Reload and retry** reopens the selected study section for the same learner. The temporary destination expires after two minutes and is consumed on reload. No paper is started or submitted. When an update is waiting, close the Atlas tabs and reopen the site to use the new edition.
+
+## Daily study history
+
+Home shows **Today** above Study and Games for the active learner. Choose **History** (Xem lịch) or **Progress → Overview** (Tiến bộ → Tổng quan). A check marks a day with recorded learning. Consecutive study days ending today appear on Home from the second day. Pick a date to see activities, responses, time and subjects. The arrows move seven days at a time. **Today** returns to the latest date. Back and Forward restore the selected date within the same learner's visit.
+
+**Track time** (Bật tính giờ) opts this learner in directly. **Stop tracking** (Tắt tính giờ) in Progress keeps earlier totals. The same preference is available in My study plan. The day rolls over at local midnight, including after the tab has been asleep. Search Help for “điểm danh” or “study time” to open the relevant guide.
+
 ## Personal choices and reminders
 
 Previously, goals influenced Home, the progress strip and some choices, including short dictation versus stories. Exam plans already used attempts, time and the exam date. The new views connect a saved focus to both daily suggestions and Study while retaining quick practice and all subjects. An unfinished reading no longer overrides a listening or conversation goal. A saved exam plan can lead straight to its track with the upcoming date. Participation in the last seven days appears beside the goal, with recognition on reaching it. It uses existing activity evidence. Independent accuracy, help and recall on different days remain separate. Minutes describe the learner’s intended session, not a guaranteed duration.

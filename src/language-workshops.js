@@ -119,7 +119,7 @@ function sourceLine(unit,at,t){
 // text. Mask every occurrence, including title case and repeated mentions.
 export function senseContext(unit,question){
  const escaped=question.key.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
- return unit.text[question.at].replace(new RegExp('(?<![\\p{L}\\p{N}])'+escaped+'(?![\\p{L}\\p{N}])','giu'),'_____');
+ return unit.text[question.at].replace(new RegExp('(^|[^\\p{L}\\p{N}])'+escaped+'(?![\\p{L}\\p{N}])','giu'),'$1_____');
 }
 function contrast(u,q,a,t){
  if(q.type==='sense'){

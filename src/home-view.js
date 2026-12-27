@@ -15,7 +15,7 @@ function playSection(t){
   return `<section class="home-play"><div class="play-choices">${guidePortrait()}<div><h2>${t('English games','Trò chơi tiếng Anh')}</h2><p>${t('Play by ear, match pictures or follow a story.','Cùng Nim nghe từ, tìm tranh hoặc khám phá bến cảng.')}</p></div></div><div class="play-doors">${games.map(game=>`<article class="game-choice"><div class="game-preview game-preview--${game.key}" aria-hidden="true">${game.art}</div><div class="game-description"><h3><button type="button" class="game-link" data-action="${game.action}">${t(...game.title)}<span aria-hidden="true">→</span></button></h3><p>${t(...game.copy)}</p></div></article>`).join('')}</div></section>`;
 }
 
-export function homeView({language='en',name='',resume=false,readerReady=true,returnToCourse=false,suggestion,assignment='',planHtml=''}){
+export function homeView({language='en',name='',resume=false,readerReady=true,returnToCourse=false,suggestion,assignment='',planHtml='',todayHtml=''}){
   const t=translate(language);
   const next=suggestion??(readerReady
     ? {action:returnToCourse&&!resume?'course':'quick-start',title:t('Five questions for today','Hôm nay luyện 5 câu'),copy:t('A short practice at your level.','Một bài luyện ngắn vừa sức.'),label:resume?t('Continue practice','Làm tiếp bài'):t('Start practice','Bắt đầu'),art:'practice'}
@@ -23,6 +23,7 @@ export function homeView({language='en',name='',resume=false,readerReady=true,re
   const study=`<section class="home-study"><div class="shelf-heading"><h2>${t('Explore by subject','Chọn nội dung học')}</h2><button class="text-button" data-action="library">${t('All study tools','Góc học tập')} →</button></div>${studyDoors(t,{arrival:!readerReady})}</section>`;
   const play=playSection(t);
   return `<section class="experience-home"><header class="home-heading"><h1>${t('Hello,','Chào')} <span translate="no">${esc(name)}</span>!</h1><button type="button" class="text-button atlas-tour-link" data-action="atlas-tour">${guidePortrait()}<span>${t('Explore Atlas','Khám phá Atlas')}</span></button></header>
+    ${todayHtml?`<div class="today-line">${todayHtml}</div>`:''}
     ${sectionTabs('home',t('Home','Trang chủ'),[
      ['study',t('Study today','Học hôm nay'),'book',`<section class="home-recommendation daily-hero" aria-labelledby="recommended-heading"><div>${planHtml}<h2 id="recommended-heading">${esc(next.title)}</h2><p>${esc(next.copy)}</p><div class="daily-actions"><button class="primary" data-home-recommended data-action="${esc(next.action)}" data-value="${esc(next.value)}" data-id="${esc(next.id)}">${esc(next.label)} →</button><button class="text-button" data-action="goals">${t('Learning goal','Mục tiêu học')}</button></div></div><div class="home-panorama" aria-hidden="true"><img src="./assets/atlas-scenes/harbor.webp" srcset="./assets/atlas-scenes/harbor-small.webp 600w, ./assets/atlas-scenes/harbor.webp 1080w" sizes="(max-width: 650px) 95vw, (max-width: 1280px) 48vw, 640px" width="1080" height="432" decoding="async" alt=""></div></section>
     ${assignment}${study}`],

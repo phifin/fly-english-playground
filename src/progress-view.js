@@ -61,7 +61,7 @@ export function journalView(state){
  const {language,progress,evidence,note}=state,t=translate(language);
  return `<section class="page-heading"><h1>${t('My progress','Tiến bộ của tôi')}</h1></section>${note}
   ${sectionTabs('progress',t('My progress','Tiến bộ của tôi'),[
-   ['overview',t('Overview','Tổng quan'),'chart',`<div class="progress-next">
+   ['overview',t('Overview','Tổng quan'),'chart',`<div data-day-journal>${state.dayHtml??''}</div><div class="progress-next">
    ${link('review',t('Review my work','Ôn lại bài đã học'),'primary','data-progress-review')}
    ${link('library',t('Continue learning','Học tiếp'))}
   </div>

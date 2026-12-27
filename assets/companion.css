@@ -37,7 +37,6 @@ button.play-door{display:grid;align-items:center;grid-template-columns:clamp(52p
 .progress-section{margin:1.3rem 0}.progress-section h2,.progress-section h3{margin:.25rem 0 .5rem}.progress-section p{margin:.4rem 0;max-width:74ch}
 .evidence-list{list-style:none;margin:.5rem 0;padding:0}.evidence-list>li{padding:.8rem 0;border-bottom:1px solid #d2d9cc}.evidence-list small,.evidence-list strong{display:block}
 .journal-summary,.assignment-note{padding:1rem 0;border-block:var(--atlas-rule);margin:1rem 0}
-.week-strip{display:flex;flex-wrap:wrap;gap:.35rem;list-style:none;margin:.65rem 0;padding:0}.week-strip li{display:grid;place-items:center;padding:.4rem .6rem;border-radius:10px;background:#f7f8ee;font-size:.85rem;min-width:2.9rem}.week-strip .studied{background:#d1e1c6;color:#254a39}.week-strip .today{outline:1px solid #667c61}
 .evidence-detail{margin:.5rem 0}.evidence-detail summary{min-height:44px;padding:.6rem 0;cursor:pointer;font-weight:700}.evidence-detail p{margin:.3rem 0 .65rem}
 @media(max-width:750px){
  .play-doors{grid-template-columns:1fr}.play-door>.guide-art{max-height:48px}

@@ -99,7 +99,7 @@ export async function verifyDeployment({ url, expectedRelease, fetcher = globalT
       && Number.isSafeInteger(entry.bytes) && entry.bytes >= 0, 'Unsafe or duplicate manifest entry.');
     seen.add(entry.path); totalBytes += entry.bytes;
   }
-  assert.ok(manifest.files.reduce((n,file)=>n+(file.collections?0:file.bytes),0)<=6*1024*1024,'Core exceeds its installation budget.');
+  assert.ok(manifest.files.reduce((n,file)=>n+(file.collections&&!file.install?0:file.bytes),0)<=6*1024*1024,'Core exceeds its installation budget.');
   assert.ok(totalBytes <= LIMIT, 'The deployed offline library exceeds its size budget.');
   for (const path of required) assert.ok(seen.has(path), `The deployment is missing ${path}.`);
   const bodies = new Map();

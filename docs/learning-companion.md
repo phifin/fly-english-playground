@@ -42,3 +42,11 @@ Historic submissions stay attached to their published editions. The build checks
 - Browser automation covers keyboard, touch emulation, reduced motion, English and Vietnamese, local data recovery, assisted and independent work, and selected downloads. Google account flows are covered with emulators and controlled identity states. Physical iOS installation, use with assistive technology by real learners, and synchronization between two live, approved family Google accounts require separate testing.
 
 Release evidence, including the production browser run and per-file integrity verification, is retained by the project's [GitHub Actions workflow](https://github.com/phifin/fly-english-playground/actions/workflows/pages.yml).
+
+## Counting activity by local date
+
+Home and Progress use the same per-learner participation log. It reads saved submissions and finished rounds, including earlier editions, without fetching paper content for daily totals. Score, mastery and review remain with their existing graders. Neither entering a screen, touring it, changing a preference nor saving a draft awards attendance. Turning pages or reviewing vocabulary can mark a study day before a whole activity is finished.
+
+- One submitted practice, check, paper with answers, finished reading or game round counts as one activity. A new attempt counts again. Duplicate session receipts count once. A quick round needs all five different positions. A guided lesson or path needs its distinct required steps. A round spanning midnight finishes on the last required answer's date.
+- Responses count separately, including incorrect answers. Blank paper fields do not add responses. Reading, conversations and games can finish without adding a quiz response.
+- Time uses the union of recorded intervals, split at local midnight. A learner can have measured time while working on a draft. A dash indicates that no time was recorded. Tracking stays off until enabled. A standalone study-clock-v1 preference leaves recommendations intact, and saving a later goal takes precedence.

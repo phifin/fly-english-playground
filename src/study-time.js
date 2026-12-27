@@ -27,7 +27,7 @@ export function studyTimeMeter(write) {
   return {enter, interact};
 }
 
-export function observedStudySeconds(events, since, until = Date.now()) {
+function* observedIntervals(events, since, until) {
   const spans = [];
   for (const {kind,payload} of events) {
     if (kind !== 'mission' || payload?.experience !== 'study-time-v1') continue;
@@ -37,10 +37,32 @@ export function observedStudySeconds(events, since, until = Date.now()) {
     if (from < to) spans.push([from,to]);
   }
   spans.sort((a,b)=>a[0]-b[0]);
-  let covered = since, elapsed = 0;
+  let covered = since;
   for (const [from,to] of spans) {
-    elapsed += Math.max(0, to-Math.max(from,covered));
+    if (to > covered) yield [Math.max(from,covered),to];
     covered = Math.max(covered,to);
   }
+}
+
+export function observedStudySeconds(events, since, until = Date.now()) {
+  let elapsed = 0;
+  for (const [from,to] of observedIntervals(events,since,until)) elapsed += to-from;
   return Math.floor(elapsed / 1000);
+}
+
+// Split the union of visible intervals at local midnight, including 23/25-hour days.
+export function studyTimeByDay(events, until = Date.now()) {
+  const days = new Map();
+  for (const [start,end] of observedIntervals(events,0,until)) {
+    const date = new Date(start);
+    let day = date.setHours(0,0,0,0);
+    for (let from = start; from < end;) {
+      const next = date.setDate(date.getDate()+1);
+      const to = Math.min(end,next);
+      days.set(day,(days.get(day)??0)+to-from);
+      from = to;
+      day = next;
+    }
+  }
+  return days;
 }

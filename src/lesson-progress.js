@@ -3,6 +3,9 @@ import {changedTask,validChoice} from './path-revisions.js';
 export const retentionDelay = 3 * 86400000;
 export const byDate=(a,b)=>a.at.localeCompare(b.at)||a.id.localeCompare(b.id);
 
+// The later recall question is optional for completing the first pass.
+export const lessonStepCount=unit=>unit.scenario?4:3;
+
 // Both the study path and the exam shelf read the same saved turns.
 export function lessonRows(events,units,now=Date.now()){
  const rows=new Map(),open=new Map(),seen=new Set();
@@ -51,7 +54,7 @@ export function lessonRows(events,units,now=Date.now()){
   const right=first.filter(x=>x.ok);
   const latest=first.at(-1);
   r.count=right.length;
-  r.finished=(u.scenario?[0,1,2,3]:[0,1,2]).every(i=>r.last.has(i));
+  r.finished=[0,1,2,3].slice(0,lessonStepCount(u)).every(i=>r.last.has(i));
   r.due=!u.scenario&&r.finished&&!r.last.has(u.tasks.length-1)&&now-Date.parse(r.last.get(2).at)>=retentionDelay;
   r.stumbles=first.slice(-3).filter(x=>!x.ok).length;
   r.state=!r.all.length&&!r.pending?'introduced':latest&&!latest.ok?'review':

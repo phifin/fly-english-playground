@@ -4,8 +4,8 @@ import {guideArt} from './guide-art.js';
 import {assess,solution} from './learning.js';
 import {escapeText as esc,translate} from './learning-doors.js';
 import {readingProgress,vocabularyProgress} from './reading-progress.js';
-import {weekView,learningGoal,planLine} from './companion.js';
-import {observedStudySeconds} from './study-time.js';
+import {learningGoal,planLine} from './companion.js';
+import {studyLog,completedBook} from './daily-study.js';
 
 const related=[
  ['a1-read-place-clues','a1-find-a-place-in-a-short-note'],['a1-match-object-and-place','a1-match-things-to-locations'],
@@ -28,8 +28,9 @@ function addMiss(map,key,info,correct){
  if(!correct)map.set(key,{...info,misses:(prior?.misses??0)+1,resolved:false});
  else if(prior){prior.resolved=true;prior.lastSupported=info.supported;}
 }
-export function learningEvidence({events,progress,activities,course,academic,checks,studio,language='en',now=Date.now()}){
- const t=translate(language),misses=new Map(),topics=new Map(),dates=[],courseUnits=new Set(),examRecords=academic?.academicHistory(events)??[];
+
+export function learningEvidence({events,progress,activities,course,academic,checks,studio,language='en',now=Date.now(),log=studyLog(events,{activities,now})}){
+ const t=translate(language),misses=new Map(),topics=new Map(),courseUnits=new Set(),examRecords=academic?.academicHistory(events)??[];
  const topic=(id,name)=>{if(!topics.has(id))topics.set(id,{name,seen:new Set(),independent:new Set(),spaced:new Set()});return topics.get(id);};
  const text=a=>a?.[language]??a?.en??'';
  const pair=a=>a?.[language==='vi'?1:0]??a?.[0]??'';
@@ -40,12 +41,8 @@ export function learningEvidence({events,progress,activities,course,academic,che
  const familiarity=new Set(sorted.flatMap(e=>e.kind==='placement'?(e.payload?.responses??[]).map?.(r=>r?.activityId)??[]:[]));
  for(const e of sorted){
   const p=e.payload??{},date=e.at;
-  if((e.kind==='mission'&&p.experience==='path-answer-v1'&&[1,2,3].includes(p.answer))||
-    (e.kind==='attempt'&&p.experience==='focus-v1'&&Array.isArray(p.answer)&&p.answer.length===10)||
-    (e.kind==='attempt'&&p.experience==='field-study-v1'&&Array.isArray(p.answer)&&p.answer.length===5))dates.push(date);
   if(['draft','support','attempt'].includes(e.kind)&&activities.has(p.activityId))familiarity.add(p.activityId);
   if(e.kind==='attempt'&&p.experience===contextExperience&&contextId(p.unit)&&Array.isArray(p.results)&&Array.isArray(p.answer)){
-   dates.push(date);
    p.results.slice(0,8).forEach((q,i)=>{
     if(typeof q?.correct!=='boolean')return;
     addMiss(misses,'context:'+p.unit+':'+i,{kind:'context',ref:p.unit,index:i,at:date,name:p.title,prompt:q.prompt,answer:p.answer[i],key:q.key,why:q.evidence,supported:true},q.correct);
@@ -55,22 +52,16 @@ export function learningEvidence({events,progress,activities,course,academic,che
    const a=activities.get(p.activityId);if(!a)continue;
    let result;try{result=assess(a,p.answer);}catch{continue;}
    if(!result.complete)continue;
-   dates.push(date);if(!result.automatic)continue;
+   if(!result.automatic)continue;
    const row=topic(a.skill,a.skill==='reading'?t('Guided reading','Đọc theo hướng dẫn'):t('Grammar and sentence use','Ngữ pháp và cách dùng câu'));
    row.seen.add(a.id);if(progress.records[a.id]?.independent)row.independent.add(a.id);
    if(progress.records[a.id]?.streak>=3)row.spaced.add(a.id);
    addMiss(misses,'guided:'+a.id,{kind:'guided',ref:a.id,at:date,name:a.focus.replace(/^[a-z]\d-/,'').replaceAll('-',' '),prompt:a.prompt,answer:shownAnswer(a,p.answer),key:solution(a),why:text(a.explanation),supported:p.supported,activity:a},result.correct);
   }
   if(e.kind!=='mission')continue;
-  if(p.experience==='book-study-v1'&&p.finished===true&&typeof p.unit==='string'&&p.activityId==='book:'+p.unit&&
-    ['lesson','listening','extract'].includes(p.kind)&&Number.isInteger(p.index)&&Array.isArray(p.answers)&&
-    p.answers.length===p.index+1&&p.answers.length>0&&p.answers.length<=32&&p.answers.every(a=>
-      Array.isArray(a)&&a.length===3&&typeof a[0]==='string'&&a[0].length<=220&&typeof a[1]==='boolean'&&typeof a[2]==='boolean')){
-   dates.push(date);
-   completedBooks.set(p.unit,p.answers);
-  }
+  if(completedBook(p))completedBooks.set(p.unit,p.answers);
   if(p.experience==='course-session-v1'){
-   const r=course?.courseResult(p);if(!r)continue;dates.push(date);courseUnits.add(r.unit.id);
+   const r=course?.courseResult(p);if(!r)continue;courseUnits.add(r.unit.id);
    const id=r.unit.kind,row=topic('course-'+id,({grammar:t('Lesson grammar','Ngữ pháp trong bài'),reading:t('Lesson reading','Đọc hiểu trong bài'),communication:t('Everyday communication','Giao tiếp hằng ngày'),listening:t('Listening questions','Câu hỏi nghe hiểu'),expressions:t('Words and expressions','Từ và cụm từ'),expression:t('Words and expressions','Từ và cụm từ')})[id]??t('Everyday language use','Cách dùng tiếng Anh hằng ngày'));
    r.indices.forEach((i,n)=>{
     const q=r.unit.items[i],key=r.unit.id+':'+i;row.seen.add(key);
@@ -84,7 +75,6 @@ export function learningEvidence({events,progress,activities,course,academic,che
   for(const [id,row] of topics)if(id.startsWith('course-'))for(const key of row.seen){const r=records.get(key);if(r?.ok&&!r.supported&&r.streak>0)row.independent.add(key);if(r?.streak>=3)row.spaced.add(key);}
  }
  for(const row of [...examRecords].reverse()){
-  dates.push(row.at);
   const {set,answers,correct}=row.result;
   if(set.supersededBy)continue;
   set.items.forEach((q,i)=>answers[i]?.trim()&&addMiss(misses,'exam:'+set.id+':'+i,{kind:'exam',ref:row.id,index:i,at:row.at,name:set.title[0],prompt:q.prompt,answer:answers[i],key:q.keys[0],why:q.why?.[0]??'',supported:row.evidence==='supported'},correct[i]));
@@ -93,7 +83,6 @@ export function learningEvidence({events,progress,activities,course,academic,che
  const dictations=studio?[...studio.dictationHistory(events).last.values()]:[];
  const storyQuestions=studio?studio.narrations.reduce((n,story)=>n+studio.storyAnswers(events,story).size,0):0;
  for(const e of studio?.studioStudyEvents(events)??[]){
-  dates.push(e.at);
   const p=e.payload;
   if(p.experience==='studio-story-v1'){
    const story=studio.storyFor(p.storyId),q=story.questions[p.index];
@@ -106,19 +95,10 @@ export function learningEvidence({events,progress,activities,course,academic,che
  }
  const books=readingProgress(events),words=vocabularyProgress(events,now);
  for(const r of course?.readingChecks?.(events)??[]){
-  dates.push(r.at);
   r.book.checks.forEach((q,i)=>addMiss(misses,'reader:'+r.book.id+':'+i,{kind:'reader',ref:r.book.id,at:r.at,name:r.book.title,prompt:q.prompt,answer:r.answers[i],key:q.options[q.key],why:q.why,supported:true},r.correct[i]));
- }
- for(const e of sorted){
-  const p=e.payload;
-  if(e.kind!=='mission')continue;
-  if(p?.experience==='word-collection-v1'&&p.action==='recall'&&typeof p.answer==='string'&&words.cards.has(String(p.term).toLowerCase())&&(p.shown===true||p.answer.trim()))dates.push(e.at);
-  if(p?.experience==='reading-place-v1'&&books.books.has(p.book)&&Number.isInteger(p.section)&&(p.section>0||p.finished===true))dates.push(e.at);
-  if(p?.experience==='little-play-v1'&&Array.isArray(p.session?.deck)&&p.session.deck.length>=3&&p.session.index===p.session.deck.length)dates.push(e.at);
  }
  const checksDone=checks?[...checks.checkHistory(events).sessions.values()].filter(r=>r.done).sort((a,b)=>a.at.localeCompare(b.at)):[];
  for(const r of checksDone){
-  dates.push(r.at);
   if(checks.checkForms&&!checks.checkForms.has(r.form.id))continue;
   r.form.items.forEach((q,i)=>addMiss(misses,'check:'+r.form.id+':'+i,{kind:'check',ref:r.session,at:r.at,name:r.form.level+' · '+t('Reading & language check-in','Kiểm tra ngắn'),prompt:q.prompt,answer:r.answers[i],key:q.keys[0],why:q.why,supported:false},r.correct[i]));
  }
@@ -128,11 +108,11 @@ export function learningEvidence({events,progress,activities,course,academic,che
   const other=group&&[...activities.values()].find(a=>!a.retired&&a.id!==m.ref&&!familiarity.has(a.id)&&group.includes(a.focus));
   if(other)m.alternative=other.id;
  }
- const weekStart=new Date(now);weekStart.setHours(0,0,0,0);weekStart.setDate(weekStart.getDate()-6);
  let assisted=0,own=0;
  for(const answers of completedBooks.values())for(const [, ,support] of answers){if(support)assisted++;else own++;}
- return {finder:{completed:completedBooks.size,assisted,own},conversations,dictations,storyQuestions,dates,topics:[...topics.values()],mistakes,courseUnits,examRecords,books,words,checksDone,studySeconds:observedStudySeconds(events,weekStart.getTime(),now)};
+ return {finder:{completed:completedBooks.size,assisted,own},conversations,dictations,storyQuestions,dates:log.dates,topics:[...topics.values()],mistakes,courseUnits,examRecords,books,words,checksDone};
 }
+
 export function evidenceView(report,{events,readerReady,language}){
  const t=translate(language),goal=learningGoal(events,readerReady);
  const {topics,courseUnits,examRecords,books,words,checksDone}=report;
@@ -150,13 +130,12 @@ export function evidenceView(report,{events,readerReady,language}){
   [report.dictations.length,t('recordings transcribed','đoạn ghi âm đã chép'),'studio-dictation'],
   [report.storyQuestions,t('story questions answered','câu hỏi truyện kể đã trả lời'),'studio-stories']
  ];
- const duration=report.studySeconds<60?t('under one minute','dưới một phút'):Math.floor(report.studySeconds/60)+t(' min',' phút');
- const activityTime=goal.trackTime||report.studySeconds?'<p data-study-time>'+t('Active study time in the last seven days','Thời gian học trong bảy ngày qua')+' · '+(report.studySeconds?duration:t('No time recorded yet','Chưa ghi nhận'))+'</p>':'';
- return (goal.experience||goal.direction==='exam'?planLine(goal,null,language):'')+weekView(report.dates,goal.weekly,language)+activityTime+'<section class="progress-section"><div class="shelf-heading"><h2>'+t('Learning across the Atlas','Bài đã học')+'</h2>'+button('goals',t('My learning goal','Mục tiêu học'))+'</div><div class="companion-actions">'+counts.filter(([n])=>n).map(([n,label,action])=>button(action,n+' '+label)).join('')+'</div>'+
+ return (goal.experience||goal.direction==='exam'?planLine(goal,null,language):'')+'<section class="progress-section"><div class="shelf-heading"><h2>'+t('Learning across the Atlas','Bài đã học')+'</h2>'+button('goals',t('My learning goal','Mục tiêu học'))+'</div><div class="companion-actions">'+counts.filter(([n])=>n).map(([n,label,action])=>button(action,n+' '+label)).join('')+'</div>'+
  participation+(topics.length?'<h3>'+t('Skills you have practised','Kỹ năng đã luyện')+'</h3><ul class="evidence-list">'+topics.map(row=>'<li><strong>'+esc(row.name)+'</strong>'+t('Distinct questions','Câu đã gặp')+' · '+row.seen.size+' &nbsp; '+t('Correct without help','Đúng khi tự làm')+' · '+row.independent.size+' &nbsp; '+t('Recalled across days','Nhớ lại qua nhiều ngày')+' · '+row.spaced.size+'</li>').join('')+'</ul>':participation?'':'<p>'+t('Your lesson responses will build a record of reading, grammar and listening practice here.','Làm bài đầu tiên để xem các kỹ năng đã luyện.')+'</p>')+
  (readerReady?'<div class="companion-actions">'+button('review',t('Mistake notebook','Sổ tay ôn tập'))+button('check-ins',t('Reading & language check-in','Kiểm tra ngắn'))+'</div>':'')+
  (checksDone.length?'<p>'+t('Completed check-ins','Bài kiểm tra đã hoàn thành')+' · '+checksDone.length+'</p>':'')+'</section>';
 }
+
 export function notebookView(report,{language,opened,limit=12,filter='all',query=''}){
  const t=translate(language),m=report.mistakes;
  const heading='<section class="progress-section notebook-section" id="mistake-notebook"><h2>'+t('Mistake notebook','Sổ câu sai')+'</h2>';

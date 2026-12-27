@@ -160,11 +160,12 @@ test('Pages project preview mounts under its real prefix without exposing origin
   }
 });
 
-async function workerHarness() {
+async function workerHarness(examDownload) {
   const listeners = new Map(), stores = new Map();
   const scope = 'https://example.test/family/';
   const resource = new Map([['index.html', 'ATLAS SHELL'], ['src/main.js', 'export const local=true;'], ['data/published/atlas.json', '{"missions":[]}']]);
   const manifest = { schemaVersion: 1, releaseId: 'test-release', files: [...resource].map(([path, body]) => ({ path, sha256: digest(body), bytes: Buffer.byteLength(body) })) };
+  if(examDownload)manifest.files.push({path:'src/academic.js',sha256:digest('EXAM'),bytes:4,collections:['exams'],install:true});
   resource.set('offline-manifest.json', JSON.stringify(manifest));
   const caches = {
     async keys() { return [...stores.keys()]; }, async delete(name) { return stores.delete(name); },
@@ -178,10 +179,11 @@ async function workerHarness() {
   const fetchResource = async request => {
     if (!networkEnabled) throw new Error('offline');
     const url = new URL(typeof request === 'string' ? request : request.url);
+    if(examDownload&&url.href===scope+'src/academic.js')return examDownload();
     const body = resource.get(url.href.slice(scope.length));
     return new Response(body ?? 'NOT FOUND', { status: body === undefined ? 404 : 200 });
   };
-  const context = { URL, Response, Request, Uint8Array, crypto: webcrypto, caches, fetch: fetchResource,
+  const context = { URL, Response, Request, Uint8Array, setTimeout, crypto: webcrypto, caches, fetch: fetchResource,
     self: { registration: { scope }, clients: { claim: async () => {} }, skipWaiting: () => {}, addEventListener: (type, listener) => listeners.set(type, listener) } };
   vm.runInNewContext((await readFile(new URL('sw.js', root), 'utf8')).replaceAll('__ATLAS_RELEASE_ID__', 'test-release'), context);
   const dispatch = async type => { let result; listeners.get(type)({ waitUntil: promise => { result = promise; } }); await result; };
@@ -199,6 +201,10 @@ test('every actual built asset is accepted by the offline worker manifest gate',
  const context={URL,self:{registration:{scope:'https://example.test/family/'},addEventListener(){}}};
  vm.runInNewContext((await readFile(new URL('sw.js',root),'utf8')).replaceAll('__ATLAS_RELEASE_ID__',report.releaseId),context);
  assert.doesNotThrow(()=>context.validateManifest(manifest));
+ for(const file of manifest.files.filter(f=>f.collections)){
+  if(file.path.endsWith('.js')||file.path==='data/published/catalogue.json')assert.equal(file.install,true,file.path);
+  if(file.path.endsWith('.mp3')||file.path.includes('/search/'))assert.ok(!file.install,file.path);
+ }
  const bundle=manifest.files.find(file=>/^assets\/interface-[a-f0-9]{12}\.css$/.test(file.path));
  assert.ok(bundle,'The first screen loads a bundled interface stylesheet');
  const css=await readFile(new URL('dist/'+bundle.path,root),'utf8');
@@ -226,4 +232,18 @@ test('offline worker scopes its cache, preserves private boundaries, and never s
   assert.equal(await worker.request('src/main.js', { headers: { Authorization: 'Bearer private' } }), null);
   await assert.rejects(worker.request('data/published/missing.json'), /offline/);
   assert.equal(worker.stores.has('another-app-cache'), true);
+});
+
+test('the installed exam module retries a transient outage once and still rejects mismatched releases',async()=>{
+ let requests=0;
+ const worker=await workerHarness(()=>++requests===1?new Response('',{status:503}):new Response('EXAM'));
+ await worker.dispatch('install');
+ assert.equal(requests,2);
+ worker.offline();
+ assert.equal(await (await worker.request('src/academic.js')).text(),'EXAM');
+ assert.equal(await (await worker.request('src/academic.js')).text(),'EXAM');
+ assert.equal(requests,2);
+ const stale=await workerHarness(()=>new Response('DIFF'));
+ await assert.rejects(stale.dispatch('install'),/failed integrity check/);
+ assert.equal(stale.stores.size,0);
 });

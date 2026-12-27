@@ -169,9 +169,17 @@ export async function build({ sourceRoot = defaultRoot, config = null } = {}) {
   };
   files.set('build-report.json', Buffer.from(JSON.stringify(report, null, 2)));
   const collections=offlineCollections(files);
-  const cached = [...files].filter(([path]) => path !== 'sw.js').map(([path, body]) => ({ path, bytes: body.length, sha256: hash(body), ...(collections.has(path)?{collections:collections.get(path)}:{}) }));
+  // A running shell must be able to open every section after another
+  // deployment. Keep modules lazy in the page, but install a matching copy
+  // with the worker. Keep their pack memberships for download receipts.
+  const cached = [...files].filter(([path]) => path !== 'sw.js').map(([path, body]) => {
+    const groups=collections.get(path);
+    const install=groups&&(path.endsWith('.js')||path===anchor||
+      ['assets/atlas-scenes/topic-stamps.webp','assets/atlas-scenes/atlas-town.webp'].includes(path));
+    return {path,bytes:body.length,sha256:hash(body),...(groups?{collections:groups}:{}),...(install?{install:true}:{})};
+  });
   const bytes=entries=>entries.reduce((n,entry)=>n+entry.bytes,0);
-  if (bytes(cached.filter(entry=>!entry.collections))>6*1024*1024) throw new Error('Core offline shell exceeds 6 MiB. Move optional lessons out of startup.');
+  if (bytes(cached.filter(entry=>!entry.collections||entry.install))>6*1024*1024) throw new Error('Core offline shell exceeds 6 MiB. Move optional lessons out of startup.');
   if (bytes(cached)>112*1024*1024 || cached.length>2000) throw new Error('Offline library exceeds 112 MiB or 2,000 files.');
   files.set('offline-manifest.json', Buffer.from(JSON.stringify({ schemaVersion: 1, releaseId, files: cached }, null, 2)));
 

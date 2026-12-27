@@ -215,6 +215,27 @@ for(const engine of (process.env.ATLAS_MOBILE_ENGINES||'chromium,webkit').split(
   assert.equal(await p.locator('[data-slot=water] [data-prop=boat]').count(),1);
   await tap('workshop-next');
   checks.push('Moved a boat from sand to water by touch and continued to the next request');
+  // Fresh document and no service worker. WebKit keeps a rejected child
+  // import until a reload. Recovery must not start a paper or loop.
+  await tap('home');await p.reload();await ready();await tap('library');await skip();
+  await details('exam').tap();
+  let blocked=true,requests=0;
+  await p.route('**/src/academic-glosses.js',route=>{
+   requests++;
+   return blocked?route.abort():route.continue();
+  });
+  await tap('academic-track','ielts');
+  const recovery=p.locator('.atlas-dialog.error[open]');
+  await recovery.waitFor();await shot('exam-interrupted');
+  blocked=false;
+  await recovery.locator('.primary').tap();
+  await p.locator('#exam-learn-now').waitFor();await ready();await skip();
+  assert.ok(requests>=2);
+  await p.locator('#lesson-ielts-views').tap();await ready();await skip();
+  assert.match(await p.locator('main h1').innerText(),/Not Given/i);
+  assert.equal(await p.locator('[data-form=academic-paper]').count(),0);
+  await fits();await shot('exam-recovered-b2');
+  checks.push('A failed IELTS dependency recovers into the study shelf and opens a B2 lesson');
   assert.deepEqual(errors,[]);
   await writeFile(dir+'/'+engine+'-journeys.json',JSON.stringify({version:browser.version(),engine,measure,checks,errors},null,2));console.log(engine,browser.version(),measure,checks.length,'journeys');
  }finally{await ctx.close();await browser.close();}

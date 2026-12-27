@@ -86,13 +86,16 @@ export function saveReminderForm(owner,form,data,t){
 
 // Reread the local clock on each minute boundary to respect time-zone changes.
 // Replace only the status, never the lesson, focus or an in-progress tutorial.
-export function watchHomePlan(root,owner,html){
+export function watchStudyDate(root,owner,html,onChange){
  if(!root||!owner)return;
- let timer,current=root.innerHTML;
+ const date=()=>new Date().toDateString()+' '+Intl.DateTimeFormat().resolvedOptions().timeZone;
+ const initial=date();
+ let timer,current=html?.();
  const update=()=>{
   clearTimeout(timer);
   if(!root.isConnected||document.hidden)return;
-  const next=html();
+  if(date()!==initial){onChange();return;}
+  const next=html?.();
   if(next!==current){
    current=next;
    root.innerHTML=next;

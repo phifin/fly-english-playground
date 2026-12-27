@@ -1477,6 +1477,16 @@ try {
       const registration = await navigator.serviceWorker.ready;
       return registration.active?.state === 'activated' && Boolean(navigator.serviceWorker.controller);
     }), { timeoutMs: 120000, intervalMs: 100, description: 'the activated release worker controlling the actual page before offline reload' });
+    // A learner can keep this page across deployments. Every lazy entry
+    // needs its dependencies from this release even on its first visit.
+    const missing=await page.evaluate(async()=>{
+      const manifest=await (await fetch('./offline-manifest.json')).json();
+      const release=document.querySelector('meta[name="atlas-release"]').content;
+      const name=(await caches.keys()).find(key=>key.startsWith('atlas-static:')&&key.endsWith(':'+release));
+      const saved=new Set((await (await caches.open(name)).keys()).map(req=>req.url));
+      return manifest.files.filter(f=>f.path.endsWith('.js')&&!saved.has(new URL(f.path,location.href).href)).map(f=>f.path);
+    });
+    assert.deepEqual(missing,[],'Home, courses, paths, exams and listening must open with matching modules');
     await context.setOffline(true);
     await page.reload({ waitUntil: 'domcontentloaded' }); await ready();
     assert.equal(await activeId(), mainId);
