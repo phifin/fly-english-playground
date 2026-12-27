@@ -73,8 +73,18 @@ for(const engine of (process.env.ATLAS_MOBILE_ENGINES||'chromium,webkit').split(
   await shot('first-exam-lesson');await tap('section-tab','practice');await skip();
   await checkSurface(['.exam-suggestion','.exam-suggestion .exam-recommendation','.exam-filters','.exam-shelf li']);
   const pager=p.locator('.exam-library .shelf-pager'),field=pager.locator('input');
-  await field.fill('2');await field.press('Enter');await ready();
-  assert.equal(await field.inputValue(),'2');
+  const jumpButton=pager.locator('button[type=submit]');
+  assert.equal(await jumpButton.innerText(),'Đến trang');
+  for(const value of ['1','0','9999','']){
+   await field.fill(value);assert.ok(await jumpButton.isDisabled());
+  }
+  await field.fill('2');assert.ok(await jumpButton.isEnabled());
+  await field.press('Enter');await ready();
+  assert.equal(await field.inputValue(),'2');assert.ok(await jumpButton.isDisabled());
+  await pager.locator('[data-action=academic-page]').last().hover();
+  const hint=p.locator('#atlas-action-tip');
+  await hint.waitFor();assert.match(await hint.textContent(),/Trang sau · 3/);
+  await p.keyboard.press('Escape');await hint.waitFor({state:'detached'});
   for(const width of [390,320,1024]){
    await p.setViewportSize({width,height:700});
    await p.evaluate(large=>document.documentElement.style.fontSize=large?'125%':'',width===320);
@@ -93,6 +103,7 @@ for(const engine of (process.env.ATLAS_MOBILE_ENGINES||'chromium,webkit').split(
   }
   await p.setViewportSize({width:360,height:640});
   await tap('academic-page','2');assert.equal(await field.inputValue(),'3');
+  assert.equal(await hint.count(),0,'Touch goes straight to the requested page');
   await tap('academic-page','1');assert.equal(await field.inputValue(),'2');
   checks.push('Jump to page two with Enter, use both arrows and check the pager at 390, 320 (125% text) and 1024 px');
   await p.goBack();await p.waitForFunction(()=>!!document.querySelector('.study-area[open] summary[data-study-category=exam]'));await ready();

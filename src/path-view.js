@@ -61,7 +61,7 @@ function routeWindow(items,s,t){
  const tools=`<form class="route-search" data-form="route-search" role="search" data-search-ids="${esc(items.map(u=>u.id).join(' '))}">
  <input type="search" name="q" value="${esc(query)}" maxlength="80" placeholder="${label}" aria-label="${label}">
  <button class="primary">${t('Search','Tìm')}</button>
- ${query?button('path-clear-search','',t('Clear','Xóa'),'text-button'):''}</form>
+ ${query?button('path-clear-search','',t('Clear search','Xóa tìm kiếm'),'text-button'):''}</form>
  <p role="status" tabindex="-1" class="route-range">${rows.length?t(`Lessons ${start+1}–${Math.min(start+size,rows.length)} of ${rows.length}`,`Bài ${start+1}–${Math.min(start+size,rows.length)} trong ${rows.length} bài`):
  query?t('No matches. Try a shorter phrase.','Chưa tìm thấy bài phù hợp. Thử gõ ít từ hơn.'):t('No unfinished lessons here.','Bạn đã hoàn thành các bài trong nhóm này.')}</p>`;
  return {rows:rows.slice(start,start+size),tools,pager:shelfPager('path-route-page',page,pages,t)};

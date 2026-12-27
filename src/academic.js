@@ -26,8 +26,9 @@ export {examPlan} from './academic-plan.js';
 const escape = value => String(value ?? '').replace(/[&<>"']/g, c =>
   ({'&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;'}[c]));
 const english = value => '<span lang="en" translate="no">' + escape(value) + '</span>';
-const button = (label, action, value = '', cls = '') =>
-  '<button type="button" class="' + cls + '" data-action="' + action + '" data-value="' + escape(value) + '">' + escape(label) + '</button>';
+const button = (label, action, value = '', cls = '', tip = '') =>
+  '<button type="button" class="' + cls + '" data-action="' + action + '" data-value="' + escape(value) + '"' +
+  (tip ? ' data-tip="' + escape(tip) + '"' : '') + '>' + escape(label) + '</button>';
 export const isAcademicTrack = id => Object.hasOwn(academicTracks, id);
 export function elapsedLabel(ms) {
   const seconds = Math.floor(ms / 1000);
@@ -331,8 +332,10 @@ function checkpointView(set, progress, records, t) {
     <p class="exam-stats">${paperStats(set,t,set.targetMinutes)}
       <span>${progress.seen.has(set.id) ? t('Previously opened','Đã từng mở') : t('Unopened','Chưa mở')}</span>${previous ? '<span>' + t('Last result','Lần gần nhất') + ' ' + scoreText(previous) + '</span>' : ''}</p></div>
     <div class="exam-controls">${button(open ? t('Resume checkpoint','Làm tiếp') : t('Open checkpoint','Làm bài'),'academic-start',set.id)}
-    ${open ? '' : button(t('Time this attempt','Bấm giờ'),'academic-timed',set.id,'text-button')}
-    ${!open && supportsRehearsal(set)?button(t('Timed rehearsal','Thi thử tính giờ'),'academic-rehearse',set.id,'text-button'):''}</div></article>`;
+    ${open ? '' : button(t('Time this attempt','Bấm giờ'),'academic-timed',set.id,'text-button',
+      t('Track how long you take. Submit when you finish.','Đồng hồ đếm thời gian làm bài. Bạn tự nộp khi làm xong.'))}
+    ${!open && supportsRehearsal(set)?button(t('Timed rehearsal','Thi thử tính giờ'),'academic-rehearse',set.id,'text-button',
+      t('Start a countdown. Answers are submitted automatically when time runs out.','Đồng hồ đếm ngược. Khi hết giờ, Atlas tự nộp bài.')):''}</div></article>`;
 }
 function skillSummary(records, t) {
   const skills = trackSkills(records);

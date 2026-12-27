@@ -183,7 +183,7 @@ function choose(track,records,t){
  <div class="path-example"><strong>${t('10 questions · guided practice','10 câu · luyện có hỗ trợ')}</strong>
  <p>${t('Check each answer against the source. You can stop and resume here. Practice does not change your assessed level.','So từng câu với bản gốc. Bạn có thể dừng và quay lại đây để làm tiếp. Kết quả bài luyện này không làm thay đổi mức đánh giá.')}</p>
  ${button('drill-open',next,(records.drafts.has(next)?t('Continue','Tiếp tục'):records.done.has(next)?t('Review','Xem lại'):t('Start','Bắt đầu'))+' · '+n+' / '+track.count,'primary')}</div>
- ${track.count>1?`<form class="field-answer" data-form="drill-number"><label>${t('Round number','Lượt số')} <input required type="number" min="1" max="${track.count}" name="number" inputmode="numeric" value="${n}"></label><button>${t('Open','Mở')}</button></form>`:''}
+ ${track.count>1?`<form class="field-answer" data-form="drill-number"><label>${t('Round number','Lượt số')} <input required type="number" min="1" max="${track.count}" name="number" inputmode="numeric" value="${n}"></label><button data-tip="${t('Open the round you entered','Mở lượt có số bạn vừa nhập')}">${t('Open round','Mở lượt')}</button></form>`:''}
  ${history.length?`<h2>${t('Recent rounds','Các lượt gần đây')}</h2><div class="path-actions">${history.slice(0,6).map(id=>button('drill-open',id,(records.drafts.has(id)?t('Resume','Tiếp tục'):t('Review','Xem lại'))+' · '+directory.locate(id).number)).join('')}</div>`:''}
  ${button('unit',areas[track.area][2],t('Learn this skill','Học kỹ năng này'),'text-button')}`;
 }

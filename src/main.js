@@ -1,7 +1,7 @@
 import {pageTopic} from './page-guide.js';
 import {installSearch,searchButton} from './search-ui.js';
 import {sectionTabs,selectTab,revealTab,tabKeyboard} from './section-tabs.js';
-import {pageTarget} from './lesson-shelf.js';
+import {syncPageJump} from './lesson-shelf.js';
 import {guideArt} from './guide-art.js';
 import {adventureLibrary} from './adventure-library.js';
 import {learningHome,studyPath} from './learning-home.js';
@@ -418,7 +418,7 @@ function renderGuidance(previousCoach,automatic=false){
  const icon=tour||hasExplanation?'<svg aria-hidden="true" viewBox="0 0 24 24" width="23" height="23" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linejoin="round"><circle cx="12" cy="12" r="9.25"/><path d="m16 8-2.5 5.5L8 16l2.5-5.5Z" fill="currentColor" stroke-width="1.2"/></svg>':'<span aria-hidden="true">?</span>';
  const helpPage=topic==='help-page';
  const label=helpPage?t('How to use Help','Cách dùng trang này'):topic==='level-options'?t('Compare my options','Tìm hiểu từng cách'):helpLabel;
- const helpButton=btn(icon+(helpPage||topic==='level-options'?label:''),'guide-replay','data-value="'+topic+'" aria-label="'+label+'" title="'+label+'"',tour||hasExplanation?'help-launcher page-compass':'help-launcher guide-question');
+ const helpButton=btn(icon+(helpPage||topic==='level-options'?label:''),'guide-replay','data-value="'+topic+'" aria-label="'+label+'"',tour||hasExplanation?'help-launcher page-compass':'help-launcher guide-question');
  const existing=app.querySelector('.help-launcher');
  if(existing&&existing.dataset.value!==topic)existing.remove();
  if(!app.querySelector('.help-launcher')){
@@ -863,7 +863,7 @@ function canSearch(){
   &&!(ui.screen==='academic'&&academic.set);
 }
 function header(){
- const navigation=profile&&learningStart().established&&!['entry','onboard','little','memory','placement'].includes(ui.screen)?`<nav class="main-nav" aria-label="${t('Main navigation','Điều hướng chính')}">${[['home',t('Home','Trang chủ')],['library',t('Study','Học')],['journal',t('Progress','Tiến bộ')],['help',t('Help','Hướng dẫn')]].map(([route,label])=>`<button type="button" data-action="${route}">${label}${route==='review'&&progress.due.length?` <span class="badge">${progress.due.length}</span>`:''}</button>`).join('')}</nav>`:'';
+ const navigation=profile&&learningStart().established&&!['entry','onboard','little','memory','placement'].includes(ui.screen)?`<nav class="main-nav" aria-label="${t('Main navigation','Điều hướng chính')}">${[['home',t('Home','Trang chủ')],['library',t('Study','Học')],['journal',t('Progress','Tiến bộ')],['help',t('Help','Hướng dẫn')]].map(([route,label])=>`<button type="button" data-action="${route}">${label}</button>`).join('')}</nav>`:'';
  return `<header class="masthead"><a class="wordmark" href="#" aria-label="The Unfolding Atlas" data-action="home"><img src="./assets/atlas-mark.svg" alt="" width="34" height="34"><span><span class="wordmark-prefix">The Unfolding </span><strong>Atlas</strong></span></a><span class="edition">${t('Play. Learn. Grow.','Chơi vui, học mỗi ngày.')}</span>${navigation}${navigation&&canSearch()?searchButton(t):''}<div class="guidance-switch" role="group" aria-label="${t('Interface language','Ngôn ngữ giao diện')}"><button type="button" data-action="guidance-language" data-value="en" lang="en" aria-label="EN · English" aria-pressed="${language()==='en'}"><span class="language-long">English</span><span class="language-short" aria-hidden="true">EN</span></button><button type="button" data-action="guidance-language" data-value="vi" lang="vi" aria-label="VI · Tiếng Việt" aria-pressed="${language()==='vi'}"><span class="language-long">Tiếng Việt</span><span class="language-short" aria-hidden="true">VI</span></button><span class="language-marker" aria-hidden="true"></span></div>${accountHeader({status:identityStatus(),profile,language:language()})}
  </header>`;
 }
@@ -1361,6 +1361,7 @@ function render(focusHeading=false){
    if(el.tagName==='SELECT'&&![...el.options].some(option=>option.value===value.value))return;
    el.value=value.value;if(el.type==='checkbox'||el.type==='radio')el.checked=value.checked;
   });
+  if(form.dataset.form==='shelf-page')syncPageJump(form.elements.namedItem('page'));
   const details=form.closest('details');if(details&&saved.open!==undefined)details.open=saved.open;
   [...form.querySelectorAll('details')].forEach((detail,index)=>{if(saved.disclosures[index]!==undefined)detail.open=saved.disclosures[index];});
  }
@@ -2068,6 +2069,7 @@ app.addEventListener('paper-change',e=>{
  saveExamDraft(academic).catch(reportError);
 });
 app.addEventListener('input',e=>{
+ if(e.target.form?.dataset.form==='shelf-page'){syncPageJump(e.target);return;}
  if(ui.screen==='paths'&&pathState?.study&&e.target.closest('[data-form="book-answer"]')){
   pathState.typed=e.target.value.slice(0,220);pathState.dirty=true;
   if(!e.isComposing)queueDraft();return;
@@ -2172,7 +2174,7 @@ app.addEventListener('compositionend',e=>{
 app.addEventListener('submit',e=>{e.preventDefault();const form=e.target,data=new FormData(form,e.submitter);run(async()=>{
  if(form.dataset.form==='shelf-page'){
   const {destination}=form.dataset,input=form.elements.namedItem('page');
-  const value=pageTarget(destination,input.valueAsNumber,Number(input.max));
+  const value=syncPageJump(input);
   if(value!==null)await action(destination,{dataset:{value}});
   return;
  }

@@ -27,7 +27,7 @@ export function guideView({topic,automatic=false,language='en',complete=false,he
   const advance=step.index===step.total-1?'guide-complete':'guide-next';
   return `<aside class="guide-bubble screen-tour" data-guide-mode="tour"${automatic?' data-guide-automatic':''} data-guide-topic="${topic}" aria-label="${t('Page tour','Hướng dẫn trang này')}">
     <div class="tour-heading">${guidePortrait()}<div>${step.total>1?`<span class="guide-step-count">${t('Page tour ·','Bước')} ${step.index+1}/${step.total}</span>`:''}<strong id="guide-tour-title">${t(...step.title)}</strong></div></div>
-    ${offerSkip?'':`<button type="button" class="tour-close" data-action="guide-skip" data-value="${topic}" aria-label="${t('Close tour','Đóng hướng dẫn')}" title="${t('Close tour','Đóng hướng dẫn')}"><span aria-hidden="true">×</span></button>`}
+    ${offerSkip?'':`<button type="button" class="tour-close" data-action="guide-skip" data-value="${topic}" aria-label="${t('Close tour','Đóng hướng dẫn')}"><span aria-hidden="true">×</span></button>`}
     <p id="guide-tour-copy">${guideText(t(...step.copy))}</p><div class="tour-actions">
     ${offerSkip?`<button type="button" data-action="guide-skip" data-value="${topic}">${t('Skip','Bỏ qua')}</button>`:''}
     ${topic==='home'&&step.index===0&&!help?`<button type="button" data-action="atlas-tour">${t('Explore Atlas','Khám phá Atlas')}</button>`:''}

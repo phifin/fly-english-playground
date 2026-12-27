@@ -439,6 +439,10 @@ try {
   }
   async function noOverflow() { assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), true, 'The 390px layout must not overflow horizontally.'); }
   async function axe(label, target = page) {
+    const unnamed=await target.locator('button:visible, [role=button]:visible').evaluateAll(buttons=>buttons
+      .filter(b=>!/[\p{L}\p{N}]/u.test(b.textContent)&&!b.getAttribute('aria-label')?.trim())
+      .map(b=>b.dataset.action||b.className||b.outerHTML.slice(0,80)));
+    assert.deepEqual(unnamed,[], 'Icon buttons need a name for assistive technology and hover help on '+label);
     if (!axePath) return;
     const result = await target.evaluate(async () => window.axe.run(document, { runOnly: { type: 'tag', values: ['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa'] } }));
     report.axe ??= []; report.axe.push({ page: label, violations: result.violations.map(({ id, impact, nodes }) => ({ id, impact, targets: nodes.map(node => node.target), details:nodes.map(node=>({target:node.target,summary:node.failureSummary})) })) });

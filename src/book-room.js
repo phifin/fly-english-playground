@@ -104,7 +104,7 @@ function introduction(s,t){
  return `${returnToList(t)}<p class="path-cap">${entry.level} · ${mode?esc(t(...entry.summary.goal)):'Atlas Original'}</p>
  <h1>${title(entry,t)}</h1>
  ${b?`<p><strong>${esc(t(...b.goal))}</strong></p>${needed.length?`<div class="path-actions">${t('Useful first','Nên học trước')} ${needed.join(' ')}</div>`:''}<p>${esc(t(...b.teach))}</p>`:
- `<p>${esc(t(...method))}</p><form class="field-answer" data-form="book-position"><label>${t('Round','Lượt')} <input class="book-position" name="position" type="number" required min="1" max="${entry.summary.rounds}" value="${s.position}"> / ${entry.summary.rounds.toLocaleString()}</label><button>${t('Open','Mở')}</button></form>`}
+ `<p>${esc(t(...method))}</p><form class="field-answer" data-form="book-position"><label>${t('Round','Lượt')} <input class="book-position" name="position" type="number" required min="1" max="${entry.summary.rounds}" value="${s.position}"> / ${entry.summary.rounds.toLocaleString()}</label><button data-tip="${t('Open the round you entered','Mở lượt có số bạn vừa nhập')}">${t('Open round','Mở lượt')}</button></form>`}
  <div class="path-example"><strong>${t('Worked example','Ví dụ có lời giải')}</strong><p lang="en">${esc(b?.example??method[2])}</p>${b?`<p>${esc(t(...b.why))}</p>`:''}</div>
  <div class="path-actions">${btn('start',b?t('Try with guidance','Làm thử có gợi ý'):t('Start this round','Bắt đầu lượt này'),'','primary')}${btn('save',t('Keep offline','Giữ ngoại tuyến'))}
  ${note(t('How saving works','Cách lưu'),t('Keep this public book and its audio on your device. Answers belong to your learner profile.','Bộ bài và âm thanh được lưu trên máy để dùng chung. Atlas lưu riêng câu trả lời theo từng hồ sơ.'))}</div>

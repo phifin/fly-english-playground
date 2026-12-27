@@ -3,7 +3,8 @@ import {escapeText as esc} from './learning-doors.js';
 const magnifier='<svg aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg>';
 export function searchButton(t){
  const label=t('Find lessons','Tìm bài học');
- return `<button type="button" class="open-search" data-action="find-lessons" aria-haspopup="dialog" aria-keyshortcuts="Control+k Meta+k" title="${label}">${magnifier}<span>${label}</span><kbd>${navigator.platform?.includes('Mac')?'⌘':'Ctrl'} K</kbd></button>`;
+ const key=navigator.platform?.includes('Mac')?'⌘':'Ctrl';
+ return `<button type="button" class="open-search" data-action="find-lessons" aria-haspopup="dialog" aria-keyshortcuts="Control+k Meta+k" data-tip="${t('Search all lessons','Tìm trong tất cả bài học')} · ${key} K">${magnifier}<span>${label}</span><kbd>${key} K</kbd></button>`;
 }
 
 function palette(t){
@@ -167,7 +168,7 @@ export function installSearch({app,t,scopeFor,select,shortcut}){
  });
  document.addEventListener('input',e=>{if(!composing&&!e.isComposing&&supported(e.target))search(e.target);});
  document.addEventListener('keydown',e=>{
-  if(composing||e.isComposing||e.keyCode===229)return;
+  if(e.defaultPrevented||composing||e.isComposing||e.keyCode===229)return;
   if((e.ctrlKey||e.metaKey)&&!e.altKey&&!e.shiftKey&&e.key.toLowerCase()==='k'&&!document.querySelector('dialog[open]')){
    const trigger=app.querySelector('[data-action="find-lessons"]');
    if(trigger){e.preventDefault();shortcut(trigger);}

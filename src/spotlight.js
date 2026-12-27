@@ -37,10 +37,9 @@ export function mountSpotlight({root,target,bubble,onEscape,revealTarget=true,pr
   if(!upcoming||!arrow)return;
   const r=upcoming.target?.getBoundingClientRect();
   const direction=!r?.height?'→':r.top<viewport.top?'↑':r.bottom>viewport.top+viewport.height?'↓':'→';
-  if(arrow.textContent===direction&&forward.title)return;
+  if(arrow.textContent===direction&&forward.hasAttribute('aria-label'))return;
   const cue=direction==='↓'?(vi?'Cuộn xuống':'Scroll down'):direction==='↑'?(vi?'Cuộn lên':'Scroll up'):(vi?'Tiếp':'Next');
   arrow.textContent=direction;
-  forward.title=cue+' · '+upcoming.title[vi?1:0];
   forward.setAttribute('aria-label',(vi?'Tiếp':'Next')+(direction==='→'?'':' · '+cue)+' · '+upcoming.title[vi?1:0]);
  }
  const task=target.closest('.activity-panel');

@@ -8,12 +8,12 @@ import {readingProgress, vocabularyProgress, wordKey} from './reading-progress.j
 import {storyCover, storyCredits, storyPlayer, storyReplay, storySpread} from './picture-library-view.js';
 import {bookCover} from './course-reader-art.js';
 import {readerEvidence} from './course-reader-evidence.js';
+import {courseLevels as levels,levelLabel} from './lesson-shelf.js';
 import {pageSlice,pager} from './course-discovery.js';
 import {guideArt} from './guide-art.js';
 
 const books = new Map(readingBooks.map(book => [book.id, book]));
 const notes = new Map(grammarNotes.map(note => [note.unit, note]));
-const levels = ['A1','A2','B1','B2','C1','C2'];
 const marker = /\[\[([^\]]+)\]\]/g;
 const plain = text => text.replace(marker, '$1');
 const escape = value => String(value ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -355,7 +355,7 @@ export function libraryView({state,language,events,units,unit}) {
     return section(`${back}<header class="academic-heading course-mast reader-mast"><div><h1>${t('Reading library','Thư viện bài đọc')}</h1><p>${t('Stories, field notes and essays.','Truyện, bút ký và tiểu luận.')}</p><div class="word-tools">${button(t('Listen to fables','Nghe truyện ngụ ngôn'),'studio-stories','','text-button')}</div></div><img class="course-scene" src="./assets/atlas-scenes/reading.webp" alt="" width="560" height="373" decoding="async"></header>
       ${recent ? `<div class="reader-resume"><span>${t('Your bookmark','Trang đang đọc')} · ${last.section+1}/${recent.pages.length}</span>${button(t('Continue','Đọc tiếp')+' · '+recent.title,'course-book',recent.id,'primary')}</div>` : ''}
       <h2 class="shelf-title">${t('Choose a book','Chọn bài đọc')}</h2><div class="course-filters" role="group" aria-label="${t('Reading level','Trình độ bài đọc')}">${Object.entries(bands).map(([key,labels])=>button(t(...labels),'course-shelf-band',key,'',`aria-pressed="${key===active}"`)).join('')}</div>
-      <form class="reference-search shelf-search" data-form="shelf-search"><label>${t('Title, word or topic','Tên truyện, từ vựng hoặc chủ đề')}<input type="search" name="shelfQuery" maxlength="80" value="${escape(state.shelfQuery)}"></label><button>${t('Search','Tìm')}</button>${state.shelfQuery?button(t('Clear','Xóa'),'course-shelf-clear','','text-button'):''}</form>
+      <form class="reference-search shelf-search" data-form="shelf-search"><label>${t('Title, word or topic','Tên truyện, từ vựng hoặc chủ đề')}<input type="search" name="shelfQuery" maxlength="80" value="${escape(state.shelfQuery)}"></label><button>${t('Search','Tìm')}</button>${state.shelfQuery?button(t('Clear search','Xóa tìm kiếm'),'course-shelf-clear','','text-button'):''}</form>
       <p class="shelf-count" tabindex="-1" role="status">${found.length?t(found.length===1?'1 book':found.length+' books',found.length+' bài đọc'):t('No matches. Try a different word or level.','Chưa tìm thấy. Hãy thử từ khóa hoặc trình độ khác.')}</p>
       <div class="reading-shelf illustrated-shelf">${view.items.map(book => `<article>${book.code?storyCover(book):bookCover(book.id)}<div><p class="book-meta">${book.level} · ${book.code?t('Narrated','Có giọng đọc')+' · '+book.pages.length+t(' pages',' trang'):escape(loc(book.genre))}</p><h3 lang="en" translate="no">${escape(book.title)}</h3><p>${escape(loc(book.intro))}</p>${button(reading.books.get(book.id)?.currentDone ? t('Read again','Đọc lại') : reading.books.has(book.id) ? t('Continue reading','Đọc tiếp') : t('Open book','Mở bài đọc'),'course-book',book.id,'reader-open')}${checked.has(book.id)?button(t('Last reading check','Bài đọc hiểu gần nhất'),'course-read-result',book.id,'text-button'):''}</div></article>`).join('')}</div>${pager(view,'course-shelf-page',t)}
       <nav class="reading-further" aria-label="${t('More to explore','Khám phá thêm')}">
@@ -408,7 +408,7 @@ export function libraryView({state,language,events,units,unit}) {
     const found=grammarNotes.filter(note=>note.level===band&&match(foldTerms([...note.title,note.pattern].join(' '))));
     const view=pageSlice(found,state.notePage,8);
     return section(`${back}${title('manual',t('Grammar & usage','Ngữ pháp và cách dùng'),t('Choose a pattern, compare examples, then try it in a lesson.','Chọn một mẫu, so sánh các ví dụ rồi áp dụng vào bài luyện.'))}
-      <nav class="region-strip" aria-label="${t('Handbook level','Mức của sổ tay')}">${levels.map(level=>button(level,'course-grammar-band',level,'',`aria-pressed="${level===band}"`)).join('')}</nav>
+      <nav class="region-strip" aria-label="${t('Handbook level','Mức của sổ tay')}">${levels.map(level=>button(level,'course-grammar-band',level,'',`aria-label="${levelLabel(level,t)}" aria-pressed="${level===band}"`)).join('')}</nav>
       ${collectionSearch(state.grammarQuery,t('Grammar rule or pattern','Quy tắc hoặc mẫu câu'),found.length,t)}
       <ul class="grammar-list">${view.items.map(note=>`<li><div><h2>${escape(loc(note.title))}</h2><p>${en(note.pattern)}</p></div>${button(t('Read note','Xem cách dùng'),'course-note',note.unit)}</li>`).join('')}</ul>${pager(view,'course-collection-page',t)}`);
   }

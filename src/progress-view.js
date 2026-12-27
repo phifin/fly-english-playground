@@ -47,7 +47,7 @@ function discoveries({progress,missions,language,evidence,creations},t){
  const collection=missions.filter(m=>progress.rewards.has(m.id)).map(m=>`<li>
   ${emblem(REGIONS.find(r=>r.level===m.level).icon)}
   <div><strong>${esc(m.reward[language])}</strong><small>${m.level} · ${esc(m.title[language])}</small></div>
-  ${link('begin','↗','',`data-id="${m.id}" aria-label="${esc(m.title[language])}"`)}</li>`);
+  ${link('begin','↗','',`data-id="${m.id}" aria-label="${t('Open lesson','Mở bài')} · ${esc(m.title[language])}"`)}</li>`);
  return `<section class="creative-history"><h2>${t('Games & creations','Trò chơi và tác phẩm')}</h2>
   ${fieldNotes(evidence,language)}
   <section class="panel"><h2>${t('Your discoveries','Khám phá của bạn')}</h2>

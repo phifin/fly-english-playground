@@ -41,6 +41,7 @@ button.context-help span {display:grid;place-items:center;font:700 .9rem/1 syste
 button.context-help:hover,button.context-help[aria-expanded=true] {background:#dfebe0;color:#183f32}
 button.context-help:focus-visible {outline:3px solid #86601e;outline-offset:1px}
 .context-tip {position:fixed;z-index:1050;box-sizing:border-box;width:max-content;max-width:min(34ch,calc(100vw - 16px));max-height:calc(100dvh - 16px);overflow:auto;white-space:pre-line;overflow-wrap:anywhere;padding:.85rem 1rem;border-radius:14px;background:#244a3c;color:#fffdf4;box-shadow:0 6px 24px #13342633;font-size:.94rem;line-height:1.5}
+.context-tip.action-tip {padding:.45rem .72rem;border-radius:.55rem;font-size:.9rem;line-height:1.4;font-weight:550;text-align:start;box-shadow:0 3px 10px #13342625}
 .academic-room {max-width:68rem;margin:0 auto 2rem}
 .academic-heading {display:flex;align-items:center;gap:clamp(.8rem,2vw,1.7rem);padding:.6rem 0 1.35rem;border-bottom:var(--atlas-rule);margin:.6rem 0 1rem}
 .academic-heading .guide-art {margin:0;width:clamp(60px,12vw,128px);height:auto;flex:none}

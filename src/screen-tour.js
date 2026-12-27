@@ -17,7 +17,7 @@ const tours = {
     stop('find','.field-search',['Narrow the results','Lọc bài luyện'],['Try a phrase or a topic and choose a skill.','Nhập chủ đề hoặc cụm từ cần tìm. Chọn thêm kỹ năng nếu có quá nhiều kết quả.']),
     stop('step','.path-list .path-line',['Open a lesson','Mở bài học'],['Read the title and goal. Select a lesson whenever you are ready.','Xem mỗi bài giúp bạn làm được gì rồi chọn tên bài để bắt đầu.']),
     stop('pick','.path-tabs',['Your study tools','Chọn cách tìm bài'],['Choose a route, explore a skill, find a practice set or take on a project.','Mở lộ trình để học theo thứ tự, chọn một kỹ năng để luyện riêng hoặc thử làm dự án.']),
-    stop('page','.shelf-pager',['Jump to a page','Chuyển trang'],['Use the arrows for nearby pages. Enter a page number and choose **Go** or press Enter to jump. Your filters stay in place.','Dùng mũi tên để sang trang trước hoặc sau. Để đến một trang cụ thể, nhập số trang rồi bấm **Đi** hoặc nhấn Enter. Bộ lọc vẫn được giữ nguyên.'])
+    stop('page','.shelf-pager',['Jump to a page','Chuyển trang'],['Use the arrows for nearby pages. Enter a page number and choose **Go to page** or press Enter to jump. Your filters stay in place.','Dùng mũi tên để sang trang trước hoặc sau. Để đến một trang cụ thể, nhập số trang rồi bấm **Đến trang** hoặc nhấn Enter. Bộ lọc vẫn được giữ nguyên.'])
   ],
   'level-options': [
     stop('basics','[data-action="entry-beginner"]',['New to English?', 'Bạn mới học tiếng Anh?'],

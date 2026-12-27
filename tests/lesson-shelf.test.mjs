@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {pageTarget,shelfPager,exampleText} from '../src/lesson-shelf.js';
+import {pageTarget,shelfPager,exampleText,syncPageJump} from '../src/lesson-shelf.js';
 import {route,sequence} from '../src/path-model.js';
 import {pathView,visitPath} from '../src/path-session.js';
 import {waitLabel} from '../src/foreground-wait.js';
@@ -18,6 +18,22 @@ test('Shelf destinations are bounded, with offsets only for collections that use
  assert.equal(shelfPager('context-page',0,1,vi),'');
  assert.doesNotMatch(shelfPager('context-page',0,10,vi),/Trang trước/);
  assert.doesNotMatch(shelfPager('context-page',9,10,vi),/Trang sau/);
+});
+
+test('A jump names its destination and only submits a different valid page',()=>{
+ const submit={textContent:'Đến trang',dataset:{}};
+ const form={dataset:{destination:'path-book-page'},querySelector:()=>submit};
+ const input={form,defaultValue:'2',max:'14',dataset:{tip:'Chọn trang khác'}};
+ for(const valueAsNumber of [2,NaN,0,15,1.5]){
+  assert.equal(syncPageJump({...input,valueAsNumber}),null);
+  assert.equal(submit.disabled,true);
+  assert.equal(submit.dataset.tip,input.dataset.tip);
+ }
+ assert.equal(syncPageJump({...input,valueAsNumber:4}),'21');
+ assert.equal(submit.disabled,false);
+ assert.equal(submit.dataset.tip,'Đến trang 4');
+ assert.match(shelfPager('context-page',1,4,vi),/Trang sau · 3 \/ 4/);
+ assert.match(shelfPager('context-page',1,4,en=>en),/>Go to page<\/button>/);
 });
 
 test('IELTS lists every lesson once and returns to the same five-item group after a lesson',async()=>{

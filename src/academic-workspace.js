@@ -36,14 +36,14 @@ export function paperNavigation(set,t,clock) {
   const sequential=clock && set.track==='toefl';
   return `<nav aria-label="${t('Move between questions','Chuyển câu hỏi')}" class="paper-navigation">
     <button type="button" data-step="-1" aria-label="${t('Previous question','Câu trước')}">←</button>
-    <button type="button" data-paper-overview aria-haspopup="dialog">${sequential?t('Finish','Nộp bài'):t('Review','Xem lại')} <b data-paper-position></b></button>
+    <button type="button" data-paper-overview aria-haspopup="dialog" data-tip="${t('Review your progress before submitting','Xem số câu đã làm trước khi nộp bài')}">${sequential?t('Finish','Nộp bài'):t('Review','Xem lại')} <b data-paper-position></b></button>
     <button type="button" data-step="1" aria-label="${t('Next question','Câu sau')}">→</button>
     ${clock}
     <dialog class="paper-dialog" data-overview aria-labelledby="paper-overview-title">
       <header><h2 id="paper-overview-title">${t('Review answers','Xem lại bài làm')}</h2><button type="button" data-close>${t('Close','Đóng')}</button></header>
       <p data-progress-summary></p>
       ${clock?`<span class="paper-time">${t('Time left','Còn lại')} <b data-time-copy></b></span>`:''}
-      <div class="paper-positions">${sequential?'':set.items.map((_,i)=>`<button type="button" data-position="${i}"><b>${i+1}</b><span></span></button>`).join('')}</div>
+      <div class="paper-positions">${sequential?'':set.items.map((_,i)=>`<button type="button" data-position="${i}" data-tip="${t('Go to question','Đến câu')} ${i+1}"><b>${i+1}</b><span></span></button>`).join('')}</div>
       <button type="button" class="primary" data-paper-finish></button>
     </dialog>
   </nav>`;
@@ -110,6 +110,7 @@ export function attachPaper(root,set) {
       field.toggleAttribute('data-current',here);
       if (flag) {
         flag.setAttribute('aria-pressed',flagged);
+        flag.dataset.tip=flagged?t('Remove this mark','Bỏ đánh dấu câu này'):t('Mark this question to find it again before submitting','Đánh dấu để dễ tìm lại câu này trước khi nộp bài');
         flag.querySelector('span').textContent=flagged?t('Marked for review','Đã đánh dấu'):t('Mark for review','Đánh dấu xem lại');
       }
       const jump=jumps[i];

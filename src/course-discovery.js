@@ -1,14 +1,10 @@
 import {lessonStamp} from './lesson-art.js';
 import {sectionTabs} from './section-tabs.js';
-import {shelfPager} from './lesson-shelf.js';
+import {shelfPager,courseLevels,levelLabel,levelName} from './lesson-shelf.js';
 import {foldTerms,lessonMatcher,collectionSearch} from './lesson-search.js';
 import {grammarNotes} from './grammar-notes.js';
 
-export const courseLevels = ['A1','A2','B1','B2','C1','C2'];
-const levels = {
-  A1:['First steps','Mới bắt đầu'], A2:['Everyday basics','Cơ bản'], B1:['Independent','Trung cấp'],
-  B2:['Upper intermediate','Trên trung cấp'], C1:['Advanced','Nâng cao'], C2:['Proficient','Thành thạo'],
-};
+export {courseLevels};
 const skills = {
   all:['All skills','Mọi kỹ năng'], grammar:['Grammar','Ngữ pháp'], expressions:['Vocabulary','Từ vựng'],
   communication:['Conversation','Giao tiếp'], reading:['Reading','Đọc hiểu'],
@@ -91,7 +87,7 @@ function filters(state,t){
   <div class="course-filters" role="group" aria-label="${t('Skill','Kỹ năng')}">${Object.entries(skills).map(([key,labels])=>`<button type="button" data-action="course-focus" data-value="${key}" ${selected(skill,key)}>${icon(key)}${t(...labels)}</button>`).join('')}</div>
   <div class="course-levels" role="group" aria-label="${t('Level','Trình độ')}">
     ${button(t('All levels','Mọi trình độ'),'course-band','all','',selected(level,'all'))}
-    ${courseLevels.map(l=>button(l,'course-band',l,'',selected(level,l)+' aria-label="'+l+' · '+t(...levels[l])+'"')).join('')}
+    ${courseLevels.map(l=>button(l,'course-band',l,'',selected(level,l)+' aria-label="'+levelLabel(l,t)+'"')).join('')}
   </div>`;
 }
 function lessonRow(unit,progress,t,loc){
@@ -111,7 +107,7 @@ export function courseHome({state,units,allUnits,progress,draft,next,t,loc,back}
   const review=due.find(({unit})=>unit.level===level&&matchesSkill(unit,skill)&&unit.kind!=='listening')?.unit;
   const suggestion=next&&matchesSkill(next,skill)?next:units.find(u=>u.level===level&&matchesSkill(u,skill)&&!progress.last.has(u.id));
   const recommendation=resume??review??suggestion;
-  const levelName=state.browseAll?t('All levels','Mọi trình độ'):t(...levels[level]);
+  const bandName=state.browseAll?t('All levels','Mọi trình độ'):levelName(level,t);
   const count=matches.length+' '+t(matches.length===1?'lesson':'lessons','bài');
   return `<section class="academic-room course-discovery">${back}
     <header class="course-mast academic-heading"><div><h1>${t('Everyday English','Tiếng Anh hằng ngày')}</h1>
@@ -122,7 +118,7 @@ export function courseHome({state,units,allUnits,progress,draft,next,t,loc,back}
      ['lessons',t('Lessons','Bài học'),'book',`<section class="course-browser" aria-labelledby="course-lessons">
       <h2 id="course-lessons" tabindex="-1">${t('Find a lesson','Tìm bài học')}</h2>
       ${filters(state,t)}
-      <div class="course-list-label" tabindex="-1"><h3>${state.lessonQuery?'“'+esc(state.lessonQuery)+'”':esc(levelName)} <small>· ${count}</small></h3>
+      <div class="course-list-label" tabindex="-1"><h3>${state.lessonQuery?'“'+esc(state.lessonQuery)+'”':esc(bandName)} <small>· ${count}</small></h3>
         ${state.lessonQuery?button(t('Clear search','Xóa tìm kiếm'),'course-clear-search','','text-button'):''}</div>
       ${matches.length?`<ol class="course-catalog" start="${view.page*pageSize+1}">${view.items.map(u=>lessonRow(u,progress,t,loc)).join('')}</ol>
       ${pager(view,'course-page',t)}`:`<p>${t('No matches. Try another word, skill or level.','Chưa tìm thấy bài phù hợp. Thử từ khóa khác hoặc đổi kỹ năng hay trình độ.')}</p>${!state.browseAll||skill!=='all'?button(t('Show all skills and levels','Xem mọi kỹ năng và trình độ'),'course-all'):''}`}
