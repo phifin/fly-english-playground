@@ -90,7 +90,10 @@ export function watchStudyDate(root,owner,html,onChange){
  if(!root||!owner)return;
  const date=()=>new Date().toDateString()+' '+Intl.DateTimeFormat().resolvedOptions().timeZone;
  const initial=date();
- let timer,current=html?.();
+ // Home already rendered the initial plan. Compare from the next tick
+ // instead of deriving it twice more during the same navigation.
+ let timer,current=html?root.innerHTML:undefined;
+ const schedule=()=>{timer=setTimeout(update,60000-Date.now()%60000);};
  const update=()=>{
   clearTimeout(timer);
   if(!root.isConnected||document.hidden)return;
@@ -100,13 +103,12 @@ export function watchStudyDate(root,owner,html,onChange){
    current=next;
    root.innerHTML=next;
   }
-  const delay=60000-Date.now()%60000;
-  timer=setTimeout(update,delay);
+  schedule();
  };
  const changed=e=>{if(!e.key||e.key===reminderKey(owner))update();};
  document.addEventListener('visibilitychange',update);
  window.addEventListener('storage',changed);
- update();
+ if(!document.hidden)schedule();
  return ()=>{
   clearTimeout(timer);
   document.removeEventListener('visibilitychange',update);

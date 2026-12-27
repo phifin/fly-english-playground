@@ -131,11 +131,27 @@ export function mountSpotlight({root,target,bubble,onEscape,revealTarget=true,pr
   target.setAttribute('aria-describedby',[priorDescription,'active-coach'].filter(Boolean).join(' '));
   return true;
  }
+ let frame=0,closed=false,manipulating=false,lastWidth=null;
+ if(!memoryBoard){
+  lastWidth=Math.min(320,view().width-24);
+  bubble.style.width=lastWidth+'px';
+ }
  fitGroup();
- root.dataset.coaching='true';let frame=0,closed=false,manipulating=false,lastWidth=null;
+ root.dataset.coaching='true';
  function view(){
   const v=win.visualViewport;
   return {width:v?.width??win.innerWidth,height:v?.height??win.innerHeight,left:v?.offsetLeft??0,top:v?.offsetTop??0};
+ }
+ function paintShade(viewport,r,visible){
+  // The veil tracks the real element. Never sweep a fake highlight across
+  // unrelated controls while the destination is still outside the screen.
+  if(!visible){
+   Object.assign(shade.style,{left:'-20px',top:'-20px',width:'1px',height:'1px'});
+  }else{
+   const radius=parseFloat(win.getComputedStyle(target).borderTopLeftRadius)||8;
+   const x=Math.max(viewport.left,r.left-5),y=Math.max(viewport.top,r.top-5),right=Math.min(viewport.left+viewport.width,r.right+5),bottom=Math.min(viewport.top+viewport.height,r.bottom+5);
+   Object.assign(shade.style,{left:x+'px',top:y+'px',width:(right-x)+'px',height:(bottom-y)+'px',borderRadius:Math.min(radius+5,(bottom-y)/2)+'px'});
+  }
  }
  function place(){
   if(closed||!target.isConnected)return;
@@ -147,8 +163,9 @@ export function mountSpotlight({root,target,bubble,onEscape,revealTarget=true,pr
   }
   const viewport=view(),r=target.getBoundingClientRect();
   const visible=!manipulating&&r.bottom>viewport.top&&r.top<viewport.top+viewport.height&&r.right>viewport.left&&r.left<viewport.left+viewport.width&&r.width>0;
-  shade.hidden=!visible&&!travel;
-  bubble.hidden=!memoryBoard&&!visible&&!travel;
+  const outside=!visible&&!travel;
+  if(shade.hidden!==outside)shade.hidden=outside;
+  if(bubble.hidden!==(!memoryBoard&&outside))bubble.hidden=!memoryBoard&&outside;
   if(tour&&!visible&&!travel){
    locate(viewport,r.bottom<=viewport.top);return;
   }
@@ -160,18 +177,10 @@ export function mountSpotlight({root,target,bubble,onEscape,revealTarget=true,pr
   if(!travel)pointAhead(viewport);
   const width=Math.min(320,viewport.width-24);
   if(!memoryBoard&&width!==lastWidth){lastWidth=width;bubble.style.width=width+'px';}
-  // The veil tracks the real element. Never sweep a fake highlight across
-  // unrelated controls while the destination is still outside the screen.
-  if(!visible){
-   Object.assign(shade.style,{left:'-20px',top:'-20px',width:'1px',height:'1px'});
-  }else{
-   const radius=parseFloat(win.getComputedStyle(target).borderTopLeftRadius)||8;
-   const x=Math.max(viewport.left,r.left-5),y=Math.max(viewport.top,r.top-5),right=Math.min(viewport.left+viewport.width,r.right+5),bottom=Math.min(viewport.top+viewport.height,r.bottom+5);
-   Object.assign(shade.style,{left:x+'px',top:y+'px',width:(right-x)+'px',height:(bottom-y)+'px',borderRadius:Math.min(radius+5,(bottom-y)/2)+'px'});
-  }
-  if(memoryBoard)return;
-  // Hold the new explanation at its final position throughout the scroll.
-  // Crossing the midpoint of the viewport must not flip it to the other side.
+  // Read geometry before moving the shade. Writing its size before the
+  // anchor and tabs are measured forces layout on every scroll frame.
+  if(memoryBoard){paintShade(viewport,r,visible);return;}
+  // Hold the explanation at its final position throughout the scroll.
   const remaining=travel?travel.end-win.scrollY:0;
   const anchor=placementAnchor(r);
   const box={top:anchor.top-remaining,bottom:anchor.bottom-remaining,left:anchor.left,width:anchor.width,height:anchor.height};
@@ -214,6 +223,7 @@ export function mountSpotlight({root,target,bubble,onEscape,revealTarget=true,pr
     p.top=source.bottom+12;
    }else if(p.top<r.top&&source.top-viewport.top>=height+24)p.top=source.top-height-12;
   }
+  paintShade(viewport,r,visible);
   Object.assign(bubble.style,{left:p.left+'px',top:p.top+'px'});
  }
  function schedule(){
@@ -256,7 +266,8 @@ export function mountSpotlight({root,target,bubble,onEscape,revealTarget=true,pr
   // or a request to return to it should start a moving tour.
   if(!memoryBoard&&(tour||task||topic==='workshop')){
    bubble.hidden=false;
-   bubble.style.width=Math.min(320,viewport.width-24)+'px';
+   const width=Math.min(320,viewport.width-24);
+   if(width!==lastWidth){lastWidth=width;bubble.style.width=width+'px';}
    const height=Math.min(bubble.scrollHeight+4,viewport.height*.6);
    if(tour){
     const top=r.top-viewport.top;

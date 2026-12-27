@@ -52,7 +52,7 @@ export function studyLog(events,{activities=new Map(),missions,units,now=Date.no
   groups.set(key,answered);
   return 0;
  }
- const sorted=events.filter(e=>(e.kind==='mission'||e.kind==='attempt')&&typeof e.at==='string').sort((a,b)=>a.at.localeCompare(b.at));
+ const sorted=events.filter(e=>(e.kind==='mission'&&e.payload?.experience!=='study-time-v1'||e.kind==='attempt')&&typeof e.at==='string').sort((a,b)=>a.at.localeCompare(b.at));
  for(const {at,kind,payload:p,id} of sorted){
   if(!p||!Number.isFinite(Date.parse(at))||!once('event',id))continue;
   const type=p.experience;

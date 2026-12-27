@@ -275,8 +275,8 @@ function notifications(name, enabled) {
       };
     } catch { /* Notifications are optional; persistent storage is not. */ }
   }
-  return { changed(operation, profileId = null) {
-    dispatch({ operation, profileId, external: false });
+  return { changed(operation, profileId = null, kind) {
+    dispatch({ operation, profileId, kind, external: false });
     try { channel?.postMessage({ version: VERSION, source, operation, profileId }); } catch { /* committed save remains successful */ }
   }, close() { channel?.close(); } };
 }
@@ -358,14 +358,59 @@ export function createMemoryDatabase() {
   } };
 }
 
+// The UI can share one immutable history between reads. Keep public getEvents,
+// backups and synchronization independent of this optimization.
+function immutable(value) {
+  if (value && typeof value === 'object') {
+    for (const child of Object.values(value)) immutable(child);
+    Object.freeze(value);
+  }
+  return value;
+}
+const profileOrder = (a, b) => a.createdAt.localeCompare(b.createdAt) || a.id.localeCompare(b.id);
+function eventVersion(stats, revision) {
+  return revision && [revision.value, stats.eventCount, stats.bytes].join('/');
+}
+// Keep accounting and backups unchanged. The optional marker shares the
+// write transaction with the records and rolls back with them on quota errors.
+async function advanceHistory(query) {
+  const marker = {key: 'history-revision', value: randomId()};
+  await query.put('meta', marker);
+  return marker;
+}
+
 function api(backend, notices, clock = () => new Date().toISOString()) {
   let closed = false;
   const ensure = () => { if (closed) fail('STORAGE_CLOSED', 'This storage connection is closed. Reload or open a new connection.'); };
   const transact = async (names, mode, work) => { ensure(); try { return await backend.run(names, mode, work); } catch (error) { throw storageError(error); } };
   const now = () => timestamp(clock());
   const snapshot = async query => ({ schemaVersion: VERSION, exportedAt: now(), profiles: await query.all('profiles'), events: await query.all('events') });
+  let history;
   const methods = {
-    async listProfiles() { return transact(['profiles'], 'readonly', async query => (await query.all('profiles')).sort((a, b) => a.createdAt.localeCompare(b.createdAt) || a.id.localeCompare(b.id))); },
+    // Read access, revision and events in a single transaction. Even a missed
+    // broadcast from another tab cannot cause reuse across revisions.
+    async readJourney(profileId, uid) {
+      if (profileId) id(profileId);
+      return transact(TABLES, 'readonly', async query => {
+        const [all, stats, revision] = await Promise.all([
+          query.all('profiles'), query.get('meta', 'stats'), query.get('meta', 'history-revision')
+        ]);
+        const profiles = accessibleProfiles(all.sort(profileOrder), {uid});
+        const profile = profiles.find(p => p.id === profileId) ?? null;
+        if (!profile) {
+          history = null;
+          return {profiles, profile, events: []};
+        }
+        const version = eventVersion(stats, revision);
+        if (!version || history?.profileId !== profileId || history.version !== version) {
+          const rows = sortEvents(await query.byProfile(profileId));
+          const events = rows.map(({profileId: ignored, ...event}) => immutable(event));
+          history = {profileId, version, events: Object.freeze(events)};
+        }
+        return {profiles, profile, events: history.events};
+      });
+    },
+    async listProfiles() { return transact(['profiles'], 'readonly', async query => (await query.all('profiles')).sort(profileOrder)); },
     async getProfile(profileId) { id(profileId); return transact(['profiles'], 'readonly', async query => (await query.get('profiles', profileId)) ?? null); },
     async createProfile(input) {
       record(input, ['name'], ['name', 'kind', 'guardianId', 'settings'], 'New profile');
@@ -419,14 +464,31 @@ function api(backend, notices, clock = () => new Date().toISOString()) {
         const removed = existing.filter(item => !retainedIds.has(item.id));
         const added = !previous && retainedIds.has(stored.id);
         if (!added && !removed.length) return false;
-        const stats = await query.get('meta', 'stats'); checkStats(stats);
+        const [stats, revision] = await Promise.all([query.get('meta', 'stats'), query.get('meta', 'history-revision')]);
+        checkStats(stats);
         const next = { ...stats, eventCount: stats.eventCount + Number(added) - removed.length,
           bytes: stats.bytes + (added ? bytes(stored) : 0) - removed.reduce((total, item) => total + bytes(item), 0) }; checkStats(next);
         for (const item of removed) await query.remove('events', item.id);
         if (added) await query.add('events', stored);
-        await query.put('meta', next); return true;
+        await query.put('meta', next);
+        return {before: eventVersion(stats, revision), after: eventVersion(next, await advanceHistory(query)), added, removed};
       });
-      if (changed) notices.changed('append', profileId); return clone(event);
+      if (changed) {
+        // Publish only after commit. Replacing a draft can keep both byte
+        // count and event count unchanged, hence the explicit revision.
+        if (changed.before && history?.profileId === profileId && history.version === changed.before) {
+          const removed = new Set(changed.removed.map(row => row.id));
+          const events = removed.size ? history.events.filter(row => !removed.has(row.id)) : history.events.slice();
+          if (changed.added) {
+            const pos = events.length && eventOrder(events.at(-1), event) > 0
+              ? events.findIndex(row => eventOrder(row, event) > 0) : events.length;
+            events.splice(pos, 0, immutable(event));
+          }
+          history = {profileId, version: changed.after, events: Object.freeze(events)};
+        }
+        notices.changed('append', profileId, event.kind);
+      }
+      return clone(event);
     },
     async getEvents(profileId) {
       id(profileId); return transact(['profiles', 'events'], 'readonly', async query => {
@@ -462,6 +524,7 @@ function api(backend, notices, clock = () => new Date().toISOString()) {
         for (const profile of merged.data.profiles) await query.put('profiles', profile);
         for (const event of merged.data.events) await query.put('events', event);
         await query.put('meta', statsFor(merged.data.profiles, merged.data.events));
+        await advanceHistory(query);
         return { report: merged.report, removed: removed.length };
       });
       const { report } = result;
@@ -479,11 +542,12 @@ function api(backend, notices, clock = () => new Date().toISOString()) {
           bytes: stats.bytes - bytes(profile) - events.reduce((total, event) => total + bytes(event), 0) }; checkStats(next);
         for (const event of events) await query.remove('events', event.id);
         await query.remove('profiles', profileId); await query.put('meta', next);
+        await advanceHistory(query);
         return { deleted: true, eventCount: events.length };
       });
       if (result.deleted) notices.changed('delete', profileId); return result;
     },
-    close() { if (!closed) { closed = true; backend.close(); notices.close(); } },
+    close() { if (!closed) { closed = true; history = null; backend.close(); notices.close(); } },
   };
   return Object.freeze(methods);
 }

@@ -9,23 +9,23 @@ import {mountSpotlight} from './spotlight.js';
 import {captureCoach,captureVisual,finishVisual,installMotion,animateVisual} from './motion.js';
 import {guideStep} from './guide-step.js';
 import {introductionKey,pageIntroductions} from './page-introductions.js';
-import {hasScreenTour,tourStep} from './screen-tour.js';
+import {tourEntry,hasScreenTour,tourStep} from './screen-tour.js';
 import {startAtlasTour,rememberStop,tourTarget,atlasCoach,labelTourEntry} from './atlas-tour.js';
 let coachCleanup=()=>{};
 import {initialLearningState,guideStatus} from './entry-policy.js';
 import {learningDestination,readingActionBlocked,establishLearningStart} from './entry-navigation.js';
 import {firstStepsView,guideView} from './first-steps-view.js';
-import {showDialog} from './dialog.js';
+import {showDialog,updateDialog} from './dialog.js';
 import {foregroundWait} from './foreground-wait.js';
 import {createMemory,restoreMemory,flipMemory,memoryView} from './memory-play.js';
 import {openStore,STORE_LIMITS} from './storage.js';
-import {LEVELS,REGIONS,assess,solution,indexContent,availableMissions,nextMission,nextActivity,newEvent,placementRecommendation,suggestPractice} from './learning.js';
+import {dueRecords,LEVELS,REGIONS,assess,solution,indexContent,availableMissions,nextMission,nextActivity,newEvent,placementRecommendation,suggestPractice} from './learning.js';
 import {emblem,islandArt} from './world.js';
 import {lessonStamp} from './lesson-art.js';
 import {applyQuality} from './quality.js';
 import {createCloud,cloudErrorMessage} from './cloud.js';
 import {offlineMessage,offlineProgressText,offlineView,calendarReminder,reminderForm} from './offline-learning.js';
-import {registerOffline,loadSection,recoveryShelf,reopenSection,takeSection} from './offline.js';
+import {releaseGate,registerOffline,loadSection,recoveryShelf,reopenSection,takeSection} from './offline.js';
 import {createExpedition,replayExpedition,findRoute} from './expedition.js';
 import {explorationView,parseWorldPlan} from './exploration-view.js';
 import {journeyProgress} from './journey.js';
@@ -37,7 +37,7 @@ import {picturePlayView,pictureItems} from './picture-play.js';
 import {workshopView,harborArt,creationPreview} from './workshop-view.js';
 import {workshopBriefs} from './workshop-content.js';
 import {deriveWorkshop,placeToy,fulfillsBrief,placementFeedback,startingBrief,WORKSHOP_PROPS,WORKSHOP_SLOTS} from './workshop.js';
-import {accountHeader,accountView,accountLabel,entryChoices,googleButton} from './identity-view.js';
+import {accountHeader,accountView,accountLabel,entryChoices,entryAccountAction,googleButton} from './identity-view.js';
 import {accessibleProfiles,accountBackup,profileSaveStatus} from './identity-policy.js';
 import {startingView,placementResultView,rangeNames} from './starting-view.js';
 import {nextPlacementItem,startingPointResult,savedPlacement,placementPool,NEW_PLACEMENT_METHOD} from './placement.js';
@@ -222,16 +222,18 @@ let timingOwner=null,timeWrite=Promise.resolve();
 const studyMeter=studyTimeMeter((owner,payload)=>{
  timeWrite=timeWrite.then(()=>store.appendEvent(owner,newEvent('mission',payload))).catch(error=>{if(profile?.id===owner)reportError(error);});
 });
-function timeOnTask(){
- if(!profile||timingOwner!==profile.id||document.hidden||atlasTour||tourOrigin)return null;
- const active=(ui.screen==='paths'&&(pathState?.unit||pathState?.field||pathState?.round))||(ui.screen==='workshops'&&contextState?.unit&&!contextState.done)
+function inLesson(){
+ return (ui.screen==='paths'&&(pathState?.unit||pathState?.field||pathState?.round))||(ui.screen==='workshops'&&contextState?.unit&&!contextState.done)
   ||(ui.screen==='course'&&['reader','book-check','practice','word-practice','lesson','grammar-note'].includes(courseState?.page))
   ||(ui.screen==='academic'&&academic.set&&!academic.record)||(ui.screen==='checks'&&checkSession)
   ||(ui.screen==='studio'&&['story','dictation','dialogue','retell'].includes(studioState?.page))
   ||(ui.screen==='little'&&(ui.pictureStory?.book||ui.little&&ui.little.index<ui.little.deck.length))
   ||(ui.screen==='memory'&&ui.memory?.found.length<3)
   ||(ui.screen==='quick'&&ui.quick?.index<5)||(ui.screen==='mission'&&['activity','clue'].includes(ui.stage));
- return active?profile.id:null;
+}
+function timeOnTask(){
+ if(!profile||timingOwner!==profile.id||document.hidden||atlasTour||tourOrigin)return null;
+ return inLesson()?profile.id:null;
 }
 let offlineRows=null,offlineJob=null,installPrompt=null;
 window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();installPrompt=e;if(ui.screen==='offline')renderBackground();});
@@ -276,8 +278,8 @@ const pressed=(a,b)=>`aria-pressed="${a===b}"`;
 let indexedPack,indexedContent,startCache;
 const content=()=>{if(indexedPack!==pack){indexedPack=pack;indexedContent=indexContent(pack);}return indexedContent;};
 const learningStart=()=>{
- if(!startCache||startCache.profile!==profile||startCache.events!==events||startCache.pack!==pack){
-  startCache={profile,events,pack,value:initialLearningState(profile,events,{pack,activities:content().activities,placementItems,assess})};
+ if(!startCache||startCache.id!==profile?.id||startCache.events!==events||startCache.pack!==pack){
+  startCache={id:profile?.id,events,pack,value:initialLearningState(profile,events,{pack,activities:content().activities,placementItems,assess})};
  }
  return startCache.value;
 };
@@ -408,7 +410,9 @@ function renderGuidance(previousCoach,automatic=false){
  if(atlasTour)return showAtlasStop(previousCoach);
  labelTourEntry(app,profile?.id,language());
  if(!topic||ui.responseValidation||errorDialog)return;
- const step=currentGuideStep(topic);
+ const shown=automatic||tourOrigin?.automatic||ui.guideReplay===topic||ui.guideCelebrate===topic||((!tour||topic==='home')&&guideStatus(events,topic)==='new');
+ // A dormant launcher needs one eligible target, not layout for every step.
+ const step=tour&&!shown?tourEntry(topic,app):currentGuideStep(topic);
  const fallback={
   pictures:'.picture-options:has(button:not(:disabled))',
   'picture-explore':'.little-flashcard button'
@@ -416,7 +420,6 @@ function renderGuidance(previousCoach,automatic=false){
  const selector=step?.selector??fallback[topic];
  const target=step?.target??(selector?app.querySelector(selector):null),heading=app.querySelector('.activity-top')??app.querySelector('main h1');
  if(!heading||!target||target.disabled)return;
- const shown=automatic||tourOrigin?.automatic||ui.guideReplay===topic||ui.guideCelebrate===topic||((!hasScreenTour(topic)||topic==='home')&&guideStatus(events,topic)==='new');
  const hasExplanation=Boolean(heading.parentElement.querySelector('.context-help'));
  const helpLabel=tour?t('Show me around this page','Hướng dẫn trang này'):hasExplanation?t('Show me','Chỉ cách làm'):t('Help','Hướng dẫn');
  const icon=tour||hasExplanation?'<svg aria-hidden="true" viewBox="0 0 24 24" width="23" height="23" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linejoin="round"><circle cx="12" cy="12" r="9.25"/><path d="m16 8-2.5 5.5L8 16l2.5-5.5Z" fill="currentColor" stroke-width="1.2"/></svg>':'<span aria-hidden="true">?</span>';
@@ -481,14 +484,33 @@ async function cloudStatusChanged(s){
   let remembered;try{remembered=localStorage.getItem('atlas-active-profile');}catch{}
   if(profiles.some(p=>p.id===remembered&&p.cloudOwnerUid===s.uid)){await selectProfile(remembered);if(ui.cloudStatus!==s)return;}
  }
- if(!ui.busy)renderBackground();
+ updates.check();
+ if(ui.busy)return;
+ if(!previous&&!s.uid&&profile&&['home','library','journal','review'].includes(ui.screen)){
+  updateHeader();
+  return;
+ }
+ // Silent guest-session checks can complete several times during first paint.
+ // Keep the scene, current tour, controls and their animations mounted.
+ if(!previous&&!s.uid&&!profile&&ui.screen==='profiles'&&!ui.entering&&!profiles.length&&
+    !app.querySelector('.traveler')&&app.querySelector('.entry-choices')){
+  const before=app.querySelector('.entry-choices :is(.entry-account-check,.google-signin)');
+  const secondary=entryAccountAction(s,language());
+  if(before){
+   if(secondary)before.outerHTML=secondary;
+   else before.remove();
+  }else if(secondary)app.querySelector('.entry-choices').insertAdjacentHTML('beforeend',secondary);
+  updateHeader();
+  return;
+ }
+ renderBackground();
 }
 function currentActivity(){return content().activities.get(ui.activity);}
 function nextStudy(){
  if(learningStart().readerReady){const pick=pathModule?.pathSuggestion(events,profile.journey.region,pathHistory(),language());if(pick)return pick;}
  return dailySuggestion({events,progress,readerReady:learningStart().readerReady,level:profile.journey.region,quick:savedQuick(events,content().activities),language:language(),course:courseModule});
 }
-// The event array belongs to one learner and is replaced on every store refresh.
+// History retains its identity until a commit, import or learner switch.
 let logCache;
 function myStudyLog(){
  const zone=Intl.DateTimeFormat().resolvedOptions().timeZone;
@@ -647,19 +669,34 @@ function errorMessage(error){
  return error?.message??String(error);
 }
 
-async function refresh(){
- const generation=++refreshGeneration,id=profile?.id??null;
- const nextProfiles=accessibleProfiles(await store.listProfiles(),ui.cloudStatus);
- const candidate=id?await store.getProfile(id):null;
- const nextProfile=candidate&&nextProfiles.some(p=>p.id===id)?candidate:null;
- const nextEvents=nextProfile?await store.getEvents(id):[];
- if(generation!==refreshGeneration||(profile?.id??null)!==id||(nextProfile&&profile&&nextProfile.revision<profile.revision))return;
- const preferencesChanged=JSON.stringify(profile?.settings)!==JSON.stringify(nextProfile?.settings);
- profiles=nextProfiles;profile=nextProfile;events=nextEvents;progress=journeyProgress(events,pack,boards);if(id&&!profile)ui.screen='profiles';if(preferencesChanged)setPreferences();
+function applyJourney({profiles:visible,profile:learner,events:history}){
+ const preferencesChanged=JSON.stringify(profile?.settings)!==JSON.stringify(learner?.settings);
+ profiles=visible;
+ if(profile&&!learner)ui.screen='profiles';
+ profile=learner;
+ if(events===history&&progress){
+  // A review can become due even without any new history.
+  progress.due=dueRecords(progress.records);
+ }else{
+  events=history;
+  progress=journeyProgress(events,pack,boards);
+ }
+ if(preferencesChanged)setPreferences();
  timingOwner=profile&&learningGoal(events,true).trackTime?profile.id:null;
 }
+async function refresh(){
+ const generation=++refreshGeneration,id=profile?.id??null,uid=ui.cloudStatus.uid;
+ const next=await store.readJourney(id,uid);
+ if(generation!==refreshGeneration||uid!==ui.cloudStatus.uid||(profile?.id??null)!==id||
+    (next.profile&&profile&&next.profile.revision<profile.revision))return;
+ applyJourney(next);
+}
 let requestedShelf=takeSection();
-async function selectProfile(id){contextState=null;pathState=null;familyStudy=null;checkSession=null;checkDraftValue='';ui.noteId=null;ui.noteLimit=12;ui.noteFilter='all';ui.noteQuery='';academic={};courseState=null;ui.littleTopic=0;ui.briefStep=null;ui.linkConfirm=false;ui.error='';ui.errorSource=null;ui.notice='';globalThis.speechSynthesis?.cancel();++refreshGeneration;const candidate=await store.getProfile(id);if(!candidate||!accessibleProfiles(await store.listProfiles(),ui.cloudStatus).some(p=>p.id===id))throw new Error(t('Sign in to the account that owns this learner.','Hãy đăng nhập bằng tài khoản đã liên kết với hồ sơ này.'));profile=candidate;setActive(id);ui.workshopProfile=null;ui.screen='home';ui.mission=null;ui.activity=null;ui.guideReplay=null;ui.guideCelebrate=null;ui.entryManual=false;await refresh();
+async function selectProfile(id){contextState=null;pathState=null;familyStudy=null;checkSession=null;checkDraftValue='';ui.noteId=null;ui.noteLimit=12;ui.noteFilter='all';ui.noteQuery='';academic={};courseState=null;ui.littleTopic=0;ui.briefStep=null;ui.linkConfirm=false;ui.error='';ui.errorSource=null;ui.notice='';globalThis.speechSynthesis?.cancel();const generation=++refreshGeneration,uid=ui.cloudStatus.uid;
+ const next=await store.readJourney(id,uid);
+ if(generation!==refreshGeneration||uid!==ui.cloudStatus.uid||!next.profile)throw new Error(t('Sign in to the account that owns this learner.','Hãy đăng nhập bằng tài khoản đã liên kết với hồ sơ này.'));
+ applyJourney(next);
+ setActive(id);ui.workshopProfile=null;ui.screen='home';ui.mission=null;ui.activity=null;ui.guideReplay=null;ui.guideCelebrate=null;ui.entryManual=false;
  if(profile?.id===id&&events.some(e=>typeof e.payload?.experience==='string'&&e.payload.experience.startsWith('course-'))){
   try{courseModule??=await import('./course.js');}catch{} // The core is still usable offline.
  }
@@ -670,7 +707,7 @@ async function selectProfile(id){contextState=null;pathState=null;familyStudy=nu
  ui.evidenceIncomplete=false;
  await preparePlan();
  if(profile?.id!==id)return;
- ui.screen=learningDestination('home',learningStart());setPreferences();
+ ui.screen=learningDestination('home',learningStart());
  const request=requestedShelf;requestedShelf=null;
  if(request?.owner===id&&learningStart().readerReady&&ui.screen==='home'){
   try{
@@ -683,12 +720,12 @@ async function selectProfile(id){contextState=null;pathState=null;familyStudy=nu
 async function preparePlan(){
  const goal=learningGoal(events,learningStart().readerReady);
  const paths=events.some(e=>['path-plan-v1','path-answer-v1'].includes(e.payload?.experience));
- if(paths&&!pathModule)try{pathModule=await import('./path-session.js');}catch{}
- if(paths&&events.some(e=>e.payload?.experience==='academic-practice-v1')){
-  // Only exam-aware path suggestions need the old paper editions on Home.
-  await loadEvidenceModules(events);
- }
- if(goal.direction==='everyday'&&!courseModule)try{courseModule=await import('./course.js');}catch{}
+ // Independent packs start in parallel. Keep the offline fallbacks per pack.
+ const pending=[];
+ if(paths&&!pathModule)pending.push(import('./path-session.js').then(m=>{pathModule=m;}).catch(()=>{}));
+ if(paths&&events.some(e=>e.payload?.experience==='academic-practice-v1'))pending.push(loadEvidenceModules(events));
+ if(goal.direction==='everyday'&&!courseModule)pending.push(import('./course.js').then(m=>{courseModule=m;}).catch(()=>{}));
+ await Promise.all(pending);
 }
 function setPreferences(){qualityCleanup();document.documentElement.lang=language();const skip=document.querySelector('.skip-link');if(skip)skip.textContent=t('Skip to content','Đến nội dung chính');if(profile)qualityCleanup=applyQuality(profile.settings);}
 async function changeGuidance(value){
@@ -855,7 +892,7 @@ async function saveDraft(){
 }
 function draftStatus(){const el=app.querySelector('.draft-status');if(!el||!['mission','quick'].includes(ui.screen)||ui.stage!=='activity')return;const saved=ui.feedback||JSON.stringify({answer:ui.answer,supported:ui.supported})===ui.draftKey;const message=saved?t('Saved on this device','Đã lưu trên thiết bị'):t('Draft not yet saved…','Bản nháp chưa lưu…');if(el.textContent!==message)el.textContent=message;}
 function queueDraft(){clearTimeout(draftTimer);draftStatus();draftTimer=setTimeout(()=>{if(!ui.busy&&!ui.submitting)saveDraft().then(draftStatus).catch(reportError);},1500);}
-async function navigate(screen){await saveDraft();
+async function navigate(screen,notice=''){await saveDraft();
  if(profile&&['home','journal','review'].includes(screen)){
   const owner=profile.id;
   studyMeter.enter(null);
@@ -864,12 +901,12 @@ async function navigate(screen){await saveDraft();
  }
  if(screen==='home'&&profile){const owner=profile.id;await preparePlan();if(profile?.id!==owner)return;}
  if(['journal','review'].includes(screen)){const owner=profile?.id;const complete=await loadEvidenceModules(events);if(profile?.id!==owner)return;ui.evidenceIncomplete=!complete;ui.noteId=null;ui.noteLimit=12;}
- globalThis.speechSynthesis?.cancel();ui.screen=learningDestination(screen==='atlas'?'workshop':screen,learningStart());ui.guideReplay=null;ui.guideCelebrate=null;ui.error='';ui.notice='';ui.feedback=null;ui.showModel=false;render(true);}
+ globalThis.speechSynthesis?.cancel();ui.screen=learningDestination(screen==='atlas'?'workshop':screen,learningStart());ui.guideReplay=null;ui.guideCelebrate=null;ui.error='';ui.notice=notice;ui.feedback=null;ui.showModel=false;render(true);}
 function initActivity(a){
  globalThis.speechSynthesis?.cancel();
  ui.activity=a.id;ui.feedback=null;ui.guideCelebrate=null;ui.guideOrderFor=null;ui.showModel=false;ui.supported=false;ui.practiceHelp=false;ui.practiceTerm=null;ui.practiceHint=false;
  const draft=ui.review?null:progress.drafts[a.id];
- ui.answer=draft?.answer??(a.type==='order'?shuffle(a.tokens.map(x=>x.id),a.id):a.type==='match'?{}:a.type==='writing'?{text:'',checks:[]}:null);
+ ui.answer=structuredClone(draft?.answer)??(a.type==='order'?shuffle(a.tokens.map(x=>x.id),a.id):a.type==='match'?{}:a.type==='writing'?{text:'',checks:[]}:null);
  // Resuming a stored response is useful practice, but is not fresh retrieval.
  ui.supported=Boolean(draft)||events.some(e=>e.kind==='support'&&e.payload?.activityId===a.id&&e.at.slice(0,10)===new Date().toISOString().slice(0,10));ui.draftKey=JSON.stringify({answer:ui.answer,supported:ui.supported});
 }
@@ -919,20 +956,33 @@ function header(){
 }
 
 let shellHeader, shellMain;
-function mountScreen(markup){
+function updateHeader(){
  const nextHeader=header();
  if(!shellMain?.isConnected){
   app.innerHTML=nextHeader+'<main id="main" tabindex="-1"></main>'+footer();
   shellMain=app.querySelector('main');
  }else if(nextHeader!==shellHeader){
+  const focused=app.querySelector('.masthead :focus');
   app.querySelector('.masthead').outerHTML=nextHeader;
+  if(focused){
+   const controls=app.querySelectorAll('.masthead [data-action]');
+   const replacement=[...controls].find(el=>el.dataset.action===focused.dataset.action&&el.dataset.value===focused.dataset.value);
+   replacement?.focus({preventScroll:true});
+  }
+ }
+ if(shellHeader!==nextHeader){
+  const current=app.querySelector('.guidance-switch [aria-pressed="true"]');
+  current?.append(app.querySelector('.language-marker'));
  }
  shellHeader=nextHeader;
  const navSection=ui.screen==='help'?'help':['home','workshop','little','memory','pictures','adventures'].includes(ui.screen)||ui.screen==='mission'&&!ui.studySession?'home':['library','paths','course','workshops','academic','mission','studio','quick'].includes(ui.screen)?'library':['journal','review','checks'].includes(ui.screen)?'journal':null;
  for(const link of app.querySelectorAll('.main-nav button')){
-  if(link.dataset.action===navSection)link.setAttribute('aria-current','page');
+  if(link.dataset.action===navSection){if(!link.hasAttribute('aria-current'))link.setAttribute('aria-current','page');}
   else link.removeAttribute('aria-current');
  }
+}
+function mountScreen(markup){
+ updateHeader();
  shellMain.innerHTML=markup;
  finder.bind(ui.screen==='course'&&['listening','grammar'].includes(courseState?.page));
  if(place?.screen===ui.screen&&place.tab)selectTab(document.getElementById(place.tab));
@@ -1314,7 +1364,7 @@ function rememberDestination(){
  try{if(first)history.replaceState(state,'');else history.pushState(state,'');}catch{}
 }
 async function visitHistory(state){
- if(!profile)return;
+ if(!profile||updates.locked())return;
  if(ui.busy){pendingHistory={state};return;}
  await run(async()=>{
   atlasTour=null;restoringHistory=true;
@@ -1393,13 +1443,15 @@ function render(focusHeading=false){
  clearResponseValidation();
  const visual=captureVisual(app);
  coachCleanup();coachCleanup=()=>{};
- const active=document.activeElement,focusKey=active?.dataset?.focusKey,selection=active&&'selectionStart'in active?[active.selectionStart,active.selectionEnd]:null;
+ const active=document.activeElement,selection=active&&'selectionStart'in active?[active.selectionStart,active.selectionEnd]:null;
  if(!profile&&!['profiles','account','family','help'].includes(ui.screen))ui.screen='profiles';
  if(profile)ui.screen=learningDestination(ui.screen,learningStart());
  studyMeter.enter(timeOnTask());
  rememberDestination();
+ if(focusHeading)scrollTo({top:0,behavior:'instant'});
  const context=`${ui.screen}:${profile?.id??''}`;
  const disclosureKey=detail=>detail.dataset.disclosure||detail.id||`${detail.className}:${detail.querySelector(':scope > summary')?.textContent??''}`;
+ const focusKey=!focusHeading&&active&&app.contains(active)?controlKey(active):null;
  const disclosures=!focusHeading&&context===renderedContext?new Map([...app.querySelectorAll('details')].map(detail=>[disclosureKey(detail),detail.open])):new Map();
  // Readiness/status notifications may rebuild this view while a person types.
  // Keep transient profile forms only within the same view and learner. Explicit
@@ -1441,7 +1493,8 @@ function render(focusHeading=false){
   studio:studioScreen,
   pictures:()=>picturePlayView({language:language(),index:ui.pictureIndex,found:ui.pictureFound,feedback:ui.pictureFeedback})
  };
- document.body.className=`mode-${profile?.settings.mode??'balanced'}`;
+ const mode=`mode-${profile?.settings.mode??'balanced'}`;
+ if(document.body.className!==mode)document.body.className=mode;
  mountScreen(`${ui.notice?`<div class="alert notice" role="status">${esc(ui.notice)} ${btn(t('Dismiss','Đóng'),'dismiss-notice','','text-button')}</div>`:''}${screens[ui.screen]()}`);
 
  if(ui.screen==='studio'&&studioState.page==='dictation'){
@@ -1466,14 +1519,27 @@ function render(focusHeading=false){
   const details=form.closest('details');if(details&&saved.open!==undefined)details.open=saved.open;
   [...form.querySelectorAll('details')].forEach((detail,index)=>{if(saved.disclosures[index]!==undefined)detail.open=saved.disclosures[index];});
  }
- app.querySelectorAll('button,input,select,textarea,summary,a').forEach((el,i)=>{
+ function controlKey(el){
+  const index=()=>[...app.querySelectorAll('button,input,select,textarea,summary,a')].indexOf(el);
   const form=el.closest('form[data-form]')||(el.tagName==='SUMMARY'?el.parentElement.querySelector('form[data-form]'):null);
-  el.dataset.focusKey=form?`form-${form.dataset.form}-${(el.type==='radio'?el.name+'-'+el.value:el.name)||(el.tagName==='SUMMARY'?(el.parentElement.id||el.parentElement.className||i):el.tagName)}`:el.tagName==='SUMMARY'?`detail-${disclosureKey(el.parentElement)}`:`${el.dataset.action??el.dataset.setting??el.dataset.answer??el.dataset.match??el.tagName}-${el.dataset.id??el.dataset.value??el.name??i}-${el.dataset.dir??''}`;
- });
+  return form?`form-${form.dataset.form}-${(el.type==='radio'?el.name+'-'+el.value:el.name)||(el.tagName==='SUMMARY'?(el.parentElement.id||el.parentElement.className||index()):el.tagName)}`:el.tagName==='SUMMARY'?`detail-${disclosureKey(el.parentElement)}`:`${el.dataset.action??el.dataset.setting??el.dataset.answer??el.dataset.match??el.tagName}-${el.dataset.id??el.dataset.value??el.name??index()}-${el.dataset.dir??''}`;
+ }
  renderedContext=context;
- if(focusHeading){const h=app.querySelector('h1');if(h){h.tabIndex=-1;h.focus({preventScroll:true});}scrollTo({top:0,behavior:'instant'});}
- else if(focusKey&&!active.isConnected){const target=[...app.querySelectorAll('[data-focus-key]')].find(e=>e.dataset.focusKey===focusKey);if(target){target.focus({preventScroll:true});if(selection&&'setSelectionRange'in target&&target.type!=='checkbox')try{target.setSelectionRange(...selection);}catch{}}}
- renderGuidance(visual.coach);
+ if(focusHeading){
+  const h=app.querySelector('h1');
+  if(h)h.tabIndex=-1;
+  renderGuidance(visual.coach);
+  if(!atlasTour)h?.focus({preventScroll:true});
+ }else{
+  if(focusKey&&!active.isConnected){
+   const target=[...app.querySelectorAll('button,input,select,textarea,summary,a')].find(e=>controlKey(e)===focusKey);
+   if(target){
+    target.focus({preventScroll:true});
+    if(selection&&'setSelectionRange'in target&&target.type!=='checkbox')try{target.setSelectionRange(...selection);}catch{}
+   }
+  }
+  renderGuidance(visual.coach);
+ }
  // Coaching is mounted after scroll restoration. Restore its controls too
  // when a background account/status update redraws this same screen.
  if(!focusHeading&&active?.dataset?.action?.startsWith('guide-')){
@@ -2094,6 +2160,7 @@ async function run(task,initiator=document.activeElement){
  finally{
   ui.busy=false;app.setAttribute('aria-busy','false');finishWait();introductions.ready();
   if(pendingHistory){const {state}=pendingHistory;pendingHistory=undefined;queueMicrotask(()=>visitHistory(state));}
+  else updates.check();
  }
 }
 // Restrict suggestions to the same catalogue and explicit filters as the shelf.
@@ -2406,7 +2473,7 @@ app.addEventListener('submit',e=>{e.preventDefault();const form=e.target,data=ne
  if(form.dataset.form==='create-profile'){const kind=data.get('kind')??'independent';if(kind==='dependent'&&!data.get('guardianId'))throw new Error(t('Choose a guardian first, or create a personal traveler.','Hãy chọn người giám hộ hoặc đổi sang hồ sơ cá nhân.'));const mode=['kids','balanced','serious'].includes(data.get('mode'))?data.get('mode'):'balanced';const accountUid=ui.cloudStatus.uid,saveToAccount=data.get('cloudSave')==='on'&&ui.cloudStatus.approved;const p=await store.createProfile({name:String(data.get('name')??'').trim()||t('Explorer','Nhà khám phá'),kind,guardianId:kind==='dependent'?data.get('guardianId'):null,settings:{language:language(),mode}});await selectProfile(p.id);profile=await store.updateProfile(p.id,{journey:{onboarded:true}});ui.entering=false;if(saveToAccount){
   if(ui.cloudStatus.uid!==accountUid)ui.notice=t('Your learner is saved here. Choose the account to save it to from Account & learners.','Hồ sơ đã được lưu trên máy. Vào “Tài khoản và người học” để chọn tài khoản muốn liên kết.');
   else try{await cloud.linkProfile(p.id);await cloud.sync(p.id);await refresh();}catch(error){ui.notice=t('Your learner is saved on this device. Cloud saving needs attention in Account & learners. ','Hồ sơ đã được lưu trên máy. Vào “Tài khoản và người học” để kiểm tra xem tiến độ đã được lưu vào tài khoản chưa. ')+errorMessage(error);}
- }const accountNotice=ui.notice;await navigate('entry');ui.notice=accountNotice;render();}
+ }await navigate('entry',ui.notice);}
 
  if(form.dataset.form==='family-invite'){await cloud.inviteFamilyMember(String(data.get('email')??'').trim());render();return;}
  if(form.dataset.form==='rename'){profile=await store.updateProfile(profile.id,{name:data.get('name')});await refresh();ui.notice=t('Name saved.','Đã lưu tên.');render();}
@@ -2425,10 +2492,40 @@ for(const type of ['pointerdown','keydown','scroll','timeupdate'])document.addEv
 },{capture:true,passive:true});
 document.addEventListener('visibilitychange',()=>studyMeter.enter(timeOnTask()));
 window.addEventListener('pagehide',()=>studyMeter.enter(null));
-window.addEventListener('atlas:store-change',()=>{if(!ui.busy&&profile)refresh().then(()=>{if(!ui.entering)renderBackground();}).catch(reportError);});
+window.addEventListener('atlas:store-change',({detail})=>{
+ if(ui.busy||!profile)return;
+ // A local draft awaits refresh in its save routine. The academic timer
+ // and external changes still need their own notification.
+ if(!detail?.external&&detail?.operation==='append'&&detail?.kind==='draft'&&ui.screen!=='academic')return;
+ refresh().then(()=>{if(!ui.entering)renderBackground();}).catch(reportError);
+});
 window.addEventListener('offline',()=>{ui.notice=ui.offlineReady?t('You’re offline. Downloaded journeys and local saving are available. Synchronize when you reconnect.','Bạn đang ngoại tuyến. Bạn vẫn có thể học các bài đã tải về máy. Hãy đồng bộ khi có mạng trở lại.'):t('You’re offline. Keep this tab open to continue. Local saving works; reopening may need a connection until the offline library is ready.','Bạn đang ngoại tuyến. Hãy giữ trang này mở để học tiếp. Tiến độ vẫn được lưu trên máy. Nếu chưa tải xong thư viện, bạn có thể cần mạng để mở lại trang.');renderBackground();});
 window.addEventListener('online',()=>{ui.notice=t('You’re back online.','Đã có kết nối mạng.');renderBackground();});
 
+function safeToUpdate(){
+ if(ui.busy||ui.submitting||restoringHistory||pendingHistory||errorDialog||ui.cloudStatus.syncingProfileId||
+    (offlineJob&&!offlineJob.failed)||document.querySelector('dialog[open]'))return false;
+ if(inLesson()||ui.screen==='placement'||(ui.screen==='paths'&&pathState?.study))return false;
+ if([...app.querySelectorAll('audio,video')].some(media=>!media.paused))return false;
+ if(document.activeElement?.matches('input:not([type=button]):not([type=submit]),textarea,select,[contenteditable=true]'))return false;
+ // Native fields can contain unsaved data before a profile even exists.
+ for(const field of app.querySelectorAll('form[data-form] input, form[data-form] textarea, form[data-form] select')){
+  if(['search','hidden','submit','button'].includes(field.type))continue;
+  if(field.tagName==='SELECT'){
+   const original=[...field.options].findIndex(option=>option.defaultSelected);
+   if(field.selectedIndex!==Math.max(0,original))return false;
+  }else if(['checkbox','radio'].includes(field.type)?field.checked!==field.defaultChecked:field.value!==field.defaultValue)return false;
+ }
+ return true;
+}
+const updates=releaseGate({
+ t,canPause:safeToUpdate,showDialog:updateDialog,
+ flush:async()=>{
+  studyMeter.enter(null);
+  await saveDraft();
+  await Promise.all([timeWrite,draftSave]);
+ }
+});
 async function boot(){
  try{
   async function loadCollection(path){
@@ -2445,7 +2542,14 @@ async function boot(){
   store=local.db;profiles=accessibleProfiles(local.profiles,{});cloud=createCloud({store,onStatus:s=>{cloudStatusChanged(s).catch(reportError);}});ui.cloudStatus=cloud.status();
   let active;try{active=localStorage.getItem('atlas-active-profile');}catch{}
   if(active&&profiles.some(p=>p.id===active))await selectProfile(active);else ui.screen='profiles';
-  setPreferences();render(true);if(ui.cloudStatus.configured)cloud.restoreSession().catch(()=>{});registerOffline({onReady:()=>{ui.offlineReady=true;if(ui.screen==='settings'||ui.screen==='offline')renderBackground();},onUpdate:()=>{ui.updateReady=true;ui.notice=t('An atlas update is ready. It will activate after all atlas tabs close; your progress stays saved.','Đã có phiên bản mới. Đóng tất cả các thẻ Atlas rồi mở lại để cập nhật. Bạn vẫn giữ được tiến độ.');render();}}).catch(()=>{});
+  if(!profile)setPreferences();
+  render(true);
+  if(ui.cloudStatus.configured)cloud.restoreSession().catch(()=>{});
+  registerOffline({
+   onReady:()=>{ui.offlineReady=true;if(ui.screen==='settings'||ui.screen==='offline')renderBackground();},
+   onUpdate:update=>{ui.updateReady=true;updates.offer(update);},
+   readyToActivate:updates.readyToActivate
+  }).catch(()=>{});
  }catch(error){app.innerHTML=`<main class="startup-error panel"><img src="./assets/atlas-mark.svg" alt="" width="50"><h1>${t('The atlas needs a moment.','Bản đồ cần thêm một chút thời gian.')}</h1><p>${esc(errorMessage(error))}</p><p>${t('Your saved journey has not been reset. Check your connection and allow browser storage for this site.','Tiến độ đã lưu vẫn còn. Hãy kiểm tra kết nối mạng và cho phép trang này lưu dữ liệu.')}</p><button type="button" id="reload">${t('Try again','Thử lại')}</button></main>`;document.querySelector('#reload').onclick=()=>location.reload();}
 }
 installWorkshopInput(app,{onPlace:(prop,slot)=>run(async()=>{if(ui.screen!=='workshop')return;ui.workshopSelected=prop;await workshopAction('workshop-place',slot);})});

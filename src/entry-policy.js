@@ -18,9 +18,9 @@ export function validGuidePayload(value){
  return exact(value,['experience','version','topic','state'])&&value.experience==='guide-v1'&&value.version===1&&
   GUIDE_TOPICS.includes(value.topic)&&['completed','skipped'].includes(value.state);
 }
-function eligibleEvents(events,profileId){
+function eligibleEvents(events,profileId,relevant){
  if(!Array.isArray(events))return [];
- return events.filter(event=>plain(event)&&identifier(event.id)&&validTime(event.at)&&plain(event.payload)&&
+ return events.filter(event=>relevant(event)&&plain(event)&&identifier(event.id)&&validTime(event.at)&&plain(event.payload)&&
   (!own(event,'profileId')||event.profileId===profileId)).sort(order);
 }
 const state=(path,level,reason,eventId)=>({established:true,readerReady:path==='reader',path,level,reason,eventId});
@@ -34,8 +34,12 @@ const unset=()=>({established:false,readerReady:false,path:null,level:null,reaso
  */
 export function initialLearningState(profile,events,{pack,activities,placementItems=[],assess}={}){
  if(!identifier(profile?.id))return unset();
- const history=eligibleEvents(events,profile.id),catalog=activities instanceof Map?activities:null;
- let selected=null,legacy=null;
+ // Filter by kind before parsing timestamps. Study intervals and game events
+ // never affect a learner's entry path. Explicit choices precede all attempts.
+ const history=eligibleEvents(events,profile.id,e=>e?.kind==='placement'||
+  e?.kind==='mission'&&e.payload?.experience==='learning-entry-v1');
+ const catalog=activities instanceof Map?activities:null;
+ let selected=null;
  for(const event of history){
   const p=event.payload;
   if(event.kind==='mission'&&validLearningEntryPayload(p)){
@@ -51,7 +55,11 @@ export function initialLearningState(profile,events,{pack,activities,placementIt
      selected=state('reader',result.level,'accepted-placement',event.id);
    }catch{/* Invalid imported claims do not establish a starting point. */}
   }
-  if(event.kind==='attempt'&&catalog&&typeof assess==='function'){
+ }
+ if(selected||!catalog||typeof assess!=='function')return selected??unset();
+ const attempts=eligibleEvents(events,profile.id,e=>e?.kind==='attempt');
+ for(let i=attempts.length-1;i>=0;i--){
+   const event=attempts[i],p=event.payload;
    const activity=catalog.get(p.activityId);
    if(!activity||!LEVELS.includes(activity.level)||activity.type==='writing')continue;
    if(p.missionId!==undefined&&p.missionId!==activity.missionId)continue;
@@ -60,18 +68,16 @@ export function initialLearningState(profile,events,{pack,activities,placementIt
     // Even a wrong or assisted complete response proves prior participation,
     // not mastery. It avoids interrupting legitimate returning readers.
     if(result.complete===true&&result.automatic===true&&typeof result.correct==='boolean')
-     legacy=state('reader',activity.level,'legacy-practice',event.id);
+     return state('reader',activity.level,'legacy-practice',event.id);
    }catch{/* Unknown/malformed responses are not participation evidence. */}
-  }
  }
- // Explicit choices outrank later practice; practicing a harder item must not
- // silently change a learner's choice or undo an assisted-picture pathway.
- return selected??legacy??unset();
+ return unset();
 }
 
 /** Replaying help is an ephemeral UI choice; skipping it is remembered too. */
 export function guideStatus(events,topic,{profileId}={}){
  if(!GUIDE_TOPICS.includes(topic))return 'new';
- const record=eligibleEvents(events,profileId).filter(event=>event.kind==='mission'&&validGuidePayload(event.payload)&&event.payload.topic===topic).at(-1);
+ const record=eligibleEvents(events,profileId,event=>event?.kind==='mission'&&
+  event.payload?.experience==='guide-v1'&&event.payload.topic===topic&&validGuidePayload(event.payload)).at(-1);
  return record?.payload.state??'new';
 }

@@ -157,9 +157,17 @@ The desktop reading workspace has separate keyboard-focusable scrolling columns 
 
 ## Opening a lesson after an interruption
 
-The offline worker keeps matching copies of the app modules for Home, study sections, exams and games before activating a release. The page still imports individual sections on demand. Large collections and audio keep their separate downloads. An older tab can keep studying while another release is waiting.
+The offline worker keeps matching copies of the app modules for Home, study sections, exams and games before activating a release. The page still imports individual sections on demand. Large collections and audio keep their separate downloads. An active lesson can continue on its original release while the next one waits.
 
-Atlas retries a failed section download once. Choose **Try again** to reopen the same entry. If the browser retains a failed download, **Reload and retry** reopens the selected study section for the same learner. The temporary destination expires after two minutes and is consumed on reload. No paper is started or submitted. When an update is waiting, close the Atlas tabs and reopen the site to use the new edition.
+Atlas retries a failed section download once. Choose **Try again** to reopen the same entry. If the browser retains a failed download, **Reload and retry** reopens the selected study section for the same learner. The temporary destination expires after two minutes and is consumed on reload. No paper is started or submitted.
+
+### When Atlas has an update
+
+Choose **Update and reload** to continue. Finish an open task or save a form first. The prompt appears at a safe point and blocks new actions. If a second tab is busy, finish there and choose **Try again** in the first tab. Close any unused Atlas tabs, including ones still running a version without this prompt. A timed paper keeps its original start time.
+
+Khi thấy thông báo **Atlas đã có bản mới**, chọn **Cập nhật và tải lại** để học tiếp. Nếu bạn đang làm bài hoặc nhập thông tin, Atlas sẽ chờ bạn hoàn tất hoặc rời bài. Nếu có nhiều thẻ Atlas, hãy làm xong bài ở các thẻ khác hoặc đóng những thẻ không còn dùng rồi chọn **Thử lại**. Đồng hồ của bài thi tính giờ vẫn chạy khi bạn rời bài.
+
+The [update check](../scripts/browser-update.mjs) switches between two local releases. It checks a form in another tab, keyboard and touch dismissal attempts, a timed paper, a restored answer, the session ID and the number of reloads. See [performance and update checks](performance.md).
 
 ## Daily study history
 

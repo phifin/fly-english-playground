@@ -1,21 +1,136 @@
 /** Register only a built static release; development has no stale service worker. */
-export async function registerOffline({ onUpdate = () => {}, onReady = () => {} } = {}) {
+export async function registerOffline({ onUpdate = () => {}, onReady = () => {}, readyToActivate = () => false } = {}) {
   if (!globalThis.document?.querySelector('meta[name="atlas-release"]')
       || !globalThis.navigator?.serviceWorker || !globalThis.isSecureContext) return null;
   const url = new URL('../sw.js', import.meta.url);
   const scope = new URL('../', import.meta.url);
-  const registration = await navigator.serviceWorker.register(url, { scope: scope.pathname, updateViaCache: 'none' });
-  navigator.serviceWorker.ready.then(active=>{if(active.scope===new URL(scope.pathname,location.origin).href)onReady();}).catch(()=>{});
+  const workers = navigator.serviceWorker;
+  let controller = workers.controller;
+  const registration = await workers.register(url, { scope: scope.pathname, updateViaCache: 'none' });
+  workers.ready.then(active=>{if(active.scope===scope.href)onReady();}).catch(()=>{});
+
+  let changed = false, offered;
   const notify = () => {
-    if (registration.waiting && navigator.serviceWorker.controller) {
-      onUpdate({ activate: () => registration.waiting?.postMessage({ type: 'ACTIVATE_UPDATE' }) });
-    }
+    const waiting = registration.waiting;
+    if (!waiting || !controller || waiting === offered) return;
+    offered = waiting;
+    onUpdate({activate: () => activateUpdate(registration.waiting)});
   };
-  notify();
-  registration.addEventListener('updatefound', () => {
-    registration.installing?.addEventListener('statechange', notify);
+  function controlChanged() {
+    const next = workers.controller;
+    if (!next || next === controller) return;
+    const upgrading = Boolean(controller);
+    controller = next;
+    // clients.claim() also fires during first install. Never reload for that.
+    if (upgrading && !changed) {
+      changed = true;
+      onUpdate({activated: true});
+    }
+  }
+  workers.addEventListener('message', async event => {
+    if (event.data?.type !== 'UPDATE_CHECK' || !event.ports[0] || event.source !== registration.waiting) return;
+    notify();
+    event.ports[0].postMessage(await readyToActivate());
+    event.ports[0].close();
   });
+  workers.addEventListener('controllerchange', controlChanged);
+  controlChanged();
+  function observeInstall() {
+    registration.installing?.addEventListener('statechange', notify);
+    notify();
+  }
+  registration.addEventListener('updatefound', observeInstall);
+  observeInstall();
+
+  const interval = 15 * 60 * 1000;
+  let last = Date.now();
+  function check() {
+    controlChanged();
+    notify();
+    if (document.hidden || !navigator.onLine || registration.waiting || registration.installing || Date.now() - last < interval) return;
+    last = Date.now();
+    registration.update().catch(() => {});
+  }
+  document.addEventListener('visibilitychange', check);
+  window.addEventListener('pageshow', check);
+  window.addEventListener('online', () => { last = 0; check(); });
+  setInterval(check, interval);
   return registration;
+}
+
+function activateUpdate(worker) {
+  if (!worker) return Promise.reject(new Error('Update unavailable'));
+  return new Promise((resolve, reject) => {
+    const {port1, port2} = new MessageChannel();
+    function finish(result) {
+      clearTimeout(timer);
+      port1.close();
+      if (result === 'busy' || result === 'activating') resolve(result);
+      else reject(new Error('Update unavailable'));
+    }
+    const timer = setTimeout(finish, 8000);
+    port1.onmessage = event => finish(event.data);
+    worker.postMessage({type:'ACTIVATE_UPDATE'}, [port2]);
+  });
+}
+
+// Lock only between tasks. An update must never submit a paper, interrupt
+// a timed attempt, discard a form or close a live recording.
+export function releaseGate({canPause, flush, showDialog, t, reload = () => location.reload()}) {
+  let pending, show, activated = false, reloading = false, timeout;
+  function reloadOnce() {
+    if (reloading) return;
+    reloading = true;
+    clearTimeout(timeout);
+    reload();
+  }
+  let saving;
+  async function readyToActivate() {
+    if (!show) return false;
+    try {
+      // Every tab must settle its own pending writes before acknowledging.
+      saving ??= flush();
+      await saving;
+      return true;
+    } catch {
+      saving = null;
+      show(t('Saving failed. Check available storage and try again.', 'Chưa lưu được tiến độ. Hãy kiểm tra dung lượng trống rồi thử lại.'));
+      return false;
+    }
+  }
+  async function accept() {
+    if (activated) return reloadOnce();
+    show('', true);
+    if (!await readyToActivate()) return;
+    const failed = () => show(t('Could not update. Check your connection and try again.', 'Chưa cập nhật được. Kiểm tra kết nối rồi thử lại.'));
+    try {
+      const result = await pending.activate();
+      if (activated) return;
+      if (result === 'busy') {
+        show(t('Finish studying in the other Atlas tabs, then try again. Close any tabs that are no longer in use.', 'Hãy hoàn tất bài ở các thẻ Atlas khác rồi thử lại. Bạn có thể đóng những thẻ không còn dùng.'));
+      } else {
+        // Do not load a new document under the outgoing controller.
+        timeout = setTimeout(failed, 8000);
+      }
+    } catch { if (!activated) failed(); }
+  }
+  function check() {
+    if (!pending || show || !canPause()) return;
+    if (activated) return reloadOnce();
+    show = showDialog(t, accept);
+  }
+  function offer(update) {
+    if (!pending) {
+      for (const type of ['close','pause','ended','focusout','change','visibilitychange']) {
+        document.addEventListener(type, () => { if (!show) queueMicrotask(check); }, true);
+      }
+    }
+    pending = update;
+    activated ||= Boolean(update.activated);
+    if (activated && show) reloadOnce();
+    else check();
+  }
+  return {offer, check, readyToActivate, locked: () => Boolean(show)};
 }
 
 // Retry only a failed module fetch. No action, draft write or submission is

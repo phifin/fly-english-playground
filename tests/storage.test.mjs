@@ -256,3 +256,34 @@ test('a newer offline snapshot keeps the existing account binding when its owner
   assert.equal(restored.name, 'Edited offline');
   assert.equal(restored.cloudOwnerUid, 'family-owner');
 });
+
+test('journey snapshots follow commits, out-of-order attempts and same-size drafts in other tabs', async () => {
+  const database = createMemoryDatabase(), a = await store({database}), b = await store({database});
+  const {id} = await profile(a);
+  const read = async () => (await a.readJourney(id, null)).events;
+  await a.appendEvent(id, event('z', {at:LATER}));
+  const first = await read();
+  assert.equal(first, await read());
+  assert.throws(() => { first[0].payload.answer = 'changed'; }, TypeError);
+  await a.appendEvent(id, event('earlier'));
+  assert.deepEqual((await read()).map(e => e.id), ['earlier','z']);
+  assert.equal(first.length, 1);
+  const draft = (key, answer) => event(key, {kind:'draft', payload:{activityId:'another',answer}});
+  await a.appendEvent(id, draft('d1', 'A'));
+  const frozen = await read();
+  await b.appendEvent(id, draft('d2', 'B'));
+  assert.deepEqual(await read(), await b.getEvents(id));
+  assert.equal(frozen.find(e => e.kind === 'draft').payload.answer, 'A');
+  await a.appendEvent(id, event('done', {at:LATER, payload:{activityId:'another',answer:'B'}}));
+  assert.deepEqual(await read(), await b.getEvents(id));
+  assert(!(await read()).some(e => e.kind === 'draft'));
+  const data = await b.exportAll();
+  data.events.push({...event('imported'),profileId:id});
+  await b.importAll(data);
+  assert.deepEqual(await read(), await b.getEvents(id));
+  await b.updateProfile(id, {cloudOwnerUid:'linked'});
+  assert.deepEqual(await read(), []);
+  assert.deepEqual((await a.readJourney(id,'linked')).events, await b.getEvents(id));
+  await b.deleteProfile(id);
+  assert.deepEqual(await read(), []);
+});

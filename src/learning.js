@@ -67,6 +67,10 @@ export function indexContent(pack) {
   return {missions,activities};
 }
 
+export function dueRecords(records, now=Date.now()) {
+  return Object.values(records).filter(r=>!r.retired&&r.due!==null&&r.due<=now).sort((a,b)=>a.due-b.due);
+}
+
 /** Rebuildable from immutable events; sorting is deterministic across devices. */
 export function deriveProgress(events, pack, now=Date.now()) {
   const {missions,activities}=indexContent(pack), records={}, rewards=new Set();
@@ -116,7 +120,7 @@ export function deriveProgress(events, pack, now=Date.now()) {
   }
   // Accomplishments derive from actual complete activities, never submitted reward flags.
   for(const m of [...missions.values(),...(pack.historicalMissions??[])]) if(m.activities.every(a=>records[a.id]?.completed)) rewards.add(m.id);
-  const due=Object.values(records).filter(r=>!r.retired&&r.due!==null&&r.due<=now).sort((a,b)=>a.due-b.due);
+  const due=dueRecords(records,now);
   const practiced=Object.values(records), graded=practiced.filter(r=>activities.get(r.id).type!=='writing'),activeGraded=graded.filter(r=>!r.retired),historicalGraded=graded.filter(r=>r.retired);
   return {records,rewards,due,drafts,recommendation,observatory,attempts:practiced.reduce((s,r)=>s+r.attempts,0),independent:graded.filter(r=>r.independent>0).length,retained:graded.filter(r=>r.streak>=3).length,activeEvidence:{independent:activeGraded.filter(r=>r.independent>0).length,retained:activeGraded.filter(r=>r.streak>=3).length},historicalEvidence:{independent:historicalGraded.filter(r=>r.independent>0).length,retained:historicalGraded.filter(r=>r.streak>=3).length}};
 }

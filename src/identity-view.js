@@ -40,10 +40,14 @@ export function accountHeader({status={},profile=null,language='en'}={}){
  return button(`<span class="avatar" aria-hidden="true">${esc(initial)}</span><span class="account-pill-copy"><strong translate="no">${esc(name)}</strong><small>${esc(caption)}</small></span>`,'account',`aria-description="${esc(t('Account and learners','Tài khoản và người học')+' · '+state.title)}"`,'profile-pill account-pill');
 }
 
+export function entryAccountAction(status,language){
+ const t=copy(language);
+ return checking(status)?`<p class="entry-account-check" role="status">${t('Checking your saved account…','Đang kiểm tra tài khoản đã lưu…')}</p>`:status.uid?button(t('Account & learners','Tài khoản và người học'),'account','','text-button'):status.configured?googleButton({language}):'';
+}
 export function entryChoices({status={},resume=null,language='en'}={}){
  const t=copy(language),learner=visible(resume,status)?resume:null;
  const primary=learner?button(`${esc(t('Continue as','Tiếp tục cùng'))} ${esc(learner.name)} <span aria-hidden="true">→</span>`,'choose-profile',`data-id="${esc(learner.id)}"`,'primary welcome-primary'):button(t(status.uid?'Create a learner →':'Play without signing in →',status.uid?'Tạo hồ sơ học →':'Chơi ngay →'),'start-traveler','','primary welcome-primary');
- const secondary=checking(status)?`<p class="entry-account-check" role="status">${t('Checking your saved account…','Đang kiểm tra tài khoản đã lưu…')}</p>`:status.uid?button(t('Account & learners','Tài khoản và người học'),'account','','text-button'):status.configured?googleButton({language}):'';
+ const secondary=entryAccountAction(status,language);
  return `<div class="welcome-actions entry-choices">${primary}${secondary}${learner?button(t('New learner','Thêm hồ sơ học'),'start-traveler','','text-button'):''}</div><p class="entry-saving-note">${status.uid?t('Google is signed in. Each learner keeps a separate journey.','Bạn đã đăng nhập Google. Atlas lưu tiến độ riêng cho từng hồ sơ.'):t('Guest play saves on this device. You can connect an account later.','Bạn có thể bắt đầu ngay và đăng nhập sau. Trình duyệt này sẽ lưu tiến độ của bạn.')}</p>`;
 }
 

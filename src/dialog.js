@@ -22,3 +22,27 @@ export function showDialog({title,message,confirmLabel,cancelLabel,celebrate=fal
   dialog.addEventListener('cancel',e=>{e.preventDefault();finish(false);});dialog.showModal();heading.focus();
  });
 }
+
+/** One modal per document, independent of screen redraws and language tours. */
+export function updateDialog(t, retry) {
+ const dialog=document.createElement('dialog');
+ dialog.className='atlas-dialog release-update';
+ dialog.setAttribute('aria-labelledby','release-title');
+ dialog.setAttribute('aria-describedby','release-info');
+ dialog.innerHTML='<img src="./assets/atlas-mark.svg" alt="" width="46" height="46"><h2 id="release-title"></h2><p id="release-info"></p><p role="status" hidden></p><button type="button" class="primary" autofocus></button>';
+ dialog.querySelector('h2').textContent=t('Atlas is ready to update','Atlas đã có bản mới');
+ dialog.querySelector('#release-info').textContent=t('Update and reload to continue learning. Your saved progress stays on this device.','Cập nhật và tải lại trang để học tiếp. Bạn vẫn giữ được tiến độ đã lưu trên thiết bị này.');
+ const button=dialog.querySelector('button'),status=dialog.querySelector('[role=status]');
+ function show(message='',busy=false){
+  status.hidden=!message;
+  status.textContent=message;
+  button.textContent=busy?t('Updating…','Đang cập nhật…'):message?t('Try again','Thử lại'):t('Update and reload','Cập nhật và tải lại');
+  button.setAttribute('aria-disabled',String(busy));
+ }
+ button.addEventListener('click',()=>{if(button.getAttribute('aria-disabled')==='false')retry();});
+ dialog.addEventListener('cancel',event=>event.preventDefault());
+ show();
+ document.body.append(dialog);
+ dialog.showModal();
+ return show;
+}

@@ -80,3 +80,10 @@ html[data-motion=reduced] .atlas-dialog,html[data-quality=eco] .atlas-dialog{tra
  #app .screen-tour.coach-popover { padding:.5rem .7rem; gap:0 .35rem; }
  .screen-tour .tour-heading>.guide-art { width:1.75rem; flex-basis:1.75rem; }
 }
+
+.atlas-dialog.release-update{width:min(446px,calc(100% - 2rem));padding:clamp(1.25rem,5vw,2rem);text-align:left;max-height:90dvh}
+.release-update h2{font-size:clamp(1.45rem,5vw,1.8rem);line-height:1.22;text-wrap:balance}
+.release-update p{margin:.7rem 0 1.25rem;text-wrap:pretty;line-height:1.55}
+.release-update [role=status]{color:#82511c;font-weight:650}
+.release-update button{width:100%;min-height:48px}
+.release-update button[aria-disabled=true]{cursor:progress}

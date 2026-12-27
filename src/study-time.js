@@ -53,15 +53,19 @@ export function observedStudySeconds(events, since, until = Date.now()) {
 // Split the union of visible intervals at local midnight, including 23/25-hour days.
 export function studyTimeByDay(events, until = Date.now()) {
   const days = new Map();
+  // The union is chronological. Resolve local midnight once per occupied
+  // day, even if there are hundreds of checkpoints on it.
+  let day, next = 0;
   for (const [start,end] of observedIntervals(events,0,until)) {
-    const date = new Date(start);
-    let day = date.setHours(0,0,0,0);
     for (let from = start; from < end;) {
-      const next = date.setDate(date.getDate()+1);
+      if (from >= next) {
+        const date = new Date(from);
+        day = date.setHours(0,0,0,0);
+        next = date.setHours(24,0,0,0);
+      }
       const to = Math.min(end,next);
       days.set(day,(days.get(day)??0)+to-from);
       from = to;
-      day = next;
     }
   }
   return days;

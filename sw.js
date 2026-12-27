@@ -48,8 +48,10 @@ async function matchesResource(response, entry) {
 
 // A failed module can remain failed for this entire document in WebKit.
 // Retry transient fetches here, before the response reaches the module loader.
-async function downloadResource(entry) {
-  const download = () => fetch(new URL(entry.path, SCOPE).href, { cache: 'no-store', credentials: 'omit', redirect: 'error' });
+async function downloadResource(entry, priority) {
+  const options = { cache: 'no-store', credentials: 'omit', redirect: 'error' };
+  if (priority) options.priority = priority;
+  const download = () => fetch(new URL(entry.path, SCOPE).href, options);
   if (!entry.path.endsWith('.js')) return download();
   const response = await download().catch(() => null);
   if (response && response.status < 500) return response;
@@ -92,7 +94,7 @@ self.addEventListener('install', event => {
             continue;
           }
           if(!installWithShell(entry))continue;
-          const resource=await downloadResource(entry);
+          const resource=await downloadResource(entry,'low');
           if(!await matchesResource(resource,entry))throw new Error(`Offline file failed integrity check: ${entry.path}`);
           await cache.put(url,resource);
         }
@@ -112,9 +114,39 @@ self.addEventListener('activate', event => {
   })());
 });
 
+// A waiting worker must not retire another tab's lesson files mid-exam.
+// Ask on every attempt. No stored approvals and no learner data in messages.
+function tabReady(client) {
+  return new Promise(resolve => {
+    const {port1, port2} = new MessageChannel();
+    const finish = ready => { clearTimeout(timer); port1.close(); resolve(ready); };
+    const timer = setTimeout(() => finish(false), 2200);
+    port1.onmessage = event => finish(event.data === true);
+    client.postMessage({type:'UPDATE_CHECK'}, [port2]);
+  });
+}
+async function requestActivation(port) {
+  try {
+    const windows = await self.clients.matchAll({type:'window', includeUncontrolled:true});
+    const tabs = windows.filter(client => {
+      const url = new URL(client.url);
+      return url.origin === SCOPE.origin && [SCOPE.pathname, SCOPE.pathname+'index.html'].includes(url.pathname);
+    });
+    if (!(await Promise.all(tabs.map(tabReady))).every(Boolean)) {
+      port.postMessage('busy');
+      return;
+    }
+    await self.skipWaiting();
+    port.postMessage('activating');
+  } catch { port.postMessage('error'); }
+  finally { port.close(); }
+}
+
 self.addEventListener('message', event => {
-  // The UI may send this only after saving and an explicit update action.
-  if (event.data?.type === 'ACTIVATE_UPDATE') self.skipWaiting();
+  if (event.data?.type === 'ACTIVATE_UPDATE' && event.ports?.[0]) {
+    event.waitUntil(requestActivation(event.ports[0]));
+    return;
+  }
   const type=event.data?.type,port=event.ports?.[0];
   if(!port||!['COLLECTION_STATUS','DOWNLOAD_COLLECTION','SAVE_READER'].includes(type))return;
   event.waitUntil((async()=>{
@@ -156,9 +188,14 @@ self.addEventListener('message', event => {
   })());
 });
 
+// Startup requests arrive together. Reuse the handle, never the responses.
+let cacheHandle;
+function releaseCache() {
+  return cacheHandle ??= caches.open(CACHE_NAME).catch(error => { cacheHandle = null; throw error; });
+}
 async function cachedManifest() {
   if (!manifestPromise) manifestPromise = (async () => {
-    const cache = await caches.open(CACHE_NAME);
+    const cache = await releaseCache();
     const response = await cache.match(MANIFEST_URL);
     if (!response) throw new Error('Offline manifest is not cached.');
     return validateManifest(await response.json());
@@ -193,7 +230,7 @@ self.addEventListener('fetch', event => {
       const manifest = await cachedManifest();
       const entry = manifest.byPath.get(path);
       if (!entry) return fetch(request);
-      const cache = await caches.open(CACHE_NAME);
+      const cache = await releaseCache();
       const cached = await cache.match(new URL(path, SCOPE).href);
       const range = path.startsWith('assets/') && path.endsWith('.mp3') ? request.headers.get('range') : null;
       if (cached) return serveMedia(cached,range,entry.bytes);

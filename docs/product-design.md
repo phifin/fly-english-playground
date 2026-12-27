@@ -51,6 +51,10 @@ Show a screen tour with its own navigation. Finishing the product tour returns t
 
 The phone release journey opens Study by touch, chooses an exam under an intentionally slowed load, returns with browser Back and reopens a reader. It checks the actual painted row inset, short header, enlarged labels and scroll restoration in Chromium and WebKit. Review the rendered states as well as the assertions. Record the engine, viewport and input method. A shortened viewport can expose a layout defect, while the physical keyboard, browser chrome, notches, system audio and OS interruption behavior still need a device trial.
 
+## Installing a new release
+
+Keep the current release available until the next one has passed offline installation. At a safe break, show one blocking action in the current language. Preserve unsaved forms, active lessons and exam clocks in every open Atlas tab. A failed installation must leave the installed release usable. Verify [the update and performance journeys](performance.md) when changing these boundaries.
+
 ## How a change reaches learners
 
 1. Open the existing feature as the intended learner. Inspect the actual entry, intermediate and correction states. Identify the behavior worth preserving. Send the same scope, relevant standards and a neighboring journey to any delegated contributor.

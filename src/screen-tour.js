@@ -272,6 +272,17 @@ export function hasScreenTour(topic) {
   return Object.hasOwn(tours, topic);
 }
 
+// For a launcher, finding the first control is enough. Resolve visibility,
+// panels, upcoming stops and step counts only when the coach actually opens.
+export function tourEntry(topic, root) {
+  for (const stop of tours[topic] ?? []) {
+    for (const target of root.querySelectorAll(stop.selector)) {
+      if (!target.disabled && !target.closest('[hidden]:not(.section-panel)')) return {target};
+    }
+  }
+  return null;
+}
+
 export function tourStep(topic, position, root) {
   const help = topic === 'help-page';
   const article = help && (root.querySelector('[data-help-article][open]') ?? root.querySelector('[data-help-article]'));
