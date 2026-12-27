@@ -69,11 +69,22 @@ export async function verifySectionTabs({newContext,observe,ready,noError,axe,ba
   await go('guidance-language','en');
   await page.setViewportSize({width:320,height:568});await page.evaluate(()=>document.documentElement.style.fontSize='125%');
   await tab('checks');await panel('exam-toefl','checks');await shot('checks-en-zoom');
-  assert.equal(await at('#tab-exam-toefl-checks span').evaluate(label=>{
-    const range=document.createRange();
-    range.selectNodeContents(label);
-    return range.getClientRects().length;
-  }),1,'Keep the English checkpoint label intact with enlarged text');
+  const wholeWords=async()=>assert.deepEqual(await at('[data-tabs=exam-toefl] [role=tab] span').evaluateAll(labels=>{
+    const broken=[];
+    for(const label of labels){
+      const text=label.firstChild;
+      for(const word of text.data.matchAll(/\S+/g)){
+        const range=document.createRange();
+        range.setStart(text,word.index);range.setEnd(text,word.index+word[0].length);
+        if(range.getClientRects().length!==1)broken.push(word[0]);
+      }
+    }
+    return broken;
+  }),[],'Keep every English tab word intact with enlarged text');
+  await wholeWords();
+  const wideFont=await page.addStyleTag({content:'[data-tabs=exam-toefl] [role=tab] span {font-family:"DejaVu Sans",sans-serif;letter-spacing:.025em}'});
+  await wholeWords();await panel('exam-toefl','checks');
+  await wideFont.evaluate(style=>style.remove());
   await go('journal');await tab('skills');await panel('progress','skills');
   await tab('games');await panel('progress','games');
   await go('account');await tab('learners');await panel('account','learners');

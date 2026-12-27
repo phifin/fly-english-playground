@@ -95,9 +95,13 @@ main:has(> [data-tabs=progress]) {width:min(100%,65rem);margin-inline:auto}
  #app .exam-workbench .section-tabs[data-tabs] [data-value=checks] small {display:none}
  #app .exam-workbench .section-tabs[data-tabs] {gap:.15rem}
  #app .exam-workbench .section-tabs[data-tabs] [role=tab] {padding-inline:0}
- #app .exam-workbench .section-tabs:lang(en) {grid-template-columns:28fr 22fr 8fr 42fr}
- #app .exam-workbench .section-tabs:lang(en) [role=tab] {grid-column:span 1}
- #app .exam-workbench .section-tabs:lang(en) [role=tab]:is(:nth-child(2),:nth-child(n+4)) {grid-column:span 2}
+}
+@media(max-width:60rem){
+ /* A wider system font can move Checkpoints to the second row.
+    Measure whole words so a final letter never sits alone. */
+ #app .exam-workbench .section-tabs:lang(en) {display:flex;flex-wrap:wrap;gap:.15rem .25rem}
+ #app .exam-workbench .section-tabs:lang(en) [role=tab] {flex:1 1 25%;min-width:min-content;flex-wrap:wrap}
+ #app .exam-workbench .section-tabs:lang(en) [role=tab] span {overflow-wrap:normal}
 }
 @media(min-height:40rem){
  #app:not([data-coaching]) .section-tabs {position:sticky;top:0}
