@@ -13,6 +13,10 @@ for (const [track,{types}] of Object.entries(examPaths)) {
     const unit=track+'-intro';
     for (const [language,learn,practise] of [['vi','Học từ đầu','Làm bài ngay'],['en','Start from the basics','Start practice']]){
       const html=shelf({},language);
+      assert.ok(html.includes('id="panel-exam-'+track+'-lessons">'));
+      assert.ok(html.includes('id="panel-exam-'+track+'-practice" hidden>'));
+      assert.equal((html.match(/id="lesson-/g)||[]).length,Object.keys(types).length);
+      assert.match(html,/data-action="path-open" data-value="zero"/);
       assert.ok(html.indexOf(learn)>0&&html.indexOf(learn)<html.indexOf(practise));
       assert.ok(html.indexOf(practise)<html.indexOf('class="exam-library"'));
       assert.ok(html.includes('data-exam-lesson data-value="'+unit+'"'));
@@ -30,7 +34,9 @@ for (const [track,{types}] of Object.entries(examPaths)) {
     for(const type of Object.keys(types)){
       const unit=track+'-'+type,catalog={type};
       assert.equal(units.get(unit)?.paper,type);
-      assert.ok(shelf(catalog).includes('data-exam-lesson data-value="'+unit+'"'));
+      const filtered=shelf(catalog);
+      assert.ok(filtered.includes('id="panel-exam-'+track+'-practice">'));
+      assert.ok(filtered.split('id="panel-exam-'+track+'-practice">')[1].includes('data-exam-lesson data-value="'+unit+'"'));
       const from={examEntry:{unit,catalog}};
       const lesson=pathView({page:'lesson',path:track,unit,from},[],'A2',[],'en');
       assert.ok(lesson.includes('data-action="path-paper" data-value="'+type+'"'));
@@ -39,3 +45,31 @@ for (const [track,{types}] of Object.entries(examPaths)) {
     }
   });
 }
+
+test('an exam draft and a pending lesson have separate resume controls and never replace each other',async()=>{
+  const events=[];
+  const record=(experience,data,kind='mission')=>events.push({id:'e'+events.length,at:new Date(events.length*1000).toISOString(),kind,payload:{experience,...data}});
+  const paper={setId:'roof-v1',sessionId:'first'};
+  record('academic-open-v1',paper);
+  record('academic-draft-v1',{...paper,activityId:'academic-paper:roof-v1',answers:['unsure','','','','']},'draft');
+  const view=()=>academicView({state:{track:'ielts'},language:'vi',events}).split('id="panel-exam-ielts-lessons">')[1].split('id="panel-exam-ielts-practice"')[0];
+  assert.match(view(),/Học từ đầu/);
+  assert.match(view(),/exam-resume-link[\s\S]*data-value="roof-v1"/);
+  const unit='ielts-claims';
+  record('path-study-v1',{unit:'ielts-intro'});
+  assert.match(view(),/Học cách làm/);
+  record('path-study-v1',{unit});
+  const question={unit,index:1,turn:'pending'};
+  record('path-open-v1',question);
+  assert.match(view(),/data-resume-lesson>Học tiếp câu 2/);
+  const button={dataset:{value:unit},hasAttribute:name=>name==='data-resume-lesson'};
+  const ctx={events,history:[],level:'A1',write:()=>assert.fail('Resume cannot start a new attempt')};
+  const resumed=await visitPath({page:'program',path:'ielts'},'path-unit',button,ctx);
+  assert.equal(resumed.turn,question.turn);
+  assert.equal(resumed.index,question.index);
+  assert.equal(resumed.resumed,true);
+  record('path-answer-v1',{...question,answer:1});
+  assert.doesNotMatch(view(),/data-resume-lesson/);
+  assert.match(view(),/Học tiếp/);
+  assert.match(view(),/exam-resume-link/);
+});

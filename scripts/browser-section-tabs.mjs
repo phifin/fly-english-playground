@@ -33,7 +33,8 @@ export async function verifySectionTabs({newContext,observe,ready,noError,axe,ba
   await tab('games');await panel('home','games');await go('little-open');await page.goBack();
   await at('#panel-home-games').waitFor();await ready(page);await panel('home','games');
   await go('library');await tab('level');await panel('study','level');await tab('subjects');
-  await go('academic-track','toefl');await panel('exam-toefl','practice');
+  await go('academic-track','toefl');await panel('exam-toefl','lessons');
+  await tab('practice');await panel('exam-toefl','practice');
   const query=at('.exam-filters input[type=search]');
   await query.fill('campus');
   await at('#tab-exam-toefl-practice').focus();await press('ArrowRight');await panel('exam-toefl','checks');
@@ -53,9 +54,11 @@ export async function verifySectionTabs({newContext,observe,ready,noError,axe,ba
   const target=at('[data-form=academic-plan] [name=target]');
   await target.fill('Academic vocabulary');await tab('practice');
   assert.equal(await query.inputValue(),'campus');
+  await press('ArrowLeft');await panel('exam-toefl','lessons');
   await press('ArrowLeft');await panel('exam-toefl','plan');
   assert.equal(await target.inputValue(),'Academic vocabulary');
-  await press('Home');await panel('exam-toefl','practice');
+  await press('Home');await panel('exam-toefl','lessons');
+  await press('ArrowRight');await panel('exam-toefl','practice');
   await go('guide-replay');await go('guide-next');
   await at('[data-guide-step="find"]').waitFor();
   assert.equal(await query.getAttribute('data-guide-target')!==null,true);

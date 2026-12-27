@@ -58,7 +58,6 @@ export function mountSpotlight({root,target,bubble,onEscape,revealTarget=true,pr
    return (upcoming?.target??group).closest('.path-actions');
   }
   if(topic==='welcome')return group.closest('.welcome-actions');
-  if(topic==='exam-library'&&group.matches('[data-exam-lesson]'))return root.querySelector('.exam-direct');
   if(group.matches('[data-action="guardian-child"]'))return root.querySelector('[data-tabs="family"]');
   if(topic==='shared-reader'&&group.matches('audio'))return root.querySelector('.reader-navigation');
   if(group.matches('.adventure-primary'))return root.querySelector('.region-strip');

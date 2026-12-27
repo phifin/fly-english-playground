@@ -22,7 +22,7 @@ export function offlineCollections(files){
  const core=closure(['src/main.js','src/app.js','src/check-ins.js']);
  const study=closure(['src/course.js','src/reading-library.js','src/grammar-notes.js']);
  const paths=closure(['src/path-session.js']);
- const exams=closure(['src/academic.js']);
+ const exams=closure(['src/academic.js','src/path-session.js']);
  const studio=closure([...files.keys()].filter(path=>path.startsWith('src/studio-')));
  const groups=new Map();
  const extracts=new Set(recordings.flatMap(c=>c.media?[c.media]:[]));

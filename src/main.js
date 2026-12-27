@@ -86,7 +86,8 @@ async function pathAction(name,el){
  if(name==='path-unit'&&ui.screen==='academic'&&el.hasAttribute?.('data-exam-lesson')){
   const {track,catalog}=academicState();
   const form=app.querySelector('[data-form="academic-filter"]');
-  const examEntry={catalog:{...catalog},unit:el.dataset.value,scroll:scrollY,
+  const panel=el.closest('[role=tabpanel]')?.id==='panel-exam-'+track+'-lessons'?'lessons':'practice';
+  const examEntry={catalog:{...catalog},unit:el.dataset.value,scroll:scrollY,panel,source:el.id,
    query:form.elements.query.value,status:form.elements.status.value};
   state={owner,page:'program',path:track,examEntry};
  }
@@ -94,13 +95,13 @@ async function pathAction(name,el){
   const {path:track,examEntry}=state.from;
   await academicModule.preparePapers(events);
   if(profile?.id!==owner)return;
-  academic={owner,track,catalog:{...examEntry.catalog}};
+  academic={owner,track,panel:examEntry.panel,catalog:{...examEntry.catalog}};
   await navigate('academic');
   const form=app.querySelector('[data-form="academic-filter"]');
   if(!form||profile?.id!==owner)return;
   form.elements.query.value=examEntry.query;
   form.elements.status.value=examEntry.status;
-  const link=app.querySelector('[data-exam-lesson][data-value="'+CSS.escape(examEntry.unit)+'"]');
+  const link=document.getElementById(examEntry.source)||app.querySelector('[role=tabpanel]:not([hidden]) [data-exam-lesson][data-value="'+CSS.escape(examEntry.unit)+'"]');
   window.scrollTo({top:examEntry.scroll,behavior:'instant'});
   link?.focus({preventScroll:true});
   link?.scrollIntoView({block:'nearest',behavior:'instant'});
@@ -120,7 +121,7 @@ async function pathAction(name,el){
    if(state.from?.examEntry&&type&&!id&&track===state.from.path){
     // The learner just chose independent practice. Go straight to the
     // matching sets, without mounting the unfiltered screen in between.
-    academic={owner,track,catalog:{type,fromMethod:true}};
+    academic={owner,track,panel:'practice',catalog:{type,fromMethod:true}};
     await navigate('academic');
     const list=document.getElementById('exam-results');
     list?.focus({preventScroll:true});list?.scrollIntoView({block:'start',behavior:'instant'});
@@ -129,11 +130,13 @@ async function pathAction(name,el){
    await action('academic-track',{dataset:{value:track}});
    if(profile?.id!==owner||academic.track!==track)return;
    if(reserved){
-    const target=app.querySelector('[data-action="academic-start"][data-value="'+id+'"]');
+    const target=app.querySelector('.exam-checks [data-action="academic-start"][data-value="'+id+'"]');
+    revealTab(target);
+    if(place&&target)place.tab=target.closest('[role=tabpanel]').getAttribute('aria-labelledby');
     target?.focus();target?.scrollIntoView({block:'center'});return;
    }
    if(id){await action('academic-start',{dataset:{value:id}});return;}
-   academic.catalog={type};render(true);
+   academic.catalog={type};academic.panel='practice';render(true);
   }
  });
  if(!next||profile?.id!==owner)return;
@@ -1176,8 +1179,8 @@ function viewBookmark(){
  if(ui.screen==='little'&&ui.pictureStory?.owner===profile.id)return {key:'picture/'+(ui.pictureStory.book??'shelf'),story:ui.pictureStory};
  if(ui.screen==='library')return {key:'',pathPage:ui.pathLevel===profile.journey.region&&ui.pathOwner===profile.id?ui.pathPage:undefined};
  if(ui.screen==='academic'){
-  const {track,set,record,sessionId,catalog}=academicState();
-  return {key:[track,set,record,sessionId].join('/'),track,set,record,sessionId,catalog:{...catalog}};
+  const {track,set,record,sessionId,catalog,panel}=academicState();
+  return {key:[track,set,record,sessionId].join('/'),track,set,record,sessionId,panel,catalog:{...catalog}};
  }
  if(ui.screen==='course'&&courseState){
   const s=courseState;
@@ -1253,7 +1256,7 @@ async function visitHistory(state){
     await academicModule.preparePapers(events);
     if(profile?.id!==owner)return;
     const progress=academicModule.examProgress(events),paper=progress.active.get(book.set);
-    academic={owner,track:book.track,catalog:book.catalog,record:book.record};
+    academic={owner,track:book.track,panel:book.panel,catalog:book.catalog,record:book.record};
     if(paper&&paper.sessionId===book.sessionId){
      if(!paper.resumed)await append('mission',{experience:'academic-resume-v1',setId:book.set,sessionId:paper.sessionId});
      if(profile?.id!==owner)return;
@@ -1716,7 +1719,7 @@ async function action(name,el){
   }
   await saveExamDraft(state);if(!active())return;
   if(name==='academic-home'){academic={owner:profile.id};}
-  if(name==='academic-track'&&academicModule.isAcademicTrack(value)){academic={owner:profile.id,track:value,catalog:state.track===value?state.catalog:undefined};}
+  if(name==='academic-track'&&academicModule.isAcademicTrack(value)){academic={owner:profile.id,track:value,panel:state.set||state.record?'practice':undefined,catalog:state.track===value?state.catalog:undefined};}
   if(['academic-start','academic-timed','academic-rehearse'].includes(name)){
    const set=await academicModule.loadPaper(value),rehearsal=name==='academic-rehearse';
    if(!active())return;
@@ -1995,7 +1998,7 @@ async function openSearchHit(hit,input){
   if(kind==='paper'&&!academicModule.isPracticePaper(tag,id))throw Error(t('Reconnect to open this set.','Hãy kết nối mạng để mở đề này.'));
   await saveDraft();
   if(owner!==profile?.id)return;
-  academic={owner,track:tag,catalog};
+  academic={owner,track:tag,catalog,panel:kind==='track'?'lessons':'practice'};
   if(place?.screen==='academic')place.tab=null;
   await navigate('academic');
   if(kind!=='track'){

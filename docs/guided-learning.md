@@ -13,7 +13,7 @@ The [GOV.UK tabs guidance](https://design-system.service.gov.uk/components/tabs/
 | Home | Study today, Games with Nim | Học hôm nay, Chơi cùng Nim |
 | Study | By subject, By level | Theo chủ đề, Theo trình độ |
 | Everyday English | Lessons, Study tools | Bài học, Công cụ học |
-| Each exam | Practice, Checkpoints, History, Study plan | Luyện tập, Kiểm tra, Bài đã làm, Kế hoạch |
+| Each exam | Lessons, Practice, Checkpoints, History, Study plan | Bài học, Luyện tập, Kiểm tra, Bài đã làm, Kế hoạch |
 | Progress | Overview, Skills, Creations | Tổng quan, Kỹ năng, Bộ sưu tập |
 | Review | Due for review, Mistakes | Đến lúc ôn, Sổ câu sai |
 | Account | Account, Learners | Tài khoản, Người học |
@@ -55,13 +55,15 @@ Study offers short lessons at the learner’s level, a direct Lesson finder link
 
 ### A first exam lesson
 
-From **Study → Exam preparation** (**Học → Luyện thi**), choose IELTS, TOEIC, TOEFL or school English. In Practice, **Start from the basics / Học từ đầu** opens the existing introductory lesson directly. **Start practice / Làm bài ngay** opens the suggested paper. Once there is a saved paper or history, the suggestion takes priority and **Review the basics / Xem lại hướng dẫn từ đầu** stays available.
+From **Study → Exam preparation** (**Học → Luyện thi**), choose IELTS, TOEIC, TOEFL or school English. **Lessons / Bài học** comes first even with an unfinished paper. Read the quick example, reveal its explanation or choose **Start from the basics / Học từ đầu**. New English learners can open the introductory English path. A returning learner can resume an open question, continue a method or review the introduction. An unfinished paper has a separate resume link.
 
 1. **Overview / Làm quen** explains the task and shows an example. The questions about the exam are optional.
 2. **Method / Cách làm** opens a worked example for one question type. The first question offers a clue. Read the explanation after answering, retry a mistake or continue independently.
 3. **Practice / Tự luyện** lists matching sets. Selecting a set starts or resumes a paper. Opening the guide, reading examples and filtering sets leave the exam clock and exam history untouched.
 
-To study another type, select it in **Question type / Dạng câu hỏi**. Use the lesson link under **How to answer / Xem cách làm**. Returning to the list restores the applied search, filters and page. Only question types with a corresponding lesson offer a link. The longer route remains under **Study plan / Kế hoạch**.
+Choose a method under **Learn by question type / Học theo dạng câu hỏi** or follow the link to the full study path. **Practice / Luyện tập** offers paper search and a suggestion. Search results and links from lessons can open this tab directly. Use **How to answer / Xem cách làm** for a matching method. Returning from a lesson restores the original tab, applied search, filters and page.
+
+**Browser observations.** In Vietnamese at 1440 × 900 in Chrome and 360 × 640 in WebKit, the five highlights left their controls clear. After typing an IELTS answer and re-entering from Study, **Học từ đầu** appeared above a separate resume link. Opening the beginner path and using Back, Forward and Back preserved the typed answer. Resuming a guided question and choosing a wrong answer opened correction feedback. At 320 px with 125% text, the English tabs fit in two rows. These checks used browser viewports and local profiles. They did not cover a physical phone or cross-device sync.
 
 Open **Học → Lộ trình học → Luyện thi → IELTS Academic**. In the first lesson, compare “on weekdays” with “every day”. The text gives no weekend hours. Atlas explains why the correct conclusion for this example is *Not Given*. The English audio control uses the device voice to read the same two sentences shown on screen. The format summary folds away. Learners can start at a chosen question. A path answer opens feedback immediately, including the answer given, a correction when needed and the reason. Try again creates a new turn and preserves the original. Learners can reopen the example or proceed to the next question.
 

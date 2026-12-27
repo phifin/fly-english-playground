@@ -66,6 +66,7 @@ export function pageTopic({ui,path,course,studio,academic,tab,has,activity}){
    if(academic.record)return 'exam-review';
    if(academic.set)return has('.exam-rehearsal')||has('.practice-clock')?'exam-clock':'exam-paper';
    if(!academic.track)return 'exam-track';
+   if(tab==='tab-exam-'+academic.track+'-lessons')return 'exam-lessons';
    if(tab==='tab-exam-'+academic.track+'-checks')return 'exam-checks';
    if(tab==='tab-exam-'+academic.track+'-history')return 'exam-history';
    if(tab==='tab-exam-'+academic.track+'-plan')return 'exam-plan';

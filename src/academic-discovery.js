@@ -6,19 +6,19 @@ import {foldTerms,lessonMatcher} from './lesson-search.js';
 
 export const examPaths = {
   ielts: {
-    label: 'IELTS', section: 'Academic Reading', icon: 'book',
+    label: 'IELTS', section: 'Academic Reading', vi: ['IELTS','Đọc hiểu văn bản học thuật'],
     types: {claims:'True / False / Not Given', views:'Yes / No / Not Given', headings:'Matching headings', information:'Matching information', notes:'Note completion', choice:'Multiple choice'}
   },
   toeic: {
-    label: 'TOEIC', section: 'Workplace reading', icon: 'mail',
+    label: 'TOEIC', section: 'Workplace reading', vi: ['TOEIC','Đọc email và tài liệu công việc'],
     types: {sentences:'Part 5 · Incomplete sentences', texts:'Part 6 · Text completion', single:'Part 7 · Single document', linked:'Part 7 · Multiple documents'}
   },
   toefl: {
-    label: 'TOEFL iBT', section: 'Campus and academic reading', icon: 'campus',
+    label: 'TOEFL iBT', section: 'Campus and academic reading', vi: ['TOEFL iBT','Đọc thông báo và bài học thuật'],
     types: {daily:'Read in Daily Life', passage:'Read an Academic Passage', letters:'Complete the Words'}
   },
   school: {
-    label: 'Competitive English', section: 'Specialist-school preparation', icon: 'pencil',
+    label: 'Competitive English', section: 'Specialist-school preparation', vi: ['Thi chuyên Anh','Từ vựng, ngữ pháp và đọc hiểu'],
     types: {formation:'Word formation in a passage', forms:'Word formation', transforms:'Sentence transformation', lexis:'Vocabulary and collocations', cloze:'Open cloze', editing:'Sentence editing', argument:'Argument and inference'}
   }
 };

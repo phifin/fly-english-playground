@@ -137,16 +137,30 @@ const tours = {
   ],
   'exam-track': [
     stop('exam', '.exam-paths [data-action="academic-track"]', ['Start with your exam', 'Chọn kỳ thi'],
-      ['Each entrance lists the sections and question types you can practise for that exam.', 'Chọn kỳ thi bạn muốn ôn để xem các dạng câu hỏi và bài luyện có sẵn.'])
+      ['Pick an exam to see the first lesson and a short example. You can choose a practice set later.', 'Chọn kỳ thi để xem bài học đầu tiên và một ví dụ có lời giải. Khi nào sẵn sàng, bạn có thể chuyển sang luyện tập.'])
+  ],
+  'exam-lessons': [
+    stop('learn','#exam-learn-now',['Start with a lesson','Bắt đầu với bài học'],
+      ['Open the introduction or continue the lesson you started. See how to answer one question at a time, without a timer.',
+       'Bấm vào đây để làm quen với kỳ thi hoặc học tiếp bài đang dở. Bạn có thể xem ví dụ và thử từng câu, không giới hạn thời gian.']),
+    stop('sample','.exam-sample summary',['Try a short example','Đọc thử một ví dụ'],
+      ['Read the sentence, then choose **Show explanation** to see how to reason through it.',
+       'Đọc câu ví dụ rồi chọn **Xem lời giải** để hiểu vì sao lại trả lời như vậy.']),
+    stop('basics','.exam-foundation button',['New to English?','Bạn mới học tiếng Anh?'],
+      ['Start with greetings and simple sentences. Come back to the exam lessons when you are ready.',
+       'Nếu câu ví dụ còn khó, bạn có thể học cách chào hỏi và đặt câu đơn giản trước rồi quay lại đây.']),
+    stop('methods','.exam-course li button',['Pick a question type','Học từng dạng câu hỏi'],
+      ['Each lesson has a worked example and a first question with a clue. Select any topic to begin.',
+       'Chọn dạng bạn muốn học. Mỗi bài đều có ví dụ kèm lời giải và một câu hỏi có gợi ý.']),
+    stop('practice','.exam-workbench [role=tab][data-value="practice"]',['Ready to practise?','Muốn tự làm bài?'],
+      ['Switch to **Practice** to find a set. Return to **Lessons** whenever you want to review a method.',
+       'Chọn **Luyện tập** để tìm đề. Khi cần xem lại cách làm, bạn có thể quay về **Bài học**.'])
   ],
   'exam-library': [
-    stop('learn','.exam-walkthrough [data-exam-lesson]',['New to this exam?', 'Bạn mới bắt đầu ôn thi?'],
-      ['Choose **Start from the basics** for a worked example and a question with a clue. If you know the format, choose **Start practice**.',
-       'Chọn **Học từ đầu** để xem ví dụ có lời giải rồi thử một câu có gợi ý. Nếu đã quen dạng đề, chọn **Làm bài ngay**.']),
     stop('continue','.exam-suggestion .exam-recommendation [data-action="academic-start"]',['Your next practice set','Bài luyện của bạn'],
       ['Open the suggested set or resume your saved work. Use **Review the basics** to see a worked example.',
-       'Bấm vào đây để mở bài gợi ý hoặc làm tiếp bài đang dở. Nếu cần xem ví dụ, chọn **Xem lại hướng dẫn từ đầu**.']),
-    stop('sections','.exam-workbench:not(:has(.exam-start,.exam-suggestion)) .section-tabs',['Choose what to do','Chọn mục bạn cần'],
+       'Bấm vào đây để mở bài gợi ý hoặc làm tiếp bài đang dở. Để xem ví dụ, chọn **Xem lại bài mở đầu**.']),
+    stop('sections','.exam-workbench:not(:has(.exam-suggestion)) .section-tabs',['Choose what to do','Chọn mục bạn cần'],
       ['Choose Practice for a question type or Checkpoints to test yourself.','Chọn **Luyện tập** để luyện từng dạng hoặc **Kiểm tra** để tự thử sức.']),
     stop('find', '.exam-filters input[name=query]', ['Find a set or a question type', 'Tìm đề hoặc dạng câu hỏi'],
       ['Type a few letters. Choose a **question type** to filter the list or a **title** to preview a set.', 'Gõ vài chữ để xem gợi ý. Chọn **dạng câu hỏi** để lọc danh sách hoặc **tên đề** để xem trước khi làm.']),
@@ -158,7 +172,7 @@ const tours = {
       ['After you submit a set, open it here to see your answers and explanations.', 'Chọn một bài đã nộp để xem câu trả lời của bạn, đáp án và lời giải.']),
     stop('plan', '[data-action="academic-plan-edit"]', ['Plan a session', 'Lên kế hoạch học'],
       ['Your exam plan keeps your study time and focus together.', 'Chọn số phút bạn muốn ôn mỗi buổi. Bạn có thể thêm ngày thi và mục tiêu rồi lưu kế hoạch.']),
-    stop('intro','[data-action="path-open"]',['Learn how to start','Làm quen với dạng đề'],['Open **Learn the format and strategies** for worked examples before trying a paper.','Mở **Dạng đề và cách làm** để xem ví dụ có lời giải. Thử làm từng dạng câu hỏi trước khi làm cả đề.'])
+    stop('intro','.exam-resources [data-action="path-open"]',['Learn how to start','Làm quen với dạng đề'],['Open **Learn the format and strategies** for worked examples before trying a paper.','Mở **Dạng đề và cách làm** để xem ví dụ có lời giải. Thử làm từng dạng câu hỏi trước khi làm cả đề.'])
   ],
   everyday: [
     stop('start','.course-next .primary',['Start with this lesson','Bắt đầu từ bài gợi ý'],

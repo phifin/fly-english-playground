@@ -84,7 +84,7 @@ test('Guidance marks only authored cues and preserves plain, searchable text in 
  const exam=userGuideView({language:'vi',filter:{query:'luyen tap hay kiem tra'}});
  assert.match(exam,/<strong class="guide-focus">Luyện tập<\/strong> hay <strong class="guide-focus">Kiểm tra<\/strong>/);
  const ielts=userGuideView({language:'vi',filter:{query:'IELTS'}});
- assert.match(ielts,/<strong class="guide-focus">Dạng đề và cách làm<\/strong>/);
+ assert.match(ielts,/<strong class="guide-focus">Học theo dạng câu hỏi<\/strong>/);
  assert.doesNotMatch(ielts,/<strong[^>]*>(True|False|Not Given)<\/strong>/);
 });
 

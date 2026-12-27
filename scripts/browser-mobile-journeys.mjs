@@ -67,8 +67,11 @@ for(const engine of (process.env.ATLAS_MOBILE_ENGINES||'chromium,webkit').split(
    const rect=await modal.boundingBox();assert.ok(Math.abs(rect.y+rect.height/2-320)<14,'Foreground wait is centered vertically');
    assert.ok(await modal.locator('h2').innerText().then(t=>t.includes('luyện thi')));await shot('foreground-wait');
   }finally{releaseModule();}
-  await ready();await skip();await p.locator('[data-action=academic-start]:visible').first().waitFor();
-  await checkSurface(['.exam-start','.exam-start .exam-recommendation','.exam-filters','.exam-shelf li']);
+  await ready();await skip();await p.locator('#exam-learn-now').waitFor();
+  assert.equal(await p.locator('.exam-filters').isVisible(),false);
+  await checkSurface(['.exam-start','.exam-walkthrough','.exam-sample','.exam-course li']);
+  await shot('first-exam-lesson');await tap('section-tab','practice');await skip();
+  await checkSurface(['.exam-suggestion','.exam-suggestion .exam-recommendation','.exam-filters','.exam-shelf li']);
   const pager=p.locator('.exam-library .shelf-pager'),field=pager.locator('input');
   await field.fill('2');await field.press('Enter');await ready();
   assert.equal(await field.inputValue(),'2');

@@ -3,6 +3,12 @@ import assert from 'node:assert/strict';
 import {fileURLToPath} from 'node:url';
 
 export async function chooseExamType(page,value) {
+  const practice=page.locator('.exam-workbench [role=tab][data-value=practice][aria-selected=false]');
+  if(await practice.isVisible()){
+    await practice.click();await guideFrame(page);
+    const skip=page.locator('[data-guide-mode=tour] [data-action=guide-skip]:visible');
+    if(await skip.isVisible())await skip.click();
+  }
   const picker = page.locator('[data-exam-type-picker]');
   if (await picker.isVisible()) await picker.selectOption(value);
   else await page.locator(`[data-action="academic-type"][data-value="${value}"]`).click();
@@ -30,7 +36,13 @@ export async function verifyExamDiscovery({newContext,observe,ready,noError,axe,
     const attempts=async()=> (await activity()).filter(name=>/^academic-(open|practice|resume)-|^path-plan-/.test(name));
     const before=await attempts();
     await page.locator('[data-guide-target][data-exam-lesson][data-value="ielts-intro"]').waitFor();
-    await shoot('beginner');
+    await shoot('beginner');await skip();
+    assert.ok(await page.locator('#tab-exam-ielts-lessons[aria-selected=true]').isVisible());
+    assert.equal(await filter.isVisible(),false);
+    await shoot('lessons');await axe('First exam lesson',page);
+    await page.locator('.exam-sample summary').click();
+    await page.locator('.exam-sample details[open] p').waitFor();
+    assert.deepEqual(await attempts(),before,'Previewing a lesson must not start a paper or change the plan');
     await go('path-unit','ielts-intro');await skip();
     await page.locator('.reading-example').waitFor();
     await page.locator('[data-exam-next]').focus();await page.keyboard.press('Enter');await ready(page);await skip();
@@ -39,6 +51,9 @@ export async function verifyExamDiscovery({newContext,observe,ready,noError,axe,
     await shoot('method-vi');await axe('Exam method on a phone',page);
     assert.ok(await withinViewport());
     await go('path-begin','0');await skip();await shoot('guided-question');
+    await go('path-return');
+    await page.locator('#exam-learn-now[data-resume-lesson]').waitFor();
+    await go('path-unit','ielts-claims');await skip();await page.locator('.path-clue').waitFor();
     await go('path-unit','ielts-claims');await skip();await go('path-begin','0');
     assert.equal((await activity()).filter(e=>e==='path-open-v1').length,1,'Reviewing the model resumes the current question');
     await go('path-answer','2');await page.locator('.lesson-result.revise').waitFor();
@@ -61,6 +76,8 @@ export async function verifyExamDiscovery({newContext,observe,ready,noError,axe,
     await go('academic-home');await page.locator('.exam-entrance-heading img').evaluate(img=>img.decode());
     await shoot('entrance');await axe('Illustrated exam entrance',page);
     await go('academic-track','ielts');
+    assert.ok(await page.locator('#exam-learn-now').isVisible());
+    await go('section-tab','practice');await skip();
     assert.equal(await results.locator('.exam-shelf li').count(),4);
     const additional = await page.evaluate(async()=>{
       const {catalogue}=await import('./src/catalogue.js');

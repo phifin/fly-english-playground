@@ -163,7 +163,7 @@ function lesson(v,s,t){
  const alternate=extra?`<details ${s.alternative?'open':''}><summary>${t('Another way to see it','Xem thêm ví dụ')}</summary><strong lang="en">${esc(extra[0])}</strong><p>${esc(t(extra[1],extra[2]))}</p>${related}</details>`:'';
  const entry=s.from?.examEntry;
  const routeSteps=entry&&examSteps(p,u,entry,t);
- const crumb=button('path-return','',entry?t('← Back to practice sets','← Về danh sách bài luyện'):t('← Back','← Quay lại'),'back-link')+(!task&&routeSteps?routeSteps.bar:'');
+ const crumb=button('path-return','',entry?.panel==='lessons'?t('← Back to lessons','← Về bài học'):entry?t('← Back to practice sets','← Về danh sách bài luyện'):t('← Back','← Quay lại'),'back-link')+(!task&&routeSteps?routeSteps.bar:'');
  const intro=u.id==='ielts-intro';
  const heading=`<p class="path-cap">${esc(t(...p.title))} · ${esc(u.level)} · ${s.index==null?t('Lesson','Bài học'):supported?t('Supported practice','Luyện tập có hỗ trợ'):s.index===0?t('Guided practice','Có gợi ý'):r?.last.has(s.index)&&!answer?t('Revision','Ôn tập'):t('Independent practice','Tự luyện')}</p>
  <h1>${esc(titleFor(u,t))}</h1>`;

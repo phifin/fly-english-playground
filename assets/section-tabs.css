@@ -79,6 +79,26 @@ main:has(> [data-tabs=progress]) {width:min(100%,65rem);margin-inline:auto}
  #app .section-tabs [role=tab]:has(small) {column-gap:.18rem;padding-inline:0}
  #app .section-tabs [role=tab] span {overflow-wrap:anywhere}
 }
+/* Three learning modes, then history and planning. Give the longest
+   English label room at the smallest size, even with enlarged text. */
+@media(max-width:60rem){
+ #app .exam-workbench .section-tabs[data-tabs] {display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:.22rem .25rem}
+ #app .exam-workbench .section-tabs[data-tabs] [role=tab] {grid-column:span 2;padding:.45rem .15rem;min-height:44px;gap:.3rem}
+ #app .exam-workbench .section-tabs[data-tabs] [role=tab]:nth-child(n+4) {grid-column:span 3}
+ #app .exam-workbench .section-tabs[data-tabs] [aria-selected=true]::after {bottom:0}
+}
+@media(max-width:38rem){
+ #app .exam-workbench .section-tabs[data-tabs] svg {display:none}
+ #app .exam-workbench .section-tabs[data-tabs] [role=tab] {font-size:.9rem;row-gap:0}
+}
+@media(max-width:27rem){
+ #app .exam-workbench .section-tabs[data-tabs] [data-value=checks] small {display:none}
+ #app .exam-workbench .section-tabs[data-tabs] {gap:.15rem}
+ #app .exam-workbench .section-tabs[data-tabs] [role=tab] {padding-inline:0}
+ #app .exam-workbench .section-tabs:lang(en) {grid-template-columns:28fr 22fr 8fr 42fr}
+ #app .exam-workbench .section-tabs:lang(en) [role=tab] {grid-column:span 1}
+ #app .exam-workbench .section-tabs:lang(en) [role=tab]:is(:nth-child(2),:nth-child(n+4)) {grid-column:span 2}
+}
 @media(min-height:40rem){
  #app:not([data-coaching]) .section-tabs {position:sticky;top:0}
  #app .section-panel :is(button,input,summary,select,textarea,a,[tabindex]) {scroll-margin-top:5rem}

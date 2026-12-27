@@ -13,10 +13,10 @@ const written = (skill,prompt,keys,en,vi) => ({skill,prompt,keys,why:[en,vi]});
 const judgement = (prompt,key,en,vi) => choice('evidence',prompt,['TRUE','FALSE','NOT GIVEN'],key,en,vi);
 const completion = (prompt,key,en,vi) => written('detail',prompt,[key],en,vi);
 export const academicTracks = {
-  ielts:['IELTS Academic Reading','IELTS Academic Reading','Find evidence, interpret a writer’s view and connect ideas across paragraphs.','Tìm bằng chứng, hiểu quan điểm tác giả và liên kết ý giữa các đoạn.'],
-  toeic:['TOEIC Reading · Parts 5–7','TOEIC Reading · Phần 5–7','Complete workplace sentences and texts, then read single or linked documents.','Hoàn thành câu, điền văn bản và đối chiếu thông tin trong tài liệu công việc.'],
-  toefl:['TOEFL iBT Reading','TOEFL iBT Reading','Reconstruct words, read campus messages and follow short academic passages.','Điền chữ cái còn thiếu, đọc thông báo trong trường và các đoạn văn học thuật ngắn.'],
-  school:['Competitive school English','Tiếng Anh nâng cao và thi chuyên','Practise word formation, transformations, cloze, editing and close reading.','Luyện cấu tạo từ, viết lại câu, điền từ, sửa lỗi và đọc hiểu chuyên sâu.']
+  ielts:['IELTS Academic Reading','IELTS Academic Reading','Find evidence, interpret a writer’s view and connect ideas across paragraphs.','Tập tìm thông tin trong bài đọc và phân biệt ý của tác giả với ý kiến được trích dẫn.'],
+  toeic:['TOEIC Reading · Parts 5–7','TOEIC Reading · Phần 5–7','Complete workplace sentences and texts, then read single or linked documents.','Tập điền từ vào câu, đọc email và đối chiếu thông tin trong các tài liệu công việc.'],
+  toefl:['TOEFL iBT Reading','TOEFL iBT Reading','Reconstruct words, read campus messages and follow short academic passages.','Tập đọc thông báo trong trường, điền chữ cái còn thiếu và hiểu ý chính của đoạn văn học thuật.'],
+  school:['Competitive school English','Tiếng Anh nâng cao và thi chuyên','Practise word formation, transformations, cloze, editing and close reading.','Học cách chọn đúng dạng từ, viết lại câu và tìm lỗi trong đoạn văn.']
 };
 export const academicSkills={
   grammar:['Grammar in context','Ngữ pháp trong ngữ cảnh'],

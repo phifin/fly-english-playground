@@ -54,7 +54,7 @@ test('a tour follows the task, never an individual search, answer or lesson id',
  assert.equal(first,introductionKey(start,{courseKind:'expressions',unit:'b'}));
  assert.notEqual(first,introductionKey(start,{courseKind:'listening'}));
  assert.notEqual(first,introductionKey('lesson-questions',{courseKind:'expressions'}));
- for(const part of ['checks','plan','history']){
+ for(const part of ['lessons','checks','plan','history']){
   const exam=topic('academic',{academic:{track:'ielts'},tab:'tab-exam-ielts-'+part});
   assert.equal(exam,'exam-'+part);guided(exam);
   assert.notEqual(introductionKey(exam,{track:'ielts'}),introductionKey(exam,{track:'toeic'}));

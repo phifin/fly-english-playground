@@ -62,7 +62,9 @@ export async function visitPath(s,name,el,{events,history,level,write,speak,pape
   const alternative=!!anotherExample[value]&&el.dataset.again==='yes';
   if(alternative)await write('mission',{experience:'path-revisit-v1',unit:value});
   if(!proof.rows.get(value)?.intro)await write('mission',{experience:'path-study-v1',unit:value});
-  return view('lesson',{path,unit:u.id,alternative,from:s.page==='lesson'?s.from:s});
+  const pending=el.hasAttribute?.('data-resume-lesson')&&proof.rows.get(value)?.pending;
+  return view('lesson',{path,unit:u.id,alternative,from:s.page==='lesson'?s.from:s,
+   ...(pending?{index:pending.index,turn:pending.turn,resumed:true}:{})});
  }
  if(s.page==='fields')return fieldAction(s,name,el,{events,write,speak});
  const u=units.get(s.unit);

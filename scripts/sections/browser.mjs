@@ -46,7 +46,9 @@ async function track(value){
     if(await by('academic-home').isVisible())await go('academic-home');
     else{await go('library');await skip();}
   }
-  await go('academic-track',value);
+  await go('academic-track',value);await skip();
+  assert(await at('#exam-learn-now').isVisible());
+  await go('section-tab','practice');await skip();
 }
 async function rehearse(id,n){
   await revealStudyAction(page,'academic-rehearse',id);

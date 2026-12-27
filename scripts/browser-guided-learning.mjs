@@ -106,6 +106,8 @@ export async function verifyGuidedLearning({newContext,observe,ready,noError,axe
   await pictures.locator('.user-guide-answer').waitFor();
   await query.fill('word formation');await page.locator('[data-help-article=formation] summary').click();
   await shot('formation');await page.locator('[data-help-article=formation] [data-action=academic-track]').click();await ready(page);
+  await page.locator('#lesson-school-forms').waitFor();
+  await page.locator('#tab-exam-school-practice').tap();await ready(page);
   const papers=page.locator('.exam-filters');
   await papers.locator('[name=query]').fill('bien doi tu loai');await papers.locator('[type=submit]').click();await ready(page);
   assert.equal(await page.locator('.exam-shelf li').count(),4);
