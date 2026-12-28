@@ -179,6 +179,8 @@ Home shows **Today** above Study and Games for the active learner. Choose **Hist
 
 **Track time** (Bật tính giờ) opts this learner in directly. **Stop tracking** (Tắt tính giờ) in Progress keeps earlier totals. The same preference is available in My study plan. The day rolls over at local midnight, including after the tab has been asleep. Search Help for “điểm danh” or “study time” to open the relevant guide.
 
+**Browser observations, 2026-12-29.** At 1428 px the returning learner saw Nim and the paused tour beside the daily totals. At 320 px with a long Vietnamese name and 125% text, time tracking moved below the totals. The name wrapped and both controls remained readable. In a saved profile the seven dates fit on one row and the check left the date legible. In English and Vietnamese, Enter opened History, switching days preserved the learner, and the Help search opened Progress with a working route back to the article. Phone checks used simulated Chrome and WebKit viewports.
+
 ## Personal choices and reminders
 
 Previously, goals influenced Home, the progress strip and some choices, including short dictation versus stories. Exam plans already used attempts, time and the exam date. The new views connect a saved focus to both daily suggestions and Study while retaining quick practice and all subjects. An unfinished reading no longer overrides a listening or conversation goal. A saved exam plan can lead straight to its track with the upcoming date. Participation in the last seven days appears beside the goal, with recognition on reaching it. It uses existing activity evidence. Independent accuracy, help and recall on different days remain separate. Minutes describe the learner’s intended session, not a guaranteed duration.

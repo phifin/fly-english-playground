@@ -34,3 +34,11 @@ export function guideArt(kind='help',{compact=false}={}){
 export function guidePortrait(celebrate=false){
  return `<svg class="guide-art guide-portrait" aria-hidden="true" focusable="false" viewBox="-52 -64 112 126" width="40" height="45">${nim(0,0,1,celebrate?'celebrate':'point')}</svg>`;
 }
+
+/** A waving Nim on the same paper as the learner's name. */
+export function homeGreeting(){
+ return `<svg class="home-nim" viewBox="0 0 162 144" width="90" height="80" aria-hidden="true" focusable="false">
+  ${leaf(33,119,.82)}${nim(78,78,1,'wave')}
+  ${star(131,33,12,'#d99039')}${star(150,54,6)}${star(25,54,6,'#79a598')}
+ </svg>`;
+}

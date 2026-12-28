@@ -77,7 +77,6 @@ body:has(.lesson-finder[open]) {overflow:hidden}
 .finder-menu [role=listbox] {overflow:auto;padding-inline-end:4px;overscroll-behavior:contain;max-height:26rem}
 .finder-menu [role=option] {cursor:pointer;display:flex;align-items:center;justify-content:space-between;
  gap:.7rem;min-height:48px;border-radius:0;padding:.65rem .8rem;line-height:1.32}
-.finder-menu [role=option]+[role=option] {border-top:var(--atlas-rule)}
 .finder-menu [role=option] small {display:block;color:#496557;font-size:.8rem;margin-bottom:.2rem}
 .finder-menu [role=option] strong {display:block;font-size:1rem;overflow-wrap:anywhere;text-wrap:pretty}
 .finder-menu [role=option] [aria-hidden] {font-size:1.25rem}

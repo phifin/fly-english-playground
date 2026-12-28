@@ -1,3 +1,4 @@
+import {sectionIcon} from './section-tabs.js';
 import {foldTerms,lessonMatcher,collectionSearch} from './lesson-search.js';
 import {sourceReview,sourceLink} from './source-review.js';
 import {pageHighlights, changeHighlight, markList, selectionTools} from './book-highlights.js';
@@ -17,7 +18,7 @@ const notes = new Map(grammarNotes.map(note => [note.unit, note]));
 const marker = /\[\[([^\]]+)\]\]/g;
 const plain = text => text.replace(marker, '$1');
 const escape = value => String(value ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const button = (text, action, value = '', cls = '', attrs = '') => `<button type="button" class="${cls}" data-action="${action}" data-value="${escape(value)}" ${attrs}>${escape(text)}</button>`;
+const button = (text, action, value = '', cls = '', attrs = '', icon = '') => `<button type="button" class="${cls}" data-action="${action}" data-value="${escape(value)}" ${attrs}>${icon ? sectionIcon(icon) : ''}${escape(text)}</button>`;
 const en = text => `<span lang="en" translate="no">${escape(text)}</span>`;
 const title = (art, heading, intro) => `<header class="academic-heading">${guideArt(art)}<div><h1>${heading}</h1><p>${intro}</p></div></header>`;
 const section = html => `<section class="academic-room companion-library">${html}</section>`;
@@ -53,11 +54,11 @@ function visibleEntries(query, units) {
 
 function wordControl(entry, code, vocabulary, t) {
   const saved = vocabulary.cards.get(wordKey(entry.term))?.saved === true;
-  return button(saved ? t('Saved','Đã lưu') : t('Save word','Lưu từ'), 'course-save-word', code, 'word-save', saved ? 'disabled' : '');
+  return button(saved ? t('Saved','Đã lưu') : t('Save word','Lưu từ'), 'course-save-word', code, 'word-save', saved ? 'disabled' : '', saved ? 'saved' : 'bookmark');
 }
 
 function entryDefinition(entry, code, vocabulary, t, vi) {
-  return `<div class="dictionary-entry"><dt>${en(entry.term)} ${entry.partOfSpeech?'<small>'+escape(entry.partOfSpeech)+'</small>':''}</dt><dd><p lang="${vi && entry.vi ? 'vi' : 'en'}">${escape(vi && entry.vi ? entry.vi : entry.meaning)}</p>${entry.example ? `<small lang="en" translate="no">${escape(entry.example)}</small>` : ''}<div class="word-tools">${button(t('Hear word','Nghe từ'),'course-speak',entry.term,'text-button')}${wordControl(entry,code,vocabulary,t)}</div></dd></div>`;
+  return `<div class="dictionary-entry"><dt>${en(entry.term)} ${entry.partOfSpeech?'<small>'+escape(entry.partOfSpeech)+'</small>':''}</dt><dd><p lang="${vi && entry.vi ? 'vi' : 'en'}">${escape(vi && entry.vi ? entry.vi : entry.meaning)}</p>${entry.example ? `<small lang="en" translate="no">${escape(entry.example)}</small>` : ''}<div class="word-tools">${button(t('Hear word','Nghe từ'),'course-speak',entry.term,'text-button','','speaker')}${wordControl(entry,code,vocabulary,t)}</div></dd></div>`;
 }
 
 export function lessonLexicon(words, unit, vocabulary, t, vi) {

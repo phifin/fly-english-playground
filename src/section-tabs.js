@@ -3,6 +3,9 @@
 import {escapeText as esc} from './learning-doors.js';
 
 const icons={
+ speaker:'M3 9h4l5-4v14l-5-4H3zM16 8q4 4 0 8m3-11q7 7 0 14',
+ bookmark:'M6 4q0-1 1-1h10q1 0 1 1v17l-6-4-6 4z',
+ saved:'m4 12 5 5L20 6',
  book:'M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1v14',
  check:'M9 5H5v16h14V5h-4M9 3h6v4H9zM8 14l3 3 5-6',
  history:'M3 11a9 9 0 1 1 2 7M3 5v6h6m3-4v6l3 2',

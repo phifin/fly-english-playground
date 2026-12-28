@@ -197,8 +197,8 @@ function results(filter,options,t){
  const start=page*perPage,visible=rows.slice(start,start+perPage);
  const count=rows.length?t((start+1)+'–'+(start+visible.length)+' of '+rows.length,(start+1)+'–'+(start+visible.length)+' / '+rows.length):t('No matching guides','Không tìm thấy hướng dẫn');
  const clear=filter.query||filter.group?button('user-guide-clear',t('Show all','Xem tất cả'),'','text-button'):'';
- const cards=visible.map(row=>'<details name="help-topic" data-help-article="'+row.id+'"'+(filter.open===row.id?' open':'')+'>'+
-  '<summary><span>'+guideText(t(...row.heading))+'</span></summary><div class="user-guide-answer">'+
+ const cards=visible.map((row,i)=>'<details name="help-topic" data-help-article="'+row.id+'"'+(filter.open===row.id?' open':'')+'>'+
+  '<summary><span class="guide-number" aria-hidden="true">'+String(start+i+1).padStart(2,'0')+'</span><span>'+guideText(t(...row.heading))+'</span></summary><div class="user-guide-answer">'+
   t(...row.instructions).split('\n').map(line=>'<p>'+guideText(line)+'</p>').join('')+
   (row.example?'<p class="user-guide-example" lang="en" translate="no">'+esc(row.example)+'</p>':'')+
   links(row.to,options,t)+'</div></details>').join('');

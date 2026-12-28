@@ -130,7 +130,11 @@ export function evidenceView(report,{events,readerReady,language}){
   [report.dictations.length,t('recordings transcribed','đoạn ghi âm đã chép'),'studio-dictation'],
   [report.storyQuestions,t('story questions answered','câu hỏi truyện kể đã trả lời'),'studio-stories']
  ];
- return (goal.experience||goal.direction==='exam'?planLine(goal,null,language):'')+'<section class="progress-section"><div class="shelf-heading"><h2>'+t('Learning across the Atlas','Bài đã học')+'</h2>'+button('goals',t('My learning goal','Mục tiêu học'))+'</div><div class="companion-actions">'+counts.filter(([n])=>n).map(([n,label,action])=>button(action,n+' '+label)).join('')+'</div>'+
+ const totals=counts.filter(([n])=>n).map(([n,label,action])=>
+  `<button type="button" data-action="${action}"><strong>${esc(n)}</strong> <span>${esc(label)}</span><span aria-hidden="true">→</span></button>`
+ ).join('');
+ return (goal.experience||goal.direction==='exam'?planLine(goal,null,language):'')+'<section class="progress-section"><div class="shelf-heading"><h2>'+t('Learning across the Atlas','Bài đã học')+'</h2>'+button('goals',t('My learning goal','Mục tiêu học'))+'</div>'+
+ (totals?'<div class="study-totals">'+totals+'</div>':'')+
  participation+(topics.length?'<h3>'+t('Skills you have practised','Kỹ năng đã luyện')+'</h3><ul class="evidence-list">'+topics.map(row=>'<li><strong>'+esc(row.name)+'</strong>'+t('Distinct questions','Câu đã gặp')+' · '+row.seen.size+' &nbsp; '+t('Correct without help','Đúng khi tự làm')+' · '+row.independent.size+' &nbsp; '+t('Recalled across days','Nhớ lại qua nhiều ngày')+' · '+row.spaced.size+'</li>').join('')+'</ul>':participation?'':'<p>'+t('Your lesson responses will build a record of reading, grammar and listening practice here.','Làm bài đầu tiên để xem các kỹ năng đã luyện.')+'</p>')+
  (readerReady?'<div class="companion-actions">'+button('review',t('Mistake notebook','Sổ tay ôn tập'))+button('check-ins',t('Reading & language check-in','Kiểm tra ngắn'))+'</div>':'')+
  (checksDone.length?'<p>'+t('Completed check-ins','Bài kiểm tra đã hoàn thành')+' · '+checksDone.length+'</p>':'')+'</section>';

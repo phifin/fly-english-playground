@@ -66,6 +66,21 @@ export async function verifyLayout({newContext,observe,ready,noError,axe,base,di
   for(const language of ['en','vi'])for(const viewport of [{width:320,height:740},{width:390,height:844},{width:768,height:1024},{width:1280,height:800},{width:1920,height:1080}]){
    await page.setViewportSize(viewport);await play('guidance-language',language);
    await play('home');await dismissGuide();await visibleAction('.today-link',`Today ${language} ${viewport.width}`);await visibleAction('[data-home-recommended]',`Home ${language} ${viewport.width}`);await fits();await shot(`home-${language}-${viewport.width}`);
+   const header=await page.locator('.experience-home').evaluate(home=>{
+    const day=home.querySelector('.today-link').getBoundingClientRect();
+    const clock=home.querySelector('.set-clock')?.getBoundingClientRect();
+    const tabs=home.querySelector('[data-tabs="home"]');
+    const active=tabs.querySelector('[aria-selected="true"]');
+    const mark=getComputedStyle(active,'::after');
+    const blocks=home.querySelectorAll('.home-welcome,.home-heading,.today-line,.section-tabs');
+    return {
+     clear:[...blocks].every(el=>getComputedStyle(el).borderBlockWidth==='0px'),
+     selected:parseFloat(mark.width)>0&&parseFloat(mark.width)<active.offsetWidth,
+     together:!clock||clock.top<day.bottom&&clock.bottom>day.top&&clock.left>=day.right,
+    };
+   });
+   assert.ok(header.clear && header.selected,'Home groups use spacing and a short mark on the selected tab');
+   assert.ok(header.together,`History and time tracking need separate targets at ${viewport.width}px (${language})`);
    await play('library');await dismissGuide();await page.locator('[data-learning-home]').waitFor();
    assert.equal(await page.locator('.story-expedition,.adventure-library').count(),0);
    await visibleAction('.learning-actions .primary',`Learning ${language} ${viewport.width}`);await fits();await shot(`learning-${language}-${viewport.width}`);

@@ -1,7 +1,7 @@
 /* Product primitives: expressive display, quiet reading, task-first layouts. */
 :root{--display-font:'Nunito',var(--reading-font);--space-section:clamp(1.5rem,4vw,3rem);--focus:#176a57}
 /* One canvas for navigation, catalogues and study. Only floating UI needs
-   an opaque surface. Rows use whitespace and a rule between neighbours. */
+   an opaque surface. Use spacing and shared alignment to group rows. */
 :root {
   --atlas-canvas: #f8f7f1;
   --atlas-ink: #203f36;

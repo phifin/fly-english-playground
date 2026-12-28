@@ -14,7 +14,7 @@
 .account-pill-copy strong{font-size:.83rem;font-weight:650}.account-pill-copy small{font-size:.68rem;font-weight:400;color:#466050}
 .account-page{max-width:960px;margin:1.4rem auto 2rem}.account-page h1,.account-page h2,.account-page h3{letter-spacing:normal;line-height:1.35}
 .account-page .page-heading{margin:0 0 1rem;padding:.5rem 0}.account-page .page-heading h1{font-size:clamp(1.6rem,3vw,2.2rem);margin:.4rem 0}.account-page .page-heading p{max-width:42rem;line-height:1.55;margin:.5rem 0}
-.account-summary{display:flex;justify-content:space-between;align-items:center;gap:1rem;border-bottom:var(--atlas-rule);padding:.75rem 0 1.35rem;margin:0 0 1.5rem}
+.account-summary{display:flex;justify-content:space-between;align-items:center;gap:1rem;padding:.75rem 0 1.25rem;margin:0 0 1.5rem}
 .account-summary h2{font-size:1.2rem;margin:0 0 .4rem}.account-summary p{margin:.3rem 0;font-size:.95rem;line-height:1.6;overflow-wrap:anywhere}.account-summary .account-address{font-size:.85rem;color:#466050}
 .account-summary button{flex-shrink:0}.account-summary[data-identity-state=blocked],.account-summary[data-identity-state=pending],.account-summary[data-identity-state=other-account]{background:#f6eedc}
 .learner-picker{margin:0 0 1.7rem}.learner-picker h2{font-size:1.4rem;margin:0}.learner-picker h3{font-size:.85rem;font-weight:600;color:#466050;margin:1.2rem 0 .6rem}

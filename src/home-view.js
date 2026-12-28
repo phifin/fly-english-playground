@@ -2,7 +2,7 @@ import {sectionTabs} from './section-tabs.js';
 import {littleArt} from './little-play.js';
 import {creationPreview} from './workshop-view.js';
 import {islandArt} from './world.js';
-import {guidePortrait} from './guide-art.js';
+import {guidePortrait,homeGreeting} from './guide-art.js';
 import {escapeText as esc, studyDoors, translate} from './learning-doors.js';
 
 function playSection(t){
@@ -22,8 +22,13 @@ export function homeView({language='en',name='',resume=false,readerReady=true,re
     : {action:'little-open',title:t('Listen and find a picture','Nghe và tìm tranh'),copy:t('Choose a picture with Nim and hear its name.','Cùng Nim chọn tranh và nghe tên gọi.'),label:t('Play with pictures','Chơi với tranh'),art:'pictures'});
   const study=`<section class="home-study"><div class="shelf-heading"><h2>${t('Explore by subject','Chọn nội dung học')}</h2><button class="text-button" data-action="library">${t('All study tools','Góc học tập')} →</button></div>${studyDoors(t,{arrival:!readerReady})}</section>`;
   const play=playSection(t);
-  return `<section class="experience-home"><header class="home-heading"><h1>${t('Hello,','Chào')} <span translate="no">${esc(name)}</span>!</h1><button type="button" class="text-button atlas-tour-link" data-action="atlas-tour">${guidePortrait()}<span>${t('Explore Atlas','Khám phá Atlas')}</span></button></header>
-    ${todayHtml?`<div class="today-line">${todayHtml}</div>`:''}
+  return `<section class="experience-home"><div class="home-welcome">
+    <header class="home-heading">${homeGreeting()}
+      <h1>${t('Hello,','Chào')} <span translate="no">${esc(name)}</span>!</h1>
+      <button type="button" class="text-button atlas-tour-link" data-action="atlas-tour"><span>${t('Explore Atlas','Khám phá Atlas')}</span></button>
+    </header>
+    ${todayHtml?`<div class="today-line" data-guide-group>${todayHtml}</div>`:''}
+  </div>
     ${sectionTabs('home',t('Home','Trang chủ'),[
      ['study',t('Study today','Học hôm nay'),'book',`<section class="home-recommendation daily-hero" aria-labelledby="recommended-heading"><div>${planHtml}<h2 id="recommended-heading">${esc(next.title)}</h2><p>${esc(next.copy)}</p><div class="daily-actions"><button class="primary" data-home-recommended data-action="${esc(next.action)}" data-value="${esc(next.value)}" data-id="${esc(next.id)}">${esc(next.label)} →</button><button class="text-button" data-action="goals">${t('Learning goal','Mục tiêu học')}</button></div></div><div class="home-panorama" aria-hidden="true"><img src="./assets/atlas-scenes/harbor.webp" srcset="./assets/atlas-scenes/harbor-small.webp 600w, ./assets/atlas-scenes/harbor.webp 1080w" sizes="(max-width: 650px) 95vw, (max-width: 1280px) 48vw, 640px" width="1080" height="432" decoding="async" alt=""></div></section>
     ${assignment}${study}`],

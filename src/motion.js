@@ -42,7 +42,7 @@ export function finishVisual(root,before,viewKey,returning=false,guidePending=fa
  if(before.key!==viewKey){
   const coached=guidePending||Boolean(root.querySelector('.coach-popover'));
   if(!coached){
-   const nim=[...root.querySelectorAll('.first-steps-heading .guide-art,.home-heading .guide-portrait')].find(el=>el.getClientRects().length);
+   const nim=[...root.querySelectorAll('.first-steps-heading .guide-art,.home-heading .home-nim')].find(el=>el.getClientRects().length);
    animateVisual(nim,[{transform:'rotate(-6deg) translateY(3px)'},{transform:'rotate(4deg) translateY(-2px)',offset:.55},{transform:'none'}],440);
    animateVisual(root.querySelector('.goal-reached span'),[{opacity:.4,transform:'translateY(4px)'},{opacity:1,transform:'none'}],320);
   }

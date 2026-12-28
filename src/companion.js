@@ -1,5 +1,5 @@
 import {localDay,shiftDay} from './daily-study.js';
-import {sectionTabs} from './section-tabs.js';
+import {sectionIcon,sectionTabs} from './section-tabs.js';
 import {contextHistory} from './context-progress.js';
 import {currentAcademicPlan} from './academic-plan.js';
 import {readingProgress,vocabularyProgress} from './reading-progress.js';
@@ -146,23 +146,24 @@ function stamp(day,active){
    <path d="M15 5v8m20-8v8" stroke-width="3"/>
    <text x="25" y="39" text-anchor="middle" stroke="none" fill="#254f40" font-size="18" font-weight="800">${day.getDate()}</text>
   </g>
-  ${active?'<circle cx="43" cy="40" r="11" fill="#326851"/><path d="m38 40 3 3 6-7" fill="none" stroke="white" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>':'<path d="M48 25q1 6 7 7-6 1-7 7-1-6-7-7 6-1 7-7" fill="#bf6e2e"/>'}
+  ${active?'<circle cx="46" cy="43" r="10" fill="#326851"/><path d="m41 43 3 3 6-7" fill="none" stroke="white" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>':'<path d="M48 25q1 6 7 7-6 1-7 7-1-6-7-7 6-1 7-7" fill="#bf6e2e"/>'}
  </svg>`;
 }
 const clockLink=(t,on=false)=>`<button type="button" class="text-button set-clock" data-action="study-clock" data-value="${on?'off':'on'}"
- aria-description="${on?t('Keep past totals and stop recording new study time.','Giữ số liệu cũ và ngừng ghi thời gian học.'):t('Count time between actions while you study. Excludes breaks over 90 seconds.','Tính thời gian giữa các thao tác trong bài, bỏ qua lúc nghỉ quá 90 giây.')}">${on?t('Stop tracking','Tắt tính giờ'):t('Track time','Bật tính giờ')}</button>`;
+ aria-description="${on?t('Keep past totals and stop recording new study time.','Giữ số liệu cũ và ngừng ghi thời gian học.'):t('Count time between actions while you study. Excludes breaks over 90 seconds.','Tính thời gian giữa các thao tác trong bài, bỏ qua lúc nghỉ quá 90 giây.')}">${sectionIcon('time')}${on?t('Stop tracking','Tắt tính giờ'):t('Track time','Bật tính giờ')}</button>`;
 export function todayView(log,tracking,language){
  const t=translate(language),now=new Date(),day=log.get(localDay(now)),streak=log.streak(localDay(now));
  const status=streak>1?t(streak+' days in a row',streak+' ngày liên tiếp'):t('Studied','Đã học');
  return `<button type="button" data-action="daily-progress" class="today-link" data-tip="${t('View daily study history','Xem nhật ký học tập từng ngày')}">
    ${stamp(now,day.active)}
    <span class="today-copy">
-    <strong>${t('Today','Hôm nay')}${day.active?`<span class="attendance${streak===1?' first-day':''}"> · ${status}</span>`:''}</strong>
+    <span class="today-title"><strong>${t('Today','Hôm nay')}${day.active?`<span class="attendance${streak===1?' first-day':''}"> · ${status}</span>`:''}</strong>
+     <span class="today-more">${t('History','Xem lịch')} <span aria-hidden="true">→</span></span>
+    </span>
     <span class="today-totals"><span>${day.lessons} ${t(day.lessons===1?'activity':'activities','bài')}</span>
      <span>${day.questions} ${t(day.questions===1?'answer':'answers','câu')}</span>
      ${tracking||day.seconds?'<span>'+studyDuration(day.seconds,t)+'</span>':''}</span>
    </span>
-   <span class="today-more">${t('History','Xem lịch')}${tracking?' →':''}</span>
   </button>${tracking?'':clockLink(t)}`;
 }
 
@@ -205,7 +206,7 @@ export function weekView(log,weekly,language,selected=null,tracking=false){
    ${total||tracking?'<span data-study-time>'+t('Total','Tổng')+' '+(total&&total<60?t('under one minute','dưới một phút'):studyDuration(total,t))+'</span>':''}</div>
   </div>
   <div class="day-detail">
-   <div class="day-label"><strong>${dateLabel}</strong>
+   <div class="day-label"><strong>${stamp(row.date,row.active)}${dateLabel}</strong>
     ${day===today?'':`<button class="text-button" type="button" data-action="study-today">${t('Today','Hôm nay')}</button>`}
    </div>
    <div role="status" aria-atomic="true"><span class="sr-only">${dateLabel}</span>${totals}
