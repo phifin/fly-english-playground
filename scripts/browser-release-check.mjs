@@ -665,6 +665,12 @@ try {
       }
       await axe(`${language} optional starting point at 320px`, placementPage);
     }
+    // On a narrow phone the first prompt can sit over the second option.
+    // Follow the tour to that real option before starting the check.
+    if (await placementPage.locator('[data-guide-topic="level-options"][data-guide-step="basics"]').isVisible()) {
+      await pclick('guide-next');
+      await placementPage.locator('[data-guide-target][data-action="placement-begin"]').waitFor();
+    }
     await pclick('placement-begin');
     await pbutton('placement-next').click(); await ready(placementPage);
     assert.equal((await snapshot()).events.length, 0, 'A missing answer cannot advance or record a response.');

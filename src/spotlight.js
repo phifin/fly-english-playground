@@ -30,6 +30,9 @@ export function mountSpotlight({root,target,bubble,onEscape,revealTarget=true,pr
  if(memoryBoard){memoryBoard.before(bubble);bubble.classList.add('memory-coach');}
  bubble.id='active-coach';
  const group=target,topic=bubble.dataset.guideTopic;
+ // Keep focus and the accessible description on the real button or summary.
+ // Its question and instructions should share the light and placement bounds.
+ const context=group.closest('[data-guide-group]');
  const tour=['atlas','tour'].includes(bubble.dataset.guideMode);
  const vi=root.ownerDocument.documentElement.lang==='vi';
  const forward=bubble.querySelector('[data-guide-forward]'),arrow=forward?.querySelector('[data-guide-arrow]');
@@ -132,15 +135,32 @@ export function mountSpotlight({root,target,bubble,onEscape,revealTarget=true,pr
   return true;
  }
  let frame=0,closed=false,manipulating=false,lastWidth=null;
- if(!memoryBoard){
-  lastWidth=Math.min(320,view().width-24);
-  bubble.style.width=lastWidth+'px';
+ function sizeCoach(viewport){
+  const width=Math.min(320,viewport.width-24);
+  if(!memoryBoard&&width!==lastWidth){lastWidth=width;bubble.style.width=width+'px';}
+  return width;
  }
+ sizeCoach(view());
  fitGroup();
  root.dataset.coaching='true';
  function view(){
   const v=win.visualViewport;
   return {width:v?.width??win.innerWidth,height:v?.height??win.innerHeight,left:v?.offsetLeft??0,top:v?.offsetTop??0};
+ }
+ // A two-column lesson has room for the guide in the other column.
+ // Use the same bounds for scrolling, positioning and painting the cutout.
+ const sideGap=context?20:12;
+ function fitsBeside(r,viewport){
+  return Math.max(r.left-viewport.left,viewport.left+viewport.width-r.right)>=lastWidth+sideGap+12;
+ }
+ function spotRect(viewport){
+  if(!context)return target.getBoundingClientRect();
+  const {left,top,width,height}=context.getBoundingClientRect();
+  const box={left:left-4,top:top-4,right:left+width+4,bottom:top+height+4,width:width+8,height:height+8};
+  // Preserve space for the coach on stacked layouts. If the lesson is too
+  // tall at large text sizes, fall back to the specific control it names.
+  const reserve=fitsBeside(box,viewport)?0:12+Math.min(bubble.scrollHeight+4,viewport.height*.6);
+  return box.height+reserve<=viewport.height-24?box:target.getBoundingClientRect();
  }
  function paintShade(viewport,r,visible){
   // The veil tracks the real element. Never sweep a fake highlight across
@@ -161,7 +181,7 @@ export function mountSpotlight({root,target,bubble,onEscape,revealTarget=true,pr
    if((changed||tour&&nextSize!==size)&&!manipulating)reveal();
    size=nextSize;
   }
-  const viewport=view(),r=target.getBoundingClientRect();
+  const viewport=view(),width=sizeCoach(viewport),r=spotRect(viewport);
   const visible=!manipulating&&r.bottom>viewport.top&&r.top<viewport.top+viewport.height&&r.right>viewport.left&&r.left<viewport.left+viewport.width&&r.width>0;
   const outside=!visible&&!travel;
   if(shade.hidden!==outside)shade.hidden=outside;
@@ -175,8 +195,6 @@ export function mountSpotlight({root,target,bubble,onEscape,revealTarget=true,pr
   }
   if(!visible&&!travel)return;
   if(!travel)pointAhead(viewport);
-  const width=Math.min(320,viewport.width-24);
-  if(!memoryBoard&&width!==lastWidth){lastWidth=width;bubble.style.width=width+'px';}
   // Read geometry before moving the shade. Writing its size before the
   // anchor and tabs are measured forces layout on every scroll frame.
   if(memoryBoard){paintShade(viewport,r,visible);return;}
@@ -196,12 +214,13 @@ export function mountSpotlight({root,target,bubble,onEscape,revealTarget=true,pr
   const available=Math.max(above,below);
   const left=r.left-viewport.left,rightSpace=viewport.left+viewport.width-r.right;
   const nextToAnswer=answerActions&&rightSpace>=width+24;
-  const beside=nextToAnswer||((tour||topic==='workshop')&&available<bubble.scrollHeight&&Math.max(left,rightSpace)>=width+24);
+  const preferBeside=context||((tour||topic==='workshop')&&available<bubble.scrollHeight);
+  const beside=nextToAnswer||(preferBeside&&fitsBeside(r,viewport));
   const cap=beside?viewport.height-24:Math.min(viewport.height-24,Math.max(56,available));
   const limit=Math.max(56,Math.floor(cap))+'px';if(bubble.style.maxHeight!==limit)bubble.style.maxHeight=limit;
   const height=bubble.offsetHeight;
   const p=positionCoach(box,{height},viewport,{preferAbove});
-  if(tour&&coversTabs&&p.top<box.top&&tabs.top-remaining>=viewport.top+height+24){
+  if(tour&&!context&&coversTabs&&p.top<box.top&&tabs.top-remaining>=viewport.top+height+24){
    p.top=tabs.top-remaining-height-12;
   }
   if(tour&&!beside){
@@ -214,8 +233,10 @@ export function mountSpotlight({root,target,bubble,onEscape,revealTarget=true,pr
    p.left=r.right+16;
    p.top=Math.max(viewport.top+12,Math.min(r.top-5,viewport.top+viewport.height-height-12));
   }else if(beside){
-   p.left=left>rightSpace?r.left-width-12:r.right+12;
-   p.top=Math.max(viewport.top+12,Math.min(box.top+(box.height-height)/2,viewport.top+viewport.height-height-12));
+   p.left=left>rightSpace?r.left-width-sideGap:r.right+sideGap;
+   const bottomLimit=viewport.top+viewport.height-height-12;
+   const topLimit=context&&tabs&&tabs.bottom<=r.top?Math.max(viewport.top,tabs.bottom-remaining)+12:viewport.top+12;
+   p.top=Math.min(bottomLimit,Math.max(topLimit,box.top+(box.height-height)/2));
   }else if(task){
    const source=task.querySelector('.practice-source').getBoundingClientRect();
    if(source.right+12<=r.left&&source.width>=width&&source.bottom>=viewport.top&&source.bottom+height+24<=viewport.top+viewport.height){
@@ -261,16 +282,21 @@ export function mountSpotlight({root,target,bubble,onEscape,revealTarget=true,pr
  function pointerDown(event){if(event.target.closest?.('[data-action="workshop-select"]')){manipulating=true;place();}}
  function pointerEnd(){if(manipulating){manipulating=false;schedule();}}
  function reveal(smooth=false){
-  const viewport=view(),r=placementAnchor(target.getBoundingClientRect());
+  const viewport=view();
+  sizeCoach(viewport);
+  const r=placementAnchor(spotRect(viewport));
   // Keep the first action visible on entry. Only an explicit change of step
   // or a request to return to it should start a moving tour.
   if(!memoryBoard&&(tour||task||topic==='workshop')){
    bubble.hidden=false;
-   const width=Math.min(320,viewport.width-24);
-   if(width!==lastWidth){lastWidth=width;bubble.style.width=width+'px';}
    const height=Math.min(bubble.scrollHeight+4,viewport.height*.6);
    if(tour){
     const top=r.top-viewport.top;
+    if(context&&fitsBeside(r,viewport)){
+     // The coach has its own column. Only scroll to bring the group into view.
+     move(top-Math.max(12,Math.min(top,viewport.height-r.height-12)),smooth);
+     return;
+    }
     // At large text sizes the example and both actions may occupy the
     // entire phone. Keep Next and Skip visible above the example, then
     // let the learner scroll through the rest or advance to the action.
@@ -325,6 +351,7 @@ export function mountSpotlight({root,target,bubble,onEscape,revealTarget=true,pr
   if(!closed){remeasure=true;schedule();}
  });
  observer.observe(group);observer.observe(bubble);
+ if(context)observer.observe(context);
  win.addEventListener('resize',resized);win.addEventListener('scroll',schedule,true);win.visualViewport?.addEventListener('resize',resized);win.visualViewport?.addEventListener('scroll',schedule);win.addEventListener('keydown',key);
  root.addEventListener('pointerdown',pointerDown);win.addEventListener('pointerup',pointerEnd);win.addEventListener('pointercancel',pointerEnd);
  const gestures=['pointerdown','touchstart','wheel','keydown'];

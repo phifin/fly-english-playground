@@ -2349,7 +2349,9 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden)introducti
 // immediately, without replacing the form, resetting audio, or moving focus.
 function yieldPageTour(event){
  const help=tourOrigin?.topic==='help-page';
- if((!tourOrigin?.automatic&&!help)||!event.target.closest('input,textarea,select,[data-dictation-picker],summary,audio,video,button[data-explanation],[data-read-source],[contenteditable=true]'))return;
+ // Opening the highlighted explanation also ends a manually replayed tour.
+ const explaining=event.type==='click'&&event.target.closest('[data-guide-group] summary[data-guide-target]');
+ if((!tourOrigin?.automatic&&!help&&!explaining)||!event.target.closest('input,textarea,select,[data-dictation-picker],summary,audio,video,button[data-explanation],[data-read-source],[contenteditable=true]'))return;
  const bubble=app.querySelector('[data-guide-mode="tour"]');
  if(help&&event.target.matches('summary'))event.target.closest('[data-help-preview]')?.removeAttribute('data-help-preview');
  if(bubble)closePageTour(bubble);

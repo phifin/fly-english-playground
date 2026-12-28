@@ -40,8 +40,29 @@ export async function verifyExamDiscovery({newContext,observe,ready,noError,axe,
     assert.ok(await page.locator('#tab-exam-ielts-lessons[aria-selected=true]').isVisible());
     assert.equal(await filter.isVisible(),false);
     await shoot('lessons');await axe('First exam lesson',page);
-    await page.locator('.exam-sample summary').click();
+    // Short desktops used to send the prompt above the tabs while only
+    // lighting the disclosure. Keep the whole example readable on rotation.
+    const checkSample = beside => page.waitForFunction(beside => {
+      const rect = selector => document.querySelector(selector)?.getBoundingClientRect();
+      const title = rect('.exam-sample h3'), action = rect('.exam-sample summary[data-guide-target]');
+      const light = rect('.coach-shade'), guide = rect('.coach-popover[data-guide-step=sample]');
+      if (!action || !light || !guide || light.top > title.top || light.left > title.left ||
+          light.bottom < action.bottom || light.right < action.right) return false;
+      if ([light,guide].some(r => r.top < 0 || r.left < 0 || r.bottom > innerHeight || r.right > innerWidth)) return false;
+      const gap = beside ? light.left - guide.right : Math.max(light.top - guide.bottom, guide.top - light.bottom);
+      return gap >= 0 && gap <= 20 && (!beside || (guide.top >= rect('.section-tabs').bottom &&
+        Math.abs((guide.top + guide.bottom - light.top - light.bottom) / 2) < 20));
+    },beside);
+    await page.setViewportSize({width:1280,height:600});await go('guidance-language','vi');
+    await go('guide-replay');await go('guide-next');await checkSample(true);await shoot('example-wide');
+    await page.setViewportSize({width:320,height:568});
+    await page.evaluate(()=>document.documentElement.style.fontSize='125%');
+    await checkSample(false);await shoot('example-phone');
+    await page.locator('.exam-sample summary').press('Enter');
     await page.locator('.exam-sample details[open] p').waitFor();
+    await page.locator('.coach-shade').waitFor({state:'detached'});
+    await page.evaluate(()=>document.documentElement.style.fontSize='');
+    await page.setViewportSize({width:1440,height:900});await go('guidance-language','en');
     assert.deepEqual(await attempts(),before,'Previewing a lesson must not start a paper or change the plan');
     await go('path-unit','ielts-intro');await skip();
     await page.locator('.reading-example').waitFor();

@@ -68,7 +68,7 @@ export function examLessons(track,events,t,resume){
   const [example,...solution]=(opening?start.line:next.example).split(' → ');
   return `<section class="exam-learn" aria-labelledby="exam-learn-title">
     <div class="exam-start">
-      <div class="exam-walkthrough">
+      <div class="exam-walkthrough" data-guide-group>
         ${lessonStamp('',opening?track:art[next.paper])}
         <div>
           <small>${pending||recent?t('Continue learning','Tiếp tục học'):opening?t('First lesson','Bài mở đầu'):t('Next lesson','Bài học tiếp theo')}</small>
@@ -81,12 +81,14 @@ export function examLessons(track,events,t,resume){
         </div>
       </div>
       <aside class="exam-sample">
-        <h3>${t('A quick example','Xem thử một ví dụ')}</h3>
-        <p lang="en" translate="no">${esc(example)}</p>
-        ${opening?`<p>${esc(t(...start.question))}</p>`:''}
-        <details data-disclosure="sample-${next.id}"><summary>${t('Show explanation','Xem lời giải')}</summary>
-          ${solution.length?`<p lang="en" translate="no">${esc(solution.join(' → '))}</p>`:''}
-          <p>${esc(t(...(opening?start.answer:next.why)))}</p></details>
+        <div data-guide-group>
+          <h3>${t('A quick example','Xem thử một ví dụ')}</h3>
+          <p lang="en" translate="no">${esc(example)}</p>
+          ${opening?`<p>${esc(t(...start.question))}</p>`:''}
+          <details data-disclosure="sample-${next.id}"><summary>${t('Show explanation','Xem lời giải')}</summary>
+            ${solution.length?`<p lang="en" translate="no">${esc(solution.join(' → '))}</p>`:''}
+            <p>${esc(t(...(opening?start.answer:next.why)))}</p></details>
+        </div>
       </aside>
     </div>
     ${resume}
