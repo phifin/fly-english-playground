@@ -13,6 +13,11 @@ const pathTools=[
  ['fields',['Practice library','Kho bài luyện'],['Pick a topic to practise with excerpts. Try the worked example before you answer.','Chọn chủ đề để luyện qua các đoạn trích. Xem ví dụ có lời giải trước khi tự làm.']],
  ['projects',['Projects','Dự án'],['Apply what you’ve learned to a real situation. Choose an area to explore the projects.','Chọn một lĩnh vực để xem các dự án giúp bạn dùng tiếng Anh trong tình huống thực tế.']]
 ].map(([key,title,copy])=>stop('tool-'+key,'.path-tabs [data-value="'+key+'"]:not([aria-current])',title,copy));
+// The papers link moves from the header to the next action in independent mode.
+const pathPapers=area=>stop('papers',area+' [data-action="academic-track"]',['Ready for a paper?','Khi nào nên vào kho đề?'],
+      ['Choose **Practice** for exercises or **Checkpoints** to test yourself. Opening the library does not start a timer.',
+       'Vào kho đề rồi chọn **Luyện tập** để tìm bài hoặc **Kiểm tra** để thử sức. Đồng hồ chưa chạy khi bạn mở kho đề.']);
+const routeSearch=stop('search','.route-search',['Search this list','Tìm theo từ khóa'],['Type a word from the lesson name or goal and press **Search**. You can search in English or Vietnamese.','Gõ một vài từ trong tên bài hoặc mục tiêu rồi bấm **Tìm**. Bạn có thể gõ tiếng Việt không dấu.']);
 const studioModes=[
  ['studio-conversations',['Conversations','Hội thoại'],['Pick a situation and choose a reply to see how the conversation unfolds.','Chọn tình huống rồi thử các cách đáp để xem cuộc trò chuyện thay đổi thế nào.']],
  ['studio-dictation',['Dictation & shadowing','Nghe chép và nói theo'],['Listen, type what you hear and check your version. Then speak along with the recording.','Nghe một câu, gõ lại rồi đối chiếu với lời thoại. Sau đó thử nói theo bản thu.']],
@@ -22,6 +27,46 @@ const studioModes=[
 
 const tours = {
   ...taskTours,
+  'path-program':[
+    stop('mode','.path-hero + .path-choice [data-action="path-plan"][data-value="start"]',['Where should I start?','Nên bắt đầu từ đâu?'],
+      ['New to this goal? Choose **Teach me from the start** for guided lessons. Your choice updates the suggestion on Home.',
+       'Nếu mới làm quen với chủ đề này, chọn **Học từ đầu**. Atlas sẽ gợi ý bài trên Trang chủ.']),
+    stop('change','.path-settings > summary',['Adjust your plan','Đổi cách học'],
+      ['Open **Change** to start from the basics or practise on your own. Your earlier work stays saved.',
+       'Mở dòng có chữ **Đổi** để chọn lại cách học. Bạn có thể học từ đầu hoặc tự luyện mà vẫn giữ kết quả cũ.']),
+    stop('next','.path-next [data-action="path-unit"]',['Your next lesson','Mở bài gợi ý'],
+      ['Use this button to open the suggested lesson or resume your work. To pick a different lesson, see **Your route**.',
+       'Bấm nút này để mở bài gợi ý hoặc học tiếp bài đang làm dở. Muốn tự chọn bài, xem **Các chặng học**.']),
+    pathPapers('.path-next'),
+    stop('independent','.path-next > .path-link:not([data-action="academic-track"])',['Independent practice','Tự luyện'],
+      ['Open this activity to practise on your own. All lessons under **Your route** are still available.',
+       'Bấm vào đây để tự luyện. Bạn vẫn có thể chọn từng bài trong **Các chặng học**.']),
+    stop('focus','.path-next [data-action="path-deepen"]',['Practise one skill','Luyện một kỹ năng'],
+      ['Choose a skill, then a situation and a level for a short practice round.',
+       'Chọn kỹ năng muốn ôn, rồi chọn tình huống và mức độ phù hợp để làm một lượt bài ngắn.']),
+    stop('more','.path-next .path-actions',['More lessons and listening','Tìm thêm bài và luyện nghe'],
+      ['Find more lessons for this goal or choose **Listening** to go straight to the recordings.',
+       'Chọn **Thêm bài theo mục tiêu** để tìm bài cùng chủ đề. Muốn tập nghe, chọn **Luyện nghe**.']),
+    stop('sources','.path-source > summary',['Check the exam format','Xem cấu trúc đề thi'],
+      ['Expand this row for links to the exam provider. Links open in a new tab.',
+       'Mở mục này để xem các liên kết đến trang của đơn vị tổ chức thi. Mỗi liên kết mở trong một thẻ mới.']),
+    stop('progress','.path-columns .path-count',['Track your progress','Bạn đã học đến đâu?'],
+      ['The first number counts completed lessons. The second is the total for this path, even when you filter the list.',
+       'Số đầu là số bài đã hoàn thành. Số sau là tổng số bài trong lộ trình, kể cả khi bạn đang lọc danh sách.']),
+    stop('filter','.route-filter',['Narrow the list','Lọc bài trong lộ trình'],
+      ['Choose **Core skills** to review the basics or **Unfinished** to find lessons you haven’t completed. **All** clears the filter.',
+       'Chọn **Kỹ năng nền** để ôn kiến thức cơ bản hoặc **Chưa xong** để tìm bài chưa học và bài làm dở.']),
+    routeSearch,
+    stop('step','.route-list [data-action="path-unit"]',['Choose a lesson','Tự chọn bài'],
+      ['Select a title to see the example and questions. A check mark means you finished this lesson.',
+       'Chọn tên bài để xem ví dụ và thử trả lời câu hỏi. Dấu ✓ bên cạnh tên bài cho biết bạn đã học xong bài đó.']),
+    pager,
+    pathPapers('.path-hero'),
+    stop('paths','.path-nav .back-link',['Explore another goal','Chọn lộ trình khác'],
+      ['Return to **All paths** to explore other goals. You can come back to this path later.',
+       'Chọn **Mọi lộ trình** để xem các mục tiêu khác. Bạn có thể quay lại lộ trình này bất cứ lúc nào.']),
+    ...pathTools
+  ],
   'path-room':[
     stop('collection','.book-nav [aria-pressed=true]',['Choose a collection','Chọn bộ bài'],
       ['Choose what to practise before searching. The results below belong to the selected collection.','Chọn bộ bài muốn học trước khi tìm. Danh sách bên dưới sẽ đổi theo bộ bài bạn chọn.']),
@@ -29,10 +74,7 @@ const tours = {
     stop('more','.book-refine summary',['Refine your search','Chọn bài vừa sức'],
       ['Open **More filters** to select a skill or level. Apply with **Search** or choose **Clear** to start over.','Mở **Bộ lọc** để chọn kỹ năng hoặc trình độ. Bấm **Tìm bài** để áp dụng. Muốn chọn lại, bấm **Đặt lại**.']),
     stop('path','.path-overview .path-options',['Find a goal','Bạn học tiếng Anh để làm gì?'],['Pick an area, then a path. You can return here whenever your goal changes.','Chọn lĩnh vực bạn quan tâm rồi mở một lộ trình. Bạn có thể quay lại đây để đổi mục tiêu.']),
-    stop('mode','.path-choice .path-options, .path-settings summary',['Choose your pace','Chọn cách học'],['Start with instruction, skip familiar material or go directly to practice.','Chọn **Học từ đầu** để ôn kiến thức cơ bản. Nếu đã quen với chủ đề này, chọn **Tự luyện**.']),
-    stop('next','.path-next h2',['A suggestion','Gợi ý cho bạn'],['Choose any step. This one takes your earlier work and available time into account.','Atlas gợi ý bài dựa trên kết quả trước đây và thời gian bạn có. Bạn vẫn có thể chọn bài khác.']),
-    stop('filter','.route-filter',['Find a step','Lọc bài trong lộ trình'],['Use **Core skills** for a foundation or **Unfinished** to return to lessons you still need to complete.','Chọn **Kỹ năng nền** để ôn kiến thức cơ bản. Chọn **Chưa xong** để xem bài chưa học và bài làm dở.']),
-    stop('search','.route-search',['Search this list','Tìm theo từ khóa'],['Type a word from the lesson name or goal and press **Search**. You can search in English or Vietnamese.','Gõ một vài từ trong tên bài hoặc mục tiêu rồi bấm **Tìm**. Bạn có thể gõ tiếng Việt không dấu.']),
+    routeSearch,
     stop('project','[data-action="path-group"]',['Choose a project','Chọn dự án'],['Choose an area to see what you can make with the English you know.','Chọn một chủ đề để thử dùng tiếng Anh trong tình huống thực tế.']),
     stop('map','.path-node summary',['Explore a skill','Tìm hiểu kỹ năng'],['Open a row to see evidence and supporting lessons.','Mở một kỹ năng để xem bạn đã làm những câu nào và nên luyện thêm phần nào.']),
     stop('find','.field-search',['Narrow the results','Lọc bài luyện'],['Try a phrase or a topic and choose a skill.','Nhập chủ đề hoặc cụm từ cần tìm. Chọn thêm kỹ năng nếu có quá nhiều kết quả.']),

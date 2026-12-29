@@ -87,7 +87,35 @@ export async function verifyIntroductions({newContext,observe,ready,noError,axe,
   await go('library');
   await page.evaluate(()=>document.documentElement.style.fontSize='125%');
   await go('path-open');await expectTour('path-room','path');await go('guide-skip');
-  await go('path-area','exam');await go('path-open','ielts');await expectTour('path-room','mode');
+  const openExamPath=async id=>{
+   await go('path-area','exam');await go('path-open',id);
+  };
+  await openExamPath('toeic');await expectTour('path-program','mode','toeic-mode');await go('guide-skip');
+  await go('path-tab','overview');
+  await openExamPath('ielts');await expectTour('path-program','mode','ielts-mode');
+  assert.equal(await at('.path-nav [data-action=guide-replay]').innerText(),'Xem hướng dẫn');
+  await go('guide-next');await expectTour('path-program','next','ielts-next');
+  await at('[data-guide-jump]').selectOption('papers');await expectTour('path-program','papers','ielts-papers');
+  assert.equal(await at('.path-settings').count(),0,'Exploring a tour must not set a study plan');
+  await go('guide-skip');await go('path-plan','focus');await quiet();
+  await go('path-tab','overview');await openExamPath('ielts');await quiet();
+  await go('guide-replay');
+  await at('[data-guide-step=change]').waitFor();
+  assert.ok(await at('.path-settings > summary[data-guide-target]').isVisible());
+  await go('guide-skip');await go('path-tab','overview');
+  // Existing learners may have a saved plan and only the old, shared tour flag.
+  await page.evaluate(()=>{
+   const key='atlas-page-tours-v1:'+localStorage.getItem('atlas-active-profile');
+   const prefs=JSON.parse(localStorage.getItem(key));
+   prefs.seen=prefs.seen.filter(s=>s!=='path-program-ielts').concat('path-program');
+   localStorage.setItem(key,JSON.stringify(prefs));
+  });
+  await openExamPath('ielts');await expectTour('path-program','change','ielts-plan');
+  assert.equal(await at('.path-settings[open]').count(),0);
+  await go('guide-skip');await at('.path-settings > summary').tap();await go('path-plan','free');
+  await go('guide-replay');await go('guide-next');
+  assert.ok(await at('.path-next [data-action=academic-track][data-guide-target]').isVisible());
+  assert.equal(await at('[data-guide-jump] option[value=papers]').count(),1);
   await go('guide-skip');await go('account');await expectTour('account','save');
   await go('guide-skip');await go('settings');
   await at('[data-auto-tours]').uncheck();

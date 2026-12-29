@@ -2,6 +2,7 @@
 // of learning. Never put the learner's query, level or lesson ID in a key.
 export function introductionKey(topic,{path,courseKind,track}={}){
  if(topic==='home')return null; // The original Home welcome is saved in guide-v1.
+ if(topic==='path-program'&&path?.path)return 'path-program-'+path.path;
  if(topic==='path-room')return 'path-'+path.page;
  if(topic==='everyday')return 'everyday-start'; // The earlier tour only explained filters.
  if(topic==='lesson-start'||topic==='lesson-questions')return topic+'-'+courseKind;

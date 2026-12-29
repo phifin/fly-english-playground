@@ -68,6 +68,21 @@ test('each section can introduce all its siblings from any starting tab, once ea
   }
  }
 });
+test('each study path gets its own introduction even after the old shared program tour',()=>{
+ const scope=(id,extra={})=>{
+  const path={page:'program',path:id,...extra};
+  const tour=topic('paths',{path});
+  assert.equal(tour,'path-program');
+  guided(tour);
+  return introductionKey(tour,{path});
+ };
+ const ielts=scope('ielts');
+ assert.notEqual(ielts,'path-program');
+ assert.notEqual(ielts,scope('toeic'));
+ assert.notEqual(ielts,scope('zero'));
+ assert.notEqual(ielts,introductionKey('exam-library',{track:'ielts'}));
+ assert.equal(ielts,scope('ielts',{routeQuery:'family',routePage:2,filterBy:'skills'}));
+});
 test('a tour follows the task, never an individual search, answer or lesson id',()=>{
  assert.equal(introductionKey('home'),null);
  assert.equal(introductionKey('memory'),'memory');

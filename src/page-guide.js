@@ -33,7 +33,7 @@ function pathGuide(path,has){
  if(path.round)return has('.drill-prompt')?'drill-question':'drill-results';
  if(path.trackKey)return 'drill-track';
  if(path.drills)return 'drill-shelf';
- return 'path-room';
+ return path.page==='program'?'path-program':'path-room';
 }
 
 export function pageTopic({ui,path,course,studio,academic,tab,has,activity}){

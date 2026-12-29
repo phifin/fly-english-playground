@@ -424,12 +424,16 @@ function renderGuidance(previousCoach,automatic=false,resolvedStep){
  const helpLabel=tour?t('Show me around this page','Hướng dẫn trang này'):hasExplanation?t('Show me','Chỉ cách làm'):t('Help','Hướng dẫn');
  const icon=tour||hasExplanation?'<svg aria-hidden="true" viewBox="0 0 24 24" width="23" height="23" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linejoin="round"><circle cx="12" cy="12" r="9.25"/><path d="m16 8-2.5 5.5L8 16l2.5-5.5Z" fill="currentColor" stroke-width="1.2"/></svg>':'<span aria-hidden="true">?</span>';
  const helpPage=topic==='help-page';
- const label=helpPage?t('How to use Help','Cách dùng trang này'):topic==='level-options'?t('Compare my options','Tìm hiểu từng cách'):helpLabel;
- const helpButton=btn(icon+(helpPage||topic==='level-options'?label:''),'guide-replay','data-value="'+topic+'" aria-label="'+label+'"',tour||hasExplanation?'help-launcher page-compass':'help-launcher guide-question');
+ const caption=helpPage?t('How to use Help','Cách dùng trang này'):
+  topic==='path-program'?t('Path guide','Xem hướng dẫn'):
+  topic==='level-options'?t('Compare my options','Tìm hiểu từng cách'):'';
+ const label=caption||helpLabel;
+ const helpButton=btn(icon+caption,'guide-replay','data-value="'+topic+'" aria-label="'+label+'"',tour||hasExplanation?'help-launcher page-compass':'help-launcher guide-question');
  const existing=app.querySelector('.help-launcher');
  if(existing&&existing.dataset.value!==topic)existing.remove();
  if(!app.querySelector('.help-launcher')){
   if(helpPage)heading.insertAdjacentHTML('afterend',helpButton);
+  else if(topic==='path-program')app.querySelector('.path-nav').insertAdjacentHTML('beforeend',helpButton);
   else if(topic==='level-options')app.querySelector('.first-steps-heading > div').insertAdjacentHTML('beforeend',helpButton);
   else if(heading.classList.contains('activity-top'))heading.insertAdjacentHTML('beforeend',helpButton);
   else {const line=heading.parentElement.classList.contains('heading-line')?heading.parentElement:document.createElement('div');if(!line.classList.contains('heading-line')){line.className='heading-line';heading.before(line);line.append(heading);}line.insertAdjacentHTML('beforeend',helpButton);}

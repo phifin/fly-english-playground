@@ -28,7 +28,7 @@ export function guideView({topic,automatic=false,language='en',complete=false,he
   const advance=step.index===step.total-1?'guide-complete':'guide-next';
   return `<aside class="guide-bubble screen-tour" data-guide-mode="tour"${automatic?' data-guide-automatic':''} data-guide-topic="${topic}" aria-label="${t('Page tour','Hướng dẫn trang này')}">
     <div class="tour-heading">${guidePortrait()}<div${menu?' class="tour-chapters"':''}>
-      ${step.total>1?`<span class="guide-step-count">${menu?t('Jump to','Chọn bước'):t('Step','Bước')} ${step.index+1}/${step.total}${menu?' ⌄':''}</span>`:''}
+      ${step.total>1?`<span class="guide-step-count">${menu?t('Jump to','Chọn bước'):t('Step','Bước')} ${step.index+1}/${step.total}${menu?'&#8239;⌄':''}</span>`:''}
       <strong id="guide-tour-title">${esc(t(...step.title))}</strong>
       ${menu?`<select data-guide-jump data-value="${topic}" aria-label="${t('Jump to a step on this page','Chọn bước hướng dẫn trên trang này')}">
         ${step.chapters.map(({id,title},i)=>`<option value="${esc(id)}"${i===step.index?' selected':''}>${i+1}. ${esc(t(...title))}</option>`).join('')}
