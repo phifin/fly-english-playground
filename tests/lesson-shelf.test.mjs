@@ -8,7 +8,28 @@ import {pathView,visitPath} from '../src/path-session.js';
 import {waitLabel} from '../src/foreground-wait.js';
 import {readFile} from 'node:fs/promises';
 import {practiceGroups,practiceIndex} from '../src/focused-practice.js';
+import {shelfArt,lessonStamp,stamp} from '../src/lesson-art.js';
 const vi=(_,text)=>text;
+
+test('a page varies repeated subjects, remembers matching attempts and starts fresh on the next render',()=>{
+ const page=()=>{
+  const art=shelfArt();
+  const rows=Array.from({length:7},(_,i)=>art('Reading '+i,'reading','book'+i));
+  assert.equal(rows[1],art('Reading 1','reading','book1'));
+  assert.equal(new Set(rows).size,rows.length);
+  return rows;
+ };
+ assert.deepEqual(page(),page());
+ const history=Array.from({length:40},(_,i)=>shelfArt()('Biography '+i,'history'));
+ assert.ok(new Set(history).size>=10,'A collection need not open every page with its default symbol');
+ const fables=shelfArt();
+ assert.equal(fables('The Wolf and the Lamb','fables'),stamp('wolf'));
+ assert.equal(fables('The Wolves and the Sheep','fables'),stamp('sheep'));
+ assert.equal(fables('The Monkey and the Dolphin','fables'),stamp('monkey'));
+ assert.doesNotMatch(lessonStamp('A mystery','fables'),/data-sheet="wildlife"/);
+ assert.equal(lessonStamp('A satellite in orbit','science'),stamp('satellite'));
+ assert.equal(stamp('"><img src=x>'),stamp('books'));
+});
 
 test('Ranges, offsets and rows stay together after filtering a saved page',()=>{
  const rows=Array.from({length:15},(_,i)=>i);

@@ -1,7 +1,7 @@
 import {escapeText as esc} from './ui.js';
 import {exams} from './path-exams.js';
 import {lessonRows} from './lesson-progress.js';
-import {lessonStamp} from './lesson-art.js';
+import {stamp} from './lesson-art.js';
 
 // Each opening example stands on its own, with no scored questions or answers.
 const starts = {
@@ -35,10 +35,15 @@ const starts = {
   }
 };
 
-const art = {
-  claims:'lab', notes:'notes', headings:'books', information:'map', views:'talk', choice:'telescope',
-  sentences:'typing', texts:'mail', single:'notes', linked:'work', daily:'campus', letters:'typing', passage:'books',
-  forms:'notes', formation:'books', transforms:'typing', lexis:'talk', cloze:'bridge', editing:'mail', argument:'lab'
+// Keep a fixed symbol for the skill and illustrate the separate worked example.
+const openingArt = {ielts:'library',toeic:'tower',toefl:'cap',school:'backpack'};
+const methodArt = {
+  claims:['lens','rain'], notes:['pad','jar'], headings:['tabs','tap'],
+  information:['archive','chest'], views:['quill','purse'], choice:['compass','violin'],
+  sentences:['puzzle','abacus'], texts:['laptop','theatre'], single:['bulletin','bell'], linked:['folders','parcel'],
+  daily:['calendar','instant'], letters:['magnet','bookshelf'], passage:['microscope','teacup'],
+  forms:['blocks','helmet'], formation:['seedling','lock'], transforms:['signpost','pond'], lexis:['key','hourglass'],
+  cloze:['chain','bus'], editing:['eraser','tickets'], argument:['scales','chess']
 };
 
 export function lessonLink(track,type,label,style){
@@ -69,7 +74,7 @@ export function examLessons(track,events,t,resume){
   return `<section class="exam-learn" aria-labelledby="exam-learn-title">
     <div class="exam-start">
       <div class="exam-walkthrough" data-guide-group>
-        ${lessonStamp('',opening?track:art[next.paper])}
+        ${stamp(opening?openingArt[track]:methodArt[next.paper]?.[1]??'lamp')}
         <div>
           <small>${pending||recent?t('Continue learning','Tiếp tục học'):opening?t('First lesson','Bài mở đầu'):t('Next lesson','Bài học tiếp theo')}</small>
           <h2 id="exam-learn-title">${esc(t(...title))}</h2>
@@ -102,7 +107,7 @@ export function examLessons(track,events,t,resume){
         const r=row(u);
         const status=r?.pending||r?.all.length&&!r.finished?t('In progress','Đang học'):r?.finished?t('Completed','Đã học xong'):r?t('Started','Đã mở'):'';
         return `<li><button type="button" id="lesson-${u.id}" data-action="path-unit" data-exam-lesson data-value="${u.id}">
-          ${lessonStamp('',art[u.paper])}
+          ${stamp(methodArt[u.paper]?.[0]??'books')}
           <span><strong>${esc(t(...u.title))}</strong>${status?`<em>${status}</em>`:''}<small>${esc(t(...u.goal))}</small></span>
           <span aria-hidden="true">→</span></button></li>`;
       }).join('')}</ol>

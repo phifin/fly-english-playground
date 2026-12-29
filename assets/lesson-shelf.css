@@ -51,6 +51,13 @@
  background-size:calc(100% * 1254 / var(--sw)) auto;
  background-position:calc(100% * var(--sx) / (1254 - var(--sw))) calc(100% * var(--sy) / (1254 - var(--sh)));
 }
+.lesson-stamp[data-sheet]::before {
+ width:100%;aspect-ratio:1;background-size:500% 500%;background-position:var(--sx) var(--sy);
+}
+.lesson-stamp[data-sheet=method]::before {background-image:url('./atlas-scenes/method-stamps.webp')}
+.lesson-stamp[data-sheet=example]::before {background-image:url('./atlas-scenes/example-stamps.webp')}
+.lesson-stamp[data-sheet=subject]::before {background-image:url('./atlas-scenes/subject-stamps.webp')}
+.lesson-stamp[data-sheet=wildlife]::before {background-image:url('./atlas-scenes/wildlife-stamps.webp')}
 #app :is(.route-list,.shelf-list,.course-catalog) {row-gap:0}
 #app :is(.route-list,.shelf-list) .path-line,#app .course-catalog li {
  background:transparent;box-shadow:none;border-radius:.45rem;

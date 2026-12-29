@@ -66,6 +66,9 @@ export async function verifySectionTabs({newContext,observe,ready,noError,axe,ba
    if(key==='history')assert.match(await at('#guide-tour-copy').innerText(),/sau khi nộp bài/);
   }
   await go('guide-complete');await panel('exam-toefl','lessons');
+  const lessonArt=await at('.exam-learn .lesson-stamp').evaluateAll(stamps=>stamps.map(s=>s.dataset.stamp));
+  assert.equal(new Set(lessonArt).size,4,'TOEFL introduction and three methods have separate symbols');
+  assert.match(await at('.exam-track-heading img').getAttribute('src'),/atlas-campus\.webp$/);
   await tab('practice');await panel('exam-toefl','practice');
   const query=at('.exam-filters input[type=search]');
   await query.fill('campus');
@@ -74,7 +77,7 @@ export async function verifySectionTabs({newContext,observe,ready,noError,axe,ba
   await at('.exam-track-heading img').evaluate(img=>img.decode());
   assert.ok(await at('.exam-check').evaluateAll(rows=>rows.every(row=>{
     const stamp=row.querySelector('.lesson-stamp[aria-hidden=true]');
-    if(!stamp||!getComputedStyle(stamp,'::before').backgroundImage.includes('topic-stamps.webp'))return false;
+    if(!stamp||!getComputedStyle(stamp,'::before').backgroundImage.includes((stamp.dataset.sheet||'topic')+'-stamps.webp'))return false;
     const art=stamp.getBoundingClientRect(), title=row.querySelector('h3').getBoundingClientRect();
     return art.width>=40&&art.height>=40&&art.right<=title.left&&title.right<=innerWidth;
   })),'Stamps leave room for checkpoint titles on a phone');

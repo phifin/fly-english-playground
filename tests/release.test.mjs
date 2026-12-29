@@ -220,6 +220,13 @@ test('every actual built asset is accepted by the offline worker manifest gate',
  }
  const bundle=manifest.files.find(file=>/^assets\/interface-[a-f0-9]{12}\.css$/.test(file.path));
  assert.ok(bundle,'The first screen loads a bundled interface stylesheet');
+ for(const [name,pack] of Object.entries({
+  'atlas-city':'exams','atlas-campus':'exams','atlas-school':'exams','method-stamps':'exams',
+  'example-stamps':'exams','wildlife-stamps':'workshops','subject-stamps':'lessons'
+ })){
+  const asset=manifest.files.find(f=>f.path==='assets/atlas-scenes/'+name+'.webp');
+  assert.ok(asset?.collections.includes(pack)&&!asset.install,name+' downloads with its collection');
+ }
  const css=await readFile(new URL('dist/'+bundle.path,root),'utf8');
  for(const name of ['workshop','layout','field-guide'])assert.ok(css.includes(await readFile(new URL('assets/'+name+'.css',root),'utf8')),name+' survives bundling');
  assert.ok(manifest.files.some(f=>f.path==='assets/academic-ux.css'),'The standalone observatory still has its own linked stylesheet');

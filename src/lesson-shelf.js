@@ -94,3 +94,24 @@ export function collectionHeading(title,description,scene,credit=''){
  return `<header class="collection-heading"><div><h1>${esc(title)}</h1><p>${esc(description)}</p>${credit?'<small>'+esc(credit)+'</small>':''}</div>
  <img src="./assets/atlas-scenes/${scene}.webp" alt="" decoding="async" width="560" height="373"></header>`;
 }
+
+// The original topic sheet has hand-cropped cells. Coordinates are
+// [left, top, width, height] in the original 1254 by 1254 illustration.
+const stamps = {
+  bridge:[23,24,245,240], planet:[273,39,229,211], camera:[502,52,250,197],
+  houses:[753,27,244,239], garden:[999,24,236,239],
+  painting:[46,265,211,252], clock:[287,265,197,252], notes:[502,277,252,239],
+  boat:[754,270,236,238], weather:[993,264,245,245],
+  mail:[25,541,237,188], work:[266,525,236,209], market:[503,525,236,210],
+  campus:[740,507,250,238], map:[991,519,247,217],
+  telescope:[32,748,231,255], lab:[296,749,182,253], globe:[509,745,213,257],
+  fox:[733,767,265,231], nature:[1000,749,232,259],
+  cafe:[19,1022,247,206], talk:[267,1015,237,213], audio:[507,1008,221,224],
+  books:[733,1011,252,222], typing:[989,1008,245,225]
+};
+export const topicName=name=>Object.hasOwn(stamps,name)?name:'books';
+export function topicStamp(topic){
+  const name=topicName(topic);
+  const [x,y,w,h]=stamps[name];
+  return `<i class="lesson-stamp" aria-hidden="true" data-stamp="${name}" style="--sx:${x};--sy:${y};--sw:${w};--sh:${h}"></i>`;
+}

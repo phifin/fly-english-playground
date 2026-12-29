@@ -6,6 +6,34 @@ import {units} from '../src/path-model.js';
 import {pathView} from '../src/path-view.js';
 import {visitPath} from '../src/path-session.js';
 
+test('every opening and worked example has its own illustration, distinct from all method symbols',()=>{
+  const scenes=new Set(),featured=new Set(),methods=new Set();
+  for(const [track,{types}] of Object.entries(examPaths)){
+    const render=events=>{
+      const html=academicView({language:'vi',events,state:{track}});
+      const panel=html.split('id="panel-exam-'+track+'-lessons">')[1].split('id="panel-exam-'+track+'-practice"')[0];
+      scenes.add(html.match(/atlas-scenes\/atlas-(\w+)\.webp/)[1]);
+      return [...panel.matchAll(/data-stamp="(\w+)"/g)].map(m=>m[1]);
+    };
+    const [intro,...icons]=render([]);
+    featured.add(intro);
+    assert.equal(icons.length,Object.keys(types).length);
+    for(const name of icons)methods.add(name);
+    for(const type of Object.keys(types)){
+      const [example,...shelf]=render([{id:'visit',at:'2026-11-01T00:00:00Z',kind:'mission',
+        payload:{experience:'path-study-v1',unit:track+'-'+type}}]);
+      assert.deepEqual(shelf,icons);
+      if(type==='claims')assert.equal(example,'rain');
+      featured.add(example);
+    }
+  }
+  const count=Object.values(examPaths).reduce((n,path)=>n+Object.keys(path.types).length,0);
+  assert.equal(scenes.size,Object.keys(examPaths).length);
+  assert.equal(methods.size,count);
+  assert.equal(featured.size,count+scenes.size);
+  assert.equal(new Set([...methods,...featured]).size,count*2+scenes.size);
+});
+
 const first={ielts:'claims',toeic:'sentences',toefl:'daily',school:'forms'};
 for (const [track,{types}] of Object.entries(examPaths)) {
   const shelf=(catalog,language='vi')=>academicView({language,events:[],state:{track,catalog}});

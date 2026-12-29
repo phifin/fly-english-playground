@@ -1,5 +1,5 @@
 import {escapeText as esc, textButton, helpButton as note} from './ui.js';
-import {lessonStamp} from './lesson-art.js';
+import {shelfArt,stamp} from './lesson-art.js';
 import {shelfPager,offsetPage,shelfSelect,collectionHeading} from './lesson-shelf.js';
 import {answerComparison} from './practice-feedback.js';
 import {paths,units} from './path-model.js';
@@ -37,11 +37,12 @@ function browse(s,events,t,level){
   if(entry.kind==='extract')return [started.has(entry.id)?t('Resume','Học tiếp'):finished.has(entry.id)?t('Practised','Đã luyện'):null,t(...b.goal),b.rounds.toLocaleString()+' '+t('rounds','lượt'),b.items.toLocaleString()+' '+t('questions','câu')].filter(Boolean).join(' · ');
   return [ongoing.has(entry.id)?t('Resume','Học tiếp'):done.has(entry.id)?t('Completed','Đã làm'):null,b.seconds?Math.round(b.seconds)+' s':null,t(...b.goal)].filter(Boolean).join(' · ');
  };
- const stamp=entry=>{
-  if(entry.kind==='extract')return lessonStamp('',entry.group.subject.split('-')[1]);
-  return lessonStamp(entry.title[0],entry.kind==='lesson'?entry.skills[0]:entry.summary.track??entry.kind);
+ const art=shelfArt();
+ const thumbnail=entry=>{
+  if(entry.kind==='extract')return art('',entry.group.subject.split('-')[1],entry.id);
+  return art(entry.title[0],entry.kind==='lesson'?entry.skills[0]:entry.summary.track??entry.kind,entry.id);
  };
- const row=(entry,record,review)=>`<button type="button" class="path-line" data-progress="${progress(entry.id)}" data-action="path-book-${review?'review':record?'resume':'open'}" data-value="${esc(entry.id)}" data-number="${Number(record?.position)||1}"><span>${stamp(entry)}${entry.level}</span><span><strong>${title(entry,t)}</strong><small>${esc(description(entry))}${entry.active?'':' · '+t('Previous edition','Bản trước')}${record?' · '+(entry.kind==='extract'?'#'+record.position+' · ':'')+record.answers.length+'/'+(entry.kind==='extract'?t('round','lượt'):entry.summary.items):''}</small></span><b aria-hidden="true">›</b></button>`;
+ const row=(entry,record,review,illustration=thumbnail(entry))=>`<button type="button" class="path-line" data-progress="${progress(entry.id)}" data-action="path-book-${review?'review':record?'resume':'open'}" data-value="${esc(entry.id)}" data-number="${Number(record?.position)||1}"><span>${illustration}${entry.level}</span><span><strong>${title(entry,t)}</strong><small>${esc(description(entry))}${entry.active?'':' · '+t('Previous edition','Bản trước')}${record?' · '+(entry.kind==='extract'?'#'+record.position+' · ':'')+record.answers.length+'/'+(entry.kind==='extract'?t('round','lượt'):entry.summary.items):''}</small></span><b aria-hidden="true">›</b></button>`;
  const story=s.kind==='extract'?t('Read a short extract, practise one language skill and check the exact wording. For independent readers.','Tự đọc một đoạn ngắn, làm bài rồi xem lại câu trong bản gốc để kiểm tra.'):
   s.kind==='listening'?t('Play a short scene. Catch the details before reading the transcript.','Nghe một đoạn ngắn và tìm chi tiết được hỏi. Sau đó mở lời thoại để kiểm tra.'):
   s.kind==='foundation'?t('Learn one building block, then use it across different goals.','Luyện một kỹ năng cơ bản rồi thử dùng kỹ năng đó trong nhiều bài khác nhau.'):
@@ -66,7 +67,7 @@ function browse(s,events,t,level){
  ${shelfSelect(t,'level',t('Approximate level','Mức gợi ý'),filter.level,[...new Set(all.map(r=>r.level))].map(l=>[l,l]))}</div></details>
  <div class="path-actions"><button class="primary">${t('Search','Tìm bài')}</button>${btn('clear',t('Clear','Đặt lại'),'','text-button')}</div></form>
  ${head&&head.kind!=='paper'?`<div class="book-pick${reason!=='related'&&matches[offset]===head?' repeats-first':''}"><p class="path-cap">${resume?t('Continue where you left off','Tiếp tục bài dang dở'):reason==='related'?t('Another example','Ví dụ khác'):reason==='level'?t('At your level','Theo trình độ của bạn'):t('In this selection','Trong danh sách này')}</p>
- ${reason==='related'?`<p>${t('You missed two or more questions without hints in your last lesson here. This one shares a skill. Your next lesson can change this suggestion.','Trong bài gần nhất, bạn có ít nhất hai câu tự làm chưa đúng. Bài này giúp bạn luyện lại cùng kỹ năng. Atlas sẽ điều chỉnh gợi ý theo kết quả mới.')}</p>`:''}${row(head,resume)}</div>`:''}
+ ${reason==='related'?`<p>${t('You missed two or more questions without hints in your last lesson here. This one shares a skill. Your next lesson can change this suggestion.','Trong bài gần nhất, bạn có ít nhất hai câu tự làm chưa đúng. Bài này giúp bạn luyện lại cùng kỹ năng. Atlas sẽ điều chỉnh gợi ý theo kết quả mới.')}</p>`:''}${row(head,resume,false,stamp('lamp'))}</div>`:''}
  </section><section><div class="path-count"><h2 tabindex="-1" class="book-results" role="status">${pages>1?`${offset+1}–${end} / `:''}${matches.length.toLocaleString()} ${t('results','kết quả')}</h2><small>${count.toLocaleString()} ${t('questions','câu hỏi')}</small></div>
  <div class="path-list shelf-list">${items.map(r=>row(r,started.get(r.id))).join('')||`<p>${t('Clear a filter or try a shorter phrase.','Bỏ bớt bộ lọc hoặc tìm cụm ngắn hơn.')}</p>`}</div>
  ${shelfPager('path-book-page',page,pages,t)}

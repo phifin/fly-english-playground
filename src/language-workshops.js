@@ -1,5 +1,5 @@
 import {escapeText as esc, translate, selectOption, textButton} from './ui.js';
-import {lessonStamp} from './lesson-art.js';
+import {shelfArt} from './lesson-art.js';
 import {shelfPager,pageSlice,collectionHeading} from './lesson-shelf.js';
 import {questionSteps,answerComparison} from './practice-feedback.js';
 import {contextExperience,contextHistory} from './context-progress.js';
@@ -76,8 +76,9 @@ export function contextResults({catalog,filter},events,t){
   const terms=r.terms.split('|').filter(term=>term.length>=3&&!title.includes(fold(term)));
   return terms.length>=2?t('Words to learn','Từ trong bài')+' · '+esc(terms.slice(0,3).join(', ')):purpose(r.strand,t);
  };
+ const art=shelfArt();
  const card=r=>`<button class="context-row" data-topic="${r.strand}" data-action="context-open" data-value="${r.id}">
-  ${lessonStamp(r.title,r.strand)}<span><small>${r.level} · ${label(r.strand,t)}${statusLabel(r)?' · '+statusLabel(r):''}</small>
+  ${art(r.title,r.strand)}<span><small>${r.level} · ${label(r.strand,t)}${statusLabel(r)?' · '+statusLabel(r):''}</small>
   <strong lang="en">${esc(r.title)}</strong><span>${focus(r)}</span></span>
   <small>${r.seconds?t('Audio ','Nghe ')+duration(r.seconds):Math.max(1,Math.ceil(r.words/115))+t(' min read',' phút đọc')} <b aria-hidden="true">→</b></small></button>`;
  return `${next&&!query&&!strand&&!level&&!status&&!page?button('open',t('Continue · ','Học tiếp · ')+next.title,next.id,'context-resume'):''}

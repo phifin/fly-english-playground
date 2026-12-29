@@ -2,7 +2,7 @@ import {escapeText as esc, markupButton as btn} from './ui.js';
 import {pageTopic} from './page-guide.js';
 import {installSearch,searchButton} from './search-ui.js';
 import {sectionTabs,selectTab,revealTab,tabKeyboard} from './section-tabs.js';
-import {syncPageJump} from './lesson-shelf.js';
+import {syncPageJump,topicStamp} from './lesson-shelf.js';
 import {adventureLibrary} from './adventure-library.js';
 import {learningHome,studyPath} from './learning-home.js';
 import {mountSpotlight} from './spotlight.js';
@@ -21,7 +21,6 @@ import {createMemory,restoreMemory,flipMemory,memoryView} from './memory-play.js
 import {openStore,STORE_LIMITS} from './storage.js';
 import {dueRecords,LEVELS,REGIONS,assess,solution,indexContent,availableMissions,nextActivity,newEvent} from './learning.js';
 import {emblem,islandArt} from './world.js';
-import {lessonStamp} from './lesson-art.js';
 import {applyQuality} from './quality.js';
 import {createCloud,cloudErrorMessage} from './cloud.js';
 import {offlineMessage,offlineProgressText,offlineView,calendarReminder,reminderForm} from './offline-learning.js';
@@ -1075,7 +1074,7 @@ function entryScreen(){
    <fieldset class="entry-modes">
     <legend>${t('How would you like to learn?','Bạn thích học theo cách nào?')}</legend>
     ${modes.map(([id,art,title,copy])=>`<label>
-     ${lessonStamp('',art)}
+     ${topicStamp(art)}
      <span><strong>${title}</strong><small>${copy}</small></span>
      <input type="radio" name="mode" value="${id}" ${id==='balanced'?'checked':''}>
     </label>`).join('')}

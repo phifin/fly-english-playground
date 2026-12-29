@@ -1,5 +1,5 @@
 import {escapeText as escape, english, textButton as button, selectOption as select, translate} from './ui.js';
-import {lessonStamp} from './lesson-art.js';
+import {lessonStamp,shelfArt,stamp} from './lesson-art.js';
 import {guideText} from './guide-text.js';
 import {examLessons,lessonLink} from './exam-lessons.js';
 import {sectionTabs,sectionIcon} from './section-tabs.js';
@@ -260,7 +260,7 @@ function studySuggestion(track, progress, next, t) {
   const message = resume ? `<p class="exam-saved"><progress aria-hidden="true" max="${total}" value="${answered}"></progress>${t(`${answered} of ${total} answered`,`Đã trả lời ${answered}/${total} câu`)}</p>` :
     `<p>${reason}${next.reason === 'transfer' ? ' · ' + english(academicSkills[next.skill][0]) : ''}</p>`;
   return `<section class="exam-next exam-suggestion"><div class="exam-recommendation">
-    ${paperStamp(next.set)}
+    ${stamp('lamp')}
     <h2>${resume ? t('Continue your practice','Tiếp tục bài đang làm') : t('Suggested practice','Bài luyện gợi ý')}</h2>
     <h3>${english(guide.objective)}</h3>
     <p class="exam-rec-meta">${english(next.set.title[0])}${resume?'':` <span class="exam-count">${total} ${t('questions','câu')}</span>`}</p>
@@ -270,14 +270,13 @@ function studySuggestion(track, progress, next, t) {
     </div></section>`;
 }
 
-const paperStamp = set => lessonStamp(set.title[0],set.track);
 function paperStats(set,t,minutes,approximate=false) {
   const questions = set.count ?? set.items.length;
   const time = approximate ? t('about','khoảng')+' ' : '';
   return `<span class="exam-count">${sectionIcon('list')}${questions} ${t('questions','câu')}</span><span class="exam-minutes">${sectionIcon('time')}${time}${minutes} ${t('min','phút')}</span>`;
 }
 
-function setRow(set, progress, records, t) {
+function setRow(set, progress, records, t, paperStamp) {
   const [previous, earlier] = records.filter(e => e.result.set.id === set.id);
   const open = progress.active.has(set.id), guide = paperGuide(set);
   const status = [open && t('In progress','Đang làm'),previous && t('Last result','Lần gần nhất') + ' ' + scoreText(previous),
@@ -297,7 +296,7 @@ export function examSearchScope(track,status,type,events){
 }
 export const isPracticePaper=(track,id)=>availablePapers().some(p=>p.id===id&&p.track===track&&!p.checkpoint);
 
-function practiceLibrary(track, progress, state, records, t, basics) {
+function practiceLibrary(track, progress, state, records, t, basics, paperStamp) {
   const filters = state.catalog ?? {}, kinds = questionTypes(track), results = explorePapers(track,filters,progress);
   const types = [['',t('All types','Tất cả')],...Object.entries(kinds)];
   const focused = filters.paper && results.items.find(set=>set.id===filters.paper);
@@ -312,14 +311,14 @@ function practiceLibrary(track, progress, state, records, t, basics) {
     <label>${t('Progress','Tiến độ')}<select name="status">${select('',t('Any progress','Tất cả'),filters.status ?? '')}${select('fresh',t('Unopened','Chưa mở'),filters.status)}${select('resume',t('In progress','Đang làm'),filters.status)}${select('completed',t('Completed','Đã làm'),filters.status)}${select('retry',t('With mistakes','Có câu sai'),filters.status)}${select('quick',t('Up to 5 min','Tối đa 5 phút'),filters.status)}</select></label>
     <button type="submit">${t('Find sets','Tìm bài')}</button></form>
     <div class="exam-results" tabindex="-1" id="exam-results">${lessons}<p role="status">${results.total ? `${results.start + 1}–${results.end} / ${results.total} ${t('sets','bài')}` : t('No sets match this search.','Không tìm thấy bài phù hợp.')}${results.type ? ' · ' + english(kinds[results.type]) : ''}</p>
-      ${results.total ? `<ul class="exam-shelf">${results.items.map(set => setRow(set,progress,records,t)).join('')}</ul>` : ''}
+      ${results.total ? `<ul class="exam-shelf">${results.items.map(set => setRow(set,progress,records,t,paperStamp)).join('')}</ul>` : ''}
       ${shelfPager('academic-page',results.page,results.pages,t)}
       <div class="exam-controls">
       ${filters.query || results.type || filters.status ? button(t('Clear filters','Xóa bộ lọc'),'academic-filter-clear','','text-button') : ''}</div></div>
   </section>`;
 }
 
-function checkpointView(set, progress, records, t) {
+function checkpointView(set, progress, records, t, paperStamp) {
   const open = progress.active.has(set.id), previous = records.find(r => r.result.set.id === set.id);
   return `<article class="exam-check">${paperStamp(set)}<div>
     <h3>${english(set.title[0])}</h3><p>${set.section==='reading'?'<strong>'+t('Full reading section','Trọn phần Đọc')+'</strong> · ':''}${english(paperGuide(set).objective)}.</p>
@@ -340,7 +339,11 @@ function skillSummary(records, t) {
   </details>`;
 }
 
+const trackScene = {ielts:'town',toeic:'city',toefl:'campus',school:'school'};
 function trackView(track, progress, state, t, language, events) {
+  // Filtering practice should leave the illustrations on the checks tab alone.
+  const practiceArt = shelfArt(), checkArt = shelfArt();
+  const paperStamp = set => (set.checkpoint?checkArt:practiceArt)(set.title[0],set.track,set.id);
   const records = progress.history.filter(e => e.result.set.track === track);
   const checks = availablePapers().filter(s => s.track === track && s.checkpoint);
   const historyLimit = Math.min(records.length,Math.max(5,Number(state.historyLimit) || 5));
@@ -355,17 +358,17 @@ function trackView(track, progress, state, t, language, events) {
   return `<section class="academic-room exam-workbench exam-${track}">
     <header class="exam-track-heading">${button('← ' + t('Exam practice','Luyện thi'),'academic-home','','back-link')}
       <div><h1>${heading}</h1><p>${escape(t(description,localDescription))}</p></div>
-      <img src="./assets/atlas-scenes/atlas-town.webp" width="870" height="290" alt="" decoding="async"></header>
+      <img src="./assets/atlas-scenes/atlas-${trackScene[track]}.webp" width="870" height="290" alt="" decoding="async"></header>
     ${sectionTabs('exam-'+track,t('Exam preparation','Luyện thi'),[
      ['lessons',t('Lessons','Bài học'),'book',examLessons(track,events,t,resume)],
      ['practice',t('Practice','Luyện tập'),'list',`
     ${filtered?'':studySuggestion(track,progress,next,t)}
-    ${practiceLibrary(track,progress,state,records,t,basics)}`],
+    ${practiceLibrary(track,progress,state,records,t,basics,paperStamp)}`],
      ['checks',t('Checkpoints','Kiểm tra'),'check',`
     <section class="exam-checks"><h2>${t('Progress checkpoints','Kiểm tra tiến bộ')}</h2>
       <p>${guideText(t('Choose **Open checkpoint** to work at your own pace or **Time this attempt** to track elapsed time. Word help is off for both.','Chọn **Làm bài** để bắt đầu hoặc **Bấm giờ** để xem mình làm bài mất bao lâu. Bạn không thể tra từ trong bài kiểm tra.'))}</p>
       ${track==='school'?'':`<details class="exam-timing"><summary>${t('How timed rehearsals work','Cách tính giờ và chấm điểm khi thi thử')}</summary><p>${guideText(t('In a timed rehearsal, the countdown continues if you leave. **Atlas submits when time runs out.** Unanswered questions score zero. Only “Full reading section” sets use the full length and time.','Khi chọn “Thi thử tính giờ”, đồng hồ đếm ngược kể cả khi bạn rời bài. **Hết giờ, Atlas tự nộp bài.** Câu bỏ trống không được điểm. Chỉ đề ghi “Trọn phần Đọc” mới có đủ số câu và thời gian của cả phần thi.'))}</p></details>`}
-      ${checks.map(set => checkpointView(set,progress,records,t)).join('')}
+      ${checks.map(set => checkpointView(set,progress,records,t,paperStamp)).join('')}
     </section>`,checks.length],
      ['history',t('History','Bài đã làm'),'history',`${skillSummary(records,t)}
     <section class="exam-records"><h2>${t('Your practice history','Bài đã làm')}</h2>${records.length ? `<ol class="academic-history">${records.slice(0,historyLimit).map(e =>

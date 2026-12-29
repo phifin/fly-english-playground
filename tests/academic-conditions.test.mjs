@@ -22,14 +22,18 @@ test('catalogue art follows the subject, never questions or learner responses',(
   assert.doesNotMatch(lessonStamp('<unknown>','__proto__'),/unknown|proto/);
 });
 
-test('a resumed set keeps its thumbnail and counts filled answers, including incorrect ones',()=>{
+test('a resumed set has a separate reading lamp, retains its list thumbnail and counts filled answers',()=>{
   const state={track:'ielts'};
   const events=[op(1,roof.id,'first'),event(2,'academic-draft-v1',{
     activityId:'academic-paper:'+roof.id,setId:roof.id,sessionId:'first',answers:['unsure','  ','','','']
   },'draft')];
   for(const language of ['vi','en']){
     const html=academicView({state,events,language});
-    assert.ok(html.split(lessonStamp(roof.title[0],state.track)).length>=3);
+    const recommendation=html.split('class="exam-recommendation">')[1].split('</section>')[0];
+    const list=html.split('<ul class="exam-shelf">')[1].split('</ul>')[0];
+    assert.match(recommendation,/data-stamp="lamp"/);
+    assert.doesNotMatch(list,/data-stamp="lamp"/);
+    assert.ok(list.includes(lessonStamp(roof.title[0],state.track)));
     assert.match(html,/<progress aria-hidden="true" max="5" value="1">/);
     assert.ok(html.includes(language==='vi'?'Đã trả lời 1/5 câu':'1 of 5 answered'));
     assert.doesNotMatch(html,/unsure/);
