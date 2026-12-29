@@ -32,7 +32,22 @@ export async function verifySectionTabs({newContext,observe,ready,noError,axe,ba
   await at('button[value=play]').tap();await ready(page);await go('entry-beginner');await go('guide-skip');
   await tab('games');await panel('home','games');await go('little-open');await page.goBack();
   await at('#panel-home-games').waitFor();await ready(page);await panel('home','games');
-  await go('library');await tab('level');await panel('study','level');await tab('subjects');
+  await go('library');
+  const coach=at('[data-guide-automatic][data-guide-topic=learning][data-guide-step=short]');
+  await coach.waitFor();
+  for(const size of ['100%','125%']){
+   await page.evaluate(size=>document.documentElement.style.fontSize=size,size);
+   await page.evaluate(()=>document.fonts.ready);
+   await page.waitForFunction(()=>{
+    const tabs=document.querySelector('[data-tabs=study]').getBoundingClientRect();
+    const box=document.querySelector('.coach-popover')?.getBoundingClientRect();
+    return box?.height&&(box.bottom<=tabs.top||box.top>=tabs.bottom);
+   });
+   await shot('study-'+parseInt(size));
+  }
+  await tab('level');await panel('study','level');
+  await page.evaluate(()=>document.documentElement.style.fontSize='');
+  await tab('subjects');
   await go('academic-track','toefl');await panel('exam-toefl','lessons');
   const jump=async id=>{
    await at('[data-guide-jump]').selectOption(id);await ready(page);
