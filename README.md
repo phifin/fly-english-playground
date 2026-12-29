@@ -153,6 +153,8 @@ flowchart TB
 | Danh sách, phân trang, tab và minh họa | [lesson-shelf.js](src/lesson-shelf.js) · [section-tabs.js](src/section-tabs.js) · [lesson-art.js](src/lesson-art.js) |
 | Hướng dẫn từng bước và trợ giúp | [screen-tour.js](src/screen-tour.js) · [spotlight.js](src/spotlight.js) · [user-guide.js](src/user-guide.js) |
 
+Xem [phương án mở rộng kho học liệu 100 lần với ngân sách 0 đồng](docs/scale-free.md) để chạy lại mô phỏng dung lượng và xem giới hạn cần thử trước khi triển khai.
+
 Xem thêm [thiết kế chi tiết](docs/architecture.md), [quy ước dữ liệu](docs/runtime-contract.md), [cách đo hiệu năng](docs/performance.md) và [quy trình bổ sung bài học](docs/content-engine.md).
 
 ## Included
