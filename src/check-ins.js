@@ -1,4 +1,4 @@
-import {escapeText as esc,translate} from './learning-doors.js';
+import {escapeText as esc, translate} from './ui.js';
 import {normalizeAnswer} from './learning.js';
 
 const read=(text,prompt,options,key,why)=>({skill:'reading',text,prompt,options,keys:[key],why});

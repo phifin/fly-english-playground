@@ -1,8 +1,8 @@
+import {escapeText as esc, markupButton as btn} from './ui.js';
 import {pageTopic} from './page-guide.js';
 import {installSearch,searchButton} from './search-ui.js';
 import {sectionTabs,selectTab,revealTab,tabKeyboard} from './section-tabs.js';
 import {syncPageJump} from './lesson-shelf.js';
-import {guideArt} from './guide-art.js';
 import {adventureLibrary} from './adventure-library.js';
 import {learningHome,studyPath} from './learning-home.js';
 import {mountSpotlight} from './spotlight.js';
@@ -19,7 +19,7 @@ import {showDialog,updateDialog} from './dialog.js';
 import {foregroundWait} from './foreground-wait.js';
 import {createMemory,restoreMemory,flipMemory,memoryView} from './memory-play.js';
 import {openStore,STORE_LIMITS} from './storage.js';
-import {dueRecords,LEVELS,REGIONS,assess,solution,indexContent,availableMissions,nextMission,nextActivity,newEvent,placementRecommendation,suggestPractice} from './learning.js';
+import {dueRecords,LEVELS,REGIONS,assess,solution,indexContent,availableMissions,nextActivity,newEvent} from './learning.js';
 import {emblem,islandArt} from './world.js';
 import {lessonStamp} from './lesson-art.js';
 import {applyQuality} from './quality.js';
@@ -34,10 +34,10 @@ import {readGuidance,writeGuidance} from './guidance.js';
 import {cloudView} from './cloud-view.js';
 import {adventureView,adventureStep,canCollect} from './adventure-view.js';
 import {picturePlayView,pictureItems} from './picture-play.js';
-import {workshopView,harborArt,creationPreview} from './workshop-view.js';
+import {workshopView,updateWorkshopSelection,creationPreview} from './workshop-view.js';
 import {workshopBriefs} from './workshop-content.js';
 import {deriveWorkshop,placeToy,fulfillsBrief,placementFeedback,startingBrief,WORKSHOP_PROPS,WORKSHOP_SLOTS} from './workshop.js';
-import {accountHeader,accountView,accountLabel,entryChoices,entryAccountAction,googleButton} from './identity-view.js';
+import {accountHeader,accountView,entryChoices,entryAccountAction} from './identity-view.js';
 import {accessibleProfiles,accountBackup,profileSaveStatus} from './identity-policy.js';
 import {startingView,placementResultView,rangeNames} from './starting-view.js';
 import {nextPlacementItem,startingPointResult,savedPlacement,placementPool,NEW_PLACEMENT_METHOD} from './placement.js';
@@ -266,13 +266,11 @@ installMotion(app);
 const importInput=document.createElement('input');
 Object.assign(importInput,{type:'file',id:'import-file',accept:'application/json,.json',hidden:true});
 app.after(importInput);
-const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 let store,pack,boards=[],profiles=[],profile=null,events=[],progress,cloud,qualityCleanup=()=>{},refreshGeneration=0,draftTimer=null,draftSave=Promise.resolve(),renderedContext=null,guidanceLanguage=readGuidance();
 const ui={screen:'atlas',mission:null,activity:null,answer:null,feedback:null,supported:false,stage:'intro',busy:false,error:'',notice:'',showModel:false,review:false,placement:[],placementItems:[],placementIndex:0,cloudStatus:{state:'disabled',configured:false},draftKey:'',lastSaved:null};
 const language=()=>profile?.settings.language??guidanceLanguage;
 const t=(en,vi)=>language()==='vi'?vi:en;
 const loc=v=>v?.[language()]??v?.en??'';
-const btn=(label,action,extra='',cls='')=>`<button type="button" class="${cls}" data-action="${action}" ${extra}>${label}</button>`;
 const selected=(a,b)=>a===b?' selected':'';
 const pressed=(a,b)=>`aria-pressed="${a===b}"`;
 let indexedPack,indexedContent,startCache;
@@ -751,16 +749,33 @@ async function changeGuidance(value){
 }
 
 async function append(kind,payload){await store.appendEvent(profile.id,newEvent(kind,payload));ui.lastSaved=new Date();await refresh();}
-function workshopState(){return deriveWorkshop(events,workshopBriefs);}
+// History is replaced on writes and profile changes. Reuse its derived
+// layout while picking toys, opening hints and previewing saved scenes.
+const workshopHistory=new WeakMap();
+function workshopState(){
+ if(!workshopHistory.has(events)){
+  const firstPlay=!events.some(e=>e.kind==='mission'&&e.payload?.experience==='workshop-layout-v1'&&e.payload.operation==='place');
+  workshopHistory.set(events,{...deriveWorkshop(events,workshopBriefs),firstPlay});
+ }
+ return workshopHistory.get(events);
+}
 function workshopSpace(){
  const state=workshopState();
  if(ui.workshopProfile!==profile.id){ui.workshopProfile=profile.id;ui.workshopSpace=null;ui.workshopSelected=null;ui.workshopFeedback=null;}
  if(!ui.workshopSpace)ui.workshopSpace=!learningStart().readerReady?'free':state.lastSpace??(profile.settings.mode==='kids'?'free':startingBrief(workshopBriefs,profile.journey.region,state.completed).id);
  return ui.workshopSpace;
 }
-function workshopScreen(){
+function workshopProps(){
  const space=workshopSpace(),state=workshopState(),brief=workshopBriefs.find(b=>b.id===space),placement=state.layouts[space]??{};
- return workshopView({language:language(),mode:profile.settings.mode,brief,placement,selected:ui.workshopSelected,feedback:ui.workshopFeedback,finished:fulfillsBrief(placement,brief),free:space==='free',completedCount:state.completed.size,availableBriefs:workshopBriefs.length,index:workshopBriefs.indexOf(brief),help:ui.workshopHelp===space,settled:true,firstPlay:!events.some(e=>e.kind==='mission'&&e.payload?.experience==='workshop-layout-v1'&&e.payload.operation==='place')});
+ return {
+  language:language(),mode:profile.settings.mode,brief,placement,
+  selected:ui.workshopSelected,feedback:ui.workshopFeedback,finished:fulfillsBrief(placement,brief),
+  free:space==='free',completedCount:state.completed.size,availableBriefs:workshopBriefs.length,
+  index:workshopBriefs.indexOf(brief),help:ui.workshopHelp===space,settled:true,firstPlay:state.firstPlay
+ };
+}
+function workshopScreen(){
+ return workshopView(workshopProps());
 }
 async function workshopAction(name,value){
  const space=workshopSpace(),state=workshopState(),brief=workshopBriefs.find(b=>b.id===space),placement=state.layouts[space]??{};
@@ -773,7 +788,11 @@ async function workshopAction(name,value){
   if(!WORKSHOP_PROPS.includes(value))return;
   ui.workshopSelected=ui.workshopSelected===value?null:value;
   ui.workshopFeedback=null;
-  render();
+  const scene=app.querySelector('.workshop');
+  if(scene&&!atlasTour){
+   updateWorkshopSelection(scene,workshopProps());
+   refreshGuidance();
+  }else render();
   if(ui.workshopSelected&&profile.settings.sound&&'speechSynthesis' in window)speakText(value);
   return;
  }
@@ -966,10 +985,10 @@ function header(){
  </header>`;
 }
 
-let shellHeader, shellMain;
+let shellHeader, shellMain, activeSection;
 function updateHeader(){
- const nextHeader=header();
- if(!shellMain?.isConnected){
+ const nextHeader=header(),newShell=!shellMain?.isConnected;
+ if(newShell){
   app.innerHTML=nextHeader+'<main id="main" tabindex="-1"></main>'+footer();
   shellMain=app.querySelector('main');
  }else if(nextHeader!==shellHeader){
@@ -981,12 +1000,15 @@ function updateHeader(){
    replacement?.focus({preventScroll:true});
   }
  }
- if(shellHeader!==nextHeader){
+ if(newShell||shellHeader!==nextHeader){
+  activeSection=undefined;
   const current=app.querySelector('.guidance-switch [aria-pressed="true"]');
   current?.append(app.querySelector('.language-marker'));
  }
  shellHeader=nextHeader;
  const navSection=ui.screen==='help'?'help':['home','workshop','little','memory','pictures','adventures'].includes(ui.screen)||ui.screen==='mission'&&!ui.studySession?'home':['library','paths','course','workshops','academic','mission','studio','quick'].includes(ui.screen)?'library':['journal','review','checks'].includes(ui.screen)?'journal':null;
+ if(activeSection===navSection)return;
+ activeSection=navSection;
  for(const link of app.querySelectorAll('.main-nav button')){
   if(link.dataset.action===navSection){if(!link.hasAttribute('aria-current'))link.setAttribute('aria-current','page');}
   else link.removeAttribute('aria-current');
@@ -1079,14 +1101,6 @@ function onboardScreen(){return `<section class="onboard panel"><p class="onboar
 function atlasScreen(){const seen=events.some(e=>e.kind==='mission'&&['adventure-map-intro-v1','story-v1'].includes(e.payload?.experience));
  return adventureLibrary({brief:ui.briefStep??(seen?'closed':'invitation'),language:language(),level:profile.journey.region,missions:availableMissions(pack,profile.journey.region,progress)});}
 
-function practiceBanner(){
- if(progress.rewards.size===pack.missions.length)return `<aside class="atlas-finale"><div class="finale-emblems">${REGIONS.map(r=>emblem(r.icon)).join('')}</div><p class="eyebrow">${t('A WORLD UNFOLDED BY YOU','THẾ GIỚI DO BẠN MỞ RA')}</p><h2>${t('The last fold opens onto a new beginning.','Bạn đã mở hết bản đồ!')}</h2><p>${t('Nim sets down the finished map. There is a place for every discovery—and room in the margins for everything you will learn next. Your journeys remain here to revisit.','Nim đã đánh dấu những nơi hai bạn từng đến. Mở nhật ký để xem lại những gì bạn đã học và chọn bài muốn ôn.')}</p>${btn(t('Open my field journal →','Mở nhật ký của mình →'),'journal','','primary')}</aside>`;
- const suggestion=suggestPractice(progress,profile.journey.region);
- if(suggestion.action==='review')return `<aside class="practice-suggestion"><p>${t('A couple of recent clues deserve another look. A short review may help.','Bạn có thể ôn lại vài câu vừa làm để nhớ lâu hơn.')}</p>${btn(t('Try targeted practice →','Luyện thêm →'),'review','','text-button')}</aside>`;
- if(suggestion.action==='region')return `<aside class="practice-suggestion"><p>${t('Your recent independent responses suggest trying a stretch expedition. This is a practice suggestion, not a level award.','Gần đây bạn đã tự trả lời đúng nhiều câu. Hãy thử một bài khó hơn nếu bạn muốn. Gợi ý này chỉ giúp bạn chọn bài luyện.')}</p>${btn(`${t('Explore','Khám phá')} ${suggestion.level} →`,'region',`data-value="${suggestion.level}"`,'text-button')}</aside>`;
- return '';
-}
-
 function activityControls(a,placement=false){
  const disabled=Boolean(ui.feedback);const attr=disabled?'disabled':'';
  if(a.type==='choice')return `<div class="choice-grid">${shuffle(a.options,a.id).map((o,i)=>`<button type="button" class="choice ${ui.answer===o.id?'chosen':''}" data-action="choose" data-value="${o.id}" ${pressed(ui.answer,o.id)} ${attr}><span class="choice-letter">${String.fromCharCode(65+i)}</span><span lang="en">${esc(o.text)}</span>${profile.settings.mode==='kids'?'<span class="choice-arrow" aria-hidden="true">✦</span>':''}</button>`).join('')}</div>`;
@@ -1100,7 +1114,6 @@ function feedbackView(a){
  return `<section class="feedback ${f.correct===false?'try-again':'success'}" role="status" tabindex="-1"><span class="feedback-symbol">${f.correct===false?'↻':'✦'}</span><div><h3>${f.correct===null?t('Your writing is saved','Đã lưu bài viết'):f.correct?t('That’s right!','Đúng rồi!'):t('Let’s try again','Thử lại nhé')}</h3><p>${esc(loc(a.explanation))}</p>${f.correct===false?`<p class="solution"><strong>${t('One possible answer','Đáp án tham khảo')}</strong> <span lang="en">${esc(solution(a))}</span></p>`:''}${f.correct===null?`<p class="fineprint">${t('Your writing is saved as self-reviewed practice. This does not show independently assessed writing proficiency.','Atlas đã lưu bài viết để bạn tự so sánh với bài mẫu. Phần này không tính điểm.')}</p>`:ui.supported?`<p class="fineprint">${t('You used help for this answer. Try it again later without help.','Bạn đã xem gợi ý. Lần ôn sau, hãy thử tự trả lời câu này nhé.')}</p>`:''}<div class="button-row">${f.correct===false?btn(t('Try again','Trả lời lại'),'retry','','primary'):btn(t(ui.screen==='quick'?'Next task →':ui.review?'Return to practice':'Keep exploring →',ui.screen==='quick'?'Câu tiếp theo →':ui.review?'Trở lại ôn tập':'Tiếp tục khám phá →'),'next','','primary')}${f.correct===false?btn(t('Continue and revisit later','Tiếp tục và ôn lại sau'),'next'):''}</div></div></section>`;
 }
 
-function clueScene(m,a,r,done){return `<section class="kids-clue panel"><div class="clue-illustration">${islandArt(m.level,done)}</div><div><span class="nim-avatar" aria-hidden="true">✦</span><p class="eyebrow">${t('LOOK WHAT NIM FOUND','XEM NIM TÌM ĐƯỢC GÌ')}</p><h1>${t('A little clue. A new possibility.','Đọc manh mối rồi thử sức nhé!')}</h1><p>${esc(loc(a.instruction))}</p><section class="source-card"><p lang="en">${esc(a.context)}</p></section>${btn(t('I’m ready to try →','Mình sẵn sàng thử →'),'ready','','primary')} ${btn(t('Save & return to the map','Lưu và về bản đồ'),'atlas','','text-button')}</div></section>`;}
 function discoveryScene(m,r,done){return `<section class="discovery-scene panel"><div class="discovery-art">${islandArt(m.level,done)}</div><p class="eyebrow">${t('THE WORLD OPENS A LITTLE MORE','CÙNG NIM KHÁM PHÁ')}</p><h1>${done===5?t('The field clues are connected.','Bạn đã hoàn thành cả năm chặng!'):t('One more piece found its place.','Bạn vừa tìm thêm một mảnh ghép!')}</h1><p class="lede">${done===5?t('Your place is restored. Bring your discovery home.','Cùng Nim xem bạn vừa khám phá được gì nhé.'):t(`${done} of 5 connections restored. Nim is keeping your discoveries safe.`,`${done} trong 5 chặng đã xong. Cùng Nim tìm manh mối tiếp theo nhé.`)}</p><div class="discovery-pieces" aria-label="${done}/5">${m.activities.map(a=>`<span class="${progress.records[a.id]?.completed?'found':''}">${emblem(r.icon)}</span>`).join('')}</div>${btn(done===5?t('See my discovery →','Xem khám phá của mình →'):t('Follow the next clue →','Xem manh mối tiếp theo →'),'trail-next','','primary')}</section>`;}
 
 
@@ -1518,9 +1531,16 @@ function render(focusHeading=false){
    home?homePlan.bind(null,profile.id):null,renderBackground);
  }
  mountHelp();
- for(const detail of app.querySelectorAll('details')){const key=disclosureKey(detail);if(disclosures.has(key))detail.open=disclosures.get(key);}
+ if(disclosures.size)for(const detail of app.querySelectorAll('details')){
+  const key=disclosureKey(detail);if(disclosures.has(key))detail.open=disclosures.get(key);
+ }
+ const restoredForms=new Map();
+ if(forms.length)for(const form of app.querySelectorAll('form[data-form]')){
+  const key=formIdentity(form);
+  if(!restoredForms.has(key))restoredForms.set(key,form);
+ }
  for(const saved of forms){
-  const form=[...app.querySelectorAll('form[data-form]')].find(el=>formIdentity(el)===saved.name);if(!form)continue;
+  const form=restoredForms.get(saved.name);if(!form)continue;
   const controls=[...form.elements].filter(el=>el.name&&el.type!=='file');
   saved.controls.forEach((value,index)=>{const el=controls[index];if(!el||el.name!==value.name||el.type!==value.type)return;
    if(el.tagName==='SELECT'&&![...el.options].some(option=>option.value===value.value))return;
@@ -1530,8 +1550,8 @@ function render(focusHeading=false){
   const details=form.closest('details');if(details&&saved.open!==undefined)details.open=saved.open;
   [...form.querySelectorAll('details')].forEach((detail,index)=>{if(saved.disclosures[index]!==undefined)detail.open=saved.disclosures[index];});
  }
- function controlKey(el){
-  const index=()=>[...app.querySelectorAll('button,input,select,textarea,summary,a')].indexOf(el);
+ function controlKey(el,position){
+  const index=()=>position??[...app.querySelectorAll('button,input,select,textarea,summary,a')].indexOf(el);
   const form=el.closest('form[data-form]')||(el.tagName==='SUMMARY'?el.parentElement.querySelector('form[data-form]'):null);
   return form?`form-${form.dataset.form}-${(el.type==='radio'?el.name+'-'+el.value:el.name)||(el.tagName==='SUMMARY'?(el.parentElement.id||el.parentElement.className||index()):el.tagName)}`:el.tagName==='SUMMARY'?`detail-${disclosureKey(el.parentElement)}`:`${el.dataset.action??el.dataset.setting??el.dataset.answer??el.dataset.match??el.tagName}-${el.dataset.id??el.dataset.value??el.name??index()}-${el.dataset.dir??''}`;
  }
@@ -1543,7 +1563,7 @@ function render(focusHeading=false){
   if(!atlasTour)h?.focus({preventScroll:true});
  }else{
   if(focusKey&&!active.isConnected){
-   const target=[...app.querySelectorAll('button,input,select,textarea,summary,a')].find(e=>controlKey(e)===focusKey);
+   const target=[...app.querySelectorAll('button,input,select,textarea,summary,a')].find((e,i)=>controlKey(e,i)===focusKey);
    if(target){
     target.focus({preventScroll:true});
     if(selection&&'setSelectionRange'in target&&target.type!=='checkbox')try{target.setSelectionRange(...selection);}catch{}

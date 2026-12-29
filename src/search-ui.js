@@ -1,4 +1,4 @@
-import {escapeText as esc} from './learning-doors.js';
+import {escapeText as esc} from './ui.js';
 
 const magnifier='<svg aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg>';
 export function searchButton(t){

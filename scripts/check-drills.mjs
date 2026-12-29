@@ -4,7 +4,7 @@ import {readFile,readdir} from 'node:fs/promises';
 import {resolve} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {areas,contexts,levels,task,prompt,reason} from '../src/drill-tasks.js';
-import {translate} from '../src/learning-doors.js';
+import {translate} from '../src/ui.js';
 import {practiceIndex,edition} from '../src/focused-practice.js';
 import {fieldReview} from './education/field-review.mjs';
 import {retiredFields} from '../src/field-library.js';

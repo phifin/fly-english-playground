@@ -1,17 +1,13 @@
+import {escapeText as esc, textButton, helpButton as note} from './ui.js';
 import {lessonStamp} from './lesson-art.js';
-import {shelfPager,shelfSizes,collectionHeading} from './lesson-shelf.js';
+import {shelfPager,offsetPage,shelfSelect,collectionHeading} from './lesson-shelf.js';
 import {answerComparison} from './practice-feedback.js';
-import {escapeText as esc} from './learning-doors.js';
 import {paths,units} from './path-model.js';
 import {methods} from './extract-tasks.js';
 import {bookHistory,shelves,results,coreSkills,suggestion} from './book-study.js';
-const btn=(action,label,value='',style='',props='')=>`<button type="button" class="${style}" data-action="path-book-${action}" data-value="${esc(value)}" ${props}>${esc(label)}</button>`;
-const note=(label,message)=>`<button type="button" class="context-help" aria-label="${esc(label)}" aria-expanded="false" data-explanation="${esc(message)}">?</button>`;
+const btn=(action,label,value='',style='',props='')=>textButton(label,'path-book-'+action,value,style,props);
 const title=(entry,t)=>esc(t(...entry.title));
 const label=(id,t)=>coreSkills.has(id)?t(...coreSkills.get(id)):id;
-function select(t,name,caption,value,items){
- return `<label><span>${caption}</span><select name="${name}"><option value="">${t('All','Tất cả')}</option>${items.map(([id,text])=>`<option value="${esc(id)}" ${value===id?'selected':''}>${esc(text)}</option>`).join('')}</select></label>`;
-}
 const categories=(s,t)=>`<nav class="path-options book-nav" aria-label="${t('Collections','Bộ bài')}">${Object.entries(shelves).map(([id,v])=>btn('kind',t(...v),id,'',`aria-pressed="${s.kind===id}"`)).join('')}</nav>`;
 export function bookSearchScope(s,filter,events){
  const {done,ongoing}=bookHistory(events);
@@ -30,7 +26,7 @@ function browse(s,events,t,level){
  const progress=id=>started.has(id)?'started':finished.has(id)?'done':'new';
  const applied=['path','level','progress','skill'].filter(key=>filter[key]).length;
  const matches=results(all,filter).filter(r=>!filter.progress||progress(r.id)===filter.progress);
- const size=shelfSizes.books,offset=Math.max(0,Math.min(s.offset??0,Math.floor((matches.length-1)/size)*size));
+ const {start:offset,end,page,pages,items}=offsetPage(matches,s.offset,'books');
  const skills=[...new Set(all.flatMap(r=>r.skills))].map(id=>[id,label(id,t)]);
  const current=new Map(all.map(r=>[r.id,r]));
  const {record:resume,entry:head,reason}=suggestion(matches,{done,ongoing},level);
@@ -64,16 +60,16 @@ function browse(s,events,t,level){
  <label class="book-query"><span>${t('Title, skill or topic','Tên bài, kỹ năng, chủ đề')}</span><input type="search" name="q" value="${esc(filter.q)}" maxlength="96" placeholder="${s.kind==='paper'?'IELTS, matching information…':s.kind==='extract'?t('Travel, modal…','Đi lại, giới từ…'):t('Try a keyword','Nhập từ cần tìm')}"></label>
  <details class="book-refine" ${globalThis.matchMedia?.('(min-width: 48rem)').matches?'open':''}>
  <summary>${t('More filters','Bộ lọc')}${applied?' · '+applied:''}</summary>
- <div>${select(t,'path',t('Study path','Lộ trình'),filter.path,paths.map(p=>[p.id,t(...p.title)]))}
- ${select(t,'skill',t('Skill','Kỹ năng'),filter.skill,skills)}
- ${s.kind==='paper'?'':select(t,'progress',t('Progress','Tiến độ'),filter.progress,[['new',t('Not started','Chưa học')],['started',t('In progress','Đang học')],['done',s.kind==='extract'?t('Practised','Đã luyện'):t('Completed','Đã học')]])}
- ${select(t,'level',t('Approximate level','Mức gợi ý'),filter.level,[...new Set(all.map(r=>r.level))].map(l=>[l,l]))}</div></details>
+ <div>${shelfSelect(t,'path',t('Study path','Lộ trình'),filter.path,paths.map(p=>[p.id,t(...p.title)]))}
+ ${shelfSelect(t,'skill',t('Skill','Kỹ năng'),filter.skill,skills)}
+ ${s.kind==='paper'?'':shelfSelect(t,'progress',t('Progress','Tiến độ'),filter.progress,[['new',t('Not started','Chưa học')],['started',t('In progress','Đang học')],['done',s.kind==='extract'?t('Practised','Đã luyện'):t('Completed','Đã học')]])}
+ ${shelfSelect(t,'level',t('Approximate level','Mức gợi ý'),filter.level,[...new Set(all.map(r=>r.level))].map(l=>[l,l]))}</div></details>
  <div class="path-actions"><button class="primary">${t('Search','Tìm bài')}</button>${btn('clear',t('Clear','Đặt lại'),'','text-button')}</div></form>
  ${head&&head.kind!=='paper'?`<div class="book-pick${reason!=='related'&&matches[offset]===head?' repeats-first':''}"><p class="path-cap">${resume?t('Continue where you left off','Tiếp tục bài dang dở'):reason==='related'?t('Another example','Ví dụ khác'):reason==='level'?t('At your level','Theo trình độ của bạn'):t('In this selection','Trong danh sách này')}</p>
  ${reason==='related'?`<p>${t('You missed two or more questions without hints in your last lesson here. This one shares a skill. Your next lesson can change this suggestion.','Trong bài gần nhất, bạn có ít nhất hai câu tự làm chưa đúng. Bài này giúp bạn luyện lại cùng kỹ năng. Atlas sẽ điều chỉnh gợi ý theo kết quả mới.')}</p>`:''}${row(head,resume)}</div>`:''}
- </section><section><div class="path-count"><h2 tabindex="-1" class="book-results" role="status">${matches.length>size?`${offset+1}–${Math.min(matches.length,offset+size)} / `:''}${matches.length.toLocaleString()} ${t('results','kết quả')}</h2><small>${count.toLocaleString()} ${t('questions','câu hỏi')}</small></div>
- <div class="path-list shelf-list">${matches.slice(offset,offset+size).map(r=>row(r,started.get(r.id))).join('')||`<p>${t('Clear a filter or try a shorter phrase.','Bỏ bớt bộ lọc hoặc tìm cụm ngắn hơn.')}</p>`}</div>
- ${shelfPager('path-book-page',offset/size,Math.ceil(matches.length/size),t)}
+ </section><section><div class="path-count"><h2 tabindex="-1" class="book-results" role="status">${pages>1?`${offset+1}–${end} / `:''}${matches.length.toLocaleString()} ${t('results','kết quả')}</h2><small>${count.toLocaleString()} ${t('questions','câu hỏi')}</small></div>
+ <div class="path-list shelf-list">${items.map(r=>row(r,started.get(r.id))).join('')||`<p>${t('Clear a filter or try a shorter phrase.','Bỏ bớt bộ lọc hoặc tìm cụm ngắn hơn.')}</p>`}</div>
+ ${shelfPager('path-book-page',page,pages,t)}
  </section></div>${history(previous,t('Unfinished','Chưa hoàn thành'),false)}${history(completed,t('Review my answers','Xem bài đã làm'),true)}
  <details><summary>${t('Reading offline','Học khi ngoại tuyến')}</summary><p>${t('Open a lesson and choose Keep offline. This saves its book and recording on this device. Keep the app installed. Browsers may reclaim space.','Mở bài rồi chọn “Giữ ngoại tuyến” để tải cả bộ bài và âm thanh. Hãy giữ ứng dụng trên máy. Khi thiếu chỗ, trình duyệt có thể xóa các tệp đã tải.')}</p>
  ${btn('unpin',t('Unpin all downloaded books on this device','Bỏ ghim các gói đã tải trên thiết bị'),'','text-button')}</details>${s.notice==='confirm'?btn('clean',t('Confirm unpinning for all profiles','Xác nhận bỏ ghim cho mọi hồ sơ')):s.notice==='clear'?`<p role="status">${t('Pins cleared. Your answers are unchanged.','Đã bỏ ghim. Bài làm vẫn được giữ.')}</p>`:''}`}`;

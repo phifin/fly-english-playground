@@ -1,7 +1,7 @@
-import {pageLinks} from './lesson-shelf.js';
+import {escapeText as esc, translate, markupButton} from './ui.js';
+import {pageLinks,pageSlice} from './lesson-shelf.js';
 import {guideText,plainGuide} from './guide-text.js';
 import {foldTerms as fold} from './lesson-search.js';
-import {escapeText as esc,translate} from './learning-doors.js';
 import {guidePortrait} from './guide-art.js';
 
 // One bilingual article per task. Destinations open an existing screen.
@@ -176,10 +176,10 @@ export function searchGuide({query='',group=''}={}){
   const exact=contains(row.titleIndex,phrase)?3:contains(row.hints,phrase)?2:contains(row.content,phrase)?1:0;
   return terms.reduce((n,key)=>n+(contains(row.titleIndex,key)?4:contains(row.hints,key)?2:0),exact*(4*terms.length+1));
  };
- return matches.sort((a,b)=>score(b)-score(a));
+ return matches.map(row=>({row,score:score(row)})).sort((a,b)=>b.score-a.score).map(hit=>hit.row);
 }
 
-const button=(action,label,value='',cls='')=>'<button type="button" data-action="'+action+'"'+(value!==''?' data-value="'+value+'"':'')+(cls?' class="'+cls+'"':'')+'>'+esc(label)+'</button>';
+const button=(action,label,value,cls)=>markupButton(esc(label),action,value?`data-value="${esc(value)}"`:'',cls);
 
 function links(to,{hasProfile,readerReady,established,dependent},t){
  if(!hasProfile||dependent&&to==='guardian')return '';
@@ -192,10 +192,8 @@ function links(to,{hasProfile,readerReady,established,dependent},t){
 }
 
 function results(filter,options,t){
- const rows=searchGuide(filter),pages=Math.ceil(rows.length/perPage);
- const page=Math.max(0,Math.min(pages-1,Number(filter.page)||0));
- const start=page*perPage,visible=rows.slice(start,start+perPage);
- const count=rows.length?t((start+1)+'–'+(start+visible.length)+' of '+rows.length,(start+1)+'–'+(start+visible.length)+' / '+rows.length):t('No matching guides','Không tìm thấy hướng dẫn');
+ const {items:visible,page,pages,start,end,total}=pageSlice(searchGuide(filter),filter.page,perPage);
+ const count=total?t((start+1)+'–'+end+' of '+total,(start+1)+'–'+end+' / '+total):t('No matching guides','Không tìm thấy hướng dẫn');
  const clear=filter.query||filter.group?button('user-guide-clear',t('Show all','Xem tất cả'),'','text-button'):'';
  const cards=visible.map((row,i)=>'<details name="help-topic" data-help-article="'+row.id+'"'+(filter.open===row.id?' open':'')+'>'+
   '<summary><span class="guide-number" aria-hidden="true">'+String(start+i+1).padStart(2,'0')+'</span><span>'+guideText(t(...row.heading))+'</span></summary><div class="user-guide-answer">'+

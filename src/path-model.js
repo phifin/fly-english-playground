@@ -1,3 +1,4 @@
+import {translate} from './ui.js';
 import {anotherExample} from './path-support.js';
 import {purposes} from './path-purposes.js';
 import {projects} from './path-projects.js';
@@ -7,7 +8,6 @@ import {labs,extensions} from './path-practice.js';
 import {lessonRows,byDate} from './lesson-progress.js';
 import {learningGoal} from './companion.js';
 import {currentAcademicPlan} from './academic-plan.js';
-import {translate} from './learning-doors.js';
 
 export {skills, purposes, projects, exams};
 export const paths = [...purposes,...exams];

@@ -1,14 +1,13 @@
+import {escapeText as esc} from './ui.js';
 import {lessonStamp} from './lesson-art.js';
-import {foldTerms,lessonMatcher} from './lesson-search.js';
-import {shelfPager,shelfSizes,collectionHeading} from './lesson-shelf.js';
+import {lessonIndex,lessonMatcher} from './lesson-search.js';
+import {offsetPage,practiceResults,shelfSelect,pathButton as button,collectionHeading} from './lesson-shelf.js';
 import {questionSteps,answerComparison} from './practice-feedback.js';
-import {escapeText as esc} from './learning-doors.js';
 import {areas,contexts,levels,goals,task,prompt,reason} from './drill-tasks.js';
+const trackTerms=lessonIndex(row=>[...areas[row.area].slice(0,2),...contexts[row.context],row.level]);
 
 const experience='focus-v1',size=10;
 const folders='./data/published/drills/';
-const button=(action,value,title,cls='')=>`<button type="button" data-action="path-${action}" data-value="${esc(value)}" class="${cls}">${esc(title)}</button>`;
-const pick=(value,label,current)=>`<option value="${esc(value)}" ${value===current?'selected':''}>${esc(label)}</option>`;
 const label=(dict,k,t)=>t(...dict[k]);
 let directory,latest;
 async function read(file){
@@ -134,7 +133,7 @@ export async function drillAction(s,name,el,{events,write,speak}){
 export function practiceGroups(tracks,filter={}){
  const groups=new Map(),match=lessonMatcher(filter.q);
  for(const row of tracks){
-  if(filter.q&&!match(foldTerms([...areas[row.area].slice(0,2),...contexts[row.context],row.level].join(' '))))continue;
+  if(filter.q&&!match(trackTerms(row)))continue;
   if(['area','level','context'].some(key=>filter[key]&&filter[key]!==row[key]))continue;
   const key=row.area+'-'+row.context;
   if(!groups.has(key))groups.set(key,{area:row.area,context:row.context,tracks:[]});
@@ -147,10 +146,9 @@ export function drillIds(filter){
 }
 function shelf(s,t,records){
  const {focus:f}=s,rows=practiceGroups(directory.tracks,f);
- const per=shelfSizes.drills,offset=Math.max(0,Math.min(Math.floor((s.offset||0)/per),Math.ceil(rows.length/per)-1))*per;
- const visible=rows.slice(offset,offset+per);
+ const view=offsetPage(rows,s.offset,'drills'),visible=view.items;
  const common=visible.length&&visible.every(r=>r.area===visible[0].area)?visible[0].area:'';
- const dropdown=(key,title,dict)=>`<label>${title}<select name="${key}">${pick('',t('All','Tất cả'),f[key])}${Object.keys(dict).map(k=>pick(k,label(dict,k,t),f[key])).join('')}</select></label>`;
+ const dropdown=(key,title,dict)=>shelfSelect(t,key,title,f[key],Object.keys(dict).map(k=>[k,label(dict,k,t)]));
  const row=({area,context,tracks})=>{
   const skill=label(areas,area,t),topic=label(contexts,context,t);
   return `<section class="drill-group">${common?'':`<small>${skill}</small>`}
@@ -167,12 +165,11 @@ function shelf(s,t,records){
  <form class="field-search drill-shelf" data-form="drill-filter" role="search">
  <label>${t('Skill or situation','Kỹ năng hoặc tình huống')}<input name="q" type="search" maxlength="80" value="${esc(f.q)}" placeholder="${t('Try travel','Thử gõ du lịch')}"></label>
  ${dropdown('area',t('Skill','Kỹ năng'),areas)}${dropdown('context',t('Situation','Tình huống'),contexts)}
- <label>${t('Level','Mức học')}<select name="level">${pick('',t('All','Tất cả'),f.level)}${levels.map(k=>pick(k,k,f.level)).join('')}</select></label>
+ ${shelfSelect(t,'level',t('Level','Mức học'),f.level,levels.map(k=>[k,k]))}
  <button class="primary">${t('Find rounds','Tìm bài')}</button></form>
- <div class="path-count"><span class="shelf-results" tabindex="-1" role="status">${rows.length?`${offset+1}–${Math.min(rows.length,offset+per)} / ${rows.length} ${t(rows.length===1?'group':'groups','nhóm')}`:t('Try a different level or topic.','Thử mức khác hoặc đổi chủ đề.')}</span>${button('drill-reset','',t('Clear filters','Bỏ bộ lọc'),'text-button')}</div>
- ${common?`<div class="drill-theme"><h2>${label(areas,common,t)}</h2><p>${t(...goals[common])}</p></div>`:''}
- <div class="path-list shelf-list wide-shelf">${visible.map(row).join('')}</div>
- ${shelfPager('path-drill-page',offset/per,Math.ceil(rows.length/per),t)} ${button('tab','fields',t('Text library','Kho văn bản'),'text-button')}`;
+ ${practiceResults(view,t,{render:row,action:'path-drill-page',clear:'path-drill-reset',
+   unit:t(rows.length===1?'group':'groups','nhóm'),empty:t('Try a different level or topic.','Thử mức khác hoặc đổi chủ đề.'),
+   heading:common?`<div class="drill-theme"><h2>${label(areas,common,t)}</h2><p>${t(...goals[common])}</p></div>`:''})} ${button('tab','fields',t('Text library','Kho văn bản'),'text-button')}`;
 }
 function choose(track,records,t){
  const next=suggested(track,records),n=directory.locate(next).number;

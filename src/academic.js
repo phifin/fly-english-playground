@@ -1,3 +1,4 @@
+import {escapeText as escape, english, textButton as button, selectOption as select, translate} from './ui.js';
 import {lessonStamp} from './lesson-art.js';
 import {guideText} from './guide-text.js';
 import {examLessons,lessonLink} from './exam-lessons.js';
@@ -14,7 +15,7 @@ import {paperDeadline, documentGroup, paperState, supportsRehearsal, toolsFor, p
 export {paperDeadline, paperSubmission, supportsRehearsal} from './academic-paper.js';
 import {reviewView} from './academic-review.js';
 export {handleReviewAction} from './academic-review.js';
-import {examPaths, matchingPapers, questionTypes, paperGuide, explorePapers, examPageSize, glossForSelection} from './academic-discovery.js';
+import {examPaths, matchingPapers, questionTypes, paperGuide, explorePapers, glossForSelection} from './academic-discovery.js';
 import {academicGlosses} from './academic-glosses.js';
 import {examProgress, lookupSet, nextExamStudy, trackSkills} from './academic-session.js';
 import {sessionMinutes} from './academic-plan.js';
@@ -23,12 +24,6 @@ export {academicResult, academicHistory, academicDraft, examProgress, lookupSet,
 export {academicGlosses} from './academic-glosses.js';
 export {examPlan} from './academic-plan.js';
 
-const escape = value => String(value ?? '').replace(/[&<>"']/g, c =>
-  ({'&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;'}[c]));
-const english = value => '<span lang="en" translate="no">' + escape(value) + '</span>';
-const button = (label, action, value = '', cls = '', tip = '') =>
-  '<button type="button" class="' + cls + '" data-action="' + action + '" data-value="' + escape(value) + '"' +
-  (tip ? ' data-tip="' + escape(tip) + '"' : '') + '>' + escape(label) + '</button>';
 export const isAcademicTrack = id => Object.hasOwn(academicTracks, id);
 export function elapsedLabel(ms) {
   const seconds = Math.floor(ms / 1000);
@@ -304,7 +299,6 @@ export const isPracticePaper=(track,id)=>availablePapers().some(p=>p.id===id&&p.
 
 function practiceLibrary(track, progress, state, records, t, basics) {
   const filters = state.catalog ?? {}, kinds = questionTypes(track), results = explorePapers(track,filters,progress);
-  const select = (value,label,current,english = false) => `<option value="${escape(value)}"${value === current ? ' selected' : ''}${english ? ' lang="en" translate="no"' : ''}>${escape(label)}</option>`;
   const types = [['',t('All types','Tất cả')],...Object.entries(kinds)];
   const focused = filters.paper && results.items.find(set=>set.id===filters.paper);
   const methods = (results.type ? [results.type] : focused ? paperGuide(focused).types : [])
@@ -317,7 +311,7 @@ function practiceLibrary(track, progress, state, records, t, basics) {
     <label class="exam-type-picker">${t('Question type','Dạng câu hỏi')}<select data-exam-type-picker>${types.map(([id,label])=>select(id,label,results.type,Boolean(id))).join('')}</select></label>
     <label>${t('Progress','Tiến độ')}<select name="status">${select('',t('Any progress','Tất cả'),filters.status ?? '')}${select('fresh',t('Unopened','Chưa mở'),filters.status)}${select('resume',t('In progress','Đang làm'),filters.status)}${select('completed',t('Completed','Đã làm'),filters.status)}${select('retry',t('With mistakes','Có câu sai'),filters.status)}${select('quick',t('Up to 5 min','Tối đa 5 phút'),filters.status)}</select></label>
     <button type="submit">${t('Find sets','Tìm bài')}</button></form>
-    <div class="exam-results" tabindex="-1" id="exam-results">${lessons}<p role="status">${results.total ? `${results.page * examPageSize + 1}–${Math.min((results.page+1)*examPageSize,results.total)} / ${results.total} ${t('sets','bài')}` : t('No sets match this search.','Không tìm thấy bài phù hợp.')}${results.type ? ' · ' + english(kinds[results.type]) : ''}</p>
+    <div class="exam-results" tabindex="-1" id="exam-results">${lessons}<p role="status">${results.total ? `${results.start + 1}–${results.end} / ${results.total} ${t('sets','bài')}` : t('No sets match this search.','Không tìm thấy bài phù hợp.')}${results.type ? ' · ' + english(kinds[results.type]) : ''}</p>
       ${results.total ? `<ul class="exam-shelf">${results.items.map(set => setRow(set,progress,records,t)).join('')}</ul>` : ''}
       ${shelfPager('academic-page',results.page,results.pages,t)}
       <div class="exam-controls">
@@ -333,9 +327,9 @@ function checkpointView(set, progress, records, t) {
       <span>${progress.seen.has(set.id) ? t('Previously opened','Đã từng mở') : t('Unopened','Chưa mở')}</span>${previous ? '<span>' + t('Last result','Lần gần nhất') + ' ' + scoreText(previous) + '</span>' : ''}</p></div>
     <div class="exam-controls">${button(open ? t('Resume checkpoint','Làm tiếp') : t('Open checkpoint','Làm bài'),'academic-start',set.id)}
     ${open ? '' : button(t('Time this attempt','Bấm giờ'),'academic-timed',set.id,'text-button',
-      t('Track how long you take. Submit when you finish.','Đồng hồ đếm thời gian làm bài. Bạn tự nộp khi làm xong.'))}
+      `data-tip="${escape(t('Track how long you take. Submit when you finish.','Đồng hồ đếm thời gian làm bài. Bạn tự nộp khi làm xong.'))}"`)}
     ${!open && supportsRehearsal(set)?button(t('Timed rehearsal','Thi thử tính giờ'),'academic-rehearse',set.id,'text-button',
-      t('Start a countdown. Answers are submitted automatically when time runs out.','Đồng hồ đếm ngược. Khi hết giờ, Atlas tự nộp bài.')):''}</div></article>`;
+      `data-tip="${escape(t('Start a countdown. Answers are submitted automatically when time runs out.','Đồng hồ đếm ngược. Khi hết giờ, Atlas tự nộp bài.'))}"`):''}</div></article>`;
 }
 function skillSummary(records, t) {
   const skills = trackSkills(records);
@@ -388,7 +382,7 @@ function trackView(track, progress, state, t, language, events) {
 }
 
 export function academicView({language, state, events}) {
-  const t = (en,vi) => language === 'vi' ? vi : en;
+  const t = translate(language);
   const progress = examProgress(events), record = progress.history.find(e => e.id === state.record);
   if (record) return reviewView(record,t,{conditions,elapsedLabel,source:paper=>paperSource(paper,record.workspace?.marks??[],t,true)+credits(paper,true),
     sourceTools:highlightSummary(record.result.set,record.workspace?.marks??[],t),progress,state});

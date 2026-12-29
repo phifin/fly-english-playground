@@ -1,10 +1,10 @@
-import {shelfPager,exampleText} from './lesson-shelf.js';
-import {foldTerms,lessonMatcher} from './lesson-search.js';
+import {translate, escapeText as esc, textButton, helpButton as help} from './ui.js';
+import {shelfPager,pageSlice,exampleText} from './lesson-shelf.js';
+import {lessonIndex,lessonMatcher} from './lesson-search.js';
 import {questionSteps,answerComparison} from './practice-feedback.js';
 import {methodFor,hintFor,modelTranslation,explainExample,readingExample,readingFormat,spokenModel} from './lesson-coaching.js';
 import {anotherExample} from './path-support.js';
 import {guideArt} from './guide-art.js';
-import {translate,escapeText as esc} from './learning-doors.js';
 import {paths,skills,route,units,sequence,track,stageLabel,projects,needsReview,whyNext,skillFor,learnerPlan} from './path-model.js';
 import {currentTask,answerFor,explanationFor} from './path-revisions.js';
 import {permute} from './practice-order.js';
@@ -13,7 +13,7 @@ import {bookRoom} from './book-room.js';
 export {pathSuggestion,pathChoice} from './path-model.js';
 export {loadFields,fieldAction} from './field-library.js';
 
-const button=(name,value,label,cls='',extra='')=>`<button type="button" class="${cls}" data-action="${name}" data-value="${esc(value)}" ${extra}>${esc(label)}</button>`;
+const button=(name,value,label,cls,extra)=>textButton(label,name,value,cls,extra);
 const line=(action,id,title,detail,number='→')=>`<button class="path-line" data-action="${action}" data-value="${esc(id)}"><span>${esc(number)}</span><span><strong>${esc(title)}</strong><small>${esc(detail)}</small></span><b aria-hidden="true">›</b></button>`;
 const art=p=>track(p)?'exam':['zero','kids'].includes(p.id)?'play':['academic','advanced'].includes(p.id)?'reading':'everyday';
 const category=p=>track(p)?'exam':['business','work','interviews','it','software'].includes(p.id)?'work':['advanced','academic'].includes(p.id)?'study':'life';
@@ -21,7 +21,8 @@ const choices=t=>({start:t('Teach me from the start','Học từ đầu'),focus:
 export const tabs=t=>({overview:t('Study paths','Lộ trình'),map:t('Skill map','Bản đồ kỹ năng'),books:t('Lesson finder','Tìm bài học'),fields:t('Practice library','Kho bài luyện'),projects:t('Projects','Dự án')});
 export const titleFor=(u,t)=>u.id==='ielts-scope'?t(u.title[0],'Phân biệt thông tin sai và thông tin còn thiếu'):t(...u.title);
 const goalFor=(u,t)=>u.id==='toeic-intro'?t(u.goal[0],'Nhận biết từng dạng câu hỏi trong phần Đọc để chọn bài luyện phù hợp.'):t(...u.goal);
-const help=(label,explanation)=>`<button type="button" class="context-help" aria-label="${esc(label)}" aria-expanded="false" data-explanation="${esc(explanation)}">?</button>`;
+const vi=translate('vi');
+const routeTerms=lessonIndex(u=>[...u.title,...u.goal,titleFor(u,vi),goalFor(u,vi),u.level]);
 function menu(s,t){
  return `<nav class="path-tabs" aria-label="${t('Study tools','Công cụ học')}">${Object.entries(tabs(t)).map(([id,name])=>button('path-tab',id,name,'',(s.page===id||id==='overview'&&s.page==='program')?'aria-current="page"':'')).join('')}</nav>`;
 }
@@ -53,18 +54,17 @@ function nextAction(v,t){
 }
 function routeWindow(items,s,t){
  const query=s.routeQuery??'',match=lessonMatcher(query),size=5;
- const rows=query?items.filter(u=>match(foldTerms([...u.title,...u.goal,titleFor(u,t),goalFor(u,t),u.level].join(' ')))):items;
- const pages=Math.ceil(rows.length/size);
+ const rows=query?items.filter(u=>match(routeTerms(u))):items;
  const initial=Math.floor(Math.max(0,rows.findIndex(u=>u.id===s.expand))/size);
- const page=Math.max(0,Math.min(s.routePage??initial,pages-1)),start=page*size;
+ const {page,pages,items:visible,start,end}=pageSlice(rows,s.routePage??initial,size);
  const label=t('Search these lessons','Tìm trong các bài này');
  const tools=`<form class="route-search" data-form="route-search" role="search" data-search-ids="${esc(items.map(u=>u.id).join(' '))}">
  <input type="search" name="q" value="${esc(query)}" maxlength="80" placeholder="${label}" aria-label="${label}">
  <button class="primary">${t('Search','Tìm')}</button>
  ${query?button('path-clear-search','',t('Clear search','Xóa tìm kiếm'),'text-button'):''}</form>
- <p role="status" tabindex="-1" class="route-range">${rows.length?t(`Lessons ${start+1}–${Math.min(start+size,rows.length)} of ${rows.length}`,`Bài ${start+1}–${Math.min(start+size,rows.length)} trong ${rows.length} bài`):
+ <p role="status" tabindex="-1" class="route-range">${rows.length?t(`Lessons ${start+1}–${end} of ${rows.length}`,`Bài ${start+1}–${end} trong ${rows.length} bài`):
  query?t('No matches. Try a shorter phrase.','Chưa tìm thấy bài phù hợp. Thử gõ ít từ hơn.'):t('No unfinished lessons here.','Bạn đã hoàn thành các bài trong nhóm này.')}</p>`;
- return {rows:rows.slice(start,start+size),tools,pager:shelfPager('path-route-page',page,pages,t)};
+ return {rows:visible,tools,pager:shelfPager('path-route-page',page,pages,t)};
 }
 function program(v,s,t){
  const {p,next,choice,proof,options,plan}=v,list=sequence(p);
@@ -194,7 +194,7 @@ function lesson(v,s,t){
   ${entry?'':`<div class="path-actions">${paper}${morePractice(extra?u.id:p.id,t)}</div>`}
   ${r?.all.length?historyView(u,r,t):''}${r?.last.has(u.tasks.length-1)&&u.apply?application(u,t):''}</div>`;
  }
- const [prompt,right,other,en,vi]=task;
+ const [prompt,right]=task;
  const order=permute(task[5]?[1,2,3]:[1,2],s.turn);
  const line=u.audio?.[s.index],revealed=answer||supported;
  const audio=line?`<div class="path-actions">${button('path-audio',s.index,t('Play device voice','Nghe giọng máy'),'primary')}

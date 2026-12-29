@@ -1,5 +1,5 @@
+import {escapeText as esc, translate} from './ui.js';
 import {sectionTabs} from './section-tabs.js';
-import {escapeText as esc,translate} from './learning-doors.js';
 import {readingProgress} from './reading-progress.js';
 import {restoreLittleSession} from './little-play.js';
 

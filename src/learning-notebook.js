@@ -1,8 +1,8 @@
+import {escapeText as esc, translate, textButton} from './ui.js';
 import {foldTerms,lessonMatcher,collectionSearch} from './lesson-search.js';
 import {contextHistory,contextExperience,contextId} from './context-progress.js';
 import {guideArt} from './guide-art.js';
 import {assess,solution} from './learning.js';
-import {escapeText as esc,translate} from './learning-doors.js';
 import {readingProgress,vocabularyProgress} from './reading-progress.js';
 import {learningGoal,planLine} from './companion.js';
 import {studyLog,completedBook} from './daily-study.js';
@@ -16,7 +16,7 @@ const related=[
  ['c2-match-pragmatic-functions-to-wording','c2-match-pragmatic-force-to-phrasing','c2-distinguish-pragmatic-effects-of-editorial-phrases'],
  ['c2-organise-evidence-with-a-qualified-conclusion','c2-order-independent-evidence-before-a-limited-inference']
 ];
-const button=(action,label,value='',id='')=>'<button type="button" data-action="'+action+'" data-value="'+esc(value)+'" data-id="'+esc(id)+'">'+esc(label)+'</button>';
+const button=(action,label,value='',id='')=>textButton(label,action,value,'',`data-id="${esc(id)}"`);
 function shownAnswer(a,value){
  if(a.type==='choice')return a.options.find(o=>o.id===value)?.text??'';
  if(a.type==='order')return value.map(id=>a.tokens.find(t=>t.id===id)?.text).join(' ');

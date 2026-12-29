@@ -206,10 +206,16 @@ for(const engine of (process.env.ATLAS_MOBILE_ENGINES||'chromium,webkit').split(
   await largeText.evaluate(style=>style.remove());await p.setViewportSize({width:360,height:680});
   await tap('home');await tap('section-tab','games');await tap('atlas');
   await p.locator('.workshop-tray[data-guide-target]').waitFor();
+  const harbor=await p.locator('.workshop-landscape').elementHandle();
   await tap('workshop-select','boat');await p.locator('.workshop-scene[data-guide-target]').waitFor();
+  assert.ok(await harbor.evaluate(svg=>svg.isConnected),'Selecting a toy keeps the landscape mounted');
+  assert.equal(await button('workshop-select','boat').getAttribute('aria-pressed'),'true');
+  assert.match(await p.locator('[data-slot=sand] .workshop-place').getAttribute('aria-label'),/thuyền/);
   await tap('workshop-place','sand');await p.locator('[data-slot=sand] [data-prop=boat]').waitFor();
   await fits();await shot('harbor-retry');
-  await tap('workshop-select','boat');await tap('workshop-place','water');
+  await tap('workshop-select','boat');
+  assert.equal(await p.locator('.workshop-result').getAttribute('data-feedback'),'');
+  await tap('workshop-place','water');
   await button('workshop-next').waitFor();await fits();await shot('harbor-moved');
   assert.equal(await p.locator('[data-slot=sand] [data-prop=boat]').count(),0);
   assert.equal(await p.locator('[data-slot=water] [data-prop=boat]').count(),1);

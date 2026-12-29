@@ -1,7 +1,7 @@
 // Print stems first. Resolve the saved answers in a separate invocation.
 import {readFileSync} from 'node:fs';
 import {task,prompt} from '../../src/drill-tasks.js';
-import {translate} from '../../src/learning-doors.js';
+import {translate} from '../../src/ui.js';
 import {createHash} from 'node:crypto';
 import assert from 'node:assert/strict';
 const root=new URL('../../data/published/drills/',import.meta.url);

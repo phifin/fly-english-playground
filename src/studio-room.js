@@ -1,17 +1,16 @@
-import {foldTerms,lessonMatcher} from './lesson-search.js';
-import {shelfPager} from './lesson-shelf.js';
+import {escapeText as esc, english, translate, selectOption, markupButton} from './ui.js';
+import {foldTerms,lessonIndex,lessonMatcher} from './lesson-search.js';
+import {shelfPager,pageSlice} from './lesson-shelf.js';
 import {storyCredits} from './picture-library-view.js';
 import {studioView} from './studio-view.js';
 import {guideArt} from './guide-art.js';
 import {dialogues, recordings, narrations, dialogueFor, recordingFor, storyFor, dialoguePath, latestDialogues, storyAnswers} from './studio-practice.js';
 export {dialogueFor, recordingFor, storyFor, startDialogue, chooseReply, openDictation, dictationDraft, dictationResult} from './studio-practice.js';
+const sceneTerms=lessonIndex(s=>[...s.title,...s.goal,s.level]);
 
-const esc = value => String(value ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;'}[c]));
-const english = value => `<span lang="en" translate="no">${esc(value)}</span>`;
 function button(action, label, value, cls='') {
-  return `<button type="button" class="${cls}" data-action="${action}"${value === undefined ? '' : ` data-value="${esc(value)}"`}>${label}</button>`;
+  return markupButton(label, action, value === undefined ? '' : `data-value="${esc(value)}"`, cls);
 }
-const tFor = lang => (en, vi) => lang === 'vi' ? vi : en;
 const textFor = lang => pair => esc(pair[lang === 'vi' ? 1 : 0]);
 const icon = name => `<svg class="studio-object" width="100" height="100" viewBox="0 0 100 100" aria-hidden="true" focusable="false"><use href="./assets/picture-garden.svg#${name}" width="100" height="100"/></svg>`;
 function studioNavigation(t, page) {
@@ -57,7 +56,7 @@ function roomHeading(title, description, art) {
   return `<header class="studio-heading"><div><h1>${title}</h1><p>${description}</p></div>${guideArt(art, {compact:true})}</header>`;
 }
 function conversationMenu(state, language, events) {
-  const t = tFor(language), loc = textFor(language), latest = latestDialogues(events);
+  const t = translate(language), loc = textFor(language), latest = latestDialogues(events);
   const objects = ['bowl','lamp','train','plate','bicycle','clock'];
   const current = state.sceneBand || 'all';
   const shelves = [
@@ -68,9 +67,8 @@ function conversationMenu(state, language, events) {
   const available = dialogues.filter(s => current==='all' || current===s.level ||
     (current==='resume' && latest.get(s.id)?.complete===false) || (current==='done' && latest.get(s.id)?.complete));
   const match=lessonMatcher(state.sceneQuery);
-  const scenes=available.filter(s=>match(foldTerms([...s.title,...s.goal,s.level].join(' '))));
-  const perPage = 6, total = Math.ceil(scenes.length/perPage);
-  const page = Math.max(0,Math.min(state.scenePage||0,total-1));
+  const scenes=state.sceneQuery?available.filter(s=>match(sceneTerms(s))):available;
+  const {items,page,pages}=pageSlice(scenes,state.scenePage,6);
   const recent = [...latest.values()].reverse().find(d=>!d.complete);
   const line = s => {
     const mark=latest.get(s.id);
@@ -86,13 +84,13 @@ function conversationMenu(state, language, events) {
     `<form class="route-search" data-form="scene-search" role="search" data-search-ids="${esc(available.map(s=>s.id).join(' '))}">
     <input type="search" name="q" value="${esc(state.sceneQuery)}" maxlength="80" aria-label="${t('Find a conversation','Tìm hội thoại')}" placeholder="${t('Title or situation','Tên bài hoặc tình huống')}">
     <button class="primary">${t('Search','Tìm')}</button></form>
-    <div class="scene-tools"><label>${t('Level or progress','Trình độ hoặc tiến độ')}<select data-scene-filter>${shelves.map(([key,name])=>`<option value="${key}" ${current===key?'selected':''}>${name}</option>`).join('')}</select></label>
+    <div class="scene-tools"><label>${t('Level or progress','Trình độ hoặc tiến độ')}<select data-scene-filter>${shelves.map(([key,name])=>selectOption(key,name,current)).join('')}</select></label>
     <span role="status" tabindex="-1">${scenes.length?t(scenes.length===1?'1 scene':scenes.length+' scenes',scenes.length+' tình huống'):t('No conversations here yet. Try another filter.','Chưa có bài phù hợp. Hãy đổi bộ lọc.')}</span></div>
-    <div class="scene-list">${scenes.slice(page*perPage,(page+1)*perPage).map(line).join('')}</div>
-    ${shelfPager('studio-scene-page',page,total,t)}`;
+    <div class="scene-list">${items.map(line).join('')}</div>
+    ${shelfPager('studio-scene-page',page,pages,t)}`;
 }
 function dialogueView(state, language) {
-  const t = tFor(language), loc = textFor(language), s = dialogueFor(state.scenarioId), path = dialoguePath(s, state.choices);
+  const t = translate(language), loc = textFor(language), s = dialogueFor(state.scenarioId), path = dialoguePath(s, state.choices);
   const speaker = loc(s.partner), back = button('studio-conversations','← '+t('All conversations','Tất cả hội thoại'),undefined,'back-link');
   const props = {start:'lamp', garden:'tree', bridge:'duck', bench:'lamp', box:'duck','garden-end':'lamp','bridge-end':'duck'};
   const storyPanel = s.story ? `<div class="studio-story-panel">${guideArt(path.complete?'celebrate':'manual',{compact:true})}${icon(props[path.key])}</div>` : '';
@@ -183,7 +181,7 @@ export function bindRecordingPicker(root, choose) {
   });
 }
 function dictationView(d, language) {
-  const t = tFor(language), loc = textFor(language), clip = recordingFor(d.clipId);
+  const t = translate(language), loc = textFor(language), clip = recordingFor(d.clipId);
   const player = audioPlayer(clip.media?'./'+clip.media:'./assets/listening/'+clip.id+'.mp3', loc(clip.label), `data-dictation-audio="${clip.id}"`,t);
   const result = d.feedback;
   const corrections = result && !result.correct ? `<dl class="studio-diff">${result.missing.length ? `<div><dt>${t('Listen for','Lắng nghe các từ')}</dt><dd>${english(result.missing.join(' · '))}</dd></div>` : ''}${result.extra.length ? `<div><dt>${t('Check these words in your answer','Kiểm tra các từ này trong câu của bạn')}</dt><dd>${english(result.extra.join(' · '))}</dd></div>` : ''}</dl>` : '';
@@ -219,13 +217,13 @@ function storyCorrection(story,i,choice,t){
   return `<div class="studio-story-answer"><p role="status"><strong>${choice===q.key?t('Correct.','Đúng rồi.'):t('Listen again.','Hãy nghe lại.')}</strong> ${english(q.why)}</p>${choice!==q.key?`<p>${t('Correct answer','Đáp án đúng')} · ${english(q.options[q.key])}</p>`:''}${part?`<figure><figcaption>${t('From the recording','Trích bản ghi')} · ${Math.floor(part[0])}–${Math.ceil(part[1])} ${t('seconds','giây')}</figcaption><blockquote lang="en" translate="no">${esc(part[2])}</blockquote>${button('studio-passage',t('Hear this passage','Nghe chính đoạn này'),segment,'text-button')}</figure>`:''}</div>`;
 }
 function storyMenu(language, events) {
-  const t = tFor(language), loc = textFor(language);
+  const t = translate(language), loc = textFor(language);
   return roomHeading(t('Stories read aloud','Nghe kể chuyện'), t('Replay a passage or try two questions about a fable.', 'Nghe từng đoạn hoặc trả lời hai câu hỏi về truyện ngụ ngôn.'),'listening') +
     button('course-readings',t('Explore narrated picture books →','Nghe truyện tranh →'),'illustrated','scene-resume')+
     `<div class="studio-catalog fable-catalog">${narrations.map(s => `<article class="studio-card">${fableIllustration(s.id)}<div><p class="studio-meta">${s.seconds} ${t('seconds','giây')} · ${t('Narration','Giọng đọc thật')}</p><h2 lang="en">${s.title}</h2><p>${loc(s.goal)}</p>${button('studio-story',storyAnswers(events,s).size?t('Revisit story','Nghe lại truyện'):t('Open story','Mở truyện'),s.id,'text-button')}</div></article>`).join('')}</div>`;
 }
 function storyView(state, language, events) {
-  const t = tFor(language), loc = textFor(language), story = storyFor(state.story), answers = storyAnswers(events,story);
+  const t = translate(language), loc = textFor(language), story = storyFor(state.story), answers = storyAnswers(events,story);
   const player = audioPlayer('./assets/narration/'+story.id+'.mp3', story.title, 'data-studio-narration',t);
   return `${button('studio-stories','← '+t('All recorded stories','Tất cả truyện có giọng đọc'),undefined,'back-link')}<section class="studio-narration"><header><p class="studio-meta">${story.seconds} ${t('seconds','giây')} · ${esc(story.narrator)}</p><h1 lang="en">${story.title}</h1><p>${loc(story.goal)}</p></header>${player}
   <details data-disclosure="narration-${story.id}"><summary>${t('Read along & repeat a passage','Đọc theo và nhắc lại từng đoạn')}</summary>
@@ -235,7 +233,7 @@ function storyView(state, language, events) {
   <details class="studio-credits"><summary>${t('Recording and text credits','Nguồn bản ghi và văn bản')}</summary><p>${esc(story.narrator)}. ${esc(story.credit)} <a href="${esc(story.source)}">${t('Recording source','Nguồn ghi âm')}</a> · <a href="${esc(story.textSource)}">${t('Text source','Nguồn văn bản')}</a>${story.license?` · <a href="${story.license}">CC BY-SA 3.0</a> · <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>`:''}</p></details></section>`;
 }
 export function roomView({state, language, events, missions, level, activityId}) {
-  const t=tFor(language), page=state.page;
+  const t=translate(language), page=state.page;
   let body;
   if (page === 'dictation') body=dictationView(state.dictation,language);
   else if (page === 'conversations') body=conversationMenu(state,language,events);

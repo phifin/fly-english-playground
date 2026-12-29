@@ -16,9 +16,10 @@ Guest learning works on the device. The dedicated Firebase Spark project support
 
 ## Play locally
 
-Use Node.js 24 or newer. There are no application packages to install.
+Use Node.js 24 or newer. The release build and its tests use a pinned copy of esbuild. The browser runs native ES modules.
 
 ```sh
+npm ci --ignore-scripts
 npm run build
 npm run preview
 ```
@@ -65,7 +66,7 @@ npm run measure
 
 `npm run test:browser` uses separately installed Playwright tooling against a
 running built preview. It downloads nothing. The included GitHub Actions workflow
-installs test-only tools and requires browser/axe and actual Firestore rules checks
+installs build and test tooling and requires browser/axe and Firestore rules checks
 before deploying `dist/` to GitHub Pages. The repository and Pages setup are now
 complete; the post-deployment job checks the actual URL and expected release ID.
 

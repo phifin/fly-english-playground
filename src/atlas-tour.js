@@ -1,6 +1,6 @@
+import {translate} from './ui.js';
 import {guideText} from './guide-text.js';
 import {guidePortrait} from './guide-art.js';
-import {translate} from './learning-doors.js';
 
 // Each stop visits a real destination. A tour never dispatches a lesson action.
 // A navigation stop still belongs to the page the learner is leaving.

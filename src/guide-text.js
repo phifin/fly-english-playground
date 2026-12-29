@@ -1,4 +1,4 @@
-import {escapeText} from './learning-doors.js';
+import {escapeText} from './ui.js';
 
 // Only editors mark phrases in static UI guidance. No keyword matching in
 // questions, lesson titles, examples, learner input or search results.

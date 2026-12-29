@@ -1,13 +1,10 @@
+import {escapeText as escape, english, textButton as button} from './ui.js';
 import {academicSkills, academicTracks} from './academic-content.js';
 import {academicCorrection, documentLabel} from './academic-review-evidence.js';
 import {nextExamStudy} from './academic-session.js';
 import {sourceReview,sourceLink} from './source-review.js';
 import {guideArt} from './guide-art.js';
-import {escapeText as escape} from './learning-doors.js';
 
-const english = content => '<span lang="en" translate="no">' + escape(content) + '</span>';
-const button = (label, action, value = '', cls = '') => '<button type="button" class="' + cls +
-  '" data-action="' + action + '" data-value="' + escape(value) + '">' + escape(label) + '</button>';
 
 const evidenceTitles = {
   support: ['What supports the claim', 'Chi tiết xác nhận nhận định'],

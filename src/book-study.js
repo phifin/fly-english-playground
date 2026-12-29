@@ -1,7 +1,7 @@
 import {catalogue,directoryInfo,material,recorded,referenceBooks,readExcerpts,downloadBooks,clearDownloads} from './catalogue.js';
 import {modes,themes,editionRows,roundCount,sliceRound,extractTask,cleanAnswer} from './extract-tasks.js';
 import {foldTerms,lessonMatcher} from './lesson-search.js';
-import {paths,units,skills} from './path-model.js';
+import {paths,skills} from './path-model.js';
 import {permute} from './practice-order.js';
 import {explanationFor,answerFor} from './path-revisions.js';
 

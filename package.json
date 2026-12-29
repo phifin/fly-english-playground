@@ -15,5 +15,10 @@
     "measure": "node scripts/measure.mjs",
     "preview": "node scripts/serve.mjs --dist"
   },
-  "engines": { "node": ">=24" }
+  "engines": {
+    "node": ">=24"
+  },
+  "devDependencies": {
+    "esbuild": "0.28.2"
+  }
 }

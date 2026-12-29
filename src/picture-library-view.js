@@ -1,3 +1,5 @@
+import {escapeText as esc, valueButton as nav} from './ui.js';
+import {pageSlice} from './lesson-shelf.js';
 // The listener and the reader share stories and bookmarks. Listening with a
 // grown-up never starts a comprehension check or creates a scored attempt.
 import {pictureReaders} from './picture-readers.js';
@@ -5,10 +7,8 @@ import {readingProgress} from './reading-progress.js';
 
 const forSharing = pictureReaders.filter(book => book.level === 'A1');
 const pageSize = 6;
-const esc = s => String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const plain = p => esc(p.replace(/\[\[([^\]]+)\]\]/g,'$1'));
 const base = book => './assets/picture-readers/'+book.code+'/';
-const nav = (label, action, value='', cls='') => `<button type="button" class="${cls}" data-action="${action}" data-value="${esc(value)}">${label}</button>`;
 
 export function storyCover(book) {
   return `<img class="reader-cover story-cover" src="${base(book)}0.webp" loading="lazy" decoding="async" alt="">`;
@@ -60,6 +60,7 @@ export function pictureBookView(state, events, t) {
   if(!book) {
     const progress=readingProgress(events);
     const last=progress.unfinished.find(p=>forSharing.some(b=>b.id===p.book));
+    const {page,pages,items}=pageSlice(forSharing,shelf,pageSize);
     const tile=b=>{
       const mark=progress.books.get(b.id);
       return nav(`${storyCover(b)}<span lang="en" translate="no">${esc(b.title)}</span>${mark?`<small>${mark.currentDone?t('Read again','Đọc lại'):t('Page','Trang')+' '+(mark.section+1)+' / '+b.pages.length}</small>`:''}`,'little-book-open',b.id,'shared-story');
@@ -67,8 +68,8 @@ export function pictureBookView(state, events, t) {
     return `<section class="companion-library shared-library">${nav('← '+t('Picture games','Trò chơi với tranh'),'little-menu','','back-link')}
       <h1>${heading}</h1><p>${t('Choose a book to hear the story.','Chọn tranh để nghe kể chuyện.')}</p>
       ${last?nav(t('Continue','Nghe tiếp')+' · '+esc(forSharing.find(b=>b.id===last.book).title),'little-book-open',last.book,'text-button'):''}
-      <div class="shared-books">${forSharing.slice(shelf*pageSize,(shelf+1)*pageSize).map(tile).join('')}</div>
-      <div class="reader-navigation">${shelf?nav('← '+t('Previous','Trang trước'),'little-books',shelf-1):''}<span>${shelf+1} / ${Math.ceil(forSharing.length/pageSize)}</span>${(shelf+1)*pageSize<forSharing.length?nav(t('More books','Xem thêm truyện')+' →','little-books',shelf+1,'primary'):''}</div></section>`;
+      <div class="shared-books">${items.map(tile).join('')}</div>
+      <div class="reader-navigation">${page?nav('← '+t('Previous','Trang trước'),'little-books',page-1):''}<span>${page+1} / ${pages}</span>${page+1<pages?nav(t('More books','Xem thêm truyện')+' →','little-books',page+1,'primary'):''}</div></section>`;
   }
   const index=state.section;
   const name=`<h1 lang="en" translate="no">${esc(book.title)}</h1>`;

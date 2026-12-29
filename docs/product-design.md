@@ -6,6 +6,14 @@ Start each learner-facing change with a concrete journey. Name the person, their
 
 Keep the [guided journey](guided-learning.md) accurate whenever a feature changes. Add a bilingual task and searchable learner terms to `src/user-guide.js`. Update the linked destination and any relevant screen or product stop. The coverage test in `tests/guided-learning.test.mjs` compares rendered Study links with the guide. Extend `scripts/browser-guided-learning.mjs` or the relevant journey to exercise the real control, dismissal and return. Inspect a narrow Vietnamese view with larger text. Check that the spotlight surrounds both the preview and the text, that every trailing icon has room and that the guide can be used without submitting work.
 
+## Shared controls and collections
+
+Use `src/ui.js` for escaped text, bilingual copy, options, help and buttons. Pass data as text with `textButton`. Reserve `markupButton` and `valueButton` for trusted templates with escaped dynamic content. Keep form submission, custom selection behavior and keyboard navigation specific to the task.
+
+Use `src/lesson-shelf.js` for page boundaries, filter options and paging. Render counts, rows and navigation from the same `pageSlice` result. Use `offsetPage` for shelves that store offsets in older bookmarks. Use `lessonIndex` from `src/lesson-search.js` for immutable labels shared by both languages. Keep personal data, editable answers and progress outside these indexes.
+
+Run the [release and interaction checks](performance.md) when changing shared components or loading behavior.
+
 ## Where things belong
 
 | When the learner wants to… | Entry and next step |

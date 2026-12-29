@@ -1,4 +1,4 @@
-import {escapeText as esc} from './learning-doors.js';
+import {escapeText as esc} from './ui.js';
 
 // The whole edition is shared by its corrections. Each button carries only
 // paragraph numbers, never a second copy of the passage or a learner response.

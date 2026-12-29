@@ -1,12 +1,34 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {pageTarget,shelfPager,exampleText,syncPageJump} from '../src/lesson-shelf.js';
+import {offsetPage,pageSlice,pageTarget,shelfPager,exampleText,syncPageJump} from '../src/lesson-shelf.js';
+import {bookRoom} from '../src/book-room.js';
+import {shelves} from '../src/book-study.js';
 import {route,sequence} from '../src/path-model.js';
 import {pathView,visitPath} from '../src/path-session.js';
 import {waitLabel} from '../src/foreground-wait.js';
 import {readFile} from 'node:fs/promises';
 import {practiceGroups,practiceIndex} from '../src/focused-practice.js';
 const vi=(_,text)=>text;
+
+test('Ranges, offsets and rows stay together after filtering a saved page',()=>{
+ const rows=Array.from({length:15},(_,i)=>i);
+ assert.deepEqual(offsetPage(rows,21,'books'),{items:[14],page:2,pages:3,start:14,end:15,total:15});
+ assert.deepEqual(offsetPage(rows,7,'fields'),pageSlice(rows,1,6));
+ assert.deepEqual(pageSlice([],4),{items:[],page:0,pages:0,start:0,end:0,total:0});
+ assert.deepEqual(pageSlice(rows,-3).items,rows.slice(0,5));
+ assert.equal(pageSlice(rows,'1.5').page,1);
+ assert.throws(()=>pageSlice(rows,1,0),RangeError);
+ assert.throws(()=>offsetPage(rows,1,'unknown'),RangeError);
+});
+
+test('Every book collection renders shared controls with the applicable progress filter',()=>{
+ for(const kind of Object.keys(shelves)){
+  const html=bookRoom({kind,rows:[],filter:{progress:'started'}},[],vi,'A1');
+  for(const name of ['path','skill','level'])assert.ok(html.includes(`<select name="${name}">`),kind);
+  assert.equal(html.includes('<select name="progress">'),kind!=='paper',kind);
+  if(kind!=='paper')assert.match(html,/<option value="started" selected>/);
+ }
+});
 
 test('Shelf destinations are bounded, with offsets only for collections that use offsets',()=>{
  for(const [action,expected] of Object.entries({'path-book-page':'14','path-field-page':'12','path-drill-page':'12','path-route-page':'2','context-page':'2','academic-page':'2','course-page':'2','studio-scene-page':'2'})){

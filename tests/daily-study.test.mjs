@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {localDay,shiftDay,studyLog} from '../src/daily-study.js';
 import {learningGoal,goalPayload,studyWeek,studyDuration,weekView} from '../src/companion.js';
 import {studyTimeByDay,observedStudySeconds} from '../src/study-time.js';
-import {translate} from '../src/learning-doors.js';
+import {translate} from '../src/ui.js';
 import {searchGuide} from '../src/user-guide.js';
 
 const midnight=localDay(new Date(2026,0,1)),yesterday=shiftDay(midnight,-1);

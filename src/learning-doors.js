@@ -1,6 +1,3 @@
-export const escapeText=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-export const translate=language=>(en,vi)=>language==='vi'?vi:en;
-
 const doors=[
   ['course','everyday','Everyday English','Tiếng Anh hằng ngày','Learn words and grammar for real situations.','Học từ và ngữ pháp qua tình huống quen thuộc.'],
   ['study-reading','reading','Read, listen & speak','Đọc, nghe và nói','Read a story, hear a recording or try a conversation.','Đọc truyện, luyện nghe hoặc tập trò chuyện.'],

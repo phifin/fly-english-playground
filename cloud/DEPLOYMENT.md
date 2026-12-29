@@ -13,18 +13,19 @@ Google sign-in and live synchronization still require verification.
 
 ## GitHub Pages
 
-Use Node 24 or newer and run:
+Use Node 24 or newer. Install the pinned build tool before testing and publishing.
 
 ```sh
+npm ci --ignore-scripts
 node --test --test-isolation=none tests/*.test.mjs
 node scripts/build.mjs
 node scripts/serve.mjs --dist
 ```
 
 The preview prints its loopback URL (default port 4173). Development preview omits
-`--dist`. Build output is `dist/`; publish this artifact alone. The builder copies
-only explicit HTML/CSS/config/worker files, browser modules, approved asset formats,
-and `data/published/`. Staging, experiments, docs, tests, cloud rules, credentials,
+`--dist`. Publish only `dist/`. The builder groups the verified browser modules
+into [native ES modules](../docs/performance.md) and includes only explicit
+HTML/CSS/config/worker files, approved asset formats and `data/published/`. Staging, experiments, docs, tests, cloud rules, credentials,
 and package/tooling files are excluded. Unexpected public inputs or output files
 cause a failure. Symlinks are refused. Stale verified public files are removed
 individually; no recursive deletion is used by the build script.

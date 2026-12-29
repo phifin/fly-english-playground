@@ -5,7 +5,7 @@ import {markedTranscript} from '../src/course-corrections.js';
 import {longerMessages} from '../src/course-messages.js';
 import {practiceIndex,edition,recorded,focusFor,drillDraft} from '../src/focused-practice.js';
 import {task,reason} from '../src/drill-tasks.js';
-import {translate} from '../src/learning-doors.js';
+import {translate} from '../src/ui.js';
 import {usageNote,fieldPrompt} from '../src/field-library.js';
 import {progressFor,units} from '../src/path-model.js';
 import {visitPath,pathView} from '../src/path-session.js';

@@ -1,6 +1,6 @@
+import {escapeText as esc} from './ui.js';
 // Keep forms, disclosures and text selections in their own panels. Switching
 // sections does not re-render the page or add browser history entries.
-import {escapeText as esc} from './learning-doors.js';
 
 const icons={
  speaker:'M3 9h4l5-4v14l-5-4H3zM16 8q4 4 0 8m3-11q7 7 0 14',
@@ -36,6 +36,7 @@ export function selectTab(tab){
  if(!list)return;
  for(const button of list.children){
   const selected=button===tab;
+  if(button.getAttribute('aria-selected')===String(selected))continue;
   button.tabIndex=selected?0:-1;
   button.setAttribute('aria-selected',String(selected));
   button.ownerDocument.getElementById(button.getAttribute('aria-controls')).hidden=!selected;

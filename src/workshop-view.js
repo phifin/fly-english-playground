@@ -1,11 +1,11 @@
+import {escapeText as escape, markupButton as button, translate} from './ui.js';
+import {animateVisual} from './motion.js';
 import {guidePortrait} from './guide-art.js';
 import {pictureArt} from './picture-play.js';
 
-const escape=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const props={lantern:['lantern','đèn lồng'],bell:['bell','chuông'],boat:['boat','thuyền'],shell:['shell','vỏ sò'],kite:['kite','diều'],leaf:['leaf','lá']};
 const spots={water:['Water','Mặt nước'],sand:['Sand','Bãi cát'],tree:['Tree','Cây'],sky:['Sky','Bầu trời']};
 const localized=(value,language)=>value?.[language]??value?.en??'';
-const button=(label,action,attributes='',className='')=>`<button type="button" class="${className}" data-action="${action}" ${attributes}>${label}</button>`;
 
 export function creationPreview(placement){return `<div class="workshop-scene workshop-mini" aria-hidden="true">${harborArt()}${Object.entries(spots).map(([slot])=>props[placement[slot]]?`<span class="workshop-spot workshop-spot-${slot}"><span class="workshop-placed">${pictureArt(placement[slot])}</span></span>`:'').join('')}</div>`;}
 
@@ -30,23 +30,20 @@ export function harborArt(){return `<svg class="workshop-landscape" viewBox="0 0
  <g transform="translate(590 371)"><ellipse cy="35" rx="29" ry="9" fill="#947e58" opacity=".16"/><path d="M-23 5c0-40 46-40 46 0v28h-46Z" fill="#f3c96e" stroke="#4e6d51" stroke-width="3"/><path d="M-11-20c-3-11 18-15 23-6" fill="none" stroke="#4e6d51" stroke-width="3"/><circle cx="-8" cy="4" r="3" fill="#304f41"/><circle cx="9" cy="4" r="3" fill="#304f41"/><path d="M-5 15q6 7 13-1" fill="none" stroke="#304f41" stroke-width="3" stroke-linecap="round"/><path d="m-23 14-11-7m57 6 11-10" stroke="#4e6d51" stroke-width="4" stroke-linecap="round"/></g>
  </svg>`;}
 
-/** Presentation only: the engine decides completion and persists placements. */
-export function workshopView({language='en',mode='balanced',brief=null,placement={},selected=null,feedback=null,finished=false,free=false,completedCount=0,availableBriefs=0,index=0,help=false,settled=false,firstPlay=true}={}){
- const t=(en,vi)=>language==='vi'?vi:en,langIndex=language==='vi'?1:0;
- const building=free||!brief,chosen=Object.hasOwn(props,selected??'')?selected:null;
- const count=Number.isSafeInteger(completedCount)&&completedCount>0?completedCount:0;
- const slotButtons=Object.entries(spots).map(([slot,names])=>{
-  const prop=Object.hasOwn(props,placement?.[slot]??'')?placement[slot]:null;
-  const name=names[langIndex],label=chosen?t(`Put the ${props[chosen][0]} here: ${names[0]}`,`Đặt ${props[chosen][1]} ở đây: ${name}`):prop?t(`${names[0]}: ${props[prop][0]}. Choose a toy to change this place.`,`${name}: ${props[prop][1]}. Chọn đồ vật để thay đổi nơi này.`):t(`${names[0]}. Choose a toy first.`,`${name}. Chọn đồ vật trước nhé.`);
-  return `<div class="workshop-spot workshop-spot-${slot} ${prop?'has-prop':''}" data-slot="${slot}">${button(`${prop?`<span class="workshop-placed" data-prop="${prop}">${pictureArt(prop)}</span>`:`<span class="workshop-empty-spot" aria-hidden="true">${chosen?'＋':'·'}</span>`}<span class="workshop-spot-label"><span lang="en">${names[0]}</span>${language==='vi'?`<small>${name}</small>`:''}</span>`,'workshop-place',`data-value="${slot}" aria-label="${escape(label)}"`,'workshop-place')}${prop?button('×','workshop-remove',`data-value="${slot}" aria-label="${escape(t(`Remove the ${props[prop][0]} from ${names[0]}`,`Cất ${props[prop][1]} khỏi ${name}`))}"`,'workshop-remove'):''}</div>`;
- }).join('');
- const placed=Object.keys(placement).length;
- const matches=building?0:brief.placements.filter(({prop,slot})=>placement[slot]===prop).length;
+function spotLabel(names,prop,chosen,t){
+ const name=names[1];
+ return chosen?t(`Put the ${props[chosen][0]} here: ${names[0]}`,`Đặt ${props[chosen][1]} ở đây: ${name}`)
+  :prop?t(`${names[0]}: ${props[prop][0]}. Choose a toy to change this place.`,`${name}: ${props[prop][1]}. Chọn đồ vật để thay đổi nơi này.`)
+  :t(`${names[0]}. Choose a toy first.`,`${name}. Chọn đồ vật trước nhé.`);
+}
+
+function handHint(chosen,firstPlay,t){
  const instruction=chosen?t(`Choose a spot for the ${props[chosen][0]}. Tap the toy again to cancel.`,`Chọn chỗ đặt ${props[chosen][1]}. Chạm lại món đồ để bỏ chọn.`)
   :t('Pick a toy, then a place. You can also drag the toy.','Chọn một món đồ rồi chọn nơi đặt. Bạn cũng có thể kéo món đồ đến đó.');
- const progress=building?t(`${placed} of 4 spaces filled`,`Đã trang trí ${placed}/4 vị trí`)
-  :t(`Request ${index+1} of ${availableBriefs} · ${brief.level}`,`Lời nhắn ${index+1}/${availableBriefs} · ${brief.level}`);
- function response(){
+ return `<div class="workshop-hand ${firstPlay&&!chosen?'is-first-play':''}">${chosen?`<span class="workshop-hand-prop" aria-hidden="true">${pictureArt(chosen)}</span><span>${instruction}</span>`:firstPlay?`<span class="workshop-guide-pictures" aria-hidden="true">${pictureArt('boat')}<span>↗</span><span class="workshop-guide-target">＋</span></span><span>${instruction}</span>`:`<span>${instruction}</span>`}</div>`;
+}
+
+function response({finished,settled,feedback,building,placed,matches},t){
   if(finished)return settled?t('You helped Nim! Your scene is saved.','Nim cảm ơn bạn! Đã lưu bức tranh của bạn.'):t('Saving your scene…','Đang lưu bức tranh…');
   if(feedback==='pick-first')return t('Pick a toy below first.','Chọn một món đồ trong khay trước nhé.');
   if(feedback==='try-again')return t('Try another place. Pick the toy again and look for a place in the message.','Thử nơi khác nhé. Nim muốn đặt món đồ ở đâu? Đọc lại lời nhắn rồi chọn lại món đồ.');
@@ -54,15 +51,57 @@ export function workshopView({language='en',mode='balanced',brief=null,placement
   if(building&&placed===4)return t('Your harbor is full! Choose a toy to move it.','Cả bốn chỗ đều có đồ rồi. Muốn chuyển món nào, bạn chọn lại món đó nhé.');
   if(feedback==='moved'||feedback==='saved')return t('Saved. Tap × to put a toy away.','Đã lưu. Chạm × nếu muốn cất đồ.');
   return '';
+}
+
+// Picking up or releasing a toy changes neither the landscape nor placements.
+// Keep focus, the pointer's target and any ongoing scene animation intact.
+export function updateWorkshopSelection(scene,{selected,placement,language,firstPlay,free,finished,settled}){
+ const t=translate(language);
+ scene.classList.toggle('has-selection',Boolean(selected));
+ for(const toy of scene.querySelectorAll('.workshop-toy')){
+  const pressed=toy.dataset.value===selected;
+  if(toy.getAttribute('aria-pressed')===String(pressed))continue;
+  toy.setAttribute('aria-pressed',String(pressed));
+  if(pressed)animateVisual(toy,[{transform:'scale(.97)'},{transform:'none'}]);
  }
- const message=response();
+ for(const spot of scene.querySelectorAll('.workshop-place')){
+  const slot=spot.dataset.value;
+  spot.setAttribute('aria-label',spotLabel(spots[slot],placement[slot],selected,t));
+  const empty=spot.querySelector('.workshop-empty-spot');
+  if(empty)empty.textContent=selected?'＋':'·';
+ }
+ scene.querySelector('.workshop-hand').outerHTML=handHint(selected,firstPlay,t);
+ const result=scene.querySelector('.workshop-result');
+ if(result.dataset.feedback){
+  const message=response({finished,settled,building:free,placed:Object.keys(placement).length},t);
+  result.dataset.feedback='';
+  result.querySelector('.workshop-status').textContent=message;
+  result.hidden=!message&&!result.querySelector('.workshop-next');
+ }
+}
+
+/** Presentation only: the engine decides completion and persists placements. */
+export function workshopView({language='en',mode='balanced',brief=null,placement={},selected=null,feedback=null,finished=false,free=false,completedCount=0,availableBriefs=0,index=0,help=false,settled=false,firstPlay=true}={}){
+ const t=translate(language),langIndex=language==='vi'?1:0;
+ const building=free||!brief,chosen=Object.hasOwn(props,selected??'')?selected:null;
+ const count=Number.isSafeInteger(completedCount)&&completedCount>0?completedCount:0;
+ const slotButtons=Object.entries(spots).map(([slot,names])=>{
+  const prop=Object.hasOwn(props,placement?.[slot]??'')?placement[slot]:null;
+  const name=names[langIndex],label=spotLabel(names,prop,chosen,t);
+  return `<div class="workshop-spot workshop-spot-${slot} ${prop?'has-prop':''}" data-slot="${slot}">${button(`${prop?`<span class="workshop-placed" data-prop="${prop}">${pictureArt(prop)}</span>`:`<span class="workshop-empty-spot" aria-hidden="true">${chosen?'＋':'·'}</span>`}<span class="workshop-spot-label"><span lang="en">${names[0]}</span>${language==='vi'?`<small>${name}</small>`:''}</span>`,'workshop-place',`data-value="${slot}" aria-label="${escape(label)}"`,'workshop-place')}${prop?button('×','workshop-remove',`data-value="${slot}" aria-label="${escape(t(`Remove the ${props[prop][0]} from ${names[0]}`,`Cất ${props[prop][1]} khỏi ${name}`))}"`,'workshop-remove'):''}</div>`;
+ }).join('');
+ const placed=Object.keys(placement).length;
+ const matches=building?0:brief.placements.filter(({prop,slot})=>placement[slot]===prop).length;
+ const progress=building?t(`${placed} of 4 spaces filled`,`Đã trang trí ${placed}/4 vị trí`)
+  :t(`Request ${index+1} of ${availableBriefs} · ${brief.level}`,`Lời nhắn ${index+1}/${availableBriefs} · ${brief.level}`);
+ const message=response({finished,settled,feedback,building,placed,matches},t);
  const primaryNext=building?button(t('Try a request →','Thử giúp Nim →'),'workshop-request','','workshop-next'):finished&&settled?button(t('Next request →','Lời nhắn tiếp theo →'),'workshop-next','','workshop-next'):'';
  return `<section class="workshop workshop-${mode==='kids'?'kids':'balanced'} ${chosen?'has-selection':''} ${finished?'is-finished':''}" data-brief-id="${building?'':escape(brief.id)}" data-workshop-mode="${building?'free':'request'}">
  <header class="workshop-heading"><div><p class="workshop-kicker">${progress}</p><h1>${t('Nim’s little harbor','Bến cảng nhỏ của Nim')}</h1></div>${count?`<span class="workshop-keepsake" aria-label="${escape(t(`${count} requests completed`,`${count} lời nhờ đã hoàn thành`))}"><span aria-hidden="true">✦</span> ${count}</span>`:''}</header>
  <div class="workshop-request ${building?'is-free':''}"><span class="workshop-nim" aria-hidden="true">${guidePortrait(finished)}</span><div>${building?`<p>${t('Where should we put the toys? You decide!','Mình cùng trang trí bến cảng nhé. Bạn thích đặt đồ ở đâu cũng được!')}</p>`:`<p class="workshop-brief" lang="en" translate="no">${escape(brief.request)}</p>`}${!building?`<div class="workshop-request-tools">${button(`<span aria-hidden="true">◖))</span> ${t('Hear Nim','Nghe lời nhắn')}`,'workshop-listen','','workshop-listen')}${button(t('Get a hint','Xem gợi ý'),'workshop-help',`aria-expanded="${Boolean(help)}" aria-controls="workshop-help"`,'workshop-help-button')}<span class="request-count" aria-live="polite">${t('In place','Đặt đúng')} ${matches}/${brief.placements.length}</span></div>`:''}</div></div>
  ${help&&!building?`<aside class="workshop-help" id="workshop-help"><p>${escape(localized(brief.help,language))}</p></aside>`:''}
  <div class="workshop-scene" aria-label="${escape(t('Your harbor. Choose a toy, then choose water, sand, tree or sky.','Bến cảng của bạn. Chọn đồ vật rồi chọn mặt nước, bãi cát, cây hoặc bầu trời.'))}">${harborArt()}${slotButtons}<span class="workshop-scene-spark" aria-hidden="true">${finished?'✦':''}</span></div>
- <div class="workshop-hand ${firstPlay&&!chosen?'is-first-play':''}">${chosen?`<span class="workshop-hand-prop" aria-hidden="true">${pictureArt(chosen)}</span><span>${instruction}</span>`:firstPlay?`<span class="workshop-guide-pictures" aria-hidden="true">${pictureArt('boat')}<span>↗</span><span class="workshop-guide-target">＋</span></span><span>${instruction}</span>`:`<span>${instruction}</span>`}</div>
+ ${handHint(chosen,firstPlay,t)}
  <div class="workshop-tray" role="group" aria-label="${escape(t('Choose a toy','Chọn đồ vật'))}">${Object.entries(props).map(([id,names])=>button(`${pictureArt(id)}<span lang="en">${names[0]}</span>${Object.values(placement).includes(id)?'<i class="toy-in-scene" aria-hidden="true">✓</i>':''}`,'workshop-select',`data-value="${id}" aria-pressed="${chosen===id}" aria-label="${escape(t(`Choose the ${names[0]}`,`Chọn ${names[1]} — ${names[0]}`))}"`,'workshop-toy')).join('')}</div>
  <div class="workshop-result" data-feedback="${escape(feedback??'')}"${message||primaryNext?'':' hidden'}><p class="workshop-status" role="status" aria-live="polite">${escape(message)}</p>${primaryNext}</div>
  ${finished&&settled&&!building?`<div class="workshop-after"><p>${escape(localized(brief.after,language))}</p>${button(t('Decorate freely','Tự trang trí'),'workshop-free','','workshop-free-link')}</div>`:''}

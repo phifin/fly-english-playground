@@ -71,6 +71,11 @@ async function visit(engine,width,language,offline){
    await go('path-book-clear');await go('path-book-kind','foundation');
    await go('path-book-open','learn-agreement');
    await at('[data-guide-topic="book-intro"][data-guide-automatic]').waitFor();
+   // A touch navigation can put the offline hint under a stationary mouse.
+   const saveHelp=at('.book-study .context-help').first();
+   await saveHelp.dispatchEvent('pointerover',{pointerType:'mouse'});
+   assert.equal(await saveHelp.getAttribute('aria-expanded'),'false','Layout changes alone cannot open a tooltip');
+   await saveHelp.dispatchEvent('pointerout',{pointerType:'mouse'});
    await shot('grammar');
    assert.ok(await reachable(at('.book-study .path-example')),'The worked example should be clear of the coach');
    assert.ok(await reachable(button('path-book-start')),'Start must be tappable without dismissing the example');

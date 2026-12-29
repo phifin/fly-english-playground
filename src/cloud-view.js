@@ -1,9 +1,9 @@
+import {escapeText as esc, translate, markupButton} from './ui.js';
 import { cloudStatusMessage } from './cloud-messages.js';
 import {googleButton} from './identity-view.js';
-const esc = value => String(value ?? '').replace(/[&<>"']/g, char => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[char]));
 export function cloudView({ status:s, profile=null, language='en', open=false, presentation='disclosure', section='connection', compact=false }) {
-  const t=(en,vi)=>language==='vi'?vi:en;
-  const button=(text,action,extra='',primary=false)=>`<button type="button" data-action="${action}" ${extra} class="${primary?'primary':''}">${esc(text)}</button>`;
+  const t=translate(language);
+  const button=(text,action,extra,primary=false)=>markupButton(esc(text),action,extra,primary?'primary':'');
   const signedIn=Boolean(s.uid),approved=signedIn&&s.approved===true;
   const identity=s.email||s.displayName;
   const otherAccount=Boolean(profile?.cloudOwnerUid&&profile.cloudOwnerUid!==s.uid);

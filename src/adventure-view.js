@@ -1,13 +1,12 @@
+import {escapeText as esc, translate, markupButton as action} from './ui.js';
 import {islandArt,emblem} from './world.js';
-const esc=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const names={choice:['Read the message','Đọc thông điệp','lantern'],gap:['Repair the message','Sửa thông điệp','gear'],order:['Put the plan together','Sắp xếp kế hoạch','leaf'],match:['Connect the clues','Kết nối manh mối','wave'],writing:['Leave your mark','Để lại dấu ấn','feather']};
 export function adventureStep(activity,language){return names[activity.type]?.[language==='vi'?1:0]??activity.type;}
 export function canCollect(mission,progress){return mission.activities.every(a=>progress.records[a.id]?.completed);}
 /** A scene is navigation, never an answer key or independent learning evidence. */
 export function adventureView({mission,progress,language,mode,activeId=null,workspace='',intro=false}){
- const t=(en,vi)=>language==='vi'?vi:en,loc=v=>v?.[language]??v?.en??'',done=mission.activities.filter(a=>progress.records[a.id]?.completed).length;
+ const t=translate(language),loc=v=>v?.[language]??v?.en??'',done=mission.activities.filter(a=>progress.records[a.id]?.completed).length;
  const next=mission.activities.find(a=>!progress.records[a.id]?.completed),earned=progress.rewards.has(mission.id),complete=canCollect(mission,progress);
- const action=(label,name,extra='',cls='')=>`<button type="button" data-action="${name}" class="${cls}" ${extra}>${label}</button>`;
  const steps=mission.activities.map((a,i)=>{const found=Boolean(progress.records[a.id]?.completed),current=activeId===a.id;
   return action(`<span class="scene-marker" aria-hidden="true">${found?'✓':emblem(names[a.type][2])}</span><span><small>${t('Stop','Chặng')} ${i+1}</small><strong>${esc(adventureStep(a,language))}</strong></span>${current?'<span aria-hidden="true">→</span>':''}`,'activity',`data-id="${a.id}" ${current?'aria-current="step"':''} ${mode==='kids'&&!found&&a.id!==next?.id?'disabled':''}`,`scene-stop ${found?'restored':''} ${current?'current':''}`);
  }).join('');

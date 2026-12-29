@@ -1,3 +1,4 @@
+import {escapeText as escape} from './ui.js';
 import { createState, evaluatePlan, recordAttempt, applyTransfer, getNextWeather } from './game.js';
 import { copy, notes, instruction, feedback } from './fixtures.js';
 import { scene } from './scene.js';
@@ -20,7 +21,6 @@ const ui = {
 const tour=observatoryGuide(app,ui);
 const timers = new Set();
 let resumeRun = null;
-const escape = value => String(value).replace(/[&<>"']/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[ch]);
 const c = () => copy[ui.lang];
 const t = (en,vi) => ui.lang==='vi'?vi:en;
 const quiet = () => ui.quiet || media.matches;

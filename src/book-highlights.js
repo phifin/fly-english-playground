@@ -1,4 +1,4 @@
-import {escapeText as esc} from './learning-doors.js';
+import {escapeText as esc} from './ui.js';
 import {maxMarks,selectionMark,sourceKey,validMarks,watchSelection} from './passage-marks.js';
 
 // A page belongs to an immutable book edition. A learner's latest page marks

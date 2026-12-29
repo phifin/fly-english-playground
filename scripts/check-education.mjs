@@ -14,7 +14,7 @@ import {currentTask,changedTask,answerFor} from '../src/path-revisions.js';
 import {units} from '../src/path-model.js';
 import {readingBooks} from '../src/reading-books.js';
 import {narrations,recordings} from '../src/studio-recordings.js';
-import {translate} from '../src/learning-doors.js';
+import {translate} from '../src/ui.js';
 import {verifyDrills} from './check-drills.mjs';
 const norm=s=>String(s).normalize('NFKC').toLowerCase().replace(/[^\p{L}\p{N}]+/gu,' ').trim();
 const sum=(arr,f)=>arr.reduce((n,x)=>n+f(x),0);

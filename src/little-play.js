@@ -1,3 +1,4 @@
+import {escapeText, markupButton as button, translate} from './ui.js';
 import {extendedPictureIds,pictureTopics} from './picture-library.js';
 /** Small supported vocabulary rounds. Participation is not proficiency evidence. */
 const MODES = ['explore','find','match','missing','count'];
@@ -17,10 +18,9 @@ export function playSpeech(state,words){
  return state.mode==='find'?word.cue.en:word.word.en;
 }
 export const LITTLE_WORD_IDS = Object.freeze(['cat','dog','bird','fish','apple','banana','ball','book','cup','shoe','sun','star']);
-const esc=value=>String(value??'').normalize('NFC').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const esc=value=>escapeText(String(value??'').normalize('NFC'));
 const list=words=>Array.isArray(words)?words.filter(w=>(LITTLE_WORD_IDS.includes(w?.id)||extendedPictureIds.has(w?.id))&&w.word?.en&&w.word?.vi):[];
 const localized=(value,language)=>value?.[language]??value?.en??'';
-const button=(label,action,extra='',classes='')=>`<button type="button" class="${classes}" data-action="${action}" ${extra}>${label}</button>`;
 const sound='<svg viewBox="0 0 32 32" aria-hidden="true"><path d="M5 12h6l8-7v22l-8-7H5Z" fill="currentColor"/><path d="M23 10q7 6 0 12m4-16q11 10 0 20" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/></svg>';
 const arrow='<svg viewBox="0 0 32 32" aria-hidden="true"><path d="M5 16h21M18 7l9 9-9 9" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 
@@ -135,7 +135,7 @@ function discoveryGame(state,item,words,t,language,audioAvailable){
 }
 
 export function littlePlayView({words,session=null,language='en',audioAvailable=true,speaking=false,topicOffset=0}={}){
- const t=(en,vi)=>language==='vi'?vi:en,available=list(words),state=restoreLittleSession(session,words),item=littleCurrent(state,words);
+ const t=translate(language),available=list(words),state=restoreLittleSession(session,words),item=littleCurrent(state,words);
  // A long floating note can cover the answers as a phone scrolls. Keep
  // family guidance below the game so every choice remains reachable.
  const guidance=state?.mode==='count'

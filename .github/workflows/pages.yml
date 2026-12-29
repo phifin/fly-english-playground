@@ -64,6 +64,8 @@ jobs:
           package-manager-cache: false
       - name: Check tracked files for confidential credentials
         run: node scripts/check-credentials.mjs
+      - name: Install pinned build tooling
+        run: npm ci --ignore-scripts --no-audit --no-fund
       - name: Domain, data, storage and release tests
         run: node --test --test-isolation=none tests/*.test.mjs
       - name: Build public static release

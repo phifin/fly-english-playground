@@ -2,7 +2,8 @@ import {indexLessons,suggestions} from './search-index.js';
 
 // The build substitutes content-addressed paths. Source previews use the same
 // generator through the local development server.
-const packs=/* release packs */ null ?? Object.fromEntries(['exams','study','books','context','drills','fields']
+const published=/* release packs */ null;
+const packs=published ?? Object.fromEntries(['exams','study','books','context','drills','fields']
  .map(name=>[name,'data/published/search/'+name+'.json']));
 const pending=new Map();
 function load(name){

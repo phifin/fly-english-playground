@@ -1,3 +1,4 @@
+import {escapeText as esc, textButton as b} from './ui.js';
 import {exampleText} from './lesson-shelf.js';
 import {permute} from './practice-order.js';
 import {courseUnits as coreUnits} from './course-bank.js';
@@ -21,7 +22,6 @@ export function courseSearchScope(state){
 const units=new Map([...courseUnits,...listeningUnits].map(u=>[u.id,u]));
 export const courseUnit=id=>units.get(id);
 const day=86400000;
-const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const clean=s=>s.normalize('NFC').toLowerCase().replace(/[’‘]/g,"'").replace(/\s+/g,' ').trim().replace(/[.!?]$/,'');
 const known=(item,a)=>item.keys.some(k=>clean(k)===clean(a));
 export function courseResult(p){
@@ -156,7 +156,6 @@ export function courseView({state,language,events}){
   if(library)return library;
  }
  const vi=language==='vi',loc=v=>v[vi?1:0],t=(a,b)=>vi?b:a;
- const b=(label,action,value='',cls='')=>`<button type="button" class="${cls}" data-action="${action}" data-value="${esc(value)}">${esc(label)}</button>`;
  const back=state.noteOrigin?b('← '+t('Grammar note','Ghi chú ngữ pháp'),'course-note',state.noteOrigin,'back-link'):courseBack(state,t);
  const p=courseProgress(events),u=units.get(state.unit);
  const lex=rows=>lessonLexicon(rows,u,vocabularyProgress(events),t,vi);

@@ -20,7 +20,8 @@ export function staticDependencies(files,seeds){
 export function offlineCollections(files){
  const closure=seeds=>staticDependencies(files,seeds);
  const core=closure(['src/main.js','src/app.js','src/check-ins.js']);
- const study=closure(['src/course.js','src/reading-library.js','src/grammar-notes.js']);
+ const study=closure(['src/course.js']);
+ const workshops=closure(['src/language-workshops.js']);
  const paths=closure(['src/path-session.js']);
  const exams=closure(['src/academic.js','src/path-session.js']);
  const studio=closure([...files.keys()].filter(path=>path.startsWith('src/studio-')));
@@ -43,7 +44,7 @@ export function offlineCollections(files){
   if(exams.has(path))packs.push('exams');
   if(studio.has(path))packs.push('audio','stories');
   if(path.startsWith('data/published/reference/'))packs.push('dictionary');
-  if(path.startsWith('data/published/workshops/')||path==='src/language-workshops.js')packs.push('workshops');
+  if(path.startsWith('data/published/workshops/')||workshops.has(path))packs.push('workshops');
   if(path.startsWith('assets/listening/')||extracts.has(path))packs.push('audio');
   if(path.startsWith('assets/narration/'))packs.push('stories');
   // A family choosing conversations and short stories shouldn't also need

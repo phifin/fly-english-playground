@@ -1,8 +1,9 @@
 // The index describes what learners do in each published edition. It does not
 // change its prompts, scoring, history, difficulty or availability offline.
+import {pageSlice} from './lesson-shelf.js';
 import {availablePapers} from './academic-catalogue.js';
 import {academicSkills} from './academic-content.js';
-import {foldTerms,lessonMatcher} from './lesson-search.js';
+import {lessonIndex,lessonMatcher} from './lesson-search.js';
 
 export const examPaths = {
   ielts: {
@@ -104,20 +105,15 @@ export const typeKeywords = {
   editing:'Find errors tìm và sửa lỗi sai trong câu',
   argument:'Reading đọc hiểu lập luận và suy luận'
 };
-const indexes = new WeakMap();
-function paperIndex(set) {
-  if (!indexes.has(set)) {
-    const path = examPaths[set.track], {objective,types} = paperGuide(set);
-    const skills = set.skills ?? [...new Set(set.items.map(item => item.skill))];
-    const labels = [path.label, path.section, ...set.title, objective,
-      ...types.flatMap(id => [questionTypes(set.track)[id], typeKeywords[id]]),
-      ...skills.flatMap(id => academicSkills[id] ?? []),
-      ...(set.sources ?? []).map(s => s.title),
-      ...(set.notes ?? []).flatMap(([word,,vi]) => [word,vi])];
-    indexes.set(set, foldTerms(labels.join(' ')));
-  }
-  return indexes.get(set);
-}
+const paperIndex = lessonIndex(set => {
+  const path = examPaths[set.track], {objective,types} = paperGuide(set);
+  const skills = set.skills ?? [...new Set(set.items.map(item => item.skill))];
+  return [path.label, path.section, ...set.title, objective,
+    ...types.flatMap(id => [questionTypes(set.track)[id], typeKeywords[id]]),
+    ...skills.flatMap(id => academicSkills[id] ?? []),
+    ...(set.sources ?? []).map(s => s.title),
+    ...(set.notes ?? []).flatMap(([word,,vi]) => [word,vi])];
+});
 
 export const examPageSize = 4;
 export function matchingPapers(track, filters = {}, progress = {}) {
@@ -148,9 +144,7 @@ export function explorePapers(track, filters = {}, progress = {}) {
   if (!examPaths[track]) return {items:[],total:0,page:0,pages:0};
   const type = Object.hasOwn(questionTypes(track), filters.type) ? filters.type : '';
   const matches = matchingPapers(track,filters,progress);
-  const pages = Math.ceil(matches.length / examPageSize);
-  const page = Math.max(0, Math.min(Math.trunc(Number(filters.page)) || 0, pages - 1));
-  return {items:matches.slice(page * examPageSize,(page + 1) * examPageSize),total:matches.length,page,pages,type};
+  return {...pageSlice(matches,filters.page,examPageSize),type};
 }
 
 export function glossForSelection(value, notes) {

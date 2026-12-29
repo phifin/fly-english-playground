@@ -1,4 +1,4 @@
-import {escapeText as esc} from './learning-doors.js';
+import {escapeText as esc} from './ui.js';
 
 // Workspace data is optional on existing drafts and results. An immutable set
 // ID anchors the attempt. A second guard over the whole ordered source prevents

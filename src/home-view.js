@@ -1,9 +1,10 @@
+import {escapeText as esc, translate} from './ui.js';
 import {sectionTabs} from './section-tabs.js';
 import {littleArt} from './little-play.js';
 import {creationPreview} from './workshop-view.js';
 import {islandArt} from './world.js';
 import {guidePortrait,homeGreeting} from './guide-art.js';
-import {escapeText as esc, studyDoors, translate} from './learning-doors.js';
+import {studyDoors} from './learning-doors.js';
 
 function playSection(t){
   const games=[

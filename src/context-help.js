@@ -1,3 +1,4 @@
+import {helpButton} from './ui.js';
 // Action hints share the same positioning as the longer, pinnable help notes.
 // Use the accessible name for icons. Explicit hints can explain a consequence.
 const controls='button[aria-label],button[aria-description],[role="button"][aria-label],[data-tip],button[data-explanation]';
@@ -7,8 +8,10 @@ function hintFor(button) {
   return button.getAttribute('aria-description')||button.getAttribute('aria-label');
 }
 export function installContextHelp(root) {
-  let trigger, popup, timer, frame, pending, tabbing=false, pinned=false;
+  let trigger, popup, timer, frame, pending, hoverCandidate, tabbing=false, pinned=false;
   function cancelHover(){
+    hoverCandidate?.removeEventListener('pointermove',hover);
+    hoverCandidate=undefined;
     clearTimeout(pending);
     pending=undefined;
   }
@@ -88,13 +91,23 @@ export function installContextHelp(root) {
   }
   function defer() {if(!pinned) {clearTimeout(timer); timer=setTimeout(hide,180);}}
   const buttonFrom=e=>e.target.closest?.(controls);
+  function hover(e){
+    const b=e.currentTarget;
+    hoverCandidate=undefined;
+    if(e.pointerType==='touch'||pinned||e.buttons)return;
+    if(b.dataset.explanation)open(b);
+    else pending=setTimeout(()=>open(b),300);
+  }
   document.addEventListener('pointerover',e=>{
     if(e.pointerType==='touch'||pinned||e.buttons)return;
     const b=buttonFrom(e);
     if(!b||b.contains(e.relatedTarget))return;
-    if(b===trigger||b.dataset.explanation){open(b);return;}
     cancelHover();
-    pending=setTimeout(()=>open(b),300);
+    if(b===trigger){clearTimeout(timer);return;}
+    // Scrolling or replacing a screen can move a control under a parked mouse.
+    // Only real movement over that control should start a new hover hint.
+    hoverCandidate=b;
+    b.addEventListener('pointermove',hover,{once:true,passive:true});
   });
   document.addEventListener('pointerout',e=>{
     const b=buttonFrom(e);
@@ -144,21 +157,15 @@ export function installContextHelp(root) {
     for(const note of root.querySelectorAll('template[data-context-help]')){
       const heading=note.closest('main')?.querySelector('h1')??root.querySelector('main h2, h1');
       if(!heading)continue;
-      const button=document.createElement('button');
-      button.type='button';
-      button.className='context-help';
-      button.setAttribute('aria-label',note.dataset.contextHelp);
-      button.setAttribute('aria-expanded','false');
       const paragraphs=[...note.content.querySelectorAll('p')];
-      button.dataset.explanation=paragraphs.length?paragraphs.map(p=>p.textContent.trim()).join('\n\n'):note.content.textContent.trim();
-      button.innerHTML='<span aria-hidden="true">?</span>';
+      const explanation=paragraphs.length?paragraphs.map(p=>p.textContent.trim()).join('\n\n'):note.content.textContent.trim();
       // Keep buttons outside headings and away from forms and nested controls.
       let line=heading.parentElement;
       if(!line.matches('.heading-line,.context-heading')){
         line=document.createElement('div');line.className='heading-line context-heading';
         heading.before(line);line.append(heading);
       }
-      line.append(button);
+      line.insertAdjacentHTML('beforeend',helpButton(note.dataset.contextHelp,explanation));
       note.remove();
     }
   };

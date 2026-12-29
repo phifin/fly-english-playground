@@ -205,6 +205,19 @@ test('every actual built asset is accepted by the offline worker manifest gate',
   if(file.path.endsWith('.js')||file.path==='data/published/catalogue.json')assert.equal(file.install,true,file.path);
   if(file.path.endsWith('.mp3')||file.path.includes('/search/'))assert.ok(!file.install,file.path);
  }
+ const modules=new Map(await Promise.all(manifest.files.filter(file=>file.path.endsWith('.js')).map(async file=>
+  [file.path,await readFile(new URL('dist/'+file.path,root))])));
+ const html=await readFile(new URL('dist/index.html',root),'utf8');
+ const preload=[...html.matchAll(/rel="modulepreload" href="\.\/([^"]+)"/g)].map(m=>m[1]);
+ assert.deepEqual(preload,[...staticDependencies(modules,['src/main.js'])]);
+ assert.equal(report.startupModules,preload.length);
+ assert.equal(report.startupJavascriptBytes,preload.reduce((sum,path)=>sum+modules.get(path).length,0));
+ assert.ok(preload.length<=25,'Keep the initial module queue bounded as screens are added');
+ for(const [entry,group] of Object.entries({'academic':'exams','academic-glosses':'exams',course:'lessons','studio-room':'audio','path-session':'paths','language-workshops':'workshops','search-worker':null})){
+  const path='src/'+entry+'.js';
+  assert.ok(modules.has(path)&&!preload.includes(path),path+' stays available on demand');
+  if(group)assert.ok(manifest.files.find(f=>f.path===path).collections.includes(group));
+ }
  const bundle=manifest.files.find(file=>/^assets\/interface-[a-f0-9]{12}\.css$/.test(file.path));
  assert.ok(bundle,'The first screen loads a bundled interface stylesheet');
  const css=await readFile(new URL('dist/'+bundle.path,root),'utf8');

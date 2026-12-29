@@ -1,6 +1,6 @@
+import {escapeText as esc, markupButton as button, translate} from './ui.js';
 import {pictureItems} from './picture-content.js';
 export {pictureItems};
-const esc=v=>String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const art={
  lantern:'<path d="M43 30V20q17-20 34 0v10" fill="none" stroke="#39584a" stroke-width="5"/><path d="M32 33Q15 62 34 91h52q19-29 2-58Z" fill="#f8bc54"/><path d="M47 33q-13 30 0 58m26-58q13 30 0 58M60 33v58" stroke="#b37727" fill="none" stroke-width="3"/><path d="M30 30h60M32 94h56M60 96v15" stroke="#39584a" stroke-width="6"/>',
  bell:'<path d="M54 36V13q6-7 12 0v23" fill="#bc8555" stroke="#39584a" stroke-width="3"/><path d="M31 84q11-12 11-35q18-29 36 0q0 23 11 35Z" fill="#bbd5da" stroke="#39584a" stroke-width="4"/><path d="M48 85q0 23 24 0" fill="#e4ad4b" stroke="#39584a" stroke-width="3"/>',
@@ -11,8 +11,7 @@ const art={
 };
 export function pictureArt(id){return `<svg viewBox="0 0 120 120" aria-hidden="true" focusable="false">${art[id]??''}</svg>`;}
 export function picturePlayView({language,index=0,found=[],feedback=null}){
- const t=(en,vi)=>language==='vi'?vi:en,loc=v=>v[language],item=pictureItems[index];
- const button=(label,action,extra='',cls='')=>`<button type="button" data-action="${action}" class="${cls}" ${extra}>${label}</button>`;
+ const t=translate(language),loc=v=>v[language],item=pictureItems[index];
  const collection=found.map(id=>pictureItems.find(x=>x.id===id)).filter(Boolean);
  return `<section class="picture-garden"><div class="expedition-header">${button('← '+t('My atlas','Bản đồ của tôi'),'atlas','','back-link')}<span>${t('Together time','Cùng nhau chơi')}</span></div><h1>${item?t('Nim’s discovery basket','Giỏ khám phá của Nim'):t('Look what we found!','Xem mình tìm được gì này!')}</h1><p class="picture-parent-note">${t('For a child and a grown-up. Listen, point or tap; no reading needed from the child.','Người lớn có thể cùng bé nghe, chỉ tay hoặc chạm vào tranh. Bé chưa cần biết đọc.')}</p>
  <div class="picture-basket" aria-label="${t('Pictures found this round','Tranh tìm được lượt này')}">${collection.length?collection.map(x=>`<span>${pictureArt(x.answerId)}<small lang="en">${esc(x.word.en)}</small></span>`).join(''):`<span class="empty-basket">${t('Your discoveries will appear here','Khám phá sẽ xuất hiện ở đây')}</span>`}</div>

@@ -1,8 +1,8 @@
+import {escapeText as esc} from './ui.js';
 import {lessonStamp} from './lesson-art.js';
-import {shelfPager,shelfSizes,collectionHeading} from './lesson-shelf.js';
+import {offsetPage,practiceResults,shelfSelect,pathButton as button,collectionHeading} from './lesson-shelf.js';
 import {questionSteps,answerComparison} from './practice-feedback.js';
 import {sourceKey,validMarks,markedText,watchSelection,selectionMark,maxMarks} from './passage-marks.js';
-import {escapeText as esc} from './learning-doors.js';
 import {lessonMatcher,foldTerms} from './lesson-search.js';
 import {fieldKinds,strands,models,fieldTasks,norm} from './field-tasks.js';
 import {permute} from './practice-order.js';
@@ -14,7 +14,6 @@ let catalog,lastBook;
 // Historical editions are still resolvable for the owner's past work.
 export const retiredFields=new Set(['f-afcb4ff0cdb45f53','f-1c1675401aab4325','f-349257f238d411cf']);
 const experience='field-study-v1';
-const button=(action,value,title,cls='')=>`<button type="button" data-action="path-${action}" data-value="${esc(value)}" class="${cls}">${esc(title)}</button>`;
 async function load(name){
  for(let attempt=0;attempt<2;attempt++){
   const controller=new AbortController(),limit=setTimeout(()=>controller.abort(),attempt?13000:7500);
@@ -102,11 +101,11 @@ export async function fieldAction(s,name,el,{events,write,speak}){
  return {...s,answers};
 }
 function shelf(s,events,t){
- const filter=s.filter??{},rows=matching(catalog,filter).filter(r=>!retiredFields.has(r.id)),perPage=shelfSizes.fields,start=Math.max(0,Math.min(Math.floor((s.offset||0)/perPage),Math.ceil(rows.length/perPage)-1))*perPage;
+ const filter=s.filter??{},rows=matching(catalog,filter).filter(r=>!retiredFields.has(r.id));
  const {drafts,done}=records(events);
  if(filter.strand)rows.sort((a,b)=>Number(done.has(a.id))-Number(done.has(b.id)));
  const recentId=[...drafts.keys()].at(-1),recent=catalog.find(x=>x.id===recentId);
- const option=(k,label,value)=>`<option value="${k}" ${value===k?'selected':''}>${esc(label)}</option>`;
+ const view=offsetPage(rows,s.offset,'fields');
  const row=r=>`<button class="path-line" data-progress="${drafts.has(r.id)?'started':done.has(r.id)?'done':'new'}" data-action="path-field-open"  data-value="${r.id}"><span>${lessonStamp(r.title,fieldKinds[r.kind].strand)}${r.level}</span><span><strong lang="en">${esc(r.title)}</strong><small>${t(...strands[fieldKinds[r.kind].strand])} · ${drafts.has(r.id)?t('In progress','Đang làm'):done.has(r.id)?t('Completed','Đã làm'):t('5 activities','5 hoạt động')}</small></span><b aria-hidden="true">›</b></button>`;
  return `${collectionHeading(t('Practice library','Kho bài luyện'),t('Choose a topic and practise using words in the original passage. You can look back at the text.','Chọn chủ đề, đọc đoạn trích rồi luyện dùng từ. Bạn có thể mở lại đoạn trích trong lúc làm bài.'),'reading')}
  <div class="path-count">${button('deepen','',t('Focused practice →','Luyện theo kỹ năng →'),'primary')}<small>${t('10 questions per round','Mỗi lượt 10 câu')}</small></div>
@@ -114,12 +113,11 @@ function shelf(s,events,t){
  ${recent?`<div class="path-resume">${button('field-open',recent.id,t('Continue','Tiếp tục')+' · '+recent.title,'text-button')}</div>`:''}
  <form class="field-search" role="search" data-form="field-search">
  <label>${t('Word, phrase or topic','Từ, cụm từ hoặc chủ đề')}<input type="search" maxlength="80" name="q" placeholder="${t('e.g. airport','Ví dụ như airport')}" value="${esc(filter.q||'')}"></label>
- <label>${t('Focus','Kỹ năng')}<select name="strand">${option('',t('All skills','Mọi kỹ năng'))}${Object.entries(strands).map(([k,label])=>option(k,t(...label),filter.strand)).join('')}</select></label>
- <label>${t('Level','Mức học')}<select name="level">${option('',t('All','Tất cả'))}${['A2','B1','B2','C1'].map(x=>option(x,x,filter.level)).join('')}</select></label>
+ ${shelfSelect(t,'strand',t('Focus','Kỹ năng'),filter.strand,Object.entries(strands).map(([key,label])=>[key,t(...label)]),t('All skills','Mọi kỹ năng'))}
+ ${shelfSelect(t,'level',t('Level','Mức học'),filter.level,['A2','B1','B2','C1'].map(level=>[level,level]))}
  <button class="primary">${t('Search','Tìm')}</button></form>
- <div class="path-count"><span class="shelf-results" tabindex="-1" role="status">${rows.length?`${start+1}–${Math.min(start+perPage,rows.length)} / ${rows.length}`:t('No results. Try fewer words.','Chưa có kết quả. Thử tìm bằng ít từ hơn.')}</span>${button('field-clear','',t('Clear filters','Bỏ bộ lọc'),'text-button')}</div>
- <div class="path-list shelf-list wide-shelf">${rows.slice(start,start+perPage).map(row).join('')}</div>
- ${shelfPager('path-field-page',start/perPage,Math.ceil(rows.length/perPage),t)}`;
+ ${practiceResults(view,t,{render:row,action:'path-field-page',clear:'path-field-clear',
+   empty:t('No results. Try fewer words.','Chưa có kết quả. Thử tìm bằng ít từ hơn.')})}`;
 }
 const mark=(line,word)=>esc(line).replace(esc(word),m=>'<mark>'+m+'</mark>');
 function credit(u,t){

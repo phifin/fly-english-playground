@@ -1,9 +1,9 @@
+import {escapeText as esc, translate} from './ui.js';
 import {guideText} from './guide-text.js';
 import {guideArt,guidePortrait} from './guide-art.js';
-const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const ranges=[['A1','I’m just beginning','Tôi mới bắt đầu'],['A2','I understand simple everyday English','Tôi hiểu những câu đơn giản thường ngày'],['B1','I can follow familiar stories and conversations','Tôi hiểu các câu chuyện và hội thoại về chủ đề quen thuộc'],['B2','I can discuss ideas and read detailed texts','Tôi có thể trao đổi ý kiến và hiểu bài đọc dài'],['C1','I’m comfortable with complex English','Tôi hiểu những ý phức tạp và diễn đạt được ý mình'],['C2','I practise subtle meaning and precise expression','Tôi muốn diễn đạt chính xác cả những sắc thái nhỏ']];
 export function firstStepsView({language='en',manual=false,revisit=false,mode='balanced'}={}){
- const t=(en,vi)=>language==='vi'?vi:en;
+ const t=translate(language);
  const card=(art,title,copy,action)=>`<button class="guide-card" data-action="${action}">${guideArt(art)}<strong>${title}</strong><span>${copy}</span><span aria-hidden="true">→</span></button>`;
  const child=`<button class="first-steps-child" data-action="entry-pictures">${guideArt('pictures')}<span><strong>${t('Learning with a child who isn’t reading yet?','Bé chưa tự đọc được?')}</strong><span>${t('Start with pictures and a grown-up →','Chơi với tranh cùng người lớn →')}</span></span></button>`;
  const choices=`<div class="first-steps-choices">${card('beginner',t('Start with the basics','Học từ đầu'),t('Learn everyday words and short sentences.','Tập chào hỏi, học từ thông dụng và nói câu ngắn.'),'entry-beginner')}${card('placement',t('Help me choose','Thử vài câu để chọn mức học'),t('Get a suggestion from a short reading check.','Thử trả lời vài câu đọc hiểu. Bạn không cần làm nhanh.'),'placement-begin')}${card('manual',t('I know my level','Tôi đã biết trình độ'),t('Choose the description that fits you.','Chọn mức gần với khả năng hiện tại của bạn nhất.'),'entry-manual')}</div>`;
@@ -21,7 +21,7 @@ const guidance={
  workshop:['Choose a toy, then tap a glowing place to put it there.','Chọn một món đồ, rồi chạm vào **dấu +** ở chỗ bạn muốn đặt.'],
 };
 export function guideView({topic,automatic=false,language='en',complete=false,help=false,variant=null,request=null,step=null}={}){
- const t=(en,vi)=>language==='vi'?vi:en;
+ const t=translate(language);
  if(step?.tour){
   const menu=step.chapters?.length>=3;
   const offerSkip=automatic&&step.index===0&&step.total>1;

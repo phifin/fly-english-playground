@@ -1,7 +1,8 @@
+import {escapeText as esc, textButton as button} from './ui.js';
 import {lessonStamp} from './lesson-art.js';
 import {sectionTabs} from './section-tabs.js';
-import {shelfPager,courseLevels,levelLabel,levelName} from './lesson-shelf.js';
-import {foldTerms,lessonMatcher,collectionSearch} from './lesson-search.js';
+import {shelfPager,pageSlice,courseLevels,levelLabel,levelName} from './lesson-shelf.js';
+import {lessonIndex,lessonMatcher,collectionSearch} from './lesson-search.js';
 import {grammarNotes} from './grammar-notes.js';
 
 export {courseLevels};
@@ -24,8 +25,6 @@ const objectives = {
   endorsement:['Find the limits of an endorsement','Xác định phạm vi của lời tán thành'], exceptions:['Untangle nested exceptions','Làm rõ các ngoại lệ lồng nhau'], voice:['Identify whose opinion is expressed','Nhận biết quan điểm của người nào'],
   definitions:['Track a change in meaning','Nhận ra sự thay đổi nghĩa'], understatement:['Interpret understated criticism','Hiểu lời phê bình nói giảm'], mediation:['Represent two perspectives accurately','Trình bày chính xác hai quan điểm'],
 };
-const esc=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const button=(label,action,value='',cls='',attrs='')=>`<button type="button" data-action="${action}" data-value="${esc(value)}" class="${cls}" ${attrs}>${esc(label)}</button>`;
 const skillIcon = {
   all:'<rect x="3" y="4" width="7" height="7" rx="1"/><rect x="14" y="4" width="7" height="7" rx="1"/><path d="M3 15h7m-7 4h7m4-4h7m-7 4h7"/>',
   grammar:'<path d="M3 6h14M3 12h8m-8 6h12m-1-7 3 3 5-6"/>',
@@ -47,17 +46,13 @@ export function selectCourseFocus(state,value,units){
 }
 // Stable editions share a lazily built index across visits. A blank search does
 // not need to allocate it. Both interface languages are searchable at once.
-const lessonIndex=new WeakMap();
 const notes=new Map(grammarNotes.map(note=>[note.unit,note]));
-export function lessonText(unit){
-  if(!lessonIndex.has(unit)){
-    const note=notes.get(unit.id);
-    const labels=[unit.level,...unit.title,...unit.objective,...(skills[unit.kind]??[]),...(note?.title??[]),note?.pattern];
-    for(const entry of unit.lexicon)labels.push(entry.term,entry.vi);
-    lessonIndex.set(unit,foldTerms(labels.join(' ')));
-  }
-  return lessonIndex.get(unit);
-}
+export const lessonText=lessonIndex(unit=>{
+  const note=notes.get(unit.id);
+  const labels=[unit.level,...unit.title,...unit.objective,...(skills[unit.kind]??[]),...(note?.title??[]),note?.pattern];
+  for(const entry of unit.lexicon)labels.push(entry.term,entry.vi);
+  return labels;
+});
 export function findLessons(units,state){
   const match=lessonMatcher(state.lessonQuery);
   return units.filter(unit=>(state.browseAll||unit.level===state.level)
@@ -65,14 +60,6 @@ export function findLessons(units,state){
     &&(!state.lessonQuery||match(lessonText(unit))));
 }
 
-const pageSize=5;
-export function pageSlice(rows,requested,size=pageSize){
-  const pages=Math.max(1,Math.ceil(rows.length/size)),page=Math.min(Math.max(0,Number(requested)||0),pages-1);
-  return {items:rows.slice(page*size,(page+1)*size),page,pages};
-}
-export function pager(view,action,t){
-  return shelfPager(action,view.page,view.pages,t);
-}
 function studyTool(action,title,description,strand){
   return `<button type="button" data-action="${action}"${strand?' data-strand="'+strand+'"':''} class="course-tool"><span><strong>${title}</strong><small>${description}</small></span><span aria-hidden="true">↗</span></button>`;
 }
@@ -120,8 +107,8 @@ export function courseHome({state,units,allUnits,progress,draft,next,t,loc,back}
       ${filters(state,t)}
       <div class="course-list-label" tabindex="-1"><h3>${state.lessonQuery?'“'+esc(state.lessonQuery)+'”':esc(bandName)} <small>· ${count}</small></h3>
         ${state.lessonQuery?button(t('Clear search','Xóa tìm kiếm'),'course-clear-search','','text-button'):''}</div>
-      ${matches.length?`<ol class="course-catalog" start="${view.page*pageSize+1}">${view.items.map(u=>lessonRow(u,progress,t,loc)).join('')}</ol>
-      ${pager(view,'course-page',t)}`:`<p>${t('No matches. Try another word, skill or level.','Chưa tìm thấy bài phù hợp. Thử từ khóa khác hoặc đổi kỹ năng hay trình độ.')}</p>${!state.browseAll||skill!=='all'?button(t('Show all skills and levels','Xem mọi kỹ năng và trình độ'),'course-all'):''}`}
+      ${matches.length?`<ol class="course-catalog" start="${view.start+1}">${view.items.map(u=>lessonRow(u,progress,t,loc)).join('')}</ol>
+      ${shelfPager('course-page',view.page,view.pages,t)}`:`<p>${t('No matches. Try another word, skill or level.','Chưa tìm thấy bài phù hợp. Thử từ khóa khác hoặc đổi kỹ năng hay trình độ.')}</p>${!state.browseAll||skill!=='all'?button(t('Show all skills and levels','Xem mọi kỹ năng và trình độ'),'course-all'):''}`}
     </section>`],
      ['tools',t('Study tools','Công cụ học'),'list',`<aside class="course-side"><h2>${t('Study tools','Công cụ học tập')}</h2>
       ${studyTool('course-grammar',t('Grammar handbook','Sổ tay ngữ pháp'),t('Rules with examples','Quy tắc và ví dụ'))}
@@ -142,5 +129,5 @@ export function listeningHome({state,units,t,loc,back,progress,guide}){
   const matches=units.filter(u=>(mode==='recorded'?!u.script:!!u.script)&&(!state.listeningQuery||match(lessonText(u)))).sort((a,b)=>a.level.localeCompare(b.level)),view=pageSlice(matches,state.audioPage);
   return `<section class="academic-room course-discovery">${back}<header class="academic-heading">${guide}<div><h1>${t('Listening practice','Luyện nghe')}</h1><p>${t('Listen for a detail, a change of plan or a speaker’s intention.','Nghe để nắm chi tiết, sự thay đổi kế hoạch hoặc ý định của người nói.')}</p></div></header><div class="course-workspace"><section class="course-browser"><h2>${t('Choose your listening material','Chọn nội dung nghe')}</h2><div class="course-filters" role="group" aria-label="${t('Audio type','Loại âm thanh')}">${button(t('Recorded voices','Giọng thu âm'),'course-voice-mode','recorded','',`aria-pressed="${mode==='recorded'}"`)}${button(t('Device-read messages','Lời nhắn do thiết bị đọc'),'course-voice-mode','message','',`aria-pressed="${mode==='message'}"`)}</div>
   ${collectionSearch(state.listeningQuery,t('Level, topic or phrase','Trình độ, chủ đề hoặc cụm từ'),matches.length,t)}
-  <ol class="course-catalog">${view.items.map(u=>`<li>${lessonStamp(u.title[0],'listening')}<div><small>${u.level}</small><button class="course-lesson-name" data-action="course-unit" data-value="${u.id}">${esc(loc(u.title))}</button><p>${esc(loc(u.objective))} · ${u.items.length} ${t('questions','câu hỏi')}</p>${progress.last.has(u.id)?button(t('See last answers','Xem bài làm gần nhất'),'course-last',u.id,'course-last'):''}</div><span class="course-arrow" aria-hidden="true">→</span></li>`).join('')}</ol>${pager(view,'course-audio-page',t)}</section><aside class="course-side"><h2>${t('Try listening another way','Luyện nghe theo cách khác')}</h2>${studyTool('language-workshops',t('Everyday dialogues','Hội thoại hằng ngày'),t('Follow an exchange in English','Theo dõi cuộc trò chuyện bằng tiếng Anh'),'dialogues')}${studyTool('studio-stories',t('Recorded stories','Truyện có giọng thu âm'),t('Listen to a whole fable or replay a passage','Nghe trọn truyện hoặc nghe lại một đoạn'))}${studyTool('studio-dictation',t('Dictation & shadowing','Nghe chép và nói theo'),t('Write what you hear, then repeat aloud','Viết lại câu nghe được rồi đọc theo'))}</aside></div></section>`;
+  <ol class="course-catalog">${view.items.map(u=>`<li>${lessonStamp(u.title[0],'listening')}<div><small>${u.level}</small><button class="course-lesson-name" data-action="course-unit" data-value="${u.id}">${esc(loc(u.title))}</button><p>${esc(loc(u.objective))} · ${u.items.length} ${t('questions','câu hỏi')}</p>${progress.last.has(u.id)?button(t('See last answers','Xem bài làm gần nhất'),'course-last',u.id,'course-last'):''}</div><span class="course-arrow" aria-hidden="true">→</span></li>`).join('')}</ol>${shelfPager('course-audio-page',view.page,view.pages,t)}</section><aside class="course-side"><h2>${t('Try listening another way','Luyện nghe theo cách khác')}</h2>${studyTool('language-workshops',t('Everyday dialogues','Hội thoại hằng ngày'),t('Follow an exchange in English','Theo dõi cuộc trò chuyện bằng tiếng Anh'),'dialogues')}${studyTool('studio-stories',t('Recorded stories','Truyện có giọng thu âm'),t('Listen to a whole fable or replay a passage','Nghe trọn truyện hoặc nghe lại một đoạn'))}${studyTool('studio-dictation',t('Dictation & shadowing','Nghe chép và nói theo'),t('Write what you hear, then repeat aloud','Viết lại câu nghe được rồi đọc theo'))}</aside></div></section>`;
 }

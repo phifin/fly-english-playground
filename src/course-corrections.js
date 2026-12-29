@@ -1,4 +1,4 @@
-const esc=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+import {escapeText as esc} from './ui.js';
 
 export const clipAttribution=(c,t)=>`<small><a href="https://tatoeba.org/en/sentences/show/${esc(c.id)}">Tatoeba #${esc(c.id)}</a> · ${t('Recording','Ghi âm')} ${esc(c.voice)} (<a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>) · ${t('Text','Lời')} ${esc(c.user)} (<a href="https://creativecommons.org/licenses/by/2.0/fr/">CC BY 2.0 FR</a>)</small>`;
 

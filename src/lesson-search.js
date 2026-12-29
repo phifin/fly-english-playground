@@ -1,7 +1,18 @@
+import {escapeText as esc} from './ui.js';
 // Search visible English and Vietnamese labels without changing displayed spelling.
 export function foldTerms(text) {
   return String(text??'').normalize('NFD').toLowerCase().replace(/\p{M}/gu,'').replace(/đ/g,'d')
     .replace(/[’']/g,'').replace(/[^\p{L}\p{N}]+/gu,' ').trim();
+}
+
+// Index immutable lesson metadata on demand. Replacing a catalogue or edition
+// supplies new objects, so the old labels can be garbage-collected.
+export function lessonIndex(labels) {
+  const terms = new WeakMap();
+  return entry => {
+    if (!terms.has(entry)) terms.set(entry, foldTerms(labels(entry).join(' ')));
+    return terms.get(entry);
+  };
 }
 
 export function lessonMatcher(query) {
@@ -9,7 +20,6 @@ export function lessonMatcher(query) {
   return terms.length ? index => terms.every(term => index.includes(term)) : () => true;
 }
 
-import {escapeText as esc} from './learning-doors.js';
 
 // Submit explicitly. Results replace the list only after the learner finishes typing.
 export function collectionSearch(query,label,count,t,{notebook=false}={}) {

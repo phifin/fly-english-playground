@@ -7,7 +7,7 @@ import {searchGuide,userGuideView} from '../src/user-guide.js';
 import {units} from '../src/path-model.js';
 import {pathView} from '../src/path-view.js';
 import {methodFor,hintFor,explainExample,modelTranslation} from '../src/lesson-coaching.js';
-import {translate,escapeText} from '../src/learning-doors.js';
+import {translate,escapeText} from '../src/ui.js';
 
 test('Vietnamese help puts the task ahead of incidental partial matches, even without accents',()=>{
  for(const [query,id] of [

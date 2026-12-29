@@ -1,7 +1,8 @@
+import {escapeText as esc, translate} from './ui.js';
 import {lessonStamp} from './lesson-art.js';
-import {pageLinks} from './lesson-shelf.js';
+import {pageLinks,pageSlice} from './lesson-shelf.js';
 import {sectionTabs} from './section-tabs.js';
-import {escapeText as esc, skillLinks, translate} from './learning-doors.js';
+import {skillLinks} from './learning-doors.js';
 
 const pathPageSize=3;
 // The path is scanned before a learner sees the longer mission introduction.
@@ -46,9 +47,8 @@ export function learningHome({language='en',level='A1',missions=[],due=0,pathPag
   const t=translate(language),loc=value=>value?.[language]??value?.en??'';
   const draft=missions.findIndex(item=>item.drafted&&!item.complete);
   const next=draft<0?missions.findIndex(item=>!item.complete):draft;
-  const pages=Math.max(1,Math.ceil(missions.length/pathPageSize));
-  const page=Math.max(0,Math.min(pages-1,Number.isInteger(pathPage)?pathPage:Math.floor(Math.max(0,next)/pathPageSize)));
-  const first=page*pathPageSize;
+  const requested=Number.isInteger(pathPage)?pathPage:Math.floor(Math.max(0,next)/pathPageSize);
+  const {page,pages,start:first,items}=pageSlice(missions,requested,pathPageSize);
   const paging=pageLinks('study-page',page,pages,t);
   function lesson({mission,complete,finished=0,drafted=false},index){
     const count=mission.activities?.length??5;
@@ -60,6 +60,6 @@ export function learningHome({language='en',level='A1',missions=[],due=0,pathPag
     ${sectionTabs('study',t('Study English','Học tiếng Anh'),[
      ['subjects',t('By subject','Theo chủ đề'),'list',`<div class="study-directory"><section class="study-categories"><h2>${t('What would you like to practise?','Bạn muốn luyện gì?')}</h2>${skillLinks(t)}</section>
     <div class="path-entry"><button data-action="path-open">${lessonStamp('','map')}<strong>${t('Study paths','Lộ trình học')}</strong><span>${t('Choose a goal and start with a worked example','Chọn mục tiêu và học qua ví dụ có lời giải')}</span><b aria-hidden="true">→</b></button><button data-action="path-tab" data-value="books">${t('Lesson finder','Tìm bài học')}</button><button data-action="path-tab" data-value="map" data-all="yes">${t('Skill lab','Luyện kỹ năng')}</button><button data-action="path-tab" data-value="fields">${t('Practice library','Kho bài luyện')}</button></div></div>`],
-     ['level',t('By level','Theo trình độ'),'book',`<section class="study-path"  aria-labelledby="study-path-heading"><header><h2 id="study-path-heading" tabindex="-1">${t('Short lessons at your level','Bài ngắn theo trình độ')}</h2><span>${esc(level)}</span></header><ol class="guided-lessons" start="${first+1}">${missions.slice(first,first+pathPageSize).map(lesson).join('')}</ol>${paging}</section>`]
+     ['level',t('By level','Theo trình độ'),'book',`<section class="study-path"  aria-labelledby="study-path-heading"><header><h2 id="study-path-heading" tabindex="-1">${t('Short lessons at your level','Bài ngắn theo trình độ')}</h2><span>${esc(level)}</span></header><ol class="guided-lessons" start="${first+1}">${items.map(lesson).join('')}</ol>${paging}</section>`]
     ])}</section>`;
 }

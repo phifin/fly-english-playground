@@ -1,4 +1,4 @@
-import {escapeText as esc} from './learning-doors.js';
+import {escapeText as esc} from './ui.js';
 
 // One marker for the current turn. Earlier answers are participation, not marks.
 export function questionSteps(t,index,total,done=i=>i<index){

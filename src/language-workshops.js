@@ -1,7 +1,7 @@
+import {escapeText as esc, translate, selectOption, textButton} from './ui.js';
 import {lessonStamp} from './lesson-art.js';
-import {shelfPager,collectionHeading} from './lesson-shelf.js';
+import {shelfPager,pageSlice,collectionHeading} from './lesson-shelf.js';
 import {questionSteps,answerComparison} from './practice-feedback.js';
-import {escapeText as esc,translate} from './learning-doors.js';
 import {contextExperience,contextHistory} from './context-progress.js';
 import {vocabularyProgress,wordKey} from './reading-progress.js';
 
@@ -20,7 +20,7 @@ export const topics={
 const label=(s,t)=>t(...topics[s]);
 const purpose=(s,t)=>t(...topics[s].slice(2));
 const pageSize=6;
-const button=(name,text,value='',style='')=>`<button type="button" data-action="context-${name}" data-value="${esc(value)}" class="${style}">${esc(text)}</button>`;
+const button=(name,text,value='',style='')=>textButton(text,'context-'+name,value,style);
 const fold=s=>s.normalize('NFD').toLowerCase().replace(/[\u0300-\u036f’']/g,'').replace(/đ/g,'d').replace(/[^a-z0-9]+/g,' ').trim();
 const prefix='./data/published/workshops/';
 async function read(file){
@@ -66,14 +66,14 @@ export function contextResults({catalog,filter},events,t){
  const {level,strand,status,query}=filter;
  const {pending,completed,recent}=contextHistory(events);
  const found=selectTexts(catalog,filter,{pending,completed});
- const count=found.length,max=Math.max(0,Math.ceil(count/pageSize)-1),page=Math.min(max,Math.max(0,filter.page));
- const rows=found.slice(page*pageSize,(page+1)*pageSize);
+ const {items:rows,total:count,page,pages,start,end}=pageSlice(found,filter.page,pageSize);
  const next=recent&&catalog.find(x=>x.id===recent.unit);
  const statusLabel=r=>pending.has(r.id)?t('In progress','Đang học'):completed.has(r.id)?t('Completed','Đã học'):'';
  const focus=r=>{
   // Surface a small sample of the actual vocabulary instead of repeating
   // the category description on every result in a filtered list.
-  const terms=r.terms.split('|').filter(term=>term.length>=3&&!fold(r.title).includes(fold(term)));
+  const title=fold(r.title);
+  const terms=r.terms.split('|').filter(term=>term.length>=3&&!title.includes(fold(term)));
   return terms.length>=2?t('Words to learn','Từ trong bài')+' · '+esc(terms.slice(0,3).join(', ')):purpose(r.strand,t);
  };
  const card=r=>`<button class="context-row" data-topic="${r.strand}" data-action="context-open" data-value="${r.id}">
@@ -81,15 +81,15 @@ export function contextResults({catalog,filter},events,t){
   <strong lang="en">${esc(r.title)}</strong><span>${focus(r)}</span></span>
   <small>${r.seconds?t('Audio ','Nghe ')+duration(r.seconds):Math.max(1,Math.ceil(r.words/115))+t(' min read',' phút đọc')} <b aria-hidden="true">→</b></small></button>`;
  return `${next&&!query&&!strand&&!level&&!status&&!page?button('open',t('Continue · ','Học tiếp · ')+next.title,next.id,'context-resume'):''}
-  <div class="context-summary"><strong tabindex="-1" role="status">${count?((page*pageSize+1)+'–'+(page*pageSize+rows.length)+t(' of ',' / ')+count):t('No matching lessons','Không tìm thấy bài phù hợp')}</strong>
+  <div class="context-summary"><strong tabindex="-1" role="status">${count?((start+1)+'–'+end+t(' of ',' / ')+count):t('No matching lessons','Không tìm thấy bài phù hợp')}</strong>
   ${level||strand||query||status?button('clear',t('Clear filters','Bỏ bộ lọc'),'','text-button'):''}</div>
   <div class="context-rows">${rows.map(card).join('')}</div>
-  ${shelfPager('context-page',page,max+1,t)}`;
+  ${shelfPager('context-page',page,pages,t)}`;
 }
 const duration=n=>Math.floor(n/60)+':'+String(n%60).padStart(2,'0');
 function shelf(state,events,t){
  const f=state.filter;
- const select=(name,title,options)=>`<label>${title}<select data-context-filter="${name}">${options.map(([v,msg])=>`<option value="${v}"${f[name]===v?' selected':''}>${msg}</option>`).join('')}</select></label>`;
+ const select=(name,title,options)=>`<label>${title}<select data-context-filter="${name}">${options.map(([v,msg])=>selectOption(v,msg,f[name])).join('')}</select></label>`;
  return `<section class="context-shelf">
  <button class="back-link" data-action="library">← ${t('Study','Học tiếng Anh')}</button>
  ${collectionHeading(t('English in context','Tiếng Anh theo ngữ cảnh'),t('Find a conversation, a story or an expression. Choose “With audio” to listen as you read.','Tìm một đoạn hội thoại, một câu chuyện hoặc cách dùng một từ. Chọn “Có bản thu” nếu bạn muốn vừa đọc vừa nghe.'),'reading')}

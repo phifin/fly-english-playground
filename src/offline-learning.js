@@ -1,5 +1,5 @@
+import {translate} from './ui.js';
 import {sectionTabs} from './section-tabs.js';
-import {translate} from './learning-doors.js';
 
 const collections={
  lessons:['Lessons, readers & grammar','Bài học, bài đọc và ngữ pháp'],exams:['Exam preparation','Bài luyện thi'],

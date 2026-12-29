@@ -1,7 +1,7 @@
+import {escapeText as esc} from './ui.js';
 import {exams} from './path-exams.js';
 import {lessonRows} from './lesson-progress.js';
 import {lessonStamp} from './lesson-art.js';
-import {escapeText as esc} from './learning-doors.js';
 
 // Each opening example stands on its own, with no scored questions or answers.
 const starts = {

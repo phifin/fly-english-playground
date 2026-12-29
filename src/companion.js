@@ -1,9 +1,9 @@
+import {escapeText as esc, translate, helpButton} from './ui.js';
 import {localDay,shiftDay} from './daily-study.js';
 import {sectionIcon,sectionTabs} from './section-tabs.js';
 import {contextHistory} from './context-progress.js';
 import {currentAcademicPlan} from './academic-plan.js';
 import {readingProgress,vocabularyProgress} from './reading-progress.js';
-import {escapeText as esc,translate} from './learning-doors.js';
 
 export const directions={
  practice:['A little of everything','Luyện nhiều kỹ năng'],everyday:['Everyday English','Tiếng Anh hằng ngày'],
@@ -59,7 +59,7 @@ export function goalsView({events,readerReady,language,level,reminder=''}){
      <label class="time-consent"><input type="checkbox" name="trackTime" ${goal.trackTime?'checked':''}>
       <span>${t('Track my study time','Ghi lại thời gian học')}</span>
      </label>
-     <button type="button" class="context-help" aria-label="${t('How study time is counted','Cách tính thời gian học')}" aria-expanded="false" data-explanation="${esc(timeHelp)}"><span aria-hidden="true">?</span></button>
+     ${helpButton(t('How study time is counted','Cách tính thời gian học'),timeHelp)}
     </div>
     <button class="primary">${t('Save my goal','Lưu mục tiêu')}</button>
    </form>
@@ -213,7 +213,7 @@ export function weekView(log,weekly,language,selected=null,tracking=false){
     <p>${row.active?row.kinds.map(key=>t(...studyKinds[key])).join(' · '):day===today?t('Answer a question or finish an activity to mark today.','Trả lời một câu hoặc hoàn thành một bài để điểm danh hôm nay.'):t('No activity recorded for this date.','Ngày này chưa có hoạt động nào được ghi lại.')}</p>
    </div>
    <div class="day-actions">${clockLink(t,tracking)}
-    <button type="button" class="context-help" aria-label="${t('How days and totals are counted','Cách điểm danh và tính số bài')}" aria-expanded="false" data-explanation="${t('A check marks a day with saved learning. Finishing an activity or submitting a paper counts once per run. Only answered questions count. A dash means no time was recorded.','Dấu ✓ cho biết bạn đã học hôm đó. Mỗi lần hoàn thành bài, chơi xong một lượt hoặc nộp đề được tính là một bài. Câu bỏ trống không được tính. Dấu gạch ngang nghĩa là chưa ghi nhận thời gian.')}">?</button>
+    ${helpButton(t('How days and totals are counted','Cách điểm danh và tính số bài'),t('A check marks a day with saved learning. Finishing an activity or submitting a paper counts once per run. Only answered questions count. A dash means no time was recorded.','Dấu ✓ cho biết bạn đã học hôm đó. Mỗi lần hoàn thành bài, chơi xong một lượt hoặc nộp đề được tính là một bài. Câu bỏ trống không được tính. Dấu gạch ngang nghĩa là chưa ghi nhận thời gian.'))}
    </div>
   </div>
  </section>`;

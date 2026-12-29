@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {verifyContext,verifyText} from '../scripts/check-context.mjs';
 import {contextHistory} from '../src/context-progress.js';
 import {contextRecord,contextView,matches,practice} from '../src/language-workshops.js';
-import {translate} from '../src/learning-doors.js';
+import {translate} from '../src/ui.js';
 import {STORE_LIMITS} from '../src/storage.js';
 import {startAtlasTour,rememberStop} from '../src/atlas-tour.js';
 import {weekView} from '../src/companion.js';

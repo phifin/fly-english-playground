@@ -21,6 +21,7 @@ import {verifyCompanionEditions} from './check-companion-editions.mjs';
 import {verifyPreservedEditions} from './check-course-editions.mjs';
 import {checkLittle} from './accept-little.mjs';
 import {libraryFiles} from '../src/warm-library.js';
+import {bundleModules} from './interface-modules.mjs';
 import {offlineCollections,staticDependencies} from './offline-collections.mjs';
 import {checkPracticeRelease} from './validate-practice-edition.mjs';
 
@@ -70,11 +71,13 @@ function prepareStartup(files){
     files.set(path,Buffer.from(JSON.stringify(JSON.parse(files.get(path)))));
     hints.push(`    <link rel="preload" as="fetch" href="./${path}" crossorigin="anonymous" />`);
   }
-  for(const path of staticDependencies(files,['src/main.js'])){
+  const modules=staticDependencies(files,['src/main.js']);
+  for(const path of modules){
     hints.push(`    <link rel="modulepreload" href="./${path}" />`);
   }
   const html=files.get('index.html').toString('utf8');
   files.set('index.html',Buffer.from(html.replace('</head>',hints.join('\n')+'\n</head>')));
+  return modules;
 }
 
 export async function build({ sourceRoot = defaultRoot, config = null } = {}) {
@@ -147,8 +150,9 @@ export async function build({ sourceRoot = defaultRoot, config = null } = {}) {
     const module='src/catalogue.js';
     files.set(module,Buffer.from(files.get(module).toString().replace('__ATLAS_CONTENT_DIGEST__',hash(published.document))));
   }
+  if(published)await bundleModules(files);
   bundleInterfaceStyles(files);
-  if(published)prepareStartup(files);
+  const startup=published?prepareStartup(files):new Set();
   const releaseId = hash([...files].map(([path, body]) => `${path}:${hash(body)}`).join('\n')).slice(0, 20);
   for (const path of ['index.html', '404.html', 'observatory.html'].filter(path => files.has(path))) {
     let html = files.get(path).toString('utf8');
@@ -162,6 +166,9 @@ export async function build({ sourceRoot = defaultRoot, config = null } = {}) {
   const report = {
     format: 'atlas-static-esm-v1', releaseId,
     ...(published?{catalogue:{head:published.head,...published.storage,questions:published.counters.total}}:{}),
+    javascriptModules: js.length,
+    startupModules: startup.size,
+    startupJavascriptBytes: [...startup].reduce((total,path) => total + files.get(path).length, 0),
     javascriptBytes: js.reduce((total, [, body]) => total + body.length, 0),
     javascriptGzipBytes: js.reduce((total, [, body]) => total + gzipSync(body).length, 0),
     publishedPacks: [...files.keys()].filter(path => path.startsWith('data/published/') && path.endsWith('.json')).length,

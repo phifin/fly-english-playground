@@ -1,5 +1,5 @@
+import {escapeText as esc, translate} from './ui.js';
 import {sectionTabs} from './section-tabs.js';
-import {escapeText as esc,translate} from './learning-doors.js';
 import {LEVELS,REGIONS} from './learning.js';
 import {evidenceView,notebookView,fieldNotes} from './learning-notebook.js';
 import {emblem} from './world.js';

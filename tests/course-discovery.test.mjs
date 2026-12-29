@@ -4,7 +4,8 @@ import {courseUnits} from '../src/course-bank.js';
 import {expressionUnits} from '../src/course-expressions.js';
 import {readingBooks} from '../src/reading-books.js';
 import {courseView,newCourseState} from '../src/course.js';
-import {selectCourseFocus,pageSlice,matchesSkill} from '../src/course-discovery.js';
+import {pageSlice} from '../src/lesson-shelf.js';
+import {selectCourseFocus,matchesSkill} from '../src/course-discovery.js';
 import {completedSentence,readingTask} from '../src/course-corrections.js';
 import {readerEvidence} from '../src/course-reader-evidence.js';
 

@@ -1,5 +1,5 @@
+import {escapeText as esc} from './ui.js';
 import {validateEvent} from './storage.js';
-import {escapeText as esc} from './learning-doors.js';
 import {maxMarks, maxNote, markedText} from './passage-marks.js';
 import {paperState, toolsFor, documentGroup} from './academic-paper.js';
 

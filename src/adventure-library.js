@@ -1,9 +1,9 @@
+import {escapeText as esc, translate} from './ui.js';
 import {courseLevels,levelLabel} from './lesson-shelf.js';
 import {guideArt} from './guide-art.js';
 import {islandArt,emblem} from './world.js';
-const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 export function adventureLibrary({language='en',level='A1',missions=[],brief='invitation'}){
- const t=(en,vi)=>language==='vi'?vi:en,loc=v=>v?.[language]??v?.en??'',next=missions.find(m=>m.unlocked&&!m.complete)??missions.find(m=>m.unlocked);
+ const t=translate(language),loc=v=>v?.[language]??v?.en??'',next=missions.find(m=>m.unlocked&&!m.complete)??missions.find(m=>m.unlocked);
  const invitation=t('Nim’s field map has five missing stops. Travel with Nim, follow each English clue and bring a discovery back to the map.','Chào bạn, mình là Nim! Cùng mình đi qua năm chặng nhé. Ở mỗi chặng, bạn sẽ đọc một manh mối tiếng Anh và giải một câu đố.');
  const trail=brief==='trail'?`<div class="brief-preview" tabindex="-1" data-brief-focus><ol class="brief-trail">${[['lantern',t('Open a clue','Mở manh mối')],['feather',t('Try the English task','Giải câu đố tiếng Anh')],['star',t('Collect after five stops','Xem phần thưởng sau năm chặng')]].map(([icon,caption])=>`<li>${emblem(icon)}<span>${caption}</span></li>`).join('')}</ol><p>${t('A tricky clue? You can try again at any stop.','Nếu chưa tìm ra đáp án, bạn cứ thử lại nhé.')}</p></div>`:'';
  const briefAction=brief==='trail'?'':`<button class="text-button" data-action="adventure-brief" data-value="${brief==='closed'?'invitation':'trail'}" data-brief-focus>${brief==='closed'?t('Meet your guide','Gặp Nim'):t('Unfold Nim’s map','Mở bản đồ của Nim')}</button>`;

@@ -1,8 +1,7 @@
+import {escapeText as esc, markupButton as button, translate} from './ui.js';
 import {emblem} from './world.js';
-const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const equal=(a,b)=>a[0]===b[0]&&a[1]===b[1];
 const position=p=>`${String.fromCharCode(65+p[0])}${p[1]+1}`;
-const button=(text,action,extra='',cls='')=>`<button type="button" data-action="${action}" ${extra} class="${cls}">${text}</button>`;
 export function parseWorldPlan(value){
  const trimmed=String(value).trim().toUpperCase();if(!trimmed)return [];
  const tokens=trimmed.split(/[\s,;]+/).filter(Boolean);
@@ -10,7 +9,7 @@ export function parseWorldPlan(value){
  return tokens;
 }
 export function explorationView({board,state,commands=[],mode,language,mission,progress,queue=[],planText='',translation=false,hint=false,route=null,inspected=null}){
- const t=(en,vi)=>language==='vi'?vi:en,loc=v=>v[language]??v.en;
+ const t=translate(language),loc=v=>v[language]??v.en;
  const learningDone=mission.activities.filter(a=>progress.records[a.id]?.completed).length;
  const earned=progress.rewards.has(mission.id),discovered=progress.worlds.solved.has(board.id);
  const landmark=board.landmarks.find(l=>equal(l.at,state.position));

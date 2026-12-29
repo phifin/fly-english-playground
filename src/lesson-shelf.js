@@ -1,4 +1,4 @@
-import {escapeText as esc} from './learning-doors.js';
+import {escapeText as esc, selectOption, textButton} from './ui.js';
 
 const levels = {
   A1:['First steps','Mới bắt đầu'], A2:['Everyday basics','Cơ bản'], B1:['Independent','Trung cấp'],
@@ -8,10 +8,42 @@ export const courseLevels=Object.keys(levels);
 export const levelName=(level,t)=>t(...levels[level]);
 export const levelLabel=(level,t)=>level+' · '+levelName(level,t);
 
+// The displayed range, results and pager must always describe the same page,
+// including after filtering or restoring a saved position in a smaller list.
+export function pageSlice(rows,requested,size=5){
+ if(!Number.isSafeInteger(size)||size<=0)throw new RangeError('Invalid page size');
+ const total=rows.length,pages=Math.ceil(total/size);
+ const page=Math.max(0,Math.min(Math.trunc(Number(requested))||0,pages-1));
+ const start=page*size,end=Math.min(total,start+size);
+ return {items:rows.slice(start,end),start,end,total,page,pages};
+}
+
+export function shelfSelect(t,name,caption,current,items,all=t('All','Tất cả')){
+ return `<label><span>${esc(caption)}</span><select name="${name}">${selectOption('',all,current)}${items.map(([id,text])=>selectOption(id,text,current)).join('')}</select></label>`;
+}
+
 // Some catalogues keep offsets in history, others keep zero-based pages.
 export const shelfSizes={books:7,fields:6,drills:6};
 const steps={'academic-page':1,'studio-scene-page':1,'course-page':1,'course-shelf-page':1,'course-audio-page':1,'course-collection-page':1,
  'path-route-page':1,'path-book-page':shelfSizes.books,'path-field-page':shelfSizes.fields,'path-drill-page':shelfSizes.drills,'context-page':1};
+export function offsetPage(rows,offset,shelf){
+ if(!Object.hasOwn(shelfSizes,shelf))throw new RangeError('Unknown collection');
+ const size=shelfSizes[shelf];
+ return pageSlice(rows,Math.floor((offset??0)/size),size);
+}
+
+export function pathButton(action,value,title,classes){
+ return textButton(title,'path-'+action,value,classes);
+}
+
+export function practiceResults(view,t,{clear,empty,render,heading='',unit='',action}){
+ const {start,end,total,items,page,pages}=view;
+ const count=total?`${start+1}–${end} / ${total}${unit?' '+unit:''}`:empty;
+ return `<div class="path-count"><span class="shelf-results" tabindex="-1" role="status">${esc(count)}</span>${textButton(t('Clear filters','Bỏ bộ lọc'),clear,'','text-button')}</div>
+ ${heading}<div class="path-list shelf-list wide-shelf">${items.map(render).join('')}</div>
+ ${shelfPager(action,page,pages,t)}`;
+}
+
 export function pageTarget(action,number,pages){
  if(!Object.hasOwn(steps,action)||!Number.isInteger(number)||number<1||number>pages||!Number.isSafeInteger(pages))return null;
  return String((number-1)*steps[action]);
