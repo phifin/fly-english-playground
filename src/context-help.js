@@ -44,7 +44,19 @@ export function installContextHelp(root) {
     popup.style.maxWidth=`min(34ch, ${Math.max(44,width-16)}px)`;
     popup.style.maxHeight=Math.max(44,Math.max(above,below))+'px';
     const b=popup.getBoundingClientRect();
-    const y=below>=b.height||below>=above ? r.bottom+6 : r.top-6-b.height;
+    // A coach can move under a stationary pointer between two steps.
+    // Keep both the new instructions and the highlighted control visible.
+    const coach=trigger.closest('.coach-popover')?.getBoundingClientRect();
+    let y=below>=b.height||below>=above ? r.bottom+6 : r.top-6-b.height;
+    if(coach){
+      const light=root.querySelector('.coach-shade:not([hidden])')?.getBoundingClientRect();
+      const upper=Math.min(coach.top,light?.top??coach.top)-6-b.height;
+      const lower=Math.max(coach.bottom,light?.bottom??coach.bottom)+6;
+      const preferTop=light?light.top>coach.top:r.top-coach.top<coach.bottom-r.bottom;
+      if(upper>=top+8&&(preferTop||lower+b.height>top+height-8))y=upper;
+      else if(lower+b.height<=top+height-8)y=lower;
+      else return close();
+    }
     popup.style.left=Math.max(left+8,Math.min(left+width-b.width-8,r.left+r.width/2-b.width/2))+'px';
     popup.style.top=Math.max(top+8,Math.min(top+height-b.height-8,y))+'px';
   }

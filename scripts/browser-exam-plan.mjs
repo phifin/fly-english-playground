@@ -35,7 +35,11 @@ export async function verifyExamPlan({newContext,observe,ready,noError,axe,base,
     await go('academic-save-word','0');await p.getByText('Đã lưu vào Từ vựng của tôi',{exact:true}).waitFor();
     await go('academic-gloss','0');assert.equal(await p.getByText('hơi ẩm',{exact:true}).isVisible(),false);await go('academic-close-help');
     await go('home');await p.reload();await ready(p);await skip();
-    await openTrack('ielts');await go('section-tab','plan');
+    await openTrack('ielts');await skip();await go('guide-replay');
+    const steps=p.locator('[data-guide-jump]');
+    await steps.selectOption('resume');await ready(p);
+    assert.ok(await p.locator('.exam-resume-link [data-guide-target]').isVisible());
+    await skip();await go('section-tab','plan');
     assert.match(await p.locator('.exam-planning').innerText(),/2029-05-12/);
     await go('academic-start','roof-v1');assert.ok(await paper.locator('input[name="q0"][value="TRUE"]').isChecked());
     await paper.locator('input[name="q1"][value="NOT GIVEN"]').check();
@@ -49,6 +53,13 @@ export async function verifyExamPlan({newContext,observe,ready,noError,axe,base,
     await explanation.locator('summary').click();assert.match(await explanation.locator('p').innerText(),/Tuần đầu/);
     await go('academic-track','ielts');assert.match(await p.locator('.exam-recommendation').innerText(),/Checking claims/);
     assert.notEqual(await p.locator('.exam-next [data-action="academic-start"]').getAttribute('data-value'),'roof-v1');
+    await skip();await go('guide-replay');
+    await steps.selectOption('tab-history');await ready(p);
+    assert.match(await p.locator('#guide-tour-copy').innerText(),/Xem bài làm/);
+    await skip();await go('section-tab','history');
+    await p.locator('[data-guide-topic=exam-history] [data-guide-jump]').waitFor();
+    assert.ok(await p.locator('.exam-records [data-action=academic-record][data-guide-target]').isVisible());
+    await skip();
     await go('library');await skip();await go('course-vocabulary');
     const word=p.locator('.vocabulary-list li').filter({hasText:'damp'});
     assert.match(await word.innerText(),/A garden above the library/);assert.match(await word.locator('blockquote').innerText(),/stayed damp/);

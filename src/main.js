@@ -369,7 +369,10 @@ async function rememberGuide(topic,state='completed'){
  ui.guideReplay=null;
 }
 function currentGuideStep(topic){
- if(hasScreenTour(topic))return tourStep(topic,tourPosition,app);
+ if(hasScreenTour(topic)){
+  const origin=tourOrigin?.tab?document.getElementById(tourOrigin.tab):app.querySelector('[data-tabs] [aria-selected=true]');
+  return tourStep(topic,tourPosition,app,origin);
+ }
  return guideStep({topic,kids:ui.screen==='mission'&&!ui.studySession&&profile.settings.mode==='kids',answer:ui.answer,activity:currentActivity(),stage:ui.screen==='mission'?ui.stage:null,feedback:['mission','quick'].includes(ui.screen)?ui.feedback:null,moved:ui.guideOrderFor===ui.activity,workshopSelected:ui.workshopSelected,little:ui.little,memory:ui.memory});
 }
 function introducePage(topic,owner){
@@ -397,7 +400,7 @@ function closePageTour(bubble){
  ui.guideReplay=null;tourOrigin=null;tourPosition=0;
  coachCleanup();coachCleanup=()=>{};bubble.remove();
 }
-function renderGuidance(previousCoach,automatic=false){
+function renderGuidance(previousCoach,automatic=false,resolvedStep){
  if(atlasTour&&atlasTour.owner!==profile?.id)atlasTour=null;
  const topic=atlasTour?null:guideTopic(),tour=hasScreenTour(topic);
  const scope=tour?introductionKey(topic,{path:pathState,track:academic.track,
@@ -412,7 +415,7 @@ function renderGuidance(previousCoach,automatic=false){
  if(!topic||ui.responseValidation||errorDialog)return;
  const shown=automatic||tourOrigin?.automatic||ui.guideReplay===topic||ui.guideCelebrate===topic||((!tour||topic==='home')&&guideStatus(events,topic)==='new');
  // A dormant launcher needs one eligible target, not layout for every step.
- const step=tour&&!shown?tourEntry(topic,app):currentGuideStep(topic);
+ const step=tour&&!shown?tourEntry(topic,app):resolvedStep??currentGuideStep(topic);
  const fallback={
   pictures:'.picture-options:has(button:not(:disabled))',
   'picture-explore':'.little-flashcard button'
@@ -444,7 +447,15 @@ function renderGuidance(previousCoach,automatic=false){
   tourOrigin={owner,topic,scope,automatic,screen:ui.screen,y:scrollY,tab:app.querySelector('[data-tabs] [aria-selected="true"]')?.id};
   if(scope&&ui.guideReplay===topic)introductions.remember();
  }
- if(tour){studyMeter.enter(null);revealTab(target);}
+ if(tour){
+  tourPosition=step.index;
+  studyMeter.enter(null);
+  // A preview changes only the visible panel. Going back to a step above
+  // the tabs must also restore the starting panel, even on a direct jump.
+  if(target.matches('[role=tab]'))selectTab(target);
+  else if(target.closest('.section-panel'))revealTab(target);
+  else if(tourOrigin.tab)selectTab(document.getElementById(tourOrigin.tab));
+ }
  const undoPreview=helpPage&&guideBook.previewHelpAnswer(target);
  app.querySelector('main').insertAdjacentHTML('beforeend',guideView({topic,automatic:tourOrigin?.automatic,language:language(),help:ui.guideReplay===topic,variant:ui.screen==='little'?ui.little?.mode:null,request:topic==='workshop'?app.querySelector('.workshop-brief')?.textContent:null,step}));
  const bubble=app.querySelector('[data-guide-topic]');
@@ -465,8 +476,8 @@ function refreshGuidance({preserveViewport=false}={}){
  // Further keystrokes within one step do not rebuild its overlay or restart motion.
  if(old&&old.dataset.guideTopic===topic&&old.dataset.guideStep===(step?.id??'start'))return;
  coachCleanup();coachCleanup=()=>{};old?.remove();
- // Keep the active editor/caret and viewport. No full view redraw while typing.
- renderGuidance(previous);
+ // Keep the active editor/caret and viewport. Do not measure each stop again.
+ renderGuidance(previous,false,step);
 }
 const currentPlacementPool=()=>placementPool(pack,ui.placementMethod??NEW_PLACEMENT_METHOD);
 const currentSavedPlacement=()=>savedPlacement(events,{pack,activities:content().activities,grade:assess});
@@ -1947,10 +1958,11 @@ async function action(name,el){
   coachCleanup();coachCleanup=()=>{};old?.remove();renderGuidance();
   app.querySelector('[data-guide-forward], [data-guide-topic] .guide-actions button')?.focus({preventScroll:true});return;
  }
- if(name==='guide-next'||name==='guide-back'){
-  const topic=guideTopic(),step=currentGuideStep(topic);
-  if(!step?.tour||el.dataset.value!==topic||!app.querySelector('[data-guide-mode="tour"]'))return;
-  tourPosition=Math.max(0,Math.min(step.total-1,step.index+(name==='guide-next'?1:-1)));
+ if(name==='guide-next'||name==='guide-back'||name==='guide-jump'){
+  if(!tourOrigin||el.dataset.value!==tourOrigin.topic||!app.querySelector('[data-guide-mode="tour"]'))return;
+  const index=name==='guide-jump'?el.selectedIndex:tourPosition+(name==='guide-next'?1:-1);
+  if(index<0||index===tourPosition)return;
+  tourPosition=index;
   refreshGuidance();
   const next=app.querySelector(name==='guide-back'?'[data-action="guide-back"]':'[data-guide-forward]');
   (next??app.querySelector('[data-guide-forward]'))?.focus({preventScroll:true});return;
@@ -2325,6 +2337,7 @@ app.addEventListener('toggle',e=>{if(e.target.classList?.contains('cloud-panel')
 const handleChange=e=>run(async()=>{
  const el=e.target;
  if(ui.screen==='help'&&el.matches('[data-help-group]')){guideBook.handleUserGuide(el,helpFilter);return;}
+ if(el.hasAttribute('data-guide-jump')){await action('guide-jump',el);return;}
  if(el.hasAttribute('data-tour-jump')){await tourAction('atlas-jump',el.value);return;}
  if(el.hasAttribute('data-exam-type-picker')){await action('academic-type',{dataset:{value:el.value}});return;}
  if(el.hasAttribute('data-little-topic')){ui.littleTopic=Number(el.value);return;}
@@ -2348,6 +2361,7 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden)introducti
 // Native controls don't pass through action(). Let learners use the lit control
 // immediately, without replacing the form, resetting audio, or moving focus.
 function yieldPageTour(event){
+ if(event.target.closest('[data-guide-mode]'))return;
  const help=tourOrigin?.topic==='help-page';
  // Opening the highlighted explanation also ends a manually replayed tour.
  const explaining=event.type==='click'&&event.target.closest('[data-guide-group] summary[data-guide-target]');
@@ -2366,7 +2380,7 @@ document.addEventListener('selectionchange',()=>{
 });
 app.addEventListener('change',event=>{
  if(event.target.matches('[data-auto-tours]')&&profile){introductions.setEnabled(profile.id,event.target.checked);return;}
- if(event.target.matches('[data-help-group],[data-tour-jump],[data-exam-type-picker],[data-little-topic],[data-studio-item],[data-scene-filter],[data-setting],[data-journey],[data-match],[data-check]'))handleChange(event);
+ if(event.target.matches('[data-help-group],[data-tour-jump],[data-guide-jump],[data-exam-type-picker],[data-little-topic],[data-studio-item],[data-scene-filter],[data-setting],[data-journey],[data-match],[data-check]'))handleChange(event);
 });
 importInput.addEventListener('change',handleChange);
 app.addEventListener('compositionend',e=>{

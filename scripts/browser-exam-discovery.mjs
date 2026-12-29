@@ -36,7 +36,27 @@ export async function verifyExamDiscovery({newContext,observe,ready,noError,axe,
     const attempts=async()=> (await activity()).filter(name=>/^academic-(open|practice|resume)-|^path-plan-/.test(name));
     const before=await attempts();
     await page.locator('[data-guide-target][data-exam-lesson][data-value="ielts-intro"]').waitFor();
-    await shoot('beginner');await skip();
+    await shoot('beginner');
+    const chapters=page.locator('[data-guide-jump]');
+    for(const key of ['checks','history','plan']){
+      await chapters.selectOption('tab-'+key);await ready(page);
+      await page.locator('#tab-exam-ielts-'+key+'[aria-selected=true][data-guide-target]').waitFor();
+      assert.equal(await page.locator('[data-guide-topic=exam-lessons]').count(),1);
+      if(key==='history'){
+        assert.match(await page.locator('#guide-tour-copy').innerText(),/after you submit/);
+        await page.locator('.tour-close').hover();
+        const hint=page.locator('#atlas-action-tip');
+        await hint.waitFor();
+        assert.ok(await hint.evaluate(node=>{
+          const tip=node.getBoundingClientRect();
+          return ['.coach-popover','.coach-shade'].every(selector=>{
+            const box=document.querySelector(selector).getBoundingClientRect();
+            return tip.bottom<=box.top||tip.top>=box.bottom;
+          });
+        }),'Close hint must leave the highlighted section and the guide readable');
+      }
+    }
+    await skip();
     assert.ok(await page.locator('#tab-exam-ielts-lessons[aria-selected=true]').isVisible());
     assert.equal(await filter.isVisible(),false);
     await shoot('lessons');await axe('First exam lesson',page);

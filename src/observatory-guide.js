@@ -45,10 +45,13 @@ export function observatoryGuide(root,ui){
   if(!bubble)origin=scrollY;
   const previous=captureCoach(bubble);
   close();index=position;
-  const step={...steps[index],tour:true,index,total:steps.length};
+  const step={...steps[index],tour:true,index,total:steps.length,chapters:steps};
   root.insertAdjacentHTML('beforeend',guideView({topic:'observatory',language:ui.lang,automatic,step}));
   bubble=root.querySelector('[data-guide-topic]');
   bubble.dataset.guideStep=step.id;
+  bubble.querySelector('[data-guide-jump]')?.addEventListener('change',event=>{
+   show(steps.findIndex(item=>item.id===event.target.value),automatic);
+  });
   unmount=mountSpotlight({root,target:step.target,bubble,previous,upcoming:steps[index+1],onEscape:()=>close(true)});
   bubble.querySelector('[data-guide-forward]').focus({preventScroll:true});
   return !bubble.hidden;

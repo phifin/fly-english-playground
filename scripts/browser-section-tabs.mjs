@@ -34,6 +34,23 @@ export async function verifySectionTabs({newContext,observe,ready,noError,axe,ba
   await at('#panel-home-games').waitFor();await ready(page);await panel('home','games');
   await go('library');await tab('level');await panel('study','level');await tab('subjects');
   await go('academic-track','toefl');await panel('exam-toefl','lessons');
+  const jump=async id=>{
+   await at('[data-guide-jump]').selectOption(id);await ready(page);
+   await at('[data-guide-step="'+id+'"]').waitFor();
+  };
+  // Starting at the first lesson should introduce every tab without
+  // requiring a learner to guess which one has its own tour.
+  await at('[data-guide-topic="exam-lessons"][data-guide-automatic]').waitFor();
+  await jump('tab-practice');
+  for(const key of ['practice','checks','history','plan']){
+   if(key!=='practice')await go('guide-next');
+   await panel('exam-toefl',key);
+   assert.ok(await at('#tab-exam-toefl-'+key+'[data-guide-target]').isVisible());
+   assert.equal(await at('#guide-tour-title').innerText(),await at('#tab-exam-toefl-'+key+' span').innerText());
+   assert.equal(await at('[data-guide-target]').count(),1);
+   if(key==='history')assert.match(await at('#guide-tour-copy').innerText(),/sau khi nộp bài/);
+  }
+  await go('guide-complete');await panel('exam-toefl','lessons');
   await tab('practice');await panel('exam-toefl','practice');
   const query=at('.exam-filters input[type=search]');
   await query.fill('campus');
@@ -63,8 +80,17 @@ export async function verifySectionTabs({newContext,observe,ready,noError,axe,ba
   await at('[data-guide-step="find"]').waitFor();
   assert.equal(await query.getAttribute('data-guide-target')!==null,true);
   await go('guide-next');await at('[data-guide-step="type"]').waitFor();
-  await go('guide-next');await panel('exam-toefl','checks');
+  await go('guide-next');await at('[data-guide-step="status"]').waitFor();
+  await jump('tab-checks');await panel('exam-toefl','checks');
+  await go('guide-next');await panel('exam-toefl','history');
+  await go('guide-back');await panel('exam-toefl','checks');
   await go('guide-skip');await panel('exam-toefl','practice');
+  assert.equal(await query.inputValue(),'campus');
+  await tab('plan');await go('guide-replay');await jump('target');
+  assert.ok(await at('[name=target][data-guide-target]').isVisible());
+  await jump('tab-lessons');await panel('exam-toefl','lessons');
+  await page.keyboard.press('Escape');await ready(page);await panel('exam-toefl','plan');
+  assert.equal(await target.inputValue(),'Academic vocabulary');
   assert.equal(await query.inputValue(),'campus');
   await go('guidance-language','en');
   await page.setViewportSize({width:320,height:568});await page.evaluate(()=>document.documentElement.style.fontSize='125%');

@@ -127,10 +127,6 @@ main .panel > .settings-grid { margin-block: 1.35rem; gap: 1.25rem; }
   #app .mode-card.chosen .mode-icon { color: HighlightText; background: Highlight; }
 }
 #app .product-tour .tour-heading > .guide-portrait { flex:0 0 2rem; width:2rem; height:2.25rem; }
-#app .product-tour .tour-chapters { position:relative; padding:.25rem .45rem; min-height:44px; border-radius:.65rem; }
-#app .product-tour .tour-chapters:has(:focus-visible) { outline:3px solid #285c78; outline-offset:2px; }
-#app .product-tour .tour-chapters:is(:hover,:focus-within) { background:#e8eedf; }
-#app .product-tour [data-tour-jump] { position:absolute; inset:0; width:100%; min-width:0; height:100%; margin:0; opacity:0; cursor:pointer; }
 
 main :is(button.back-link,button.text-button):active { background:#dce7d7; }
 main :is(button.back-link,button.text-button):disabled { cursor:default; }

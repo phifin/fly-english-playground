@@ -536,3 +536,9 @@ body:has(.exam-rehearsal) main#main {padding-block-start:1rem}
 }
 .exam-track-heading .exam-parts {white-space:nowrap}
 .exam-library-title .exam-basics-link {padding:.45rem 0; min-height:44px; margin:0; font-weight:700; text-align:left}
+
+/* The same compact step picker works in page tours and Explore Atlas. */
+#app .screen-tour .tour-chapters { position:relative; min-width:0; padding:.15rem .25rem; min-height:44px; border-radius:.65rem; }
+#app .screen-tour .tour-chapters:has(:focus-visible) { outline:3px solid #285c78; outline-offset:2px; }
+#app .screen-tour .tour-chapters:is(:hover,:focus-within) { background:#e8eedf; }
+#app .screen-tour .tour-chapters select { position:absolute; inset:0; width:100%; min-width:0; height:100%; margin:0; opacity:0; cursor:pointer; }

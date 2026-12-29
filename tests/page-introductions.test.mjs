@@ -3,6 +3,7 @@ import test from 'node:test';
 import {readFileSync} from 'node:fs';
 import {courseGuides,studioGuides,panelGuides,pageTopic} from '../src/page-guide.js';
 import {hasScreenTour,tourStep} from '../src/screen-tour.js';
+import {addSectionPreviews} from '../src/tour-sections.js';
 import {taskTours} from '../src/task-tours.js';
 import {GUIDE_TOPICS} from '../src/entry-policy.js';
 import {introductionKey,pageIntroductions} from '../src/page-introductions.js';
@@ -36,6 +37,35 @@ test('every registered screen has a first-visit tour or an interactive activity 
  for(const [tab,name] of Object.entries(panelGuides)){
   const screen=tab.split('-')[1];
   assert.equal(topic(screen,{tab}),name,tab);guided(name);
+ }
+});
+test('each section can introduce all its siblings from any starting tab, once each',()=>{
+ const groups={
+  'exam-ielts':['lessons','practice','checks','history','plan'],home:['study'],study:['subjects'],
+  everyday:['lessons'],progress:['overview'],review:['due'],account:['account'],goals:['goal'],
+  offline:['downloads'],settings:['learn'],family:['progress']
+ };
+ for(const id of Object.keys(panelGuides)){
+  const [,group,key]=id.split('-');
+  groups[group].push(key);
+ }
+ for(const [group,keys] of Object.entries(groups)){
+  const list={dataset:{tabs:group},parentElement:{querySelector:()=>null}};
+  list.children=keys.map(value=>({
+   id:'tab-'+group+'-'+value,dataset:{value},querySelector:()=>({textContent:value}),
+   closest:selector=>selector==='[data-tabs]'?list:null
+  }));
+  for(const origin of list.children){
+   const stops=[];
+   addSectionPreviews(stops,origin);
+   const others=list.children.filter(tab=>tab!==origin);
+   assert.deepEqual(stops.map(s=>s.target.id),others.map(t=>t.id),origin.id);
+   for(const s of stops)assert.ok(s.copy[0]&&s.copy[1],s.id);
+   const covered=others[0];
+   const local=[{target:{closest:selector=>selector==='[role=tab]'?covered:null}}];
+   addSectionPreviews(local,origin);
+   assert.deepEqual(local.slice(1).map(s=>s.target.id),others.slice(1).map(t=>t.id),origin.id);
+  }
  }
 });
 test('a tour follows the task, never an individual search, answer or lesson id',()=>{
@@ -87,7 +117,9 @@ test('new tours have a bilingual explanation for each visible step and omit abse
  const root=lesson(/./);
  for(const name of new Set([...Object.keys(taskTours),...Object.values(courseGuides),...Object.values(studioGuides)])){
   const {total}=tourStep(name,0,root);
-  if(taskTours[name])assert.equal(total,taskTours[name].length,name);
+  const {chapters}=tourStep(name,0,root);
+  assert.equal(new Set(chapters.map(step=>step.id)).size,total,name);
+  for(const step of taskTours[name]??[])assert.ok(chapters.some(c=>c.id===step.id),name+' '+step.id);
   for(let i=0;i<total;i++){
    const {title,copy}=tourStep(name,i,root);
    assert.ok(title[0]&&title[1]&&copy[0]&&copy[1],name);

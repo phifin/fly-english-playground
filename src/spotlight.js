@@ -211,7 +211,11 @@ export function mountSpotlight({root,target,bubble,onEscape,revealTarget=true,pr
   // In landscape or beside a keyboard, the space on the clear side of
   // the target may be shorter than an ordinary coach. Keep its controls
   // scrollable rather than overlapping the answer or drawing off-screen.
-  const available=Math.max(above,below);
+  // At large text sizes, keep a visible tab row tappable. If a full
+  // explanation cannot fit above the tabs, use the space below the target
+  // when it can show the controls and at least one line of guidance.
+  const keepTabs=tour&&!context&&coversTabs&&tabs.top-remaining<viewport.top+bubble.scrollHeight+24&&below>=160;
+  const available=keepTabs?below:Math.max(above,below);
   const left=r.left-viewport.left,rightSpace=viewport.left+viewport.width-r.right;
   const nextToAnswer=answerActions&&rightSpace>=width+24;
   const preferBeside=context||((tour||topic==='workshop')&&available<bubble.scrollHeight);

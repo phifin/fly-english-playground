@@ -23,10 +23,17 @@ const guidance={
 export function guideView({topic,automatic=false,language='en',complete=false,help=false,variant=null,request=null,step=null}={}){
  const t=(en,vi)=>language==='vi'?vi:en;
  if(step?.tour){
+  const menu=step.chapters?.length>=3;
   const offerSkip=automatic&&step.index===0&&step.total>1;
   const advance=step.index===step.total-1?'guide-complete':'guide-next';
   return `<aside class="guide-bubble screen-tour" data-guide-mode="tour"${automatic?' data-guide-automatic':''} data-guide-topic="${topic}" aria-label="${t('Page tour','Hướng dẫn trang này')}">
-    <div class="tour-heading">${guidePortrait()}<div>${step.total>1?`<span class="guide-step-count">${t('Page tour ·','Bước')} ${step.index+1}/${step.total}</span>`:''}<strong id="guide-tour-title">${t(...step.title)}</strong></div></div>
+    <div class="tour-heading">${guidePortrait()}<div${menu?' class="tour-chapters"':''}>
+      ${step.total>1?`<span class="guide-step-count">${menu?t('Jump to','Chọn bước'):t('Step','Bước')} ${step.index+1}/${step.total}${menu?' ⌄':''}</span>`:''}
+      <strong id="guide-tour-title">${esc(t(...step.title))}</strong>
+      ${menu?`<select data-guide-jump data-value="${topic}" aria-label="${t('Jump to a step on this page','Chọn bước hướng dẫn trên trang này')}">
+        ${step.chapters.map(({id,title},i)=>`<option value="${esc(id)}"${i===step.index?' selected':''}>${i+1}. ${esc(t(...title))}</option>`).join('')}
+      </select>`:''}
+    </div></div>
     ${offerSkip?'':`<button type="button" class="tour-close" data-action="guide-skip" data-value="${topic}" aria-label="${t('Close tour','Đóng hướng dẫn')}"><span aria-hidden="true">×</span></button>`}
     <p id="guide-tour-copy">${guideText(t(...step.copy))}</p><div class="tour-actions">
     ${offerSkip?`<button type="button" data-action="guide-skip" data-value="${topic}">${t('Skip','Bỏ qua')}</button>`:''}
