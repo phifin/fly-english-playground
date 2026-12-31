@@ -44,6 +44,10 @@ export async function verifyOfflineResume({context,page,base,directory,ready,act
   assert.equal(await stories.locator('.offline-ready').count(),0);
   await screenshot('paused');
   const profile=await page.evaluate(()=>localStorage.getItem('atlas-active-profile'));
+  const sdkRequest=r=>r.url().startsWith('https://www.gstatic.com/firebasejs/');
+  const offlineSdk=[];
+  const recordSdk=r=>{if(sdkRequest(r))offlineSdk.push(r.url());};
+  page.on('request',recordSdk);
   await page.reload();await ready(page);
   assert.equal(await page.evaluate(()=>localStorage.getItem('atlas-active-profile')),profile);
   await openDownloads();
@@ -54,7 +58,16 @@ export async function verifyOfflineResume({context,page,base,directory,ready,act
    return Promise.all(['crow-and-pitcher','lion-and-mouse','north-wind'].map(async id=>Boolean(await cache.match(new URL('assets/narration/'+id+'.mp3',document.baseURI).href))));
   });
   assert.deepEqual(kept,[true,false,false]);
-  await context.setOffline(false);await act('offline-download','stories');
+  page.off('request',recordSdk);
+  assert.deepEqual(offlineSdk,[],'An offline reload must not attempt to import Firebase');
+  const enabled=await page.evaluate(async()=>(await import('./public-config.js')).cloudConfig.enabled);
+  const restored=enabled?['app','auth','firestore-lite'].map(name=>
+   page.waitForEvent('requestfinished',{predicate:r=>sdkRequest(r)&&r.url().endsWith('/firebase-'+name+'.js')})
+  ):[];
+  await context.setOffline(false);
+  await Promise.all(restored);
+  if(enabled)check('An offline reload deferred the account SDK until the connection returned.');
+  await act('offline-download','stories');
   await stories.locator('.offline-ready').waitFor();
   await screenshot('ready');
   await context.setOffline(true);

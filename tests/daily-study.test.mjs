@@ -89,6 +89,9 @@ test('finished games, listening and course work share the same date without inve
  for(const language of ['en','vi']){
   const view=weekView(log,3,language,midnight);
   assert.equal(view.match(/data-action="study-date"/g).length,7);
+  const days=[...view.matchAll(/aria-label="([^"]+)" aria-pressed="(?:true|false)"[^>]*>\s*<span>([^<]+)<\/span> <b>(\d+)<\/b>/g)];
+  assert.equal(days.length,7);
+  for(const [,name,weekday,date] of days)assert.ok(name.startsWith(weekday+' '+date+' '),name);
   assert.match(view,/data-day-lessons>4</);
   assert.match(view,/data-day-questions>3</);
  }

@@ -2033,7 +2033,7 @@ async function action(name,el){
  if(name==='picture-next'){if(ui.pictureFeedback!=='found')return;ui.pictureIndex++;ui.pictureFeedback=null;render(true);return;}
  if(name==='picture-restart'){ui.pictureIndex=0;ui.pictureFound=[];ui.pictureFeedback=null;render(true);return;}
  if(name==='profiles'){ui.entering=false;await navigate('profiles');return;}
- if(['home','family','atlas','library','adventures','journal','review','settings','account'].includes(name)){await navigate(name);if(name==='settings')cloud.prepare?.().catch(reportError);return;}
+ if(['home','family','atlas','library','adventures','journal','review','settings','account'].includes(name)){await navigate(name);if(name==='settings'&&navigator.onLine!==false)cloud.prepare?.().catch(reportError);return;}
  if(name==='choose-profile'){ui.discovery=null;await saveDraft();await selectProfile(el.dataset.id);render(true);return;}
  if(name==='dependent'){await selectProfile(el.dataset.id);ui.screen='journal';render(true);return;}
  if(name==='mode'){await saveDraft();profile=await store.updateProfile(profile.id,{settings:{mode:el.dataset.value}});setPreferences();render();return;}
@@ -2356,7 +2356,7 @@ app.addEventListener('compositionend',e=>{if(e.target.dataset.answer&&!ui.submit
 app.addEventListener('focusout',e=>{if(e.target.matches('[data-answer="gap"],[data-answer="writing"]'))requestAnimationFrame(()=>{if(!ui.busy&&!document.activeElement?.matches('[data-answer="gap"],[data-answer="writing"]'))refreshGuidance();});});
 app.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.isComposing&&e.target.dataset.answer==='gap'&&!ui.feedback){e.preventDefault();run(()=>ui.screen==='placement'?action('placement-next',e.target):submit());}});
 app.addEventListener('keydown',e=>{const direction={ArrowUp:'N',ArrowRight:'E',ArrowDown:'S',ArrowLeft:'W'}[e.key];if(direction&&e.target.closest('.expedition-grid')){e.preventDefault();run(async()=>{await action('world-move',{dataset:{value:direction}});app.querySelector('.world-cell.nim-here')?.focus({preventScroll:true});});}});
-app.addEventListener('toggle',e=>{if(e.target.classList?.contains('cloud-panel')&&app.contains(e.target)){const opening=e.target.open&&!ui.showCloud;ui.showCloud=e.target.open;if(opening)cloud?.prepare().catch(reportError);}},true);
+app.addEventListener('toggle',e=>{if(e.target.classList?.contains('cloud-panel')&&app.contains(e.target)){const opening=e.target.open&&!ui.showCloud;ui.showCloud=e.target.open;if(opening&&navigator.onLine!==false)cloud?.prepare().catch(reportError);}},true);
 const handleChange=e=>run(async()=>{
  const el=e.target;
  if(ui.screen==='help'&&el.matches('[data-help-group]')){guideBook.handleUserGuide(el,helpFilter);return;}
@@ -2583,7 +2583,16 @@ async function boot(){
   if(active&&profiles.some(p=>p.id===active))await selectProfile(active);else ui.screen='profiles';
   if(!profile)setPreferences();
   render(true);
-  if(ui.cloudStatus.configured)cloud.restoreSession().catch(()=>{});
+  // Failed dynamic imports can stay rejected for the lifetime of a page.
+  // A cold offline start must leave the SDK untouched until reconnection.
+  if(ui.cloudStatus.configured){
+   const restore=()=>{
+    const state=cloud.status();
+    if(state.state==='signed-out'&&!state.authReady)cloud.restoreSession().catch(()=>{});
+   };
+   if(navigator.onLine===false)window.addEventListener('online',restore,{once:true});
+   else restore();
+  }
   registerOffline({
    onReady:()=>{ui.offlineReady=true;if(ui.screen==='settings'||ui.screen==='offline')renderBackground();},
    onUpdate:update=>{ui.updateReady=true;updates.offer(update);},

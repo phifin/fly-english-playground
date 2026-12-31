@@ -173,7 +173,7 @@ export function weekView(log,weekly,language,selected=null,tracking=false){
  let end=today;
  while(day<shiftDay(end,-6))end=shiftDay(end,-7);
  const week=studyWeek(log,end),n=week.filter(d=>d.active).length;
- const fullDate=new Intl.DateTimeFormat(language,{month:'long',day:'numeric',year:'numeric'});
+ const fullDate=new Intl.DateTimeFormat(language==='en'?'en-GB':language,{month:'long',day:'numeric',year:'numeric'});
  const shortDate=new Intl.DateTimeFormat(language,{month:language==='vi'?'2-digit':'short',day:'2-digit'});
  const format=new Intl.DateTimeFormat(language,{weekday:'short'});
  const row=week.find(r=>r.date.getTime()===day);
@@ -182,8 +182,8 @@ export function weekView(log,weekly,language,selected=null,tracking=false){
   const status=active?t('Studied','Đã học'):t('No recorded activity','Chưa ghi nhận hoạt động');
   const key=date.getTime();
   return `<li class="${active?'studied':''}"><button type="button" data-action="study-date" data-value="${key}"
-   aria-label="${fullDate.format(date)} · ${status}" aria-pressed="${key===day}" ${key===today?'aria-current="date"':''}>
-   <span>${weekday}</span><b>${date.getDate()}</b><span aria-hidden="true">${active?'✓':'·'}</span></button></li>`;
+   aria-label="${weekday} ${fullDate.format(date)} · ${status}" aria-pressed="${key===day}" ${key===today?'aria-current="date"':''}>
+   <span>${weekday}</span> <b>${date.getDate()}</b><span aria-hidden="true">${active?'✓':'·'}</span></button></li>`;
  }).join('');
  const total=week.reduce((s,d)=>s+d.seconds,0);
  const number=(n,label,key)=>`<div><dt>${label}</dt><dd data-day-${key}>${n}</dd></div>`;
