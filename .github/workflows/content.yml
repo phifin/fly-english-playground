@@ -1,0 +1,76 @@
+name: Publish Atlas content
+on:
+  workflow_dispatch:
+    inputs:
+      scope:
+        description: Static asset set (pilot is only for initial setup)
+        type: choice
+        required: true
+        options: [pilot, full]
+        default: full
+  workflow_call:
+    inputs:
+      release_id:
+        type: string
+        required: true
+    secrets:
+      CLOUDFLARE_API_TOKEN:
+        required: true
+      CLOUDFLARE_ACCOUNT_ID:
+        required: true
+
+permissions:
+  contents: read
+concurrency:
+  group: atlas-static-content
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    if: github.repository == 'phifin/fly-english-playground' && github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 18
+    env:
+      SCOPE: ${{ inputs.scope || 'full' }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with:
+          node-version: '24'
+          package-manager-cache: false
+      - name: Rebuild only reviewed public material and compare identities
+        id: content
+        env:
+          EXPECTED: ${{ inputs.release_id }}
+        run: |
+          node scripts/check-credentials.mjs
+          npm ci --ignore-scripts --no-fund --no-audit
+          node scripts/catalogue/register.mjs inspect > /dev/null
+          node scripts/release-inventory.mjs > /dev/null
+          node scripts/build.mjs
+          node -e "if(process.env.EXPECTED && require('./dist/build-report.json').releaseId !== process.env.EXPECTED) throw Error('Pages and content releases differ')"
+          node --test tests/static-content.test.mjs
+          node scripts/edge/static.mjs stage "$SCOPE" "$RUNNER_TEMP/atlas-static"
+          state=$(node scripts/edge/static.mjs compare "$SCOPE")
+          echo "state=$state" >> "$GITHUB_OUTPUT"
+      - name: Prepare isolated pinned publisher
+        if: steps.content.outputs.state == 'changed'
+        run: |
+          npm ci --prefix scripts/edge --ignore-scripts --no-fund --no-audit
+          npm audit --prefix scripts/edge --omit=dev --audit-level=high
+          # A manual re-run of an old commit must not replace the current library.
+          test "$(git ls-remote https://github.com/phifin/fly-english-playground.git refs/heads/main | cut -f1)" = "$GITHUB_SHA"
+      - name: Publish static assets to the existing atlas-content Worker
+        if: steps.content.outputs.state == 'changed'
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          WRANGLER_SEND_METRICS: 'false'
+          WRANGLER_HIDE_BANNER: 'true'
+        run: |
+          test -n "$CLOUDFLARE_API_TOKEN" && test -n "$CLOUDFLARE_ACCOUNT_ID" || exit 1
+          node scripts/edge/node_modules/wrangler/bin/wrangler.js deploy --config "$RUNNER_TEMP/atlas-static/wrangler.json"
+      - name: Read back public assets and verify SHA-256 and CORS
+        run: node scripts/edge/static.mjs verify "$SCOPE"
