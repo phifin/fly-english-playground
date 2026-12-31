@@ -1,3 +1,4 @@
+import {transform} from 'esbuild';
 import {searchCatalogue} from './search-catalogue.mjs';
 import {verifyEducation} from './check-education.mjs';
 import {publication,anchor} from './catalogue/publish.mjs';
@@ -150,7 +151,15 @@ export async function build({ sourceRoot = defaultRoot, config = null } = {}) {
     const module='src/catalogue.js';
     files.set(module,Buffer.from(files.get(module).toString().replace('__ATLAS_CONTENT_DIGEST__',hash(published.document))));
   }
-  if(published)await bundleModules(files);
+  if(published){
+    // Keep the classic service worker self-contained and release-bound.
+    // It uses exactly the same integrity and fallback policy as the page.
+    const delivery=await transform(files.get('src/content-delivery.js').toString(),{
+      format:'iife',globalName:'AtlasDelivery',minify:true,target:'es2022'
+    });
+    files.set('sw.js',Buffer.from(delivery.code+files.get('sw.js').toString()));
+    await bundleModules(files);
+  }
   bundleInterfaceStyles(files);
   const startup=published?prepareStartup(files):new Set();
   const releaseId = hash([...files].map(([path, body]) => `${path}:${hash(body)}`).join('\n')).slice(0, 20);

@@ -59,6 +59,23 @@ async function downloadResource(entry, priority) {
   return download();
 }
 
+// The cache and audio range handler keep the original same-origin keys.
+async function checkedResource(entry,priority){
+  if(!installWithShell(entry)&&typeof AtlasDelivery!=='undefined'){
+    const path=AtlasDelivery.libraryPath(entry);
+    const data=await AtlasDelivery.mirrorBytes(SCOPE.href,path,entry.sha256,entry.bytes);
+    if(data?.byteLength===entry.bytes){
+      return new Response(data,{headers:{
+        'Content-Type':entry.path.endsWith('.mp3')?'audio/mpeg':'application/json',
+        'Content-Length':String(data.byteLength),'X-Content-Type-Options':'nosniff'
+      }});
+    }
+  }
+  const local=await downloadResource(entry,priority);
+  if(!await matchesResource(local,entry))throw Error('Offline file failed integrity check: '+entry.path);
+  return local;
+}
+
 function unavailable() {
   return new Response('This saved atlas release is temporarily unavailable. Close every atlas tab, then reopen while connected to install a complete update. Your learner progress is still stored separately.', {
     status: 503,
@@ -94,8 +111,7 @@ self.addEventListener('install', event => {
             continue;
           }
           if(!installWithShell(entry))continue;
-          const resource=await downloadResource(entry,'low');
-          if(!await matchesResource(resource,entry))throw new Error(`Offline file failed integrity check: ${entry.path}`);
+          const resource=await checkedResource(entry,'low');
           await cache.put(url,resource);
         }
       }
@@ -163,8 +179,7 @@ self.addEventListener('message', event => {
           const file=files[cursor++];
           const url=new URL(file.path,SCOPE).href;
           if(!await cache.match(url)){
-            const response=await fetch(url,{cache:'no-store',credentials:'omit',redirect:'error'});
-            if(!await matchesResource(response,file))throw Error('Collection download interrupted.');
+            const response=await checkedResource(file);
             await cache.put(url,response);
           }
           port.postMessage({progress:{saved:++saved,total:files.length}});
@@ -236,8 +251,7 @@ self.addEventListener('fetch', event => {
       if (cached) return serveMedia(cached,range,entry.bytes);
       // A partial cache loss must never combine this release's shell with a
       // newer deployment's modules or content. Recover only the exact file.
-      const resource = await downloadResource(entry);
-      if (!await matchesResource(resource, entry)) return unavailable();
+      const resource = await checkedResource(entry);
       try { await cache.put(new URL(path, SCOPE).href, resource.clone()); } catch { /* A verified response still works when device caching is full. */ }
       return serveMedia(resource,range,entry.bytes);
     } catch { return unavailable(); }

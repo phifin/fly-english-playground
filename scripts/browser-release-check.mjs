@@ -1,3 +1,4 @@
+import {worker as contentHost,site as contentSite} from '../src/content-delivery.js';
 import {verifyLessonSearch} from './browser-lesson-search.mjs';
 import {verifySectionTabs} from './browser-section-tabs.mjs';
 import {verifyDrills} from './browser-drills.mjs';
@@ -163,7 +164,14 @@ try {
       reducedMotion: 'reduce', acceptDownloads: true, ...options });
     contexts.push(context);
     if (axePath) await context.addInitScript({ path: axePath });
-    context.on('request', request => { const url = new URL(request.url()); if (['http:', 'https:'].includes(url.protocol) && url.origin !== base.origin) external.push(url.origin); });
+    context.on('request', request => {
+      const url=new URL(request.url());
+      if(!['http:', 'https:'].includes(url.protocol)||url.origin===base.origin)return;
+      if(base.origin===contentSite&&url.origin===contentHost&&request.method()==='GET'&&
+        !url.search&&!url.hash&&!request.headers().referer&&!request.headers().authorization&&
+        /^\/(volumes\/[0-9a-f]{2}\/[0-9a-f]{64}\.(bin|mp3)|library\/[0-9a-f]{64}\.(json|mp3))$/.test(url.pathname))return;
+      external.push(url.origin);
+    });
     return context;
   }
   function observe(target) {

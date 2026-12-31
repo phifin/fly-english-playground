@@ -2,6 +2,12 @@
 
 The static site ships the registered Firebase Web App configuration for project `unfolding-atlas-phifin`. Firebase Authentication uses the browser API identifier to select the project. Firestore rules enforce the authenticated UID and family admission. Administrators, deployments and server integrations keep their credentials outside this client. [Firebase key management](https://firebase.google.com/docs/projects/api-keys)
 
+## Public content distribution
+
+The [static publisher](../.github/workflows/content.yml) uses `CLOUDFLARE_ACCOUNT_ID` and `CLOUDFLARE_API_TOKEN` only in the deploy step on the trusted main branch. Grant the token Editor access to the single `atlas-content` Worker. Rotate it through repository Actions secrets. Keep it out of public configuration, logs and build artifacts.
+
+Only reviewed public objects selected by [the inventory](../scripts/edge/static.mjs) may enter the static directory. CORS permits the Pages origin to read responses in a browser. Anyone can fetch the public files directly. No profile, attempt, raw review or export belongs there. The host sees ordinary network metadata including client IP and requested file hashes. The application verifies bytes against the edition on Pages before use.
+
 ## Verifying the reported browser key
 
 GitHub alert 1 points to `public-config.js` in commit `d289243a`. Its value matches the Pages release. A signed-out SDK project-config request identifies Google project 98369051475 and authorizes the Pages origin. The Firebase authorized-domain list covers the sign-in flow. Google Cloud’s API and application restrictions are separate controls. The December investigation had no authenticated Atlas cloud administrator. Key restrictions, current billing linkage, actual per-key usage, live rules revision and App Check enforcement need owner readback. GitHub marked the alert open, publicly leaked and of unknown validity. [Repository alert](https://github.com/phifin/fly-english-playground/security/secret-scanning/1) · [GitHub alert labels](https://docs.github.com/en/code-security/tutorials/remediate-leaked-secrets/evaluating-alerts)

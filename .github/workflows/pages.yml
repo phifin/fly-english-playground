@@ -180,9 +180,19 @@ jobs:
         with:
           path: dist
 
+  content:
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main' && github.repository == 'phifin/fly-english-playground'
+    needs: [build, firestore-rules]
+    uses: ./.github/workflows/content.yml
+    with:
+      release_id: ${{ needs.build.outputs.release_id }}
+    secrets:
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+
   deploy:
     if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
-    needs: [build, firestore-rules]
+    needs: [build, firestore-rules, content]
     runs-on: ubuntu-latest
     outputs:
       page_url: ${{ steps.deployment.outputs.page_url }}
@@ -229,6 +239,7 @@ jobs:
           ATLAS_BROWSER_CHANNEL: chrome
           ATLAS_MOBILE_ENGINES: chromium
         run: |
+          node scripts/browser-content-delivery.mjs
           node scripts/browser-books.mjs
           node scripts/sections/browser.mjs
           node scripts/browser-release-check.mjs

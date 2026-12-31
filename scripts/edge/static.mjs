@@ -8,8 +8,8 @@ import {gunzipSync} from 'node:zlib';
 import {setTimeout as wait} from 'node:timers/promises';
 import {isPublicRelative} from '../public-files.mjs';
 
-export const worker='https://atlas-content.nhuphivo.workers.dev';
-export const site='https://phifin.github.io';
+import {worker,site,libraryPath} from '../../src/content-delivery.js';
+export {worker,site};
 const sha=data=>createHash('sha256').update(data).digest('hex');
 const hex=/^[a-f0-9]{64}$/;
 const headers=`/*
@@ -65,8 +65,8 @@ export function inventory(dist, pilot=false) {
  }
  assert.equal(rows.reduce((n,[,size])=>n+size,0),storage.bytes);
  for(const f of manifest.files){
-  if(!f.collections||f.install||!/^(?:data\/published\/.+\.json|(?:assets|data\/published)\/.+\.mp3)$/.test(f.path))continue;
-  add(f.path,'library/'+f.sha256+'.'+f.path.split('.').at(-1),f.sha256,f.bytes);
+  const target=libraryPath(f);
+  if(target)add(f.path,target,f.sha256,f.bytes);
  }
  let assets=[...files.values()];
  if(pilot)assets=['bin','mp3','json'].map(ext=>{

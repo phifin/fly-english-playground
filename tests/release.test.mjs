@@ -7,6 +7,7 @@ import { createHash, webcrypto } from 'node:crypto';
 import vm from 'node:vm';
 import { staticDependencies } from '../scripts/offline-collections.mjs';
 import { build } from '../scripts/build.mjs';
+import { site, worker as contentHost } from '../src/content-delivery.js';
 import { publicPath, startServer, normalizeBasePath } from '../scripts/serve.mjs';
 import { contentSecurityPolicy, isPublicRelative } from '../scripts/public-files.mjs';
 
@@ -195,12 +196,36 @@ async function workerHarness(examDownload) {
   return { dispatch, request, stores, scope, offline: () => { networkEnabled = false; } };
 }
 
-test('every actual built asset is accepted by the offline worker manifest gate',async()=>{
+test('every actual built asset is accepted by the offline worker manifest gate',async t=>{
  const report=await build();
  const manifest=JSON.parse(await readFile(new URL('dist/offline-manifest.json',root),'utf8'));
  const context={URL,self:{registration:{scope:'https://example.test/family/'},addEventListener(){}}};
  vm.runInNewContext((await readFile(new URL('sw.js',root),'utf8')).replaceAll('__ATLAS_RELEASE_ID__',report.releaseId),context);
  assert.doesNotThrow(()=>context.validateManifest(manifest));
+ await t.test('the built worker serves exact audio ranges from the primary and fallback hosts',async()=>{
+  const scope=site+'/fly-english-playground/';
+  const file=manifest.files.find(f=>f.path.endsWith('.mp3')&&f.collections&&!f.install);
+  const audio=await readFile(new URL('dist/'+file.path,root));
+  const code=await readFile(new URL('dist/sw.js',root),'utf8');
+  const primary=contentHost+'/library/'+file.sha256+'.mp3';
+  for(const corrupt of [false,true]){
+   const requests=[];
+   const runtime={URL,Response,Uint8Array,AbortController,setTimeout,clearTimeout,crypto:webcrypto,
+    self:{registration:{scope},addEventListener(){}},
+    fetch:async(url,options)=>{
+     requests.push([url,options.credentials]);
+     return new Response(url===primary&&corrupt?Buffer.alloc(audio.length):audio);
+    }
+   };
+   vm.runInNewContext(code,runtime);
+   const response=await runtime.checkedResource(file);
+   const partial=await runtime.serveMedia(response,'bytes=2-17',file.bytes);
+   assert.equal(partial.status,206);
+   assert.deepEqual(Buffer.from(await partial.arrayBuffer()),audio.subarray(2,18));
+   const expected=corrupt?[primary,scope+file.path]:[primary];
+   assert.deepEqual(requests,expected.map(url=>[url,'omit']));
+  }
+ });
  for(const file of manifest.files.filter(f=>f.collections)){
   if(file.path.endsWith('.js')||file.path==='data/published/catalogue.json')assert.equal(file.install,true,file.path);
   if(file.path.endsWith('.mp3')||file.path.includes('/search/'))assert.ok(!file.install,file.path);

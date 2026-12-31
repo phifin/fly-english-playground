@@ -1,3 +1,4 @@
+import {worker,site,libraryPath} from '../src/content-delivery.js';
 import assert from 'node:assert/strict';
 import {fileURLToPath} from 'node:url';
 
@@ -5,7 +6,17 @@ import {fileURLToPath} from 'node:url';
 // response after the first has reached Cache Storage in this disposable context.
 export async function verifyOfflineResume({context,page,base,directory,ready,act,check}){
  const stories=page.locator('[data-offline-collection="stories"]');
- const file=new URL('assets/narration/lion-and-mouse.mp3',base).href;
+ const path='assets/narration/lion-and-mouse.mp3';
+ const file=new URL(path,base).href;
+ // On the public site interrupt the primary source before stalling the
+ // original download. The first recording must survive both failures.
+ let mirror;
+ if(base.origin===site){
+  const response=await context.request.get(new URL('offline-manifest.json',base).href);
+  const entry=(await response.json()).files.find(f=>f.path===path);
+  mirror=worker+'/'+libraryPath(entry);
+  await context.route(mirror,route=>route.abort('internetdisconnected'));
+ }
  let stalledRoute;
  const hold=route=>{stalledRoute=route;};
  const releaseRoutes=()=>context.unroute(file,hold);
@@ -74,6 +85,7 @@ export async function verifyOfflineResume({context,page,base,directory,ready,act
    check('The optional picture-book collection survived an offline reload. A pre-reader replayed one page and returned to that page from Home.');
   }
  }finally{
+  if(mirror)await context.unroute(mirror);
   if(stalledRoute)await stalledRoute.abort().catch(()=>{});
   await releaseRoutes();
   await context.setOffline(false);

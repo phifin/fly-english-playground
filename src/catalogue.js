@@ -1,3 +1,4 @@
+import {mirrorBytes,sha256 as digest} from './content-delivery.js';
 // Only public bytes enter these caches. A new shell binds a new directory hash.
 // A book's address, unlike a release number, survives unrelated changes.
 const release='__ATLAS_CONTENT_DIGEST__';
@@ -9,7 +10,6 @@ const urlFor=(sha,type='bin')=>{
  if(!hex.test(sha))throw Error('Invalid volume address');
  return './volumes/'+sha.slice(0,2)+'/'+sha+'.'+type;
 };
-const digest=async bytes=>Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',bytes)),v=>v.toString(16).padStart(2,'0')).join('');
 const cacheName=()=>`atlas-books:${new URL('.',document.baseURI).pathname}`;
 const sizes=[24*1024*1024,48*1024*1024];
 async function shelf(pinned=false){return caches.open(cacheName()+(pinned?'saved':'recent'));}
@@ -42,6 +42,10 @@ async function checked(path,sha,max){
   if(data.byteLength<=max&&await digest(data)===sha)return data;
   await cache.delete(url);
  }catch{/* Cache storage is optional. */}
+ if(path!==root){
+  const data=await mirrorBytes(new URL('.',document.baseURI).href,path.slice(2),sha,max);
+  if(data){void persist(url,data,false);return data;}
+ }
  let error;
  for(let trial=0;trial<2;trial++){
   const controller=new AbortController(),timeout=setTimeout(()=>controller.abort(),trial?11500:7000);

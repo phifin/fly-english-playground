@@ -22,7 +22,7 @@ The preserved P0 light-and-mirror sandbox is at `/observatory.html`.
 
 ## Kiến trúc hệ thống
 
-Atlas là **ứng dụng web tĩnh**. GitHub Pages phân phối mã và học liệu. Trình duyệt tìm bài, chấm câu trả lời, tính tiến độ và lưu lịch sử. Người học dùng được hồ sơ khách ngay trên thiết bị. Firebase phục vụ đăng nhập và đồng bộ khi người học liên kết tài khoản.
+Atlas là **ứng dụng web tĩnh**. GitHub Pages phân phối giao diện, danh mục gốc và bản dự phòng. Khi chưa có bản lưu trên máy, trình duyệt lấy các gói bài, bản ghi âm và tệp JSON tùy chọn từ [Cloudflare Static Assets](docs/scale-free.md), rồi kiểm tra mã SHA-256 trước khi sử dụng. Trình duyệt tìm bài, chấm câu trả lời, tính tiến độ và lưu lịch sử. Người học dùng được hồ sơ khách ngay trên thiết bị. Firebase phục vụ đăng nhập và đồng bộ khi người học liên kết tài khoản.
 
 ### 1. Các thành phần khi chạy
 
@@ -30,7 +30,11 @@ Sơ đồ mô tả bản phát hành khi service worker đã tiếp quản trang
 
 ```mermaid
 flowchart TB
-    site["GitHub Pages · dist/"] -->|Tệp tĩnh| app
+    site["GitHub Pages · dist/"] -->|Ứng dụng và danh mục| app
+    site -->|Dự phòng| lessons
+    site -->|Cài đặt và dự phòng| sw
+    edge["Cloudflare · atlas-content"] -->|Gói bài và MP3| lessons
+    edge -->|JSON và MP3 tùy chọn| sw
     subgraph browser["Trình duyệt"]
         app["index.html → main.js<br/>Điều hướng"]
         app --> finder["Tìm bài<br/>Web Worker"]
@@ -46,7 +50,7 @@ flowchart TB
     sync <--> firebase["Firebase Auth<br/>Firestore"]
     classDef service fill:#e6f0ed,stroke:#396859,color:#173d32
     classDef data fill:#fff2d9,stroke:#956833,color:#543712
-    class site,firebase,app service
+    class site,edge,firebase,app service
     class db,cache data
     style browser fill:transparent,stroke:#879b93
 ```
@@ -128,18 +132,20 @@ flowchart TB
     index --> dist
     volumes --> dist
     dist --> test["Kiểm thử trình duyệt<br/>và hiệu năng"]
-    test --> deploy["GitHub Pages"]
-    rules["Kiểm thử Auth và<br/>quy tắc Firestore"] --> deploy
+    test --> publish["Cloudflare Static Assets<br/>Học liệu công khai theo mã băm"]
+    rules["Kiểm thử Auth và<br/>quy tắc Firestore"] --> publish
+    publish --> check["Đọc lại tệp<br/>SHA-256 và CORS"]
+    check --> deploy["GitHub Pages"]
     deploy --> verify["Kiểm tra bản đang chạy"]
     classDef stage fill:#e6f0ed,stroke:#396859,color:#173d32
     classDef gate fill:#fff2d9,stroke:#956833,color:#543712
     class build,dist,deploy stage
-    class test,rules,verify gate
+    class test,rules,check,verify gate
 ```
 
 1. [register.mjs](scripts/catalogue/register.mjs) ghi nhận **nội dung đã duyệt** và quan hệ giữa các phiên bản. [publish.mjs](scripts/catalogue/publish.mjs) tạo `data/published/catalogue.json` và các gói `volumes/` trong thư mục đầu ra.
 2. Khi **đóng gói**, [build.mjs](scripts/build.mjs) chọn [tệp công khai được phép](scripts/public-files.mjs), dùng [esbuild](scripts/interface-modules.mjs) để tách mã dùng chung, rồi tính mã bản phát hành. [search-catalogue.mjs](scripts/search-catalogue.mjs) tự tạo lại chỉ mục. Khi thêm bài vào nhóm đã hỗ trợ, người biên soạn không phải cập nhật danh sách gợi ý bằng tay.
-3. [GitHub Actions](.github/workflows/pages.yml) kiểm tra mã nguồn, nội dung, luồng sử dụng trên trình duyệt, hiệu năng và quyền truy cập. Sau khi các bước bắt buộc trên `main` đều đạt, hệ thống **chỉ phát hành `dist/`** lên Pages rồi [kiểm tra lại](scripts/verify-deployment.mjs) mã phiên bản và các tệp trên trang thật.
+3. [GitHub Actions](.github/workflows/pages.yml) kiểm tra mã nguồn, nội dung, luồng sử dụng trên trình duyệt, hiệu năng và quyền truy cập. Trên `main`, [quy trình học liệu](.github/workflows/content.yml) dựng lại cùng phiên bản, cập nhật kho tĩnh khi có thay đổi và đọc lại từng tệp. Khi kết quả khớp, hệ thống phát hành `dist/` lên Pages rồi [kiểm tra lại](scripts/verify-deployment.mjs) mã phiên bản và các tệp trên trang thật.
 
 ### 5. Bắt đầu đọc mã ở đâu?
 
@@ -204,9 +210,9 @@ npm run measure
 `npm run test:browser` uses separately installed Playwright tooling against a
 running built preview. It downloads nothing. The included GitHub Actions workflow
 installs build and test tooling and requires browser/axe and Firestore rules checks
-before deploying `dist/` to GitHub Pages. The post-deployment job checks the actual URL and expected release ID.
+before publishing the public subset to Cloudflare and deploying `dist/` to GitHub Pages. The post-deployment job checks the actual URL and expected release ID.
 
-Publish **only `dist/`**. Staging, docs, experiments, tests and learner exports
+Publish **only `dist/` to Pages**. The static Worker serves only the [verified subset](scripts/edge/static.mjs) and a version marker. Staging, docs, experiments, tests and learner exports
 must not be published. Public game content includes answer keys. Learner data
 stays in browser storage unless explicitly exported or synchronized.
 
