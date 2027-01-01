@@ -3,6 +3,7 @@ import {shelfArt,stamp} from './lesson-art.js';
 import {shelfPager,offsetPage,shelfSelect,collectionHeading} from './lesson-shelf.js';
 import {answerComparison} from './practice-feedback.js';
 import {paths,units} from './path-model.js';
+import {recall} from './recall.js';
 import {methods} from './extract-tasks.js';
 import {bookHistory,shelves,results,coreSkills,suggestion} from './book-study.js';
 const btn=(action,label,value='',style='',props='')=>textButton(label,'path-book-'+action,value,style,props);
@@ -42,7 +43,7 @@ function browse(s,events,t,level){
   if(entry.kind==='extract')return art('',entry.group.subject.split('-')[1],entry.id);
   return art(entry.title[0],entry.kind==='lesson'?entry.skills[0]:entry.summary.track??entry.kind,entry.id);
  };
- const row=(entry,record,review,illustration=thumbnail(entry))=>`<button type="button" class="path-line" data-progress="${progress(entry.id)}" data-action="path-book-${review?'review':record?'resume':'open'}" data-value="${esc(entry.id)}" data-number="${Number(record?.position)||1}"><span>${illustration}${entry.level}</span><span><strong>${title(entry,t)}</strong><small>${esc(description(entry))}${entry.active?'':' · '+t('Previous edition','Bản trước')}${record?' · '+(entry.kind==='extract'?'#'+record.position+' · ':'')+record.answers.length+'/'+(entry.kind==='extract'?t('round','lượt'):entry.summary.items):''}</small></span><b aria-hidden="true">›</b></button>`;
+ const row=(entry,record,review,illustration=thumbnail(entry))=>`<button type="button" class="path-line" ${entry.active&&!entry.summary.checkpoint?`data-warm-book="${entry.volume??entry.group?.volumes}"`:''} data-progress="${progress(entry.id)}" data-action="path-book-${review?'review':record?'resume':'open'}" data-value="${esc(entry.id)}" data-number="${Number(record?.position)||1}"><span>${illustration}${entry.level}</span><span><strong>${title(entry,t)}</strong><small>${esc(description(entry))}${entry.active?'':' · '+t('Previous edition','Bản trước')}${record?' · '+(entry.kind==='extract'?'#'+record.position+' · ':'')+record.answers.length+'/'+(entry.kind==='extract'?t('round','lượt'):entry.summary.items):''}</small></span><b aria-hidden="true">›</b></button>`;
  const story=s.kind==='extract'?t('Read a short extract, practise one language skill and check the exact wording. For independent readers.','Tự đọc một đoạn ngắn, làm bài rồi xem lại câu trong bản gốc để kiểm tra.'):
   s.kind==='listening'?t('Play a short scene. Catch the details before reading the transcript.','Nghe một đoạn ngắn và tìm chi tiết được hỏi. Sau đó mở lời thoại để kiểm tra.'):
   s.kind==='foundation'?t('Learn one building block, then use it across different goals.','Luyện một kỹ năng cơ bản rồi thử dùng kỹ năng đó trong nhiều bài khác nhau.'):
@@ -97,25 +98,25 @@ function introduction(s,t){
   failed:t('Could not finish. Reconnect and retry to continue the download.','Chưa tải xong. Kết nối lại rồi thử tiếp.')
  };
  const needed=(b?.requires??[]).map(k=>units.has(k)?`<button class="text-button" data-action="path-unit" data-value="${esc(k)}">${esc(t(...units.get(k).title))}</button>`:btn('required',title(s.rows.find(r=>r.id===k)??{title:[k,k]},t),k,'text-button'));
- const method=mode?methods[mode]:null;
+ const lesson=recall[mode],method=lesson?.focus??methods[mode];
  return `${returnToList(t)}<p class="path-cap">${entry.level} · ${mode?esc(t(...entry.summary.goal)):'Atlas Original'}</p>
  <h1>${title(entry,t)}</h1>
  ${b?`<p><strong>${esc(t(...b.goal))}</strong></p>${needed.length?`<div class="path-actions">${t('Useful first','Nên học trước')} ${needed.join(' ')}</div>`:''}<p>${esc(t(...b.teach))}</p>`:
  `<p>${esc(t(...method))}</p><form class="field-answer" data-form="book-position"><label>${t('Round','Lượt')} <input class="book-position" name="position" type="number" required min="1" max="${entry.summary.rounds}" value="${s.position}"> / ${entry.summary.rounds.toLocaleString()}</label><button data-tip="${t('Open the round you entered','Mở lượt có số bạn vừa nhập')}">${t('Open round','Mở lượt')}</button></form>`}
- <div class="path-example"><strong>${t('Worked example','Ví dụ có lời giải')}</strong><p lang="en">${esc(b?.example??method[2])}</p>${b?`<p>${esc(t(...b.why))}</p>`:''}</div>
+ <div class="path-example"><strong>${t('Worked example','Ví dụ có lời giải')}</strong><p lang="en">${esc(b?.example??lesson?.example??method[2])}</p>${b||lesson?`<p>${esc(t(...(b?.why??lesson.reason)))}</p>`:''}</div>
  <div class="path-actions">${btn('start',b?t('Try with guidance','Làm thử có gợi ý'):t('Start this round','Bắt đầu lượt này'),'','primary')}${btn('save',t('Keep offline','Giữ ngoại tuyến'))}
  ${note(t('How saving works','Cách lưu'),t('Keep this public book and its audio on your device. Answers belong to your learner profile.','Bộ bài và âm thanh được lưu trên máy để dùng chung. Atlas lưu riêng câu trả lời theo từng hồ sơ.'))}</div>
  ${s.notice?`<p role="status">${statuses[s.notice]}</p>`:''}
- <p><small>${s.questions.length} ${t('questions','câu')} · ${mode?t('Language practice with historical excerpts. Other wording may work outside this source.','Đoạn trích được viết từ lâu nên có thể có cách dùng từ ít gặp ngày nay. Hãy chọn cách viết trong bản gốc. Ở ngữ cảnh khác, bạn có thể diễn đạt khác.'):t('Practise first, then try a new situation on your own.','Làm thử một câu trước rồi tự áp dụng trong tình huống mới.')}</small></p>`;
+ <p><small>${s.questions.length} ${t('questions','câu')} · ${mode?t('Language practice with historical excerpts. Other wording may work outside this source.','Ở đây bạn luyện cách dùng từ qua câu trích dẫn. Hãy chọn cách viết trong bản gốc. Ở ngữ cảnh khác, bạn có thể diễn đạt khác.'):t('Practise first, then try a new situation on your own.','Làm thử một câu trước rồi tự áp dụng trong tình huống mới.')}</small></p>`;
 }
 
 function question(s,t){
  const {index:i,questions,entry,answers,body:b}=s,q=questions[i],a=answers[i];
  const hint=b&&(!i||s.support)?`<p class="book-hint">${esc(t(...(i?b.teach:b.hint)))}</p>`:'';
- if(!b&&!a&&!s.read&&['order','pair','part','perfect','ing','build'].includes(q.mode)){
-  const focus=q.mode==='order'?t('Notice which words belong together.','Để ý những từ đi cùng nhau.'):q.mode==='pair'?t('Read the preposition together with the word before it.','Đọc giới từ cùng với từ đứng trước.'):t('Look closely at the letters in the highlighted word.','Nhìn kỹ các chữ cái trong từ được tô sáng.');
+ if(!b&&!a&&!s.read&&(q.focus||['order','pair','part','perfect','ing','build'].includes(q.mode))){
+  const focus=q.focus?t(...q.focus):q.mode==='order'?t('Notice which words belong together.','Để ý những từ đi cùng nhau.'):q.mode==='pair'?t('Read the preposition together with the word before it.','Đọc giới từ cùng với từ đứng trước.'):t('Look closely at the letters in the highlighted word.','Nhìn kỹ các chữ cái trong từ được tô sáng.');
   return `${returnToList(t)}<p class="path-cap">${i+1} / ${questions.length} · ${t('Read first','Đọc trước')}</p><h1>${title(entry,t)}</h1>
-  <p>${focus} ${t('You will recall the exact wording from this source.','Đọc kỹ câu mẫu. Khi câu được ẩn đi, hãy thử viết lại nguyên câu.')}</p>
+  <p>${focus} ${t('You will recall the exact wording from this source.','Lát nữa, hãy điền đúng phần bị ẩn theo câu mẫu.')}</p>
   <p><strong lang="en">${esc(q.title)}</strong></p>${original(q)}
   ${q.base?`<p>${t('Compare the base word','So sánh với từ gốc')} · <strong lang="en">${esc(q.base)}</strong></p>`:''}
   <div class="path-actions">${btn('cover',t('Hide and recall','Ẩn và nhớ lại'),'','primary')}</div>${credit(q,t)}`;
@@ -123,9 +124,9 @@ function question(s,t){
  const help=b?.script?t('Read transcript','Xem lời thoại'):b?t('Get a hint','Xem gợi ý'):t('Check original wording','Xem nguyên văn');
  const support=b?.script&&s.support?`<p class="book-script" lang="en">${esc(b.script)}</p>`:!b&&s.support?original(q):'';
  const prompt=b?`<p class="book-quote" lang="en">${esc(q.prompt)}</p>`:
-  `<p>${q.mode==='signal'?t('What do the highlighted words signal?','Phần tô sáng diễn đạt điều gì?'):q.mode==='modal'?t('Choose the form that follows the modal.','Chọn dạng đúng sau động từ khuyết thiếu.'):q.mode==='pair'?t('Recall the exact preposition. Check the original if another choice also fits.','Tìm giới từ tác giả đã dùng. Nếu thấy nhiều từ đều hợp lý, hãy mở bản gốc để kiểm tra.'):q.mode==='order'?t('Use all the tiles in the original order.','Dùng đủ các từ và xếp theo thứ tự trong bản gốc.'):q.mode==='note'?t('Play the line. Write only the missing words.','Nghe cả câu và chỉ viết những từ còn thiếu.'):q.base?t('Restore the exact form of '+q.base+'.','Điền dạng của từ “'+q.base+'” mà tác giả đã dùng.'):t('Restore the whole word. Use every letter shown.','Viết cả từ. Dùng hết các chữ cái đã cho.')}</p>
+  `<p>${q.focus?(q.options?t('Choose the word used in the original sentence.','Chọn từ đã dùng trong câu mẫu.'):t('Type the missing word in full, including any letters shown.','Viết trọn từ còn thiếu, kể cả những chữ cái đã cho.')):q.mode==='signal'?t('What do the highlighted words signal?','Phần tô sáng diễn đạt điều gì?'):q.mode==='modal'?t('Choose the form that follows the modal.','Chọn dạng đúng sau động từ khuyết thiếu.'):q.mode==='pair'?t('Recall the exact preposition. Check the original if another choice also fits.','Tìm giới từ tác giả đã dùng. Nếu thấy nhiều từ đều hợp lý, hãy mở bản gốc để kiểm tra.'):q.mode==='order'?t('Use all the tiles in the original order.','Dùng đủ các từ và xếp theo thứ tự trong bản gốc.'):q.mode==='note'?t('Play the line. Write only the missing words.','Nghe cả câu và chỉ viết những từ còn thiếu.'):q.base?t('Restore the exact form of '+q.base+'.','Điền dạng của từ “'+q.base+'” mà tác giả đã dùng.'):t('Restore the whole word. Use every letter shown.','Viết cả từ. Dùng hết các chữ cái đã cho.')}</p>
   ${q.mode==='signal'?original(q):`<p class="book-quote" lang="en">${esc(q.left)}<mark>${esc(q.prefix)}${q.letters?'_'.repeat(q.letters.length):'___'}</mark>${esc(q.right)}</p>`}
-  ${q.mode==='note'?btn('speak',t('Play device voice','Nghe giọng máy')):''}
+  ${q.mode==='note'||q.focus?btn('speak',t('Play device voice','Nghe giọng máy')):''}
   ${q.letters?`<p class="book-letters" lang="en">${esc(q.letters.join(' · '))}</p>`:''}`;
  const inputs=q.options?`<div class="book-options" lang="en">${q.options.map((word,j)=>btn('choice',word,j)).join('')}</div>`:
   `${q.tiles?`<div class="path-actions book-tiles">${q.tiles.map(w=>btn('tile',w)).join('')}${btn('undo',t('Undo','Xóa từ cuối'),'','text-button')}</div>`:''}
@@ -136,7 +137,7 @@ function question(s,t){
  ${!b&&q.mode!=='signal'?original(q):''}${q.evidence?`<blockquote lang="en">${esc(q.evidence)}</blockquote>`:''}
  <p>${why(q,a,t)}</p>${a[2]?`<small>${t('Guided practice','Có hỗ trợ')}</small>`:''}
  <div class="path-actions">${btn('next',finish?t('Review this round','Xem lại lượt học'):t('Next question','Câu tiếp theo'),'','primary')}</div></section>`:'';
- return `${returnToList(t)}<p class="path-cap">${i+1} / ${questions.length} · ${s.support?t('With support','Có hỗ trợ'):b&&!i?t('Guided try','Làm thử có gợi ý'):t('Your turn','Bạn tự làm')}</p>
+ return `${returnToList(t)}<p class="path-cap">${i+1} / ${questions.length} · ${s.support||s.heard?t('With support','Có hỗ trợ'):b&&!i?t('Guided try','Làm thử có gợi ý'):t('Your turn','Bạn tự làm')}</p>
  <progress class="route-meter" value="${i+Number(Boolean(a))}" max="${questions.length}" aria-label="${t('Questions answered','Số câu đã trả lời')}"></progress><h1>${title(entry,t)}</h1>${recording(s,t)}
  ${hint}${prompt}
  ${a?feedback:`${inputs}${!s.support&&(!b||b.script||i>0)&&q.mode!=='signal'?btn('help',help,'','text-button'):''}${support}`}

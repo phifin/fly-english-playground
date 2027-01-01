@@ -1,3 +1,4 @@
+import {optionalContent} from './optional-content.js';
 import {escapeText as esc} from './ui.js';
 import {shelfArt} from './lesson-art.js';
 import {offsetPage,practiceResults,shelfSelect,pathButton as button,collectionHeading} from './lesson-shelf.js';
@@ -18,7 +19,7 @@ async function load(name){
  for(let attempt=0;attempt<2;attempt++){
   const controller=new AbortController(),limit=setTimeout(()=>controller.abort(),attempt?13000:7500);
   try{
-   const response=await fetch(root+name+'.json',{signal:controller.signal,credentials:'omit'});
+   const response=await optionalContent(root+name+'.json',{signal:controller.signal,credentials:'omit'});
    if(!response.ok)throw Error('Collection unavailable');
    const rows=await response.json();
    if(!Array.isArray(rows))throw Error('Incomplete book');

@@ -84,6 +84,7 @@ jobs:
           node scripts/teaching/blind.mjs score
           python3 scripts/listening/verify_reviews.py
           node scripts/catalogue/register.mjs inspect
+          node scripts/catalogue/close-reading.mjs
           node scripts/release-inventory.mjs > artifacts/inventory.json
           node scripts/build.mjs
           node scripts/catalogue/capacity.mjs > artifacts/capacity.json
@@ -173,12 +174,55 @@ jobs:
             artifacts/performance-*.png
           if-no-files-found: warn
           retention-days: 7
+      - name: Export a frontend and a separate public content tree
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main' && github.repository == 'phifin/fly-english-playground'
+        run: |
+          node scripts/edge/static.mjs separate full frontend atlas-backup
+          node scripts/edge/archive.mjs atlas-backup --check
+      - name: Exercise both data hosts with a fresh reader
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main' && github.repository == 'phifin/fly-english-playground'
+        env:
+          ATLAS_PLAYWRIGHT_MODULE: ${{ runner.temp }}/atlas-browser/node_modules/@playwright/test/index.mjs
+        run: node scripts/browser-fieldnotes.mjs frontend atlas-backup
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main' && github.repository == 'phifin/fly-english-playground'
+        with:
+          name: public-library
+          path: atlas-backup
+          compression-level: 0
+          if-no-files-found: error
+          retention-days: 1
       - uses: actions/configure-pages@983d7736d9b0ae728b81ab479565c72886d7745b # v5
         if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
       - uses: actions/upload-pages-artifact@7b1f4a764d45c48632c6b24a0339c27f5614fb0b # v4
         if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
         with:
-          path: dist
+          path: ${{ github.repository == 'phifin/fly-english-playground' && 'frontend' || 'dist' }}
+
+  archive:
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main' && github.repository == 'phifin/fly-english-playground'
+    needs: [build, firestore-rules]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            /scripts/edge/archive.mjs
+            /src/content-delivery.js
+            /package.json
+          sparse-checkout-cone-mode: false
+      - uses: actions/download-artifact@634f93cb2916e3fdff6788551b99b062d0335ce0 # v5
+        with:
+          name: public-library
+          path: ${{ runner.temp }}/atlas-backup
+      - name: Verify data and publish the independent backup branch
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: node scripts/edge/archive.mjs "$RUNNER_TEMP/atlas-backup"
 
   content:
     if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main' && github.repository == 'phifin/fly-english-playground'
@@ -192,7 +236,7 @@ jobs:
 
   deploy:
     if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
-    needs: [build, firestore-rules, content]
+    needs: [build, firestore-rules, content, archive]
     runs-on: ubuntu-latest
     outputs:
       page_url: ${{ steps.deployment.outputs.page_url }}

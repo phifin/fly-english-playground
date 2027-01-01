@@ -1,3 +1,4 @@
+import {assetNames} from './browser-assets.mjs';
 import {guideFrame} from './browser-study-path.mjs';
 import assert from 'node:assert/strict';
 import {mkdir,writeFile} from 'node:fs/promises';
@@ -113,13 +114,17 @@ for(const engine of (process.env.ATLAS_MOBILE_ENGINES||'chromium,webkit').split(
   assert.ok(Math.abs(await p.evaluate(()=>scrollY)-openTop)<8,'Browser Back restores the open area and its reading position');
   checks.push('Slow foreground exam opening, focus release, English exam entry, Back to the selected shelf at its previous position');
   // Hold real requests until the wait is visible, including a failed first attempt.
+  const logical=await assetNames(base);
   const slow=async(pattern,action,word,fail=false,value)=>{
    let resume;
    const gate=new Promise(resolve=>{resume=resolve;});
-   await p.route(pattern,async route=>{
+   const [prefix,suffix='']=pattern.slice(2).split('*');
+   const matches=url=>logical(url).includes(prefix)&&logical(url).endsWith(suffix);
+   await p.route(matches,async route=>{
     await gate;
-    if(fail)await route.fulfill({status:503,body:'offline'});else await route.continue();
-   },{times:1});
+    if(fail)await route.fulfill({status:503,headers:{'access-control-allow-origin':'*'},body:'offline'});
+    else await route.continue();
+   },{times:fail&&base.startsWith('https://phifin.github.io/')?2:1});
    const modal=p.locator('dialog.atlas-wait[open]');
    try{
     await button(action,value).tap();await modal.waitFor();

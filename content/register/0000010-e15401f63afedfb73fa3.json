@@ -1,0 +1,31 @@
+{
+  "parent": "ecad96199f3ed37914c3d4ef8dee394eba66f9bd8752ee70d5efc038cf50c027",
+  "review": "Fieldnotes v1, original contexts and bilingual explanations. Checked passage anchors, claim scope, timing, form and collocation. See docs/fieldnotes.md.",
+  "files": [
+    {
+      "path": "sources/fieldnotes/ielts.ndjson",
+      "sha": "f5a662232f804a347b5d6beed3d318900d0df31d1b53c3666d23feafd7987617",
+      "media": {}
+    },
+    {
+      "path": "sources/fieldnotes/lessons.ndjson",
+      "sha": "3f0de6dedb1597eac24c8ad0c54f0b721e497a98081c37dbee5d6477b9a7531e",
+      "media": {}
+    },
+    {
+      "path": "sources/fieldnotes/school.ndjson",
+      "sha": "fd3c854c0d9b6d16c5be289b429766166a29894746b52a454fcf911478d75518",
+      "media": {}
+    },
+    {
+      "path": "sources/fieldnotes/toefl.ndjson",
+      "sha": "2c96210a74624997531d8f353122381553f735b532f6ac210766bd21e2a23bf8",
+      "media": {}
+    },
+    {
+      "path": "sources/fieldnotes/toeic.ndjson",
+      "sha": "7e14cc7cc383a697617d9f877f8c8f595ca63e2e7f3f61846185a6dcdaafe352",
+      "media": {}
+    }
+  ]
+}

@@ -1,4 +1,4 @@
-import {worker} from '../src/content-delivery.js';
+import {worker,backup} from '../src/content-delivery.js';
 import { extname } from 'node:path';
 
 export const contentTypes = {
@@ -31,9 +31,9 @@ export function contentSecurityPolicy(config = null, { header = false } = {}) {
     "default-src 'self'",
     `script-src 'self'${enabled ? ' https://www.gstatic.com/firebasejs/ https://apis.google.com' : ''}`,
     "style-src 'self' 'unsafe-inline'", "img-src 'self' data:", "font-src 'self'",
-    `connect-src 'self' ${worker}${enabled ? ' https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://firestore.googleapis.com https://www.googleapis.com' : ''}`,
+    `connect-src 'self' ${worker} ${backup}/${enabled ? ' https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://firestore.googleapis.com https://www.googleapis.com' : ''}`,
     `frame-src ${enabled ? `https://${authDomain} https://accounts.google.com` : "'none'"}`,
-    "worker-src 'self'", "media-src 'self' blob: https://voa-audio.voanews.eu", "object-src 'none'", "base-uri 'self'", "form-action 'self'",
+    "worker-src 'self'", `media-src 'self' blob: https://voa-audio.voanews.eu ${worker}/library/ ${backup}/library/`, "object-src 'none'", "base-uri 'self'", "form-action 'self'",
   ];
   if (header) directives.push("frame-ancestors 'none'");
   return directives.join('; ');

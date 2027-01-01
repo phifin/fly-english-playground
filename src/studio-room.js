@@ -1,3 +1,4 @@
+import {mediaSource} from './media-source.js';
 import {escapeText as esc, english, translate, selectOption, markupButton} from './ui.js';
 import {foldTerms,lessonIndex,lessonMatcher} from './lesson-search.js';
 import {shelfPager,pageSlice} from './lesson-shelf.js';
@@ -108,7 +109,7 @@ function recordingCredits(clip,t) {
   return `<details class="studio-credits"><summary>${t('Recording credits','Nguồn bản ghi')}</summary><p><a href="https://tatoeba.org/en/sentences/show/${esc(clip.id)}">Tatoeba #${esc(clip.id)}</a> · ${t('Recording','Ghi âm')} ${esc(clip.voice)} (<a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>) · ${t('Text','Lời')} ${esc(clip.user)} (<a href="https://creativecommons.org/licenses/by/2.0/fr/">CC BY 2.0 FR</a>)</p></details>`;
 }
 function audioPlayer(path, label, attr, t) {
-  return `<audio controls preload="none" ${attr} aria-label="${esc(label)}" src="${esc(path)}"></audio><p data-studio-audio-error hidden role="status">${t('Audio playback was interrupted. Try the audio player or open the transcript to continue.', 'Âm thanh bị ngắt. Hãy phát lại bằng nút trên thanh nghe hoặc mở lời thoại để học tiếp.')}</p>`;
+  return `<audio controls preload="none" ${attr} aria-label="${esc(label)}" ${mediaSource(path)}</audio><p data-studio-audio-error hidden role="status">${t('Audio playback was interrupted. Try the audio player or open the transcript to continue.', 'Âm thanh bị ngắt. Hãy phát lại bằng nút trên thanh nghe hoặc mở lời thoại để học tiếp.')}</p>`;
 }
 // Keep the list in the page. A native picker can disappear when the viewport
 // resizes (for example as the keyboard retracts after searching).

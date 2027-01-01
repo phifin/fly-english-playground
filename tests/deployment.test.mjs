@@ -107,6 +107,10 @@ test('Pages retries individual transient reads and keeps its slot and Retry-Afte
   data.files.set(path, body);
   const hits = new Map(), slots = [];
   const fetcher = async (url, options) => {
+    if(url.origin==='https://atlas-content.nhuphivo.workers.dev'){
+      assert.match(url.pathname,/^\/volumes\//);
+      url=new URL(url.pathname.slice(1),site);
+    }
     const name = url.pathname.slice(prefix.length);
     const count = (hits.get(name) || 0) + 1;
     hits.set(name, count);

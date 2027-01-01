@@ -2,27 +2,41 @@
 
 ## Phân phối học liệu hiện tại
 
-Người học vẫn mở [Atlas trên GitHub Pages](https://phifin.github.io/fly-english-playground/). Địa chỉ này giữ nguyên quyền truy cập vào hồ sơ, bản nháp và bài đã lưu trên thiết bị. [Kho Cloudflare](https://atlas-content.nhuphivo.workers.dev/) phục vụ tệp tĩnh. Lần phát hành đầu gồm 2.143 tệp trong `volumes/` và 1.144 tệp JSON, MP3 tùy chọn sau khi bỏ bản trùng, tổng cộng 240.096.353 byte. Chưa gom bài thành gói 1 MiB để tránh tải thừa khi người học chỉ cần một đoạn ngắn.
+Trang [Atlas](https://phifin.github.io/fly-english-playground/) giữ nguyên địa chỉ để trình duyệt vẫn truy cập được lịch sử, bản nháp và bản tải ngoại tuyến. Từ đợt [Chuyên đề ngắn](fieldnotes.md), bản triển khai tách thành ba phần.
 
-- [Trình đọc](../src/catalogue.js) lấy danh mục gốc từ Pages. Với mỗi gói bài, trình đọc ưu tiên bản đã lưu, sau đó bản dùng gần đây, rồi mới tải từ Cloudflare. [Service worker](../sw.js) xử lý các tệp JSON, MP3 tùy chọn và yêu cầu nghe từ giữa bản ghi. Khi trang chưa có service worker, các đường dẫn tương đối này vẫn hoạt động trên Pages.
-- [Mô-đun tải tệp](../src/content-delivery.js) chỉ gọi Cloudflare từ đúng địa chỉ sản xuất, với đường dẫn theo mã băm và không kèm cookie, chuỗi truy vấn hoặc địa chỉ trang nguồn. Nếu lỗi mạng, quá hạn hoặc sai SHA-256, trình đọc thử lại trên Pages và tạm ngừng gọi Cloudflare trong 60 giây. Bản dự phòng cũng phải khớp mã băm.
-- **Phát hành** qua [Pages](../.github/workflows/pages.yml) trên `main`. [Tác vụ học liệu](../.github/workflows/content.yml) dùng đúng mã bản dựng, chọn tệp từ hai danh sách đã xác minh, bỏ qua bước ghi nếu phiên bản đã khớp, rồi kiểm tra toàn bộ nội dung và CORS trước khi phát hành giao diện. Không phải đăng từng bài bằng tay. Chế độ `pilot` chỉ dành cho khởi tạo và bị chặn khi đã có kho đầy đủ.
-- **Kiểm tra** sau khi dựng bằng `node scripts/edge/static.mjs compare full`. Kết quả `current` chỉ xác nhận mã kho. Dùng `node scripts/edge/static.mjs verify full` để tải lại và xác minh từng tệp. Không cần thông tin đăng nhập để đọc. Với Playwright đã cấu hình, `node scripts/browser-content-delivery.mjs --preview` kiểm tra bản dựng cục bộ trên origin mô phỏng với kho Cloudflare thật. Bỏ `--preview` để thử bản đã phát hành. Cả hai lần chạy đều thử dữ liệu sai phiên bản và đọc lại từ bộ nhớ máy.
-- **Khôi phục** bằng cách hoàn tác thay đổi gây lỗi trên `main` và phát hành lại qua cùng quy trình. Nếu kho bị lệch, chạy lại `Publish Atlas content` với `full` trên bản đúng. Khi Cloudflare tạm ngừng phục vụ, ứng dụng đã phát hành vẫn dùng bản dự phòng. Tránh xóa dữ liệu trình duyệt của người học.
+| Nơi lưu | Phạm vi | Dung lượng đo khi dựng |
+| --- | --- | ---: |
+| GitHub Pages | Giao diện, hình ảnh, dữ liệu khởi động, danh mục và mã phiên bản | 12,17 MB |
+| Cloudflare Static Assets | 3.319 gói công khai theo mã SHA-256, gồm tệp bài, chỉ mục và MP3 | 240,60 MB |
+| Nhánh `atlas-content` trên GitHub | Bản sao cùng các gói công khai, lịch sử độc lập với nhánh ứng dụng | 240,60 MB trước khi Git nén |
 
-Bản sao đầy đủ vẫn nằm trong `dist/` trên Pages. Việc tách lưu lượng mới là bước đầu. Cần tách cả nơi lưu trữ và thu nhỏ bản dự phòng trước khi vượt ngân sách hiện tại.
+Đây là dung lượng lưu trữ của từng bản dựng, không phải số byte trình duyệt tải lúc vào trang. [Công cụ xuất bản](../scripts/edge/static.mjs) tạo thư mục giao diện mới từ danh sách tệp đã kiểm tra. Bản đầy đủ `dist/` chỉ dùng để kiểm thử và chạy tại chỗ. Mã nguồn biên soạn, bản quyền và biên nhận vẫn nằm trong repo. Sao lưu phân phối có thể dùng khi Cloudflare gặp sự cố, nhưng không bảo vệ khỏi việc mất cả tài khoản GitHub.
+
+### Trình duyệt đọc dữ liệu
+
+1. [Trình đọc](../src/catalogue.js) giữ sáu gói đã giải nén gần nhất. Các thao tác mở cùng gói dùng chung một lần tải và giải nén. Trình đọc kiểm tra gói ghim (48 MiB) rồi gói vừa mở (24 MiB), đối chiếu kích thước và SHA-256. Khi ghi cache, ứng dụng chỉ đọc thêm thông tin kích thước cho các tệp chưa biết.
+2. Với chuột hoặc bàn phím, giữ con trỏ hay tiêu điểm trên nút mở bài trong 180 ms để tải trước một gói. Bỏ qua khi tab bị ẩn, đang ngoại tuyến, ở chế độ Eco, tiết kiệm dữ liệu, 2G hoặc 3G. Không tự tải đề kiểm tra hay bản ghi âm. Các bộ luyện mới được đóng riêng theo kỳ thi, đề kiểm tra vẫn ở gói riêng.
+3. [Bộ tải](../src/content-delivery.js) chỉ dùng hai máy chủ bên ngoài tại địa chỉ sản xuất. Khi gặp dữ liệu sai hoặc lỗi mạng, bộ tải thử bản còn lại. Sau 1,2 giây nếu chưa có kết quả, nó có thể đọc song song bản dự phòng và hủy yêu cầu còn lại khi đã xác minh được dữ liệu. Khoảng chờ dài hơn khi bật tiết kiệm dữ liệu. Máy chủ vừa lỗi được hạ ưu tiên trong 30 giây.
+4. Service worker giữ đường dẫn nội bộ cho các bộ bài ngoại tuyến và xử lý yêu cầu phát từng đoạn âm thanh. Trước khi service worker kiểm soát trang, [bộ tải JSON](../src/optional-content.js) lấy mã băm từ bảng riêng khi cần. Trình phát MP3 cũ dùng hai nguồn âm thanh trực tiếp để có thể tua. Ở chế độ này trình phát gốc không kiểm tra SHA-256 cho từng đoạn âm thanh.
+5. [Chỉ mục](../scripts/search-shards.mjs) gồm 27 gói và một bảng tra 47 KB gzip. Các từ gõ vào ở lại thiết bị. Tìm “IELTS ghép tiêu đề” dùng 2 gói (67.819 byte trước nén) khi tìm toàn trang và 1 gói (25.537 byte) trong mục IELTS, ngoài bảng tra. Những từ quá rộng có thể khớp nhiều gói. Chạy `node scripts/measure-search.mjs` để đo lại.
+
+### Phát hành và phục hồi
+
+[Quy trình Pages](../.github/workflows/pages.yml) kiểm tra học liệu rồi gửi hai đầu ra riêng. Tác vụ sao lưu xác minh mã băm từng tệp, chỉ ghi nhánh dữ liệu theo chiều tiến và kiểm tra đọc lại mẫu từ ba định dạng. [Tác vụ Cloudflare](../.github/workflows/content.yml) dựng lại cùng mã bản phát hành, cập nhật kho khi cần và đọc lại toàn bộ nội dung với CORS. Cả hai phải thành công trước khi chuyển giao diện mới lên Pages.
+
+Chạy `node scripts/edge/static.mjs separate full frontend atlas-backup` trong thư mục có `dist/` để xuất thử vào **hai thư mục mới**. Kiểm tra bằng `node scripts/edge/archive.mjs atlas-backup --check`. Dùng `node scripts/edge/static.mjs verify full` để đối chiếu kho thật sau phát hành. Nếu một bản sao thiếu, chạy lại tác vụ lỗi trên đầu nhánh `main`. Khi cần quay lui, hoàn tác commit lỗi bằng commit mới rồi phát hành lại cùng quy trình. Không đặt khóa Cloudflare vào tệp công khai.
 
 ## Tăng 100 lần ở đâu?
 
 | Kịch bản | Dự toán | Việc cần làm trước |
 | --- | --- | --- |
-| Số byte học liệu trong `volumes/` tăng 100 lần | 148,2 MB thành 14,82 GB. Giữ phần còn lại cố định thì toàn bộ bản phát hành khoảng 14,93 GB. | Tách nơi phân phối học liệu và đóng gói lại. |
-| Số tựa bài trong chỉ mục tăng 100 lần | Nếu tỷ lệ nén giữ nguyên, sáu nhóm tìm kiếm có thể tăng từ 454 KB lên 45,4 MB gzip. | Chia chỉ mục theo phạm vi và tiền tố, chỉ nạp phần liên quan. |
+| Số byte học liệu trong `volumes/` tăng 100 lần | 148,38 MB thành 14,84 GB. Giữ phần còn lại cố định thì toàn bộ bản phát hành khoảng 14,94 GB nếu giữ cả bản kiểm thử. | Thử gom gói lớn hơn và tách nguồn gốc khỏi lịch sử mã. |
+| Số tựa bài trong chỉ mục tăng 100 lần | Nếu tỷ lệ nén giữ nguyên, các gói tìm kiếm có thể tăng từ 529 KB lên 52,9 MB gzip. | Đo lại kích thước bảng tra và tách tiếp theo phạm vi khi cần. |
 | Lượt học tăng 100 lần | Cần số người học, số lượt mỗi ngày và lượng tải mỗi lượt để tính lưu lượng. | Đo lượt mở bài khi chưa có cache, băng thông frontend và chi phí đồng bộ riêng. |
 
 Không nhân số câu hỏi với kích thước trung bình của một câu. Nhiều bài tập dùng chung đoạn văn, âm thanh hoặc bộ quy tắc. Nếu cả giao diện, media và thư viện đều tăng 100 lần về số byte, dự toán toàn trang là khoảng 25,2 GB.
 
-**Mốc cần hành động gần nhất là khoảng 5 lần.** Nếu giữ cách xuất bản hiện tại và cùng cơ cấu dữ liệu, kho học liệu sẽ đạt 10.715 tệp và khoảng 741 MB ở mức này, vượt cả hai giới hạn trong repo. Cần hoàn tất việc tách bản lưu trước khi chạm cảnh báo 490 MB.
+Tăng gấp 5 số câu lần này chỉ thêm 159.743 byte cho `volumes/` vì nhiều câu dùng chung nguồn và quy tắc. Nếu **dung lượng gói** tăng gấp 5, số tệp sẽ lên 10.765 và dung lượng khoảng 742 MB, vượt các ngưỡng hiện có của repo. Giữ cảnh báo 490 MB và đánh giá lại trước khi thêm nhiều dữ liệu độc lập.
 
 ## Đo lại bằng chính dữ liệu của repo
 
@@ -34,19 +48,19 @@ node scripts/catalogue/scale.mjs
 
 [Công cụ dự toán](../scripts/catalogue/scale.mjs) đọc danh sách tệp đã phát hành, xác minh kích thước và SHA-256 rồi mô phỏng ghép các tệp nén liên tiếp. Tệp bài và MP3 nằm ở các nhóm riêng. Kịch bản 100 lần giả định 100 đợt có kích thước tương tự, nội dung khác nhau, đóng gói độc lập.
 
-**Kết quả thử cục bộ trên bản `9833daed55c186f35e51`.** Công cụ ghép 2.143 tệp thành 148 gói trong bộ nhớ, lần lượt cắt từng phần theo vị trí và độ dài rồi đối chiếu SHA-256. Cả 2.143 phần đều khớp bản gốc. Bảng tra cứu thử nghiệm chiếm 103.725 byte sau khi nén gzip. Nếu tăng tuyến tính, chỉ riêng bảng này sẽ vượt 10 MB ở mức 100 lần. Chia bảng theo từng đợt và chỉ tải phần cần cho bộ bài đang mở.
+**Kết quả thử cục bộ trên bản `ad660068f0c1ace38c01`.** Công cụ ghép 2.153 tệp thành 148 gói trong bộ nhớ, lần lượt cắt từng phần theo vị trí và độ dài rồi đối chiếu SHA-256. Cả 2.153 phần đều khớp bản gốc. Bảng tra cứu thử nghiệm chiếm 104.177 byte sau khi nén gzip. Nếu tăng tuyến tính, chỉ riêng bảng này sẽ vượt 10 MB ở mức 100 lần. Chia bảng theo từng đợt và chỉ tải phần cần cho bộ bài đang mở.
 
 | Ngưỡng mỗi gói | Số tệp học liệu ở 100 lần | Tải trung bình để lấy một đối tượng khi cache trống |
 | --- | ---: | ---: |
-| Giữ nguyên cách chia | 214.300 | 69 KB |
-| 512 KiB | 30.700 | 485 KB |
-| 1 MiB | 14.800 | 999 KB |
-| 1,5 MiB | 9.800 | 1.508 KB |
-| 2 MiB | 7.300 | 2.030 KB |
+| Giữ nguyên cách chia | 215.300 | 69 KB |
+| 512 KiB | 30.700 | 489 KB |
+| 1 MiB | 14.800 | 1.003 KB |
+| 1,5 MiB | 9.800 | 1.513 KB |
+| 2 MiB | 7.300 | 2.035 KB |
 
-Cột tải giả định mỗi đối tượng có xác suất được chọn như nhau và trình duyệt phải tải cả gói. Bảng chưa tính các tệp tra cứu mới, phiên bản cũ cần giữ, độ đầy khi gom theo chủ đề hoặc tăng trưởng ngoài kho học liệu. Trường `filesWithFixedShell` trong báo cáo cộng thêm 1.583 tệp tĩnh nếu đặt chung cả ứng dụng. Khi tách máy chủ thì tính hạn mức từng nơi riêng. Mô phỏng này không xác nhận nhà cung cấp sẽ nhận một lần triển khai 15 GB.
+Cột tải giả định mỗi đối tượng có xác suất được chọn như nhau và trình duyệt phải tải cả gói. Bảng chưa tính các tệp tra cứu mới, phiên bản cũ cần giữ, độ đầy khi gom theo chủ đề hoặc tăng trưởng ngoài kho học liệu. Trường `filesWithFixedShell` trong báo cáo cộng thêm 1.608 tệp tĩnh nếu đặt chung cả ứng dụng. Khi tách máy chủ thì tính hạn mức từng nơi riêng. Mô phỏng này không xác nhận nhà cung cấp sẽ nhận một lần triển khai 15 GB.
 
-## Kiến trúc đích khi tách hẳn kho lưu trữ
+## Phân phối dữ liệu sau khi tách
 
 ```mermaid
 flowchart TB
@@ -55,6 +69,8 @@ flowchart TB
     git["GitHub<br/>Mã và thông tin phiên bản"] --> pages["GitHub Pages<br/>Giao diện hiện tại"]
     pages --> app["Trình duyệt"]
     assets -->|Gói theo nhu cầu| app
+    publish --> archive["GitHub · nhánh atlas-content"]
+    archive -->|Khi kho chính không sẵn sàng| app
     app --> cache[("Cache Storage<br/>Tệp công khai")]
     app <--> db[("IndexedDB<br/>Tiến độ và bản nháp")]
     app <-->|Đồng bộ tùy chọn| cloud["Firebase Spark"]

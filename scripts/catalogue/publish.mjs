@@ -1,4 +1,5 @@
 import {assemble,root,read,hash,atomic} from './register.mjs';
+import {edition} from './close-reading.mjs';
 import {readBook} from './volumes.mjs';
 import {gzipSync} from 'node:zlib';
 import {existsSync,readFileSync} from 'node:fs';
@@ -92,15 +93,22 @@ export function publication({base=root,directory=null,hook}={}){
  }
  const directoryIndex=Object.fromEntries(Object.entries(listings).map(([k,rows])=>[k,split(rows,750000).map(group=>pack(group,'index'))]));
  const extracts=[];
+ const gaps=edition(base,archives);
+ let wordlist;
+ counters.recall=0;
+ counters.recallRounds=0;
  for(const {books,id,signals,edition,license} of archives){
   if(withdrawn.has(id))continue;
   const active=!held.has(id),subjects={};
   for(const [sha,subject,n,counts,omit] of books){
    put(sha,readBook(base,sha));
-   (subjects[subject]??=[]).push(omit?[sha,counts,omit]:[sha,counts]);
+   const extra=gaps?.origins[id]?gaps.books[sha]:undefined;
+   const totals=extra?{...counts,...extra}:counts;
+   (subjects[subject]??=[]).push(omit?[sha,totals,omit]:[sha,totals]);
    if(!active)continue;
    counters.books++;counters.excerpts+=n;
-   for(const [mode,count] of Object.entries(counts)){
+   for(const [mode,count] of Object.entries(totals)){
+    if(extra?.[mode]){counters.recall+=count;counters.recallRounds+=roundCount(count);}
     plus(counters.modes,mode,count);plus(counters.levels,subject.split('-')[0],count);plus(counters.subjects,subject,count);
     counters.exercises+=count;counters.rounds+=roundCount(count);
    }
@@ -110,7 +118,8 @@ export function publication({base=root,directory=null,hook}={}){
    for(const [,modes] of list)for(const [mode,count] of Object.entries(modes)){
     plus(counts,mode,count);plus(rounds,mode,roundCount(count));
    }
-   extracts.push({id,active,subject,edition,license,volumes:pack(list,'index'),signals:pack(signals,'index'),counts,rounds});
+   const vocabulary=gaps?.origins[id]?(wordlist??=pack(gaps.vocabulary,'index')):undefined;
+   extracts.push({id,active,subject,edition,license,vocabulary,volumes:pack(list,'index'),signals:pack(signals,'index'),counts,rounds});
   }
  }
  counters.seconds=+counters.seconds.toFixed(3);

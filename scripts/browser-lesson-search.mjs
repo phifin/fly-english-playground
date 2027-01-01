@@ -1,3 +1,4 @@
+import {assetNames} from './browser-assets.mjs';
 import assert from 'node:assert/strict';
 import {fileURLToPath} from 'node:url';
 
@@ -10,7 +11,8 @@ export async function verifyLessonSearch({newContext,observe,ready,noError,axe,b
   const shot=id=>page.screenshot({path:fileURLToPath(new URL('release-search-'+id+'.png',directory))});
   const hits=at('.finder-menu [role=option]'),box=at('.lesson-finder input'),local=at('.exam-filters input');
   const requests=[];
-  page.on('request',r=>{if(new URL(r.url()).pathname.includes('/data/published/search/'))requests.push(r.url());});
+  const logical=await assetNames(base);
+  page.on('request',r=>{if(new URL(logical(r.url())).pathname.includes('/data/published/search/'))requests.push(logical(r.url()));});
   await page.goto(base.href);await ready(page);await act('start-traveler');
   await at('#traveler-name').fill('Mai');await at('button[value=play]').click();await ready(page);
   if(await at('[data-action=guide-skip]').isVisible())await act('guide-skip');

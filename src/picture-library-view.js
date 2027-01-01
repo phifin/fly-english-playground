@@ -1,3 +1,4 @@
+import {mediaSource} from './media-source.js';
 import {escapeText as esc, valueButton as nav} from './ui.js';
 import {pageSlice} from './lesson-shelf.js';
 // The listener and the reader share stories and bookmarks. Listening with a
@@ -16,7 +17,7 @@ export function storyCover(book) {
 
 export function storyPlayer(book, number, t) {
   const label = number === 'read' ? t('Listen to the whole story','Nghe cả truyện') : t('Listen to page','Nghe trang')+' '+number;
-  return `<div class="story-player"><audio data-story-voice preload="none" controls aria-label="${label}" src="${base(book)}${number}.mp3"></audio><p role="status" hidden>${t('Audio unavailable. Reconnect or download Picture books with audio to listen offline.','Chưa nghe được. Hãy kết nối lại hoặc tải bộ Truyện tranh có lời đọc để nghe ngoại tuyến.')}</p></div>`;
+  return `<div class="story-player"><audio data-story-voice preload="none" controls aria-label="${label}" ${mediaSource(base(book)+number+'.mp3')}</audio><p role="status" hidden>${t('Audio unavailable. Reconnect or download Picture books with audio to listen offline.','Chưa nghe được. Hãy kết nối lại hoặc tải bộ Truyện tranh có lời đọc để nghe ngoại tuyến.')}</p></div>`;
 }
 
 export function storySpread(book, index, prose, t) {

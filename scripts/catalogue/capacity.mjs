@@ -7,6 +7,7 @@ import {createHash} from 'node:crypto';
 import {assemble} from './register.mjs';
 import assert from 'node:assert/strict';
 import {results} from '../../src/book-study.js';
+import {recall} from '../../src/recall.js';
 import {modes,themes} from '../../src/extract-tasks.js';
 import {foldTerms} from '../../src/lesson-search.js';
 const read=p=>JSON.parse(readFileSync(p));
@@ -37,7 +38,7 @@ for(const r of records){
  }
 }
 const scenarios=[];
-for(const target of [total,10000000,20000000,50000000]){
+for(const target of [total,2*total,5*total,100*total]){
  const growth=Math.max(0,(target-total)/original);
  const groups=d.extracts.concat(Array.from({length:Math.ceil(live.length*growth)},(_,i)=>{
   const group=live[i%live.length];
@@ -45,7 +46,7 @@ for(const target of [total,10000000,20000000,50000000]){
  }));
  const raw=JSON.stringify({...d,extracts:groups});
  const expand=()=>JSON.parse(raw).extracts.flatMap(g=>Object.keys(g.counts).map(k=>({
-  terms:foldTerms([...modes[k],...themes[g.subject.split('-')[1]],g.subject,g.id].join(' ')),active:g.active
+  terms:foldTerms([...(recall[k]?.label??modes[k]),...themes[g.subject.split('-')[1]],g.subject,g.id].join(' ')),active:g.active
  })));
  const times=[],search=[];
  let rows;

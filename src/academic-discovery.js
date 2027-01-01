@@ -108,7 +108,7 @@ export const typeKeywords = {
 const paperIndex = lessonIndex(set => {
   const path = examPaths[set.track], {objective,types} = paperGuide(set);
   const skills = set.skills ?? [...new Set(set.items.map(item => item.skill))];
-  return [path.label, path.section, ...set.title, objective,
+  return [path.label, path.section, ...set.title, objective, set.id.startsWith('fieldnotes-')?'short studies chuyên đề ngắn':'',
     ...types.flatMap(id => [questionTypes(set.track)[id], typeKeywords[id]]),
     ...skills.flatMap(id => academicSkills[id] ?? []),
     ...(set.sources ?? []).map(s => s.title),

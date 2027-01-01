@@ -22,7 +22,7 @@ The preserved P0 light-and-mirror sandbox is at `/observatory.html`.
 
 ## Kiến trúc hệ thống
 
-Atlas là **ứng dụng web tĩnh**. GitHub Pages phân phối giao diện, danh mục gốc và bản dự phòng. Khi chưa có bản lưu trên máy, trình duyệt lấy các gói bài, bản ghi âm và tệp JSON tùy chọn từ [Cloudflare Static Assets](docs/scale-free.md), rồi kiểm tra mã SHA-256 trước khi sử dụng. Trình duyệt tìm bài, chấm câu trả lời, tính tiến độ và lưu lịch sử. Người học dùng được hồ sơ khách ngay trên thiết bị. Firebase phục vụ đăng nhập và đồng bộ khi người học liên kết tài khoản.
+Atlas là **ứng dụng web tĩnh**. GitHub Pages phân phối giao diện, dữ liệu khởi động và danh mục gốc. [Cloudflare Static Assets](docs/scale-free.md) phân phối các gói bài, tệp âm thanh và chỉ mục tìm kiếm. Nhánh `atlas-content` lưu bản dự phòng riêng cho những tệp công khai này. Mã nguồn học liệu để kiểm duyệt và dựng lại vẫn nằm trong repo. Trình duyệt tìm bài, chấm câu trả lời và lưu lịch sử. Firebase phục vụ đăng nhập và đồng bộ khi người học liên kết tài khoản.
 
 ### 1. Các thành phần khi chạy
 
@@ -30,9 +30,10 @@ Sơ đồ mô tả bản phát hành khi service worker đã tiếp quản trang
 
 ```mermaid
 flowchart TB
-    site["GitHub Pages · dist/"] -->|Ứng dụng và danh mục| app
-    site -->|Dự phòng| lessons
-    site -->|Cài đặt và dự phòng| sw
+    site["GitHub Pages · frontend/"] -->|Ứng dụng và danh mục| app
+    archive["GitHub · atlas-content"] -->|Dự phòng| lessons
+    archive -->|Dự phòng| sw
+    site -->|Cài đặt| sw
     edge["Cloudflare · atlas-content"] -->|Gói bài và MP3| lessons
     edge -->|JSON và MP3 tùy chọn| sw
     subgraph browser["Trình duyệt"]
@@ -57,9 +58,9 @@ flowchart TB
 
 Khi **mở trang**, hàm `boot()` trong [main.js](src/main.js) vừa tải [dữ liệu nền](src/warm-library.js) vừa mở IndexedDB. Ứng dụng khôi phục hồ sơ phù hợp hoặc hiện màn hình chọn hồ sơ. Sau lần hiển thị đầu tiên, bản phát hành đăng ký service worker nếu trình duyệt hỗ trợ. Các khu vực lớn như luyện thi và thư viện bài học được nạp riêng qua `import()`.
 
-Khi **tìm bài**, [search-ui.js](src/search-ui.js) gửi từ khóa và phạm vi tìm kiếm đến [Web Worker](src/search-worker.js). [search-provider.js](src/search-provider.js) nạp chỉ mục của tất cả nhóm cho tìm kiếm toàn trang, hoặc chỉ nhóm liên quan khi tìm trong một mục. Ví dụ, ô tìm IELTS dùng nhóm `exams` và áp dụng bộ lọc đang chọn. Nếu trình duyệt không khởi động được worker, ứng dụng chạy cùng bộ tìm kiếm trên luồng chính.
+Khi **tìm bài**, [search-ui.js](src/search-ui.js) gửi từ khóa và bộ lọc đến [Web Worker](src/search-worker.js). [Bảng tra theo tiền tố](scripts/search-shards.mjs) chọn các gói có thể khớp tất cả từ. [search-provider.js](src/search-provider.js) tải tối đa bốn gói cùng lúc và xếp hạng trên thiết bị. Khi tìm trong IELTS, chỉ mục của kỳ thi khác được loại ngay từ đầu. Nếu Web Worker không khả dụng, ứng dụng dùng cùng thuật toán trên luồng chính.
 
-Khi **chọn bài**, người học xem tên bài, dạng câu hỏi và số câu từ danh mục tóm tắt. Với bài thuộc kho nội dung lớn, [catalogue.js](src/catalogue.js) chỉ tải gói cần dùng, kiểm tra mã băm SHA-256 rồi đối chiếu mã bài, phiên bản và loại bài. Đề đã có trong bộ nhớ được mở trực tiếp.
+Khi **chọn bài**, người học xem tên bài, dạng câu hỏi và số câu từ danh mục tóm tắt. Với bài thuộc kho nội dung lớn, [catalogue.js](src/catalogue.js) chỉ tải gói cần dùng, kiểm tra mã băm SHA-256 rồi đối chiếu mã bài, phiên bản và loại bài. Đề đã có trong bộ nhớ được mở trực tiếp. Với các bài luyện đủ điều kiện, trỏ chuột hoặc đặt tiêu điểm bàn phím lên nút trong 180 ms sẽ tải trước một gói văn bản. Không tạo lần làm bài hoặc tự tải đề kiểm tra. Xem [số liệu và cách kiểm tra học liệu](docs/fieldnotes.md).
 
 ### 2. Một lượt luyện IELTS Reading
 
@@ -135,7 +136,9 @@ flowchart TB
     test --> publish["Cloudflare Static Assets<br/>Học liệu công khai theo mã băm"]
     rules["Kiểm thử Auth và<br/>quy tắc Firestore"] --> publish
     publish --> check["Đọc lại tệp<br/>SHA-256 và CORS"]
-    check --> deploy["GitHub Pages"]
+    test --> backup["Nhánh atlas-content<br/>Bản sao đã kiểm tra"]
+    backup --> deploy["GitHub Pages · frontend/"]
+    check --> deploy
     deploy --> verify["Kiểm tra bản đang chạy"]
     classDef stage fill:#e6f0ed,stroke:#396859,color:#173d32
     classDef gate fill:#fff2d9,stroke:#956833,color:#543712
@@ -145,7 +148,7 @@ flowchart TB
 
 1. [register.mjs](scripts/catalogue/register.mjs) ghi nhận **nội dung đã duyệt** và quan hệ giữa các phiên bản. [publish.mjs](scripts/catalogue/publish.mjs) tạo `data/published/catalogue.json` và các gói `volumes/` trong thư mục đầu ra.
 2. Khi **đóng gói**, [build.mjs](scripts/build.mjs) chọn [tệp công khai được phép](scripts/public-files.mjs), dùng [esbuild](scripts/interface-modules.mjs) để tách mã dùng chung, rồi tính mã bản phát hành. [search-catalogue.mjs](scripts/search-catalogue.mjs) tự tạo lại chỉ mục. Khi thêm bài vào nhóm đã hỗ trợ, người biên soạn không phải cập nhật danh sách gợi ý bằng tay.
-3. [GitHub Actions](.github/workflows/pages.yml) kiểm tra mã nguồn, nội dung, luồng sử dụng trên trình duyệt, hiệu năng và quyền truy cập. Trên `main`, [quy trình học liệu](.github/workflows/content.yml) dựng lại cùng phiên bản, cập nhật kho tĩnh khi có thay đổi và đọc lại từng tệp. Khi kết quả khớp, hệ thống phát hành `dist/` lên Pages rồi [kiểm tra lại](scripts/verify-deployment.mjs) mã phiên bản và các tệp trên trang thật.
+3. [GitHub Actions](.github/workflows/pages.yml) kiểm tra mã nguồn, nội dung, luồng sử dụng trên trình duyệt, hiệu năng và quyền truy cập. Trên `main`, [quy trình học liệu](.github/workflows/content.yml) dựng lại cùng phiên bản, cập nhật kho tĩnh khi có thay đổi và đọc lại từng tệp. Tác vụ riêng kiểm tra và lưu bản dự phòng trên nhánh `atlas-content`. Khi cả hai tác vụ thành công, hệ thống chỉ đưa `frontend/` lên Pages rồi [kiểm tra lại](scripts/verify-deployment.mjs) cả giao diện và học liệu.
 
 ### 5. Bắt đầu đọc mã ở đâu?
 
@@ -210,9 +213,9 @@ npm run measure
 `npm run test:browser` uses separately installed Playwright tooling against a
 running built preview. It downloads nothing. The included GitHub Actions workflow
 installs build and test tooling and requires browser/axe and Firestore rules checks
-before publishing the public subset to Cloudflare and deploying `dist/` to GitHub Pages. The post-deployment job checks the actual URL and expected release ID.
+before publishing the public subset to Cloudflare and deploying `frontend/` to GitHub Pages. The post-deployment job checks the actual URL and expected release ID.
 
-Publish **only `dist/` to Pages**. The static Worker serves only the [verified subset](scripts/edge/static.mjs) and a version marker. Staging, docs, experiments, tests and learner exports
+Keep `dist/` for local checks. The production workflow exports `frontend/` for Pages and a data-only archive for recovery. The static Worker serves only the [verified subset](scripts/edge/static.mjs) and a version marker. Staging, docs, experiments, tests and learner exports
 must not be published. Public game content includes answer keys. Learner data
 stays in browser storage unless explicitly exported or synchronized.
 

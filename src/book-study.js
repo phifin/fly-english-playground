@@ -1,5 +1,6 @@
-import {catalogue,directoryInfo,material,recorded,referenceBooks,readExcerpts,downloadBooks,clearDownloads} from './catalogue.js';
+import {catalogue,directoryInfo,material,recorded,volume,referenceBooks,readExcerpts,downloadBooks,clearDownloads} from './catalogue.js';
 import {modes,themes,editionRows,roundCount,sliceRound,extractTask,cleanAnswer} from './extract-tasks.js';
+import {recall,gapLocations,gapQuestion} from './recall.js';
 import {foldTerms,lessonMatcher} from './lesson-search.js';
 import {paths,skills} from './path-model.js';
 import {permute} from './practice-order.js';
@@ -14,19 +15,26 @@ const associated={
  design:['academic','advanced','everyday','school','ielts','specialist'],science:['it','software','academic','advanced','toefl','specialist'],
  work:['work','business','interviews','toeic','it','software','school','ielts','specialist'],world:['advanced','academic','everyday','school','specialist','toefl']
 };
+export function studyTerms(entry){
+ if(recall[entry.mode])return ['recall nhớ lại từ'];
+ if(entry.id.startsWith('fieldnotes-'))return ['short studies chuyên đề ngắn'];
+ return [];
+}
 function index(entry){
  const {title,paths,summary:b,skills,level,kind}=entry;
- const terms=[...title,...paths,level,...skills,...skills.flatMap(k=>coreSkills.get(k)??[]),...shelves[kind],
+ const terms=[...title,...paths,level,...skills,...studyTerms(entry),...skills.flatMap(k=>coreSkills.get(k)??[]),...shelves[kind],
   ...(b.goal??[]),...(b.types??[]).flatMap(k=>[k,labels[k]??'']),b.objective,b.skill?.title?.join(' '),b.track,b.section?'section':'',b.checkpoint?'reserved':'',entry.id];
  return {...entry,terms:foldTerms(terms.join(' '))};
 }
 export function extractEntries(groups){
  return groups.flatMap(group=>{
    const [level,subject]=group.subject.split('-');
-   return Object.keys(group.counts).map(mode=>({
-    id:[group.id,group.subject,mode].join(':'),title:modes[mode].slice(0,2),level,paths:associated[subject],
-    skills:[modes[mode][2]],kind:'extract',group,mode,active:group.active,summary:{items:group.counts[mode],rounds:group.rounds[mode],goal:themes[subject]}
-   }));
+   return Object.keys(group.counts).map(mode=>{
+    const info=recall[mode]?.label??modes[mode];
+    return {
+    id:[group.id,group.subject,mode].join(':'),title:info.slice(0,2),level,paths:associated[subject],
+    skills:[info[2]],kind:'extract',group,mode,active:group.active,summary:{items:group.counts[mode],rounds:group.rounds[mode],goal:themes[subject]}
+   };});
   });
 }
 export async function listing(kind){
@@ -86,7 +94,7 @@ export function bookHistory(events){
 export function bookDraft(s){
  if(!s?.study||!s.turn||s.finished)return;
  return {experience:'book-study-v1',activityId:'book:'+s.unit,unit:s.unit,turn:s.turn,answers:s.answers,index:s.index,
-  typed:s.typed??'',read:!!s.read,support:!!s.support,kind:s.entry.kind,entry:s.entry.id,position:s.position,version:s.entry.version??1};
+  typed:s.typed??'',read:!!s.read,heard:!!s.heard,support:!!s.support,kind:s.entry.kind,entry:s.entry.id,position:s.position,version:s.entry.version??1};
 }
 const base=s=>({page:'books',owner:s.owner,path:s.path,kind:s.kind,filter:s.filter,offset:s.offset,rows:s.rows});
 async function browse(s,kind,filter={}){
@@ -105,8 +113,17 @@ export async function extractRound(entry,position=1){
  if(!Number.isInteger(position)||position<1||position>entry.summary.rounds)throw Error('Unknown round');
  let cursor=position-1;
  for(const [sha,counts,omit] of await referenceBooks(entry.group)){
+  if(!counts[entry.mode])continue;
   const count=roundCount(counts[entry.mode]);
   if(cursor>=count){cursor-=count;continue;}
+  if(recall[entry.mode]){
+   const {vocabulary,volumes}=entry.group;
+   const [rows,words]=await Promise.all([volume(sha),volume(vocabulary)]);
+   const matches=gapLocations(editionRows(rows,omit),entry.mode,new Set(words));
+   if(matches.length!==counts[entry.mode])throw Error('Gap inventory changed');
+   const questions=sliceRound(matches,cursor).map(([row,i])=>gapQuestion(row,i,entry.mode));
+   return {unit:[entry.id,sha,cursor].join(':'),questions,volumes:[sha,vocabulary,volumes]};
+  }
   const {rows,signals}=await readExcerpts(sha,entry.group.signals);
   const indices=[];
   for(const row of editionRows(rows,omit)){
@@ -134,7 +151,7 @@ async function open(s,entry,events,position=1,replay=false,review=false){
   if(!entry.active&&!saved)return state;
   if(saved&&(saved.answers.length>study.questions.length||!Number.isInteger(saved.index)||saved.index<0||saved.index>=study.questions.length))return state;
   return {...state,...study,study:true,entry,position,index:saved?.index??-1,answers:saved?.answers??[],typed:saved?.typed??'',
-   read:!!saved?.read,support:saved?.support??false,turn:saved?.turn,finished:!!saved?.finished,resumed:!!saved};
+   read:!!saved?.read,heard:!!saved?.heard,support:saved?.support??false,turn:saved?.turn,finished:!!saved?.finished,resumed:!!saved};
  }catch{
   return {...state,failure:'open',retry:{entry,position,replay,review}};
  }
@@ -143,7 +160,7 @@ export async function visitBook(s,name,el,{events,write,speak,paper}){
  const {value,kind}=el.dataset;
  if(name==='path-books'||name==='path-tab'&&value==='books'){
   const path=name==='path-books'&&paths.some(p=>p.id===value)?value:'';
-  return browse(s,kind||'lesson',{path});
+  return browse(s,kind||'lesson',{path,q:el.dataset.query??''});
  }
  if(name==='path-book-kind')return browse(s,value,{path:s.filter?.path??''});
  if(name==='path-book-retry'){
@@ -193,15 +210,19 @@ export async function visitBook(s,name,el,{events,write,speak,paper}){
  const q=s.questions[s.index];
  if(!q)return;
  if(name==='path-book-cover'&&!s.answers[s.index])return change({read:true});
- if(name==='path-book-speak'){speak(q.sentence);return;}
+ if(name==='path-book-speak'){
+  speak(q.sentence);
+  if(q.focus&&!s.answers[s.index]&&!s.heard)return change({heard:true});
+  return;
+ }
  if(name==='path-book-help'&&!s.answers[s.index])return change({support:true});
  if(name==='path-book-next'&&s.answers[s.index]){
   if(s.index===s.questions.length-1)return change({},true);
-  return change({index:s.index+1,support:false,read:false,typed:''});
+  return change({index:s.index+1,support:false,heard:false,read:false,typed:''});
  }
  if(!['path-book-answer','path-book-choice'].includes(name)||s.answers[s.index]||s.answers.length!==s.index)return;
  const answer=q.options?q.options[Number(value)]:String(new FormData(el).get('answer')??'').trim().slice(0,220);
  if(!answer)return;
  const correct=q.options?answer===q.key:cleanAnswer(answer)===q.key;
- return change({answers:[...s.answers,[answer,correct,!!s.support||!!s.body&&s.index===0]],typed:''});
+ return change({answers:[...s.answers,[answer,correct,!!s.heard||!!s.support||!!s.body&&s.index===0]],typed:''});
 }

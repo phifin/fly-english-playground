@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
 import {resolve} from 'node:path';
 import {pathToFileURL} from 'node:url';
-import {site,worker} from '../src/content-delivery.js';
+import {site,worker,backup} from '../src/content-delivery.js';
 
 const base=site+'/fly-english-playground/';
 const preview=process.argv.includes('--preview');
@@ -20,7 +20,7 @@ async function probe(corrupt){
   assert.ok(policy?.includes(worker),'The release must permit the public host');
   if(preview)await context.route(base+'**',route=>{
    const path=route.request().url().slice(base.length);
-   if(!/^(src\/catalogue\.js|data\/published\/catalogue\.json|volumes\/[0-9a-f]{2}\/[0-9a-f]{64}\.(bin|mp3))$/.test(path))return route.abort();
+   if(!/^(src\/(catalogue|shared-[a-zA-Z0-9]+)\.js|data\/published\/catalogue\.json|volumes\/[0-9a-f]{2}\/[0-9a-f]{64}\.(bin|mp3))$/.test(path))return route.abort();
    return route.fulfill({path:'dist/'+path});
   });
   await context.route(base,route=>route.fulfill({contentType:'text/html',body:'<!doctype html>'+policy+'<title>Atlas</title>'}));
@@ -44,12 +44,13 @@ async function probe(corrupt){
   const cold=await read();
   const elapsed=Math.round(performance.now()-start);
   assert.ok(cold.paper&&cold.listening&&cold.bytes>0);
+  assert.equal(requests.filter(url=>url.startsWith(base)).length,0,'No books are served from the frontend');
   const primary=requests.filter(url=>url.startsWith(worker+'/'));
-  const fallback=requests.filter(url=>url.startsWith(base));
+  const fallback=requests.filter(url=>url.startsWith(backup+'/'));
   const used=corrupt?fallback:primary;
   assert.ok(used.some(url=>url.endsWith('.mp3'))&&used.some(url=>url.endsWith('.bin')));
   if(corrupt)assert.ok(primary.length>0&&primary.length<used.length,'Back off after the first failed reads');
-  else assert.equal(fallback.length,0,'The first reads should use Cloudflare');
+  else assert.ok(primary.length>=fallback.length,'Use Cloudflare first');
   // Allow the serialized Cache Storage writes to finish. A new document drops
   // the in-memory reader, so a second read must use the saved bytes.
   await page.waitForFunction(async count=>{

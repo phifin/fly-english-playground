@@ -7,7 +7,7 @@ import { createHash, webcrypto } from 'node:crypto';
 import vm from 'node:vm';
 import { staticDependencies } from '../scripts/offline-collections.mjs';
 import { build } from '../scripts/build.mjs';
-import { site, worker as contentHost } from '../src/content-delivery.js';
+import { site, backup, worker as contentHost } from '../src/content-delivery.js';
 import { publicPath, startServer, normalizeBasePath } from '../scripts/serve.mjs';
 import { contentSecurityPolicy, isPublicRelative } from '../scripts/public-files.mjs';
 
@@ -222,7 +222,7 @@ test('every actual built asset is accepted by the offline worker manifest gate',
    const partial=await runtime.serveMedia(response,'bytes=2-17',file.bytes);
    assert.equal(partial.status,206);
    assert.deepEqual(Buffer.from(await partial.arrayBuffer()),audio.subarray(2,18));
-   const expected=corrupt?[primary,scope+file.path]:[primary];
+   const expected=corrupt?[primary,backup+'/library/'+file.sha256+'.mp3']:[primary];
    assert.deepEqual(requests,expected.map(url=>[url,'omit']));
   }
  });

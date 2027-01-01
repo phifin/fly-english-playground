@@ -1,3 +1,4 @@
+import {optionalContent} from './optional-content.js';
 import {escapeText as esc} from './ui.js';
 import {shelfArt} from './lesson-art.js';
 import {lessonIndex,lessonMatcher} from './lesson-search.js';
@@ -11,7 +12,7 @@ const folders='./data/published/drills/';
 const label=(dict,k,t)=>t(...dict[k]);
 let directory,latest;
 async function read(file){
- const response=await fetch(new URL(folders+file+'.json',document.baseURI));
+ const response=await optionalContent(new URL(folders+file+'.json',document.baseURI));
  if(!response.ok)throw Error('Practice unavailable');
  return response.json();
 }

@@ -1,4 +1,4 @@
-import {worker as contentHost,site as contentSite} from '../src/content-delivery.js';
+import {backup,worker as contentHost,site as contentSite} from '../src/content-delivery.js';
 import {verifyLessonSearch} from './browser-lesson-search.mjs';
 import {verifySectionTabs} from './browser-section-tabs.mjs';
 import {verifyDrills} from './browser-drills.mjs';
@@ -167,9 +167,10 @@ try {
     context.on('request', request => {
       const url=new URL(request.url());
       if(!['http:', 'https:'].includes(url.protocol)||url.origin===base.origin)return;
-      if(base.origin===contentSite&&url.origin===contentHost&&request.method()==='GET'&&
+      const asset=url.href.startsWith(backup+'/')?url.href.slice(backup.length):url.origin===contentHost?url.pathname:'';
+      if(base.origin===contentSite&&asset&&request.method()==='GET'&&
         !url.search&&!url.hash&&!request.headers().referer&&!request.headers().authorization&&
-        /^\/(volumes\/[0-9a-f]{2}\/[0-9a-f]{64}\.(bin|mp3)|library\/[0-9a-f]{64}\.(json|mp3))$/.test(url.pathname))return;
+        /^\/(volumes\/[0-9a-f]{2}\/[0-9a-f]{64}\.(bin|mp3)|library\/[0-9a-f]{64}\.(json|mp3))$/.test(asset))return;
       external.push(url.origin);
     });
     return context;

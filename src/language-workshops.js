@@ -1,3 +1,4 @@
+import {optionalContent} from './optional-content.js';
 import {escapeText as esc, translate, selectOption, textButton} from './ui.js';
 import {shelfArt} from './lesson-art.js';
 import {shelfPager,pageSlice,collectionHeading} from './lesson-shelf.js';
@@ -24,7 +25,7 @@ const button=(name,text,value='',style='')=>textButton(text,'context-'+name,valu
 const fold=s=>s.normalize('NFD').toLowerCase().replace(/[\u0300-\u036f’']/g,'').replace(/đ/g,'d').replace(/[^a-z0-9]+/g,' ').trim();
 const prefix='./data/published/workshops/';
 async function read(file){
- const response=await fetch(prefix+file,{credentials:'omit'});
+ const response=await optionalContent(prefix+file,{credentials:'omit'});
  if(!response.ok)throw Error('Book unavailable');
  const rows=await response.json();
  if(!Array.isArray(rows))throw Error('Invalid book');

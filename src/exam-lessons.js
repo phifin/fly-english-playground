@@ -36,6 +36,12 @@ const starts = {
 };
 
 // Keep a fixed symbol for the skill and illustrate the separate worked example.
+const shortStudy={
+  ielts:['absence','False or Not Given?','Phân biệt False và Not Given'],
+  toeic:['cutoff','Which deadline matters?','Xác định đúng hạn trong email'],
+  school:['fronting','Inversion after only','Đảo ngữ với “only”'],
+  toefl:['causes','What else explains the result?','Phân biệt mối liên hệ và nguyên nhân']
+};
 const openingArt = {ielts:'library',toeic:'tower',toefl:'cap',school:'backpack'};
 const methodArt = {
   claims:['lens','rain'], notes:['pad','jar'], headings:['tabs','tap'],
@@ -54,6 +60,7 @@ export function lessonLink(track,type,label,style){
 // extend a course without changing the order of its exam methods.
 export function examLessons(track,events,t,resume){
   const start=starts[track];
+  const [key,en,vi]=shortStudy[track];
   const units=exams.find(p=>p.id===track).lessons.filter(u=>u.id===track+'-intro'||u.id===track+'-'+u.paper);
   const [intro,...methods]=units;
   const rows=lessonRows(events,new Map(units.map(u=>[u.id,u])));
@@ -112,8 +119,14 @@ export function examLessons(track,events,t,resume){
           <span aria-hidden="true">→</span></button></li>`;
       }).join('')}</ol>
     </div>
-    <div class="exam-lesson-actions">
+    <div class="exam-course-heading">
+      <h2>${t('Work through a short lesson','Học qua một tình huống')}</h2>
       <button type="button" class="text-button" data-action="path-open" data-value="${track}">${t('Explore the full study path','Xem toàn bộ lộ trình học')} →</button>
+    </div>
+    <div class="exam-lesson-actions">
+      <button type="button" class="text-button" data-action="path-search-book" data-kind="lesson" data-value="fieldnotes-${key}-v1">${t(en,vi)} →</button>
+      <button type="button" class="text-button" data-action="path-books" data-kind="paper" data-query="${t('Short studies','Chuyên đề ngắn')}" data-value="${track}">${t('Short practice sets','Bài luyện theo chuyên đề')} →</button>
+      <button type="button" class="text-button" data-action="path-books" data-kind="extract" data-query="${t('recall','nhớ lại từ')}" data-value="${track}">${t('Practise words in context','Luyện dùng từ trong câu')} →</button>
     </div>
   </section>`;
 }

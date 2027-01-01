@@ -1,3 +1,4 @@
+import {assetNames} from './browser-assets.mjs';
 import {guideFrame} from './browser-study-path.mjs';
 import assert from 'node:assert/strict';
 import {fileURLToPath} from 'node:url';
@@ -8,7 +9,8 @@ export async function verifyPaths({newContext,observe,ready,noError,axe,base,dir
  observe(page);
  const errors=[],requests=[];
  page.on('pageerror',e=>errors.push(e.message));
- page.on('request',r=>requests.push(r.url()));
+ const logical=await assetNames(base);
+  page.on('request',r=>requests.push(logical(r.url())));
  const at=s=>page.locator(s);
  const complete=async()=>{await ready(page);await noError(page);assert.deepEqual(errors,[]);};
  const go=async (name,value)=>{

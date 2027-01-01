@@ -32,6 +32,7 @@ export function offlineCollections(files){
   const packs=[];
   const search=path.match(/^data\/published\/search\/(\w+)-/);
   if(search)packs.push(...({
+   routes:['exams','lessons','stories','books','audio','paths','workshops','drills'],
    exams:['exams'],study:['lessons','stories','books','audio','paths'],books:['paths'],
    context:['workshops'],fields:['paths'],drills:['drills']
   })[search[1]]);

@@ -28,7 +28,8 @@ async function indexPapers() {
     };
     const current=new Map(papers.filter(e=>e.active).map(e=>[origin(e.id),e.id]));
     entries=new Map(papers.map(entry=>[entry.id,{entry,next:current.get(origin(entry.id))}]));
-    active=academicSets.concat(papers.filter(e=>e.active).map(({id,title,summary:s})=>({
+    active=academicSets.concat(papers.filter(e=>e.active).map(({id,title,summary:s,volume})=>({
+      warmBook:s.checkpoint?undefined:volume,
       id,title,track:s.track,count:s.items,checkpoint:s.checkpoint,targetMinutes:s.minutes,
       guide:{types:s.types,objective:s.objective,minutes:s.minutes},
       skills:[...new Set(s.types.map(type=>topics[type]).filter(Boolean))],

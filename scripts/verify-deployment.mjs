@@ -1,3 +1,4 @@
+import {worker as libraryOrigin,project,libraryPath} from '../src/content-delivery.js';
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { mkdir, writeFile } from 'node:fs/promises';
@@ -51,9 +52,10 @@ export async function verifyDeployment({ url, expectedRelease, fetcher = globalT
   const interval = base.protocol === 'https:' ? 65 : 0;
   const retries = {};
   let next = started;
-  const get = async path => {
-    const target = new URL(path, base);
-    assert.ok(target.origin === base.origin && target.pathname.startsWith(base.pathname), 'Verification must stay within the deployment directory.');
+  const get = async (path,asset) => {
+    const remote=asset&&base.href===project;
+    const target = remote?new URL(asset,libraryOrigin):new URL(path,base);
+    assert.ok(remote?target.origin===libraryOrigin&&/^(library|volumes)\//.test(asset):target.origin===base.origin&&target.pathname.startsWith(base.pathname), 'Verification must stay within the deployment directory.');
     for (let attempt = 0; ; attempt++) {
       while (next > now()) await pause(Math.max(1, next - now()));
       next = now() + interval;
@@ -104,7 +106,7 @@ export async function verifyDeployment({ url, expectedRelease, fetcher = globalT
   for (const path of required) assert.ok(seen.has(path), `The deployment is missing ${path}.`);
   const bodies = new Map();
   await checkFiles(manifest.files, async entry => {
-    const { status, body } = await get(entry.path);
+    const { status, body } = await get(entry.path,libraryPath(entry));
     assert.equal(status, 200, `Deployed file is unavailable: ${entry.path}`);
     assert.equal(body.length, entry.bytes, `Deployed byte count differs: ${entry.path}`);
     assert.equal(sha256(body), entry.sha256, `Deployed content hash differs: ${entry.path}`);
@@ -119,7 +121,8 @@ export async function verifyDeployment({ url, expectedRelease, fetcher = globalT
     assert.equal(index.head,build.catalogue.head);
     const sha=index.witness;
     assert.match(sha,/^[a-f0-9]{64}$/);
-    const witness=await get('volumes/'+sha.slice(0,2)+'/'+sha+'.bin');
+    const proof='volumes/'+sha.slice(0,2)+'/'+sha+'.bin';
+    const witness=await get(proof,proof);
     assert.equal(witness.status,200);
     const data=witness.body;
     assert.equal(sha256(data),sha);
@@ -134,7 +137,7 @@ export async function verifyDeployment({ url, expectedRelease, fetcher = globalT
       hashes.add(path);
     }
     await checkFiles(list, async ([path, size]) => {
-      const { status, body } = await get(path);
+      const { status, body } = await get(path,path);
       assert.equal(status, 200, 'Missing ' + path);
       assert.equal(body.length, size, path);
       assert.equal(sha256(body), path.split('/').at(-1).split('.')[0], path);

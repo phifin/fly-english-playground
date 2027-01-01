@@ -1,7 +1,7 @@
 // Build a static-only Worker from the two verified, public indexes. Never upload dist wholesale.
 import assert from 'node:assert/strict';
 import {createHash} from 'node:crypto';
-import {lstatSync, readFileSync, mkdirSync, writeFileSync, realpathSync} from 'node:fs';
+import {lstatSync, copyFileSync, readFileSync, mkdirSync, writeFileSync, realpathSync} from 'node:fs';
 import {dirname, join, resolve} from 'node:path';
 import {pathToFileURL} from 'node:url';
 import {gunzipSync} from 'node:zlib';
@@ -97,6 +97,30 @@ export function stage(plan,out){
  writeFileSync(join(out,'wrangler.json'),JSON.stringify(config,null,2));
 }
 
+// Build a fresh frontend from the manifest, never by deleting from dist.
+// Keep dist self-contained for local preview and release verification.
+export function separate(dist,shell,archive){
+ const plan=inventory(dist);
+ const manifest=JSON.parse(plan.read('offline-manifest.json'));
+ mkdirSync(shell);
+ mkdirSync(archive);
+ let bytes=0;
+ const copy=(from,to,path)=>{
+  const file=join(to,path);
+  mkdirSync(dirname(file),{recursive:true});
+  copyFileSync(join(dist,from),file);
+ };
+ for(const f of [...manifest.files,{path:'offline-manifest.json'},{path:'sw.js'}]){
+  if(libraryPath(f))continue;
+  const data=plan.read(f.path);
+  if(f.sha256)assert.equal(sha(data),f.sha256);
+  bytes+=data.length;
+  copy(f.path,shell,f.path);
+ }
+ for(const {source,target} of plan.assets)copy(source,archive,target);
+ return {frontend:bytes,content:JSON.parse(plan.marker)};
+}
+
 async function remote(path){
  return fetch(worker+'/'+path,{credentials:'omit',redirect:'error',cache:'no-store',
   headers:{Origin:site},signal:AbortSignal.timeout(15000)});
@@ -136,22 +160,27 @@ export async function verify(plan, get=remote, pause=wait){
 if(process.argv[1]&&import.meta.url===pathToFileURL(resolve(process.argv[1])).href){
  const [action,scope,out]=process.argv.slice(2);
  assert.ok(['pilot','full'].includes(scope));
- const plan=inventory('dist',scope==='pilot');
- if(action==='stage'){
-  stage(plan,out);
-  console.log('Staged public assets',plan.marker);
- }else if(action==='compare'){
-  const response=await remote('');
-  assert.equal(response.status,200,'Check the existing Worker before publishing');
-  const current=(await response.text()).trim();
-  const empty=current==='Hello World!';
-  if(!empty){
-   const state=JSON.parse(current);
-   assert.equal(state.service,'atlas-content');
-   assert.ok(scope!=='pilot'||state.pilot===true,'Never replace a full release with the pilot');
-  }
-  assert.ok(scope==='pilot'||!empty,'Run and verify the pilot first');
-  console.log(current===plan.marker?'current':'changed');
- }else if(action==='verify')await verify(plan);
- else throw Error('Unknown command');
+ if(action==='separate'){
+  assert.equal(scope,'full');
+  console.log(separate('dist',out,process.argv[5]));
+ }else{
+  const plan=inventory('dist',scope==='pilot');
+  if(action==='stage'){
+   stage(plan,out);
+   console.log('Staged public assets',plan.marker);
+  }else if(action==='compare'){
+   const response=await remote('');
+   assert.equal(response.status,200,'Check the existing Worker before publishing');
+   const current=(await response.text()).trim();
+   const empty=current==='Hello World!';
+   if(!empty){
+    const state=JSON.parse(current);
+    assert.equal(state.service,'atlas-content');
+    assert.ok(scope!=='pilot'||state.pilot===true,'Never replace a full release with the pilot');
+   }
+   assert.ok(scope==='pilot'||!empty,'Run and verify the pilot first');
+   console.log(current===plan.marker?'current':'changed');
+  }else if(action==='verify')await verify(plan);
+  else throw Error('Unknown command');
+ }
 }

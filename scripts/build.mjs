@@ -1,3 +1,4 @@
+import {shardCatalogue} from './search-shards.mjs';
 import {transform} from 'esbuild';
 import {searchCatalogue} from './search-catalogue.mjs';
 import {verifyEducation} from './check-education.mjs';
@@ -139,12 +140,22 @@ export async function build({ sourceRoot = defaultRoot, config = null } = {}) {
   if(published){
     files.set(anchor,published.document);
     const packs=searchCatalogue(published,name=>JSON.parse(files.get('data/published/'+name+'.json')));
-    const manifest={};
-    for(const [name,data] of Object.entries(packs)){
+    const emit=(name,data)=>{
       const bytes=Buffer.from(JSON.stringify(data));
       const path='data/published/search/'+name+'-'+hash(bytes).slice(0,16)+'.json';
       files.set(path,bytes);
-      manifest[name]=path;
+      return path;
+    };
+    const manifest=emit('routes',shardCatalogue(packs,emit));
+    const json={},media={};
+    for(const [path,bytes] of files){
+      if(/^data\/published\/(fields|drills|reference|workshops|search)\//.test(path)&&path.endsWith('.json'))
+        json[path]=[hash(bytes),bytes.length];
+      if(path.startsWith('assets/')&&path.endsWith('.mp3'))media[path]=hash(bytes);
+    }
+    for(const [name,marker,index] of [['optional-index','optional files',json],['media-source','media digests',media]]){
+      const path='src/'+name+'.js';
+      files.set(path,Buffer.from(files.get(path).toString().replace('/* '+marker+' */ {}',JSON.stringify(index))));
     }
     const provider='src/search-provider.js';
     files.set(provider,Buffer.from(files.get(provider).toString().replace('/* release packs */ null',JSON.stringify(manifest))));

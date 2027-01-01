@@ -45,9 +45,9 @@ export async function inventory(){
  // dedicated question inventory for comparisons with the last public edition.
  const questionInventory=await verifyEducation(units);
  const engine=publication();
- const beforeRelease=432289,after=questionInventory.total+(engine?.counters.total??0);
- return {contentRelease:{baselineRelease:'6fdec3a96a302c890893',before:beforeRelease,after,net:after-beforeRelease,
-  multiplier:after/beforeRelease,shortfall:Math.max(0,10*beforeRelease-after),counters:engine?.counters,storage:engine?.storage,head:engine?.head},
+ const beforeRelease=4365810,after=questionInventory.total+(engine?.counters.total??0);
+ return {contentRelease:{baselineRelease:'ea51899c02d07a9fe7f3',before:beforeRelease,after,net:after-beforeRelease,
+  multiplier:after/beforeRelease,shortfall:Math.max(0,5*beforeRelease-after),counters:engine?.counters,storage:engine?.storage,head:engine?.head},
   questionInventory:{baselineRelease:'31f1baa75c25ed10431d',...questionInventory},
   practiceSets:{source:current.fields,focused:questionInventory.drills.rounds,total:current.fields+questionInventory.drills.rounds},
   resourceLedger:'Historical 3ec9849 categories only, excluding focused rounds',

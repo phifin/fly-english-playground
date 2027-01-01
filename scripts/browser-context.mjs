@@ -1,3 +1,4 @@
+import {assetNames} from './browser-assets.mjs';
 import assert from 'node:assert/strict';
 import {fileURLToPath} from 'node:url';
 import {revealStudyAction} from './browser-study-path.mjs';
@@ -15,7 +16,8 @@ export async function verifyContextJourney({newContext,observe,ready,noError,axe
  const snapshot=async()=>(await page.evaluate(readImportState)).snapshot.events;
  const fits=()=>page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1);
  const requests=[];
- page.on('request',request=>requests.push(request.url()));
+ const logical=await assetNames(base);
+  page.on('request',request=>requests.push(logical(request.url())));
  try{
   await page.goto(base.href);await ready(page);await act('guidance-language','vi');await act('start-traveler');
   await page.locator('#traveler-name').fill('Minh');

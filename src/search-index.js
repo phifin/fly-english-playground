@@ -1,6 +1,6 @@
 import {foldTerms} from './lesson-search.js';
 
-const normalize=text=>foldTerms(text).replace(/\b(part|phan)([567])\b/g,'$1 $2');
+export const normalize=text=>foldTerms(text).replace(/\b(part|phan)([567])\b/g,'$1 $2');
 const words=text=>normalize(text).split(' ').filter(Boolean);
 const names=title=>Array.isArray(title)?title:[title];
 
@@ -38,7 +38,7 @@ export function indexLessons(groups){
   }
   return {lists,count};
  }
- return {rows,prefix};
+ return {rows,prefix,vocabulary};
 }
 
 function candidates(index,terms){
@@ -51,7 +51,8 @@ function candidates(index,terms){
   if(!next.size)return [];
   ids=next;
  }
- return ids;
+ // Stable tie breaking independent of shard or posting-list boundaries.
+ return [...ids].sort((a,b)=>a-b);
 }
 
 // Scope is explicit: no profile, popularity, click log or journal in the index.

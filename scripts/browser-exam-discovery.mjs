@@ -136,6 +136,8 @@ export async function verifyExamDiscovery({newContext,observe,ready,noError,axe,
     assert.ok(await filter.isVisible());
     await filter.locator('[name=query]').fill('garden');await submitFilter();assert.match(await results.innerText(),/No sets match/);
     await go('academic-filter-clear');await filter.locator('[name=query]').fill('garden');await submitFilter();
+    assert.match(await results.innerText(),/Testing a roof garden/);
+    await filter.locator('[name=query]').fill('garden above');await submitFilter();
     assert.equal(await results.locator('.exam-shelf li').count(),1);
     await page.setViewportSize({width:360,height:640});
     await page.evaluate(()=>{document.documentElement.style.fontSize='125%';});

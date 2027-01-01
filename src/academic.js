@@ -286,7 +286,7 @@ function setRow(set, progress, records, t, paperStamp) {
     <h3>${english(set.sources || set.indexed ? set.title[0] : guide.objective)}</h3>
     <p class="exam-row-info">${english(set.sources || set.indexed ? guide.objective : set.title[0])}</p>
     <p class="exam-row-info exam-stats">${paperStats(set,t,guide.minutes,true)}${status ? '<b>' + escape(status) + '</b>' : ''}</p></div>
-    ${button(statusLabel + ' →','academic-start',set.id,'exam-row-start')}</li>`;
+    ${button(statusLabel + ' →','academic-start',set.id,'exam-row-start',set.warmBook?`data-warm-book="${set.warmBook}"`:'')}</li>`;
 }
 
 export function examSearchScope(track,status,type,events){

@@ -9,7 +9,7 @@ import {grammarNotes} from '../src/grammar-notes.js';
 import {readingBooks} from '../src/reading-books.js';
 import {units,paths} from '../src/path-model.js';
 import {titleFor} from '../src/path-view.js';
-import {coreSkills,extractEntries,shelves} from '../src/book-study.js';
+import {studyTerms,coreSkills,extractEntries,shelves} from '../src/book-study.js';
 import {fieldKinds,strands} from '../src/field-tasks.js';
 import {retiredFields} from '../src/field-library.js';
 import {topics} from '../src/language-workshops.js';
@@ -45,7 +45,7 @@ export function searchCatalogue({listings,extracts},read){
    if(!name)throw Error('Missing question type '+track+'/'+id);
    type(id,name,'',typeKeywords[id]);
   }
-  for(const {id,title,summary,level} of papers)paper(id,title,level,summary.objective,summary.types);
+  for(const {id,title,summary,level} of papers)paper(id,title,level,[summary.objective,...studyTerms({id})].join(' '),summary.types);
  }
  const course=group('study','course',['Everyday English','Tiếng Anh hằng ngày']);
  for(const u of [...courseUnits,...expressionUnits])course(u.id,u.title,u.level,lessonText(u));
@@ -76,7 +76,7 @@ export function searchCatalogue({listings,extracts},read){
    if(!r.active)continue;
    const {goal,skill}=r.summary;
    const title=kind==='extract'?join(r.title,goal):r.title;
-   book(r.id,title,r.level,[...r.paths,...r.skills.flatMap(k=>skills.get(k)??[k]),...(goal??[]),...(skill?.title??[])].join(' '));
+   book(r.id,title,r.level,[...r.paths,...studyTerms(r),...r.skills.flatMap(k=>skills.get(k)??[k]),...(goal??[]),...(skill?.title??[])].join(' '));
   }
  }
  const byTopic=new Map();

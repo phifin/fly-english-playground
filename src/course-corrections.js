@@ -1,3 +1,4 @@
+import {mediaSource} from './media-source.js';
 import {escapeText as esc} from './ui.js';
 
 export const clipAttribution=(c,t)=>`<small><a href="https://tatoeba.org/en/sentences/show/${esc(c.id)}">Tatoeba #${esc(c.id)}</a> · ${t('Recording','Ghi âm')} ${esc(c.voice)} (<a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>) · ${t('Text','Lời')} ${esc(c.user)} (<a href="https://creativecommons.org/licenses/by/2.0/fr/">CC BY 2.0 FR</a>)</small>`;
@@ -46,7 +47,7 @@ export function markedTranscript(unit,question){
 }
 export function questionCorrection(unit,index,t){
   const question=unit.items[index],clip=question.clip;
-  if(clip)return `<figure class="course-source"><figcaption>${t('Hear the original sentence','Nghe lại câu gốc')}</figcaption><blockquote lang="en" translate="no">${esc(clip.script)}</blockquote><audio controls preload="none" src="./assets/listening/${esc(clip.id)}.mp3" aria-label="${t('Replay the original sentence','Nghe lại câu gốc')}"></audio><details class="course-audio-credits"><summary>${t('Recording credits','Nguồn bản ghi')}</summary>${clipAttribution(clip,t)}</details></figure>`;
+  if(clip)return `<figure class="course-source"><figcaption>${t('Hear the original sentence','Nghe lại câu gốc')}</figcaption><blockquote lang="en" translate="no">${esc(clip.script)}</blockquote><audio controls preload="none" aria-label="${t('Replay the original sentence','Nghe lại câu gốc')}" ${mediaSource('./assets/listening/'+clip.id+'.mp3')}</audio><details class="course-audio-credits"><summary>${t('Recording credits','Nguồn bản ghi')}</summary>${clipAttribution(clip,t)}</details></figure>`;
   if(unit.script)return `<figure class="course-source"><figcaption>${t('Message transcript','Lời nhắn gốc')}</figcaption><blockquote lang="en" translate="no">${markedTranscript(unit,question)}</blockquote><button type="button" data-action="course-speak" data-value="${esc(unit.script)}" class="text-button">${t('Replay with device voice','Nghe lại bằng giọng thiết bị')}</button></figure>`;
   const reading=readingTask(unit,question);
   if(reading)return `<figure class="course-source"><figcaption>${t('Original situation','Tình huống trong bài')}</figcaption><blockquote lang="en" translate="no">${esc(reading.source)}</blockquote></figure>`;
