@@ -1,14 +1,18 @@
 /* Page sections stay in sight without a horizontal scroller. */
 #app .section-tabs {
  display:flex; gap:.3rem; align-items:stretch; isolation:isolate; z-index:4;
- margin:0 0 clamp(.85rem,2vw,1.35rem); padding:.3rem 0;
+ margin:0 0 clamp(.85rem,1.8vw,1.25rem); padding:.25rem 0 0;
  background:var(--atlas-canvas);
+}
+/* Align one baseline with the current section marker, including sticky bars. */
+#app :is(.section-tabs,.path-tabs,.studio-modes,.exam-steps) {
+ border-block-end: var(--atlas-rule);
 }
 #app .section-tabs [role=tab] {
  position:relative; display:flex; align-items:center; justify-content:center; gap:.52rem;
  min-width:0; min-height:46px; padding:.55rem clamp(.9rem,2vw,1.4rem);
  font-size:1rem; line-height:1.32; font-weight:650; text-align:center; text-wrap:balance;
- background:transparent; border:0; border-radius:.78rem; color:#456459;
+ background:transparent; border:0; border-radius:.6rem .6rem 0 0; color:#456459;
 }
 #app .section-tabs [role=tab]:hover {background:var(--atlas-hover);color:var(--atlas-accent)}
 #app .section-tabs [aria-selected=true] {color:var(--atlas-accent);font-weight:800}
@@ -16,7 +20,7 @@
 #app .section-tabs [aria-selected=true]::after,
 #app :is(.path-tabs,.studio-modes,.exam-steps) [aria-current]::after {
  /* A short ink mark follows the active label, even on two rows of tabs. */
- content:''; position:absolute; bottom:0; left:50%; transform:translateX(-50%); width:min(74%,5.2rem); height:5px;
+ content:''; position:absolute; bottom:-2px; left:50%; transform:translateX(-50%); width:min(74%,5.2rem); height:5px;
  background:#b77529;
  clip-path:polygon(0 59%,12% 28%,43% 5%,74% 8%,97% 31%,100% 57%,93% 82%,68% 69%,31% 81%,5% 100%);
 }
@@ -37,7 +41,9 @@ main:has(> [data-tabs=progress]) {width:min(100%,65rem);margin-inline:auto}
 #app .section-panel .course-side {padding:0;border:0}
 #app .section-panel .course-side :is(h2,h3) {grid-column:1/-1}
 #app .section-panel .goal-tools {margin:0}
-#app .exam-workbench .exam-next.exam-suggestion {display:block}
+#app .exam-workbench .exam-next.exam-suggestion {
+ display:block; background:var(--atlas-wash); border-radius:var(--atlas-radius); padding:var(--atlas-inset);
+}
 #app .exam-suggestion .exam-recommendation {display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center; column-gap:clamp(1rem,2vw,1.6rem)}
 #app .exam-suggestion .lesson-stamp {grid-column:1;grid-row:1/6;width:clamp(6rem,10vw,8rem)}
 #app .exam-suggestion .primary {grid-column:3;grid-row:1/6}
@@ -114,8 +120,12 @@ main:has(> [data-tabs=progress]) {width:min(100%,65rem);margin-inline:auto}
  #app .section-tabs [aria-selected=true], #app :is(.path-tabs,.studio-modes,.exam-steps) [aria-current] {outline:2px solid SelectedItem;outline-offset:-3px}
 }
 
-#app .exam-checks .exam-timing {margin:.65rem 0 1rem;border:0;padding:0;background:none}
-#app .exam-checks .exam-timing summary {font-size:.95rem;font-weight:700;color:#345f50;cursor:pointer;line-height:1.45;text-wrap:pretty}
+#app .exam-checks .exam-timing {
+ margin:.75rem 0 1rem; padding:.1rem var(--row-inset); border:0;
+ border-radius:.7rem; background:var(--atlas-parchment); width:fit-content; max-width:100%;
+}
+#app .exam-checks .exam-timing[open] {padding-bottom:.7rem}
+#app .exam-checks .exam-timing summary {padding-block:.65rem;min-height:44px;font-size:.95rem;font-weight:700;color:#345f50;cursor:pointer;line-height:1.45;text-wrap:pretty}
 #app .exam-workbench .exam-planning .exam-plan-editor {display:block}
 #app .exam-workbench .exam-planning .exam-plan-editor :is(p,h3) {display:block}
 #app .exam-planning .exam-plan-editor :is(h3,.exam-plan-trigger),#app .exam-resources h2 {font-size:1.06rem;text-decoration:none}

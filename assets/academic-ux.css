@@ -168,6 +168,7 @@ button.exam-plan-trigger,.exam-filters button {background:transparent;color:var(
  grid-template-columns:auto minmax(0,1fr) auto;
 }
 .exam-shelf li {padding:1.1rem 0}
+.exam-shelf li+li,.exam-check+.exam-check {border-block-start:var(--atlas-rule)}
 :is(.exam-check,.exam-shelf) .lesson-stamp {width:clamp(4rem,7vw,5.5rem)}
 .exam-shelf li:focus-within h3 {color:var(--atlas-accent)}
 .exam-shelf li>div {min-width:0;overflow-wrap:anywhere;text-wrap:pretty}
@@ -477,8 +478,8 @@ body:has(.exam-rehearsal) main#main {padding-block-start:1rem}
 /* The opening lesson and its example belong together. Practice sets have
    their own tab, while a saved set stays one click away. */
 .exam-start {
-  display:grid;grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);align-items:start;
-  gap:clamp(1.35rem,4vw,3.25rem);padding:.65rem 0 1.35rem;
+  display:grid;grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);
+  gap:clamp(1rem,3vw,2.6rem);padding:.15rem 0 .7rem;align-items:start;
 }
 .exam-walkthrough {display:flex;align-items:flex-start;gap:clamp(.85rem,2vw,1.5rem)}
 .exam-walkthrough .lesson-stamp {width:clamp(5.25rem,9vw,7.5rem);margin-top:.5rem}
@@ -489,18 +490,22 @@ body:has(.exam-rehearsal) main#main {padding-block-start:1rem}
 .exam-learn button,.exam-methods button {margin:0;min-height:44px;max-width:100%;white-space:normal;text-wrap:pretty}
 .exam-learn .text-button {padding:.5rem .3rem;text-align:left;font-weight:700}
 .exam-lesson-actions {margin-top:.7rem}
-.exam-sample {padding-inline-start:clamp(1.25rem,3vw,2.35rem)}
+.exam-sample {
+  padding:var(--atlas-inset); background:var(--atlas-parchment); border-radius:var(--atlas-radius);
+  min-width:0; overflow-wrap:anywhere;
+}
 .exam-sample p[lang=en] {font-family:Georgia,serif;font-size:1.15rem;line-height:1.43;color:#243f36}
 .exam-sample details {padding:0;margin:0;border:0;background:transparent}
 .exam-sample summary {font-weight:750;padding:.55rem .15rem;min-height:44px;cursor:pointer;color:var(--atlas-accent)}
-.exam-resume-link {justify-content:space-between;padding:.4rem 0}
+.exam-resume-link {justify-content:space-between;padding:.4rem 0;border-block-end:var(--atlas-rule)}
 .exam-resume-link svg {vertical-align:middle;margin-inline-end:.55rem}
 .exam-foundation {color:var(--exam-muted);font-size:.94rem;padding:.4rem 0;gap:0 .28rem}
-.exam-course-heading {margin:.9rem 0 .5rem;justify-content:space-between}
+.exam-course-heading {margin:1.25rem 0 .5rem;justify-content:space-between}
 .exam-course-heading h2 {font-size:1.45rem;margin:0}
 .exam-course-heading span {font-size:.92rem;color:var(--exam-muted)}
 .exam-course ol {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 clamp(1.2rem,4vw,3rem);list-style:none;margin:0;padding:0}
 .exam-course li {min-width:0}
+.exam-course li:nth-child(n+3) {border-top:var(--atlas-rule)}
 .exam-course li button {
   display:grid;width:100%;height:100%;text-align:start;grid-template-columns:auto minmax(0,1fr) auto;
   align-items:center;gap:.95rem;background:transparent;border:0;box-shadow:none;padding:1rem .75rem;
@@ -520,8 +525,9 @@ body:has(.exam-rehearsal) main#main {padding-block-start:1rem}
   .exam-walkthrough {display:block}
   .exam-walkthrough .lesson-stamp {float:right;width:3.45rem;margin:0 .25rem .5rem .65rem}
   .exam-walkthrough h2 {font-size:1.3rem}
-  .exam-sample {margin-top:1rem;padding:.8rem 0 0}
+  .exam-sample {margin-top:1rem;padding:.9rem 1rem .55rem}
   .exam-sample p {margin:.35rem 0}
+  .exam-course li:nth-child(2) {border-top:var(--atlas-rule)}
   .exam-course li button {padding:.85rem .55rem;gap:.7rem}
   .exam-course-heading h2 {font-size:1.24rem}
   .exam-course .lesson-stamp {width:2.65rem}

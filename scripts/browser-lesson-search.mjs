@@ -45,10 +45,13 @@ export async function verifyLessonSearch({newContext,observe,ready,noError,axe,b
   await page.setViewportSize({width:1280,height:590});
   await box.fill('z');await hits.first().waitFor();
   const list=at('.lesson-finder [role=listbox]');
-  const selected=list.locator('[aria-selected=true]');
-  assert.ok(await selected.evaluate(row=>getComputedStyle(row).backgroundColor==='rgba(0, 0, 0, 0)'
-   &&getComputedStyle(row.querySelector('strong')).textDecorationLine.includes('underline')),
-   'A keyboard suggestion is identifiable without a second filled surface');
+  await page.mouse.move(0,0);
+  await list.locator('[aria-selected=true]').waitFor();
+  assert.ok(await list.evaluate(el=>[...el.children].every(row=>{
+   const marked=row.matches('[aria-selected=true]');
+   const filled=getComputedStyle(row).backgroundColor!=='rgba(0, 0, 0, 0)';
+   return marked===filled&&(!marked||getComputedStyle(row.querySelector('strong')).textDecorationLine.includes('underline'));
+  })),'Only the current suggestion has a persistent tint and an underlined title');
   await shot('scrollbar');
   await box.press('ArrowUp'); // Wrap from the first suggestion to the last.
   assert.ok(await list.evaluate(el=>{

@@ -35,7 +35,7 @@
   border: 0;
   border-radius: 1.5rem;
 }
-.correction-filters button[aria-pressed=true] {color:var(--atlas-accent);font-weight:800;text-decoration:underline;text-underline-offset:.3em}
+.correction-filters button[aria-pressed=true] {background:var(--atlas-wash);color:var(--atlas-accent);font-weight:800;text-decoration:underline;text-underline-offset:.3em}
 .correction-room .correction-list {margin: 0; padding: 0; list-style: none; max-width: none}
 .correction-list > li {
   margin: 0;
@@ -110,7 +110,7 @@
   padding: .9rem clamp(.85rem, 2vw, 1.2rem);
   border-inline-start: .23rem solid #93ac8c;
 }
-.correction-material > .correction-model {border-color: #bf915e}
+.correction-material > .correction-model {border:0; background:var(--atlas-parchment); border-radius:var(--atlas-radius)}
 .correction-material figure {padding: 0; margin: .7rem 0 0}
 .correction-material figcaption {margin-bottom: .2rem}
 .correction-material blockquote, .correction-model p {

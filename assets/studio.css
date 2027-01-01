@@ -63,6 +63,7 @@
 @media(forced-colors:active){.studio-picker [data-active] {outline:2px solid Highlight;outline-offset:-2px}}
 .studio-dictation textarea { padding:.65rem; min-width:0; resize:vertical; width:100%; font:inherit; }
 .studio-dictation form,.studio-feedback { padding-block:.5rem; }
+.studio-dictation form { border-top:var(--atlas-rule); padding-top:1.15rem; }
 .studio-diff { display:grid; gap:.5rem; }
 .studio-diff dt { font-weight:700; }.studio-diff dd { margin-inline:0; }
 .studio-shadow blockquote { font-size:1.2rem; margin:.3rem 0; }
@@ -117,7 +118,9 @@
 .studio-room header h1 {margin:0 0 .6rem}
 .studio-room .studio-meta {margin:0 0 .6rem}
 .studio-room .studio-shadow h2,.studio-room .studio-feedback h2 {margin-block:.5rem .75rem}
-.studio-room .studio-shadow blockquote {padding:.64rem .85rem;line-height:1.65;background:transparent;border:0;border-inline-start:2px solid #94ae9a;border-radius:0}
+.studio-room .studio-shadow blockquote {
+ padding:var(--atlas-inset);line-height:1.65;background:var(--atlas-parchment);border:0;border-radius:var(--atlas-radius)
+}
 .studio-room .studio-shadow p,.studio-room .studio-feedback p {margin-block:.6rem .8rem;line-height:1.55}
 .studio-room .studio-answer-label {margin-bottom:.45rem}
 .studio-room .studio-repair {border-radius:.3rem .7rem .7rem .3rem;margin-bottom:.85rem;line-height:1.55}

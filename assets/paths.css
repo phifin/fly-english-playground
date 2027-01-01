@@ -25,6 +25,7 @@
 .path-room .back-link{padding:.5rem .5rem;margin-bottom:.4rem}
 .path-overview,.path-hero,.path-columns,.field-layout{display:grid;grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr);gap:clamp(1.2rem,4vw,3.5rem);align-items:start}
 .path-overview>div:first-child{padding-top:.7rem;min-width:0}
+.path-room .path-options [aria-pressed=true] {background:var(--atlas-wash)}
 .path-overview .path-options{flex-direction:column;align-items:flex-start;gap:.25rem}
 .path-overview:before{content:'';display:block;grid-column:1;grid-row:2;width:100%;max-width:22rem;height:11rem;background:url('./atlas-scenes/harbor-small.webp') center/cover;border-radius:1.5rem}
 .path-overview .path-list{grid-column:2;grid-row:1/3}
@@ -40,7 +41,10 @@
 .path-hero img{width:100%;max-height:14rem;object-fit:cover;border-radius:1.4rem}
 .path-choice,.path-next,.path-example,.path-clue,.path-resume,.path-scenario{padding:1.1rem 0;margin:1rem 0;border-block-start:var(--atlas-rule)}
 .path-choice .path-options{margin:.6rem 0 .2rem}
-.path-next{margin:0}.path-next p:last-child,.path-example p:last-child{margin-bottom:0}
+.path-next {margin:0}
+.path-columns>.path-next {
+ background:var(--atlas-wash);border:0;padding:var(--atlas-inset);border-radius:var(--atlas-radius);
+}.path-next p:last-child,.path-example p:last-child{margin-bottom:0}
 .path-level{font-size:.92rem;gap:.25rem}.path-settings{margin-block:.75rem;border-block:1px solid var(--line)}
 .path-room .path-source small,.field-source small{display:block;margin:.9rem 0 .6rem}
 .path-columns{margin-top:1.25rem}.path-next .primary,.path-room .path-actions .primary,.field-answer .primary{min-height:48px}
@@ -80,7 +84,11 @@
  .field-search label:first-child,.field-search button{grid-column:1/-1}.field-source[open]{max-height:36vh;overflow-y:auto;margin-bottom:.9rem}
  .field-source[open] summary{position:sticky;top:0;background:var(--paper)}.path-room .path-answers button{font-size:1rem}
 }
-.study-directory .path-entry{margin-top:0;gap:.45rem .2rem}
+.study-directory .path-entry {
+ margin-top:0; gap:.45rem .2rem; border-radius:var(--atlas-radius); background:var(--atlas-parchment);
+ padding:clamp(.45rem,1.1vw,.95rem);
+}
+.study-directory .path-entry button:hover {background:#eaddc3}
 .path-entry button[data-action=path-tab]{color:var(--atlas-accent);font-size:.96rem}
 .path-entry button[data-action=path-tab]:is(:hover,:focus-visible){text-decoration:underline;text-underline-offset:.25em}
 .path-entry button:first-child {

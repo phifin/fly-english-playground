@@ -72,14 +72,25 @@ export async function verifyLayout({newContext,observe,ready,noError,axe,base,di
     const tabs=home.querySelector('[data-tabs="home"]');
     const active=tabs.querySelector('[aria-selected="true"]');
     const mark=getComputedStyle(active,'::after');
-    const blocks=home.querySelectorAll('.home-welcome,.home-heading,.today-line,.section-tabs');
+    const blocks=home.querySelectorAll('.home-welcome,.home-heading,.today-line');
+    const hero=home.querySelector('.daily-hero'),bounds=hero.getBoundingClientRect();
+    const transparent='rgba(0, 0, 0, 0)';
+    const fill=getComputedStyle(hero).backgroundColor;
     return {
-     clear:[...blocks].every(el=>getComputedStyle(el).borderBlockWidth==='0px'),
+     clear:[...blocks].every(el=>getComputedStyle(el).borderBlockWidth==='0px')
+       &&parseFloat(getComputedStyle(tabs).borderBottomWidth)===1,
+     emphasis:fill!==transparent&&fill!==getComputedStyle(document.body).backgroundColor
+       &&[hero.firstElementChild,hero.querySelector('.daily-actions')].every(el=>getComputedStyle(el).backgroundColor===transparent),
+     contained:['h2','.daily-actions','img'].every(selector=>{
+      const r=hero.querySelector(selector).getBoundingClientRect();
+      return r.width>0&&r.height>0&&r.top>=bounds.top-1&&r.bottom<=bounds.bottom+1&&r.left>=bounds.left-1&&r.right<=bounds.right+1;
+     }),
      selected:parseFloat(mark.width)>0&&parseFloat(mark.width)<active.offsetWidth,
      together:!clock||clock.top<day.bottom&&clock.bottom>day.top&&clock.left>=day.right,
     };
    });
-   assert.ok(header.clear && header.selected,'Home groups use spacing and a short mark on the selected tab');
+   assert.ok(header.clear && header.selected,'Only the tab baseline separates the home header and its selected tab has a short mark');
+   assert.ok(header.emphasis&&header.contained,`One surface connects the home action and illustration at ${viewport.width}px (${language})`);
    assert.ok(header.together,`History and time tracking need separate targets at ${viewport.width}px (${language})`);
    await play('library');await dismissGuide();await page.locator('[data-learning-home]').waitFor();
    assert.equal(await page.locator('.story-expedition,.adventure-library').count(),0);

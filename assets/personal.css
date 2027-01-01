@@ -17,7 +17,10 @@ main .page-heading :is(.heading-line,h1) + p { margin-block-start: .6rem; }
 #app .screen-tour .tour-heading strong { display: block; margin: .1rem 0; text-wrap: pretty; }
 #app .screen-tour .tour-actions button { min-width: 2.75rem; }
 .account-page .page-heading { margin: 0 0 .8rem; padding: 0; }
-.account-page .account-summary { margin: 0 0 1rem; padding: 1rem 0; gap: .85rem; }
+.account-page .account-summary {
+  margin: 0 0 1rem; padding: var(--atlas-inset); gap: .85rem;
+  background: var(--atlas-wash); border-radius: var(--atlas-radius);
+}
 .account-page .account-tools {
   display: grid; grid-template-columns: repeat(auto-fit,minmax(min(14rem,100%),1fr));
   gap: .4rem 1.25rem; margin: 0 0 1.65rem;
@@ -56,6 +59,9 @@ main .page-heading :is(.heading-line,h1) + p { margin-block-start: .6rem; }
 .goal-time-row .context-help { display: grid; place-items: center; width: 44px; height: 44px; padding: 0; flex: none; background: transparent; border: 0; }
 .goal-time-row .context-help span { width: 1.35rem; height: 1.35rem; border: 1.5px solid currentColor; border-radius: 50%; line-height: 1.2; }
 .goal-time-row .context-help:is(:hover,:focus-visible,[aria-expanded=true]) { background: #e6eddf; }
+.goal-layout .goal-tools {
+  background:var(--atlas-parchment); padding:.7rem .55rem; border-radius:var(--atlas-radius); min-width:0;
+}
 .goal-tools > h2 { margin: .5rem .9rem .65rem; }
 .goal-tools > button { width: 100%; }
 .goal-tools > details { margin: 0; }
@@ -79,7 +85,7 @@ main .page-heading :is(.heading-line,h1) + p { margin-block-start: .6rem; }
 #app .mode-card span:last-child { line-height: 1.5; font-size: .93rem; }
 main:has(.progress-next) > .page-heading { margin-bottom: .4rem; }
 main .metric-heading { margin: 1.2rem 0 .7rem; font-size: 1.12rem; }
-main .stats-grid { padding: .85rem 0; gap: 1rem; margin: 0 0 1.25rem; }
+main .stats-grid { border-bottom:var(--atlas-rule); padding: .85rem 0 1.35rem; gap: 1rem; margin: 0 0 1.25rem; }
 #app .stats-grid .stat { display: grid; align-content: start; gap: .18rem; background: transparent; padding: 0; text-align: start; }
 main .stats-grid .stat strong { font: 800 1.65rem/1.18 var(--display-font); color: #285846; }
 main .stats-grid .stat span { font-size: .94rem; line-height: 1.36; text-wrap: pretty; }
@@ -137,7 +143,7 @@ main .companion-actions button { text-wrap:pretty; }
 /* The focus, frequency and in-browser reminder share the recommended activity. */
 .study-focus {display:flex;flex-wrap:wrap;align-items:baseline;gap:.2rem .9rem;color:#345c49;font-size:.94rem;line-height:1.5;margin:0 0 .6rem}
 .study-focus.goal-reached span {font-weight:700;color:#24573c}
-.plan-reminder {display:flex;align-items:center;gap:.4rem .8rem;flex-wrap:wrap;padding:.25rem .4rem .25rem .8rem;background:#f9e8c5;border-radius:1rem;line-height:1.4;margin-bottom:.55rem}
+.plan-reminder {display:flex;align-items:center;gap:.4rem .8rem;flex-wrap:wrap;padding:.25rem .4rem .25rem .8rem;border-inline-start:3px solid #b77529;line-height:1.4;margin-bottom:.55rem}
 .plan-reminder .text-button {margin-inline-start:auto;padding:.55rem .75rem;border-radius:.85rem}
 .plan-reminder .text-button:hover {background:#f5d9a1}
 .home-reminder-tools small {display:block;color:#425f52;margin-top:.22rem;font-weight:500}
@@ -182,7 +188,16 @@ main .companion-actions button { text-wrap:pretty; }
 }
 
 /* The calendar is one tap target. Time tracking is a separate action. */
-main .today-line { display:flex; align-items:center; gap:.2rem clamp(.6rem,2vw,1.65rem); flex-wrap:wrap; min-width:0; }
+main .today-line {
+ display:flex; align-items:center; gap:.2rem .7rem; flex-wrap:wrap; min-width:0;
+}
+main .today-line .set-clock { position:relative; }
+main .today-line .set-clock::before {
+ content:""; position:absolute; inset-block:18%; left:-.35rem; border-inline-start:1px solid var(--atlas-divider);
+}
+@media(min-width:44rem) {
+ main .today-line { background:var(--atlas-parchment); padding:.15rem .35rem; border-radius:var(--atlas-radius); }
+}
 main .today-link {
  display:flex; align-items:center; gap:.9rem; min-width:0; padding:.45rem;
  background:transparent; border:0; text-align:start;
@@ -223,7 +238,13 @@ main .week-strip button[aria-current=date] b { text-decoration: underline; text-
 .week-note span span { display: inline-block; }
 .week-note { flex-wrap: wrap; gap: .1rem .65rem; }
 .week-note, .day-detail p { font-size: .91rem; color: #425f54; line-height: 1.5; }
-.day-detail { align-self: stretch; }
+.day-detail {
+ align-self:stretch; background:var(--atlas-wash); border-radius:var(--atlas-radius);
+ padding:1rem var(--atlas-inset);
+}
+.day-detail .day-totals dd { color:#214e40; }
+.day-detail p:last-child { margin-bottom:0; }
+@media(min-width:851px){ .day-journal > :first-child {padding-top:1rem} }
 .day-detail .set-clock { padding: .25rem .3rem; }
 .day-label { min-height: 44px; font: 800 1.15rem/1.35 var(--display-font); flex-wrap: wrap; }
 .day-label strong { display:flex; align-items:center; gap:.65rem; }
@@ -237,7 +258,7 @@ main .week-strip button[aria-current=date] b { text-decoration: underline; text-
 .day-detail .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 @media(max-width: 850px) {
  main .day-journal { grid-template-columns: minmax(0,1fr); max-width: 36rem; margin-inline: auto; gap: 1rem; }
- .day-detail { padding-top:.55rem; }
+ .day-detail { padding:.7rem .85rem; }
  .day-totals { justify-content: space-between; margin: .45rem 0; }
  .home-welcome { container-type:inline-size; }
  main .today-line { width:100%; justify-content:space-between; flex-wrap:nowrap; }
@@ -273,4 +294,5 @@ main .week-strip button[aria-current=date] b { text-decoration: underline; text-
  main .today-line { flex-wrap:wrap; }
  main .today-link { flex-basis:100%; }
  main .today-line .set-clock { margin-inline-start:2.8rem; }
+ main .today-line .set-clock::before { display:none; }
 }

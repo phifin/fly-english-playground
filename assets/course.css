@@ -146,7 +146,7 @@
 .course-filters button,.course-levels button {border:0;background:transparent;color:#405e50;border-radius:.68rem;padding:.55rem .75rem;min-height:44px;box-shadow:none;white-space:normal}
 .course-filters button {display:inline-flex;align-items:center;gap:.4rem;text-align:start;line-height:1.28}
 .course-filters button[aria-pressed=true],.course-levels button[aria-pressed=true] {
- color:var(--atlas-accent);font-weight:800;text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:.32em
+ background:var(--atlas-wash);color:var(--atlas-accent);font-weight:800;text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:.32em
 }
 .course-filters button[aria-pressed=false]:hover,.course-levels button[aria-pressed=false]:hover,.course-tool:hover {background:#e8eee0}
 .course-skill-icon {flex:none;width:1.18rem;height:1.18rem;display:inline-block}
@@ -281,7 +281,7 @@
 .illustrated-reader .reader-navigation {margin-block:1rem}
 .illustrated-reader .reader-navigation button {white-space:normal}
 .companion-library .reader-mast .text-button {padding:.5rem .7rem;border-radius:.65rem}
-.reading-shelf.illustrated-shelf {row-gap:.55rem}
+.reading-shelf.illustrated-shelf {row-gap:0}
 .reading-shelf.illustrated-shelf article {border-radius:.45rem}
 .reading-shelf.illustrated-shelf .reader-open::after {border-radius:.85rem}
 .reading-shelf.illustrated-shelf article:focus-within,
@@ -298,7 +298,11 @@
 .reading-further {display:flex;flex-wrap:wrap;align-items:center;gap:.5rem .75rem;margin-block:1rem}
 .reading-further .text-button {padding:.6rem .8rem;min-height:44px;border-radius:.8rem}
 .reading-further .text-button:is(:hover,:focus-visible,:active) {background:#e4eddb}
-.course-lesson .academic-heading {margin-bottom:1.25rem}
+.course-lesson .academic-heading {
+ margin-bottom:1.25rem; padding-block-end:1rem; border-block-end:var(--atlas-rule);
+}
+.course-lesson .course-words>div {background:var(--atlas-paper);border-radius:.8rem;padding:1rem}
+.course-lesson .course-words .word-tools button:not(:hover,:focus-visible) {background:transparent}
 .course-lesson .academic-heading p {max-width:60ch;text-wrap:pretty}
 .course-lesson .course-formula {font-weight:750;color:#235444;margin-block:.75rem .35rem}
 .course-lesson .course-word-models {max-width:none;padding:0;margin:1.1rem 0;background:none}

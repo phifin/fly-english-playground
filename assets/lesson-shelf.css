@@ -10,6 +10,17 @@
  width:100%;height:0;min-height:100%;object-fit:cover;
  border-radius:.85rem;
 }
+/* On wide displays the artwork shares one edge with its introduction.
+   Narrow collections keep the title aligned with the search controls. */
+@media(min-width:39.01rem){
+ #app .collection-heading,#app .academic-heading.course-mast {
+  gap:0;background:var(--atlas-parchment);border-radius:var(--atlas-radius)
+ }
+ #app :is(.collection-heading,.course-mast)>div {padding:var(--atlas-inset)}
+ #app :is(.collection-heading,.course-mast)>img {
+  border-radius:0 var(--atlas-radius) var(--atlas-radius) 0;height:0;min-height:100%;max-height:none
+ }
+}
 .collection-heading small {color:#485b50;display:block;margin-top:.4rem}
 @media(max-width:39rem){
  #app .collection-heading {grid-template-columns:1fr}
@@ -64,6 +75,15 @@
  padding:1rem clamp(.75rem,2vw,1.15rem);gap:.9rem;color:#24483c;
 }
 #app .course-catalog li {grid-template-columns:auto minmax(0,1fr) auto}
+/* One inset guide between consecutive results. Start below the first
+   complete row on two-column shelves, and leave the hit area intact. */
+:is(.path-list,.course-catalog,.context-rows,.reading-shelf.illustrated-shelf) > :is(.path-line,li,.context-row,article) {position:relative}
+:is(.path-list,.course-catalog,.context-rows,.reading-shelf.illustrated-shelf) > :is(.path-line,li,.context-row,article):not(:first-child)::before {
+ content:"";position:absolute;top:0;inset-inline:var(--row-inset);border-block-start:var(--atlas-rule);pointer-events:none;
+}
+@media(min-width:52rem){.path-list.wide-shelf>.path-line:nth-child(2)::before {display:none}}
+@media(min-width:761px){.context-rows>.context-row:nth-child(2)::before {display:none}}
+@media(min-width:48.01rem){.reading-shelf.illustrated-shelf>article:nth-child(2)::before {display:none}}
 .path-line .lesson-stamp {width:clamp(2.65rem,4.25vw,3.4rem)}
 :is(.book-pick,.book-history) .path-line>span:first-child {background:transparent}
 #app .drill-group h3 {display:flex;gap:.7rem;align-items:center}
@@ -185,7 +205,8 @@
 }
 #app .course-lesson>button.primary+h2 {margin-top:1.65rem}
 #app .course-lesson ul.course-examples {
- padding:0;list-style:none;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,23rem),1fr));
+ padding:.55rem var(--row-inset);background:var(--atlas-parchment);border-radius:var(--atlas-radius);
+ list-style:none;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,23rem),1fr));
  gap:.65rem;margin:.75rem 0 1.15rem;
 }
 #app .course-lesson ul.course-examples li {

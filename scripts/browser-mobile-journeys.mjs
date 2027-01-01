@@ -17,18 +17,21 @@ for(const engine of (process.env.ATLAS_MOBILE_ENGINES||'chromium,webkit').split(
  const skip=async()=>{await guideFrame(p);if(await button('guide-skip').isVisible())await tap('guide-skip');};
  const shot=name=>p.screenshot({path:dir+'/'+engine+'-'+name+'.png'});
  const fits=async()=>assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'Fits the current visual width');
- // Sticky navigation must conceal scrolled content. The controls and lists
- // below it share the page surface, including when a group is expanded.
- const checkSurface=async selectors=>{
+ // One visual cue per task. Keep the controls and rows inside it unframed.
+ const checkSurface=async(plain,accents)=>{
   // A touch browser can keep :active through the frame after tap().
-  await p.waitForFunction(list=>list.every(s=>!document.querySelector(s)?.matches(':active')),selectors);
-  const painted=await p.evaluate(selectors=>selectors.filter(selector=>{
-   const el=document.querySelector(selector);
-   if(!el||!el.getClientRects().length)return true;
-   const style=getComputedStyle(el);
-   return style.backgroundColor!=='rgba(0, 0, 0, 0)'||style.backgroundImage!=='none'||style.boxShadow!=='none';
-  }),selectors);
-  assert.deepEqual(painted,[],'Expected visible controls and sections on the page canvas');
+  await p.waitForFunction(list=>list.every(s=>!document.querySelector(s)?.matches(':active')),[...plain,...accents]);
+  const mismatches=await p.evaluate(({plain,accents})=>{
+   const neutral=['rgba(0, 0, 0, 0)',getComputedStyle(document.body).backgroundColor];
+   return [...plain,...accents].filter(selector=>{
+    const el=document.querySelector(selector);
+    if(!el||!el.getClientRects().length)return true;
+    const style=getComputedStyle(el);
+    const correct=accents.includes(selector)?!neutral.includes(style.backgroundColor):style.backgroundColor===neutral[0];
+    return !correct||style.backgroundImage!=='none'||style.boxShadow!=='none';
+   });
+  },{plain,accents});
+  assert.deepEqual(mismatches,[],'Expected a distinct accent and a single surface for the surrounding controls');
  };
  const details=name=>p.locator('[data-study-category="'+name+'"]');
  try{
@@ -54,7 +57,7 @@ for(const engine of (process.env.ATLAS_MOBILE_ENGINES||'chromium,webkit').split(
   }finally{await wideFont.evaluate(el=>el.remove());}
   await details('reading').tap();assert.equal(await button('studio-dictation').isVisible(),true);
   await details('exam').tap();assert.equal(await p.locator('.study-area[open]').count(),1);
-  await checkSurface(['.study-area[open]','.study-area[open] summary','.path-entry','.section-tabs [aria-selected=true]']);
+  await checkSurface(['.study-area[open]','.study-area[open] .study-groups','.section-tabs [aria-selected=true]'],['.study-area[open] summary','.path-entry']);
   assert.ok(await p.locator('.section-tabs').evaluate(el=>getComputedStyle(el).backgroundColor===getComputedStyle(document.body).backgroundColor));
   const ielts=button('academic-track','ielts');await ielts.scrollIntoViewIfNeeded();
   measure.rowInset=await ielts.evaluate(e=>parseFloat(getComputedStyle(e).paddingLeft));assert.ok(measure.rowInset>=10);
@@ -69,9 +72,9 @@ for(const engine of (process.env.ATLAS_MOBILE_ENGINES||'chromium,webkit').split(
   }finally{releaseModule();}
   await ready();await skip();await p.locator('#exam-learn-now').waitFor();
   assert.equal(await p.locator('.exam-filters').isVisible(),false);
-  await checkSurface(['.exam-start','.exam-walkthrough','.exam-sample','.exam-course li']);
+  await checkSurface(['.exam-start','.exam-walkthrough','.exam-sample details','.exam-course li'],['.exam-sample']);
   await shot('first-exam-lesson');await tap('section-tab','practice');await skip();
-  await checkSurface(['.exam-suggestion','.exam-suggestion .exam-recommendation','.exam-filters','.exam-shelf li']);
+  await checkSurface(['.exam-suggestion .exam-recommendation','.exam-filters','.exam-shelf li'],['.exam-suggestion']);
   const pager=p.locator('.exam-library .shelf-pager'),field=pager.locator('input');
   const jumpButton=pager.locator('button[type=submit]');
   assert.equal(await jumpButton.innerText(),'Đến trang');
@@ -137,7 +140,7 @@ for(const engine of (process.env.ATLAS_MOBILE_ENGINES||'chromium,webkit').split(
   assert.ok((await p.locator('.context-lesson').innerText()).includes(title));
   checks.push('Last page of the context collection, visible loading for the index and lesson, retry of a failed request');
   await tap('home');await tap('course');await skip();await tap('course-band','A2');await tap('course-focus','grammar');
-  await checkSurface(['.course-mast','.course-levels','.course-catalog li']);
+  await checkSurface(['.course-mast','.course-levels','.course-catalog li'],['.course-levels [aria-pressed=true]']);
   assert.ok(await p.locator('.course-levels [aria-pressed=true]').evaluate(el=>getComputedStyle(el).textDecorationLine.includes('underline')));
   await tap('course-unit','course-a2-last-weekend-v1');await skip();
   for(const width of [1320,360,320]){

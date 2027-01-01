@@ -1,7 +1,7 @@
 /* Product primitives: expressive display, quiet reading, task-first layouts. */
 :root{--display-font:'Nunito',var(--reading-font);--space-section:clamp(1.5rem,4vw,3rem);--focus:#176a57}
-/* One canvas for navigation, catalogues and study. Only floating UI needs
-   an opaque surface. Use spacing and shared alignment to group rows. */
+/* A single wash can group a recommended action or a worked example.
+   Keep children unpainted. Use a hairline only at a change of task. */
 :root {
   --atlas-canvas: #f8f7f1;
   --atlas-ink: #203f36;
@@ -9,6 +9,11 @@
   --atlas-line: #c9cfc0;
   --atlas-paper: #fffdf7;
   --atlas-rule: 1px solid #d8ded2;
+  --atlas-wash: #e5eee5;
+  --atlas-parchment: #f4ecd9;
+  --atlas-inset: clamp(.85rem, 2vw, 1.55rem);
+  --atlas-radius: clamp(.8rem, 1.45vw, 1.15rem);
+  --atlas-divider: #315e4b30;
   --atlas-hover: #eaf0e6;
   --atlas-accent: #205d49;
 }

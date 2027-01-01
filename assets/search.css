@@ -81,10 +81,10 @@ body:has(.lesson-finder[open]) {overflow:hidden}
 .finder-menu [role=option] strong {display:block;font-size:1rem;overflow-wrap:anywhere;text-wrap:pretty}
 .finder-menu [role=option] [aria-hidden] {font-size:1.25rem}
 .finder-menu [data-kind=type] small {color:#82551e;font-weight:650}
-.finder-menu [aria-selected=true] {box-shadow:inset 3px 0 var(--atlas-accent)}
+.finder-menu [aria-selected=true] {background:var(--atlas-wash);box-shadow:inset 3px 0 var(--atlas-accent);border-radius:0 .5rem .5rem 0}
 .finder-menu [aria-selected=true] strong {color:var(--atlas-accent);text-decoration:underline;text-underline-offset:.2em}
 .finder-menu [aria-selected=true] [aria-hidden] {color:var(--atlas-accent);font-weight:800}
-@media(hover:hover){.finder-menu [role=option]:hover {background:var(--atlas-hover)}}
+@media(hover:hover){.finder-menu [role=option]:not([aria-selected=true]):hover {background:var(--atlas-hover)}}
 @media(max-width:36rem),(max-height:30rem){
  .lesson-finder {top:calc(var(--finder-offset,0px) + .6rem);border-radius:18px}
  .finder-body {max-height:calc(var(--finder-height,100dvh) - 2rem);padding:.65rem .85rem;gap:.45rem}

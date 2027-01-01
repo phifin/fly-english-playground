@@ -21,6 +21,9 @@ export function homeView({language='en',name='',resume=false,readerReady=true,re
   const next=suggestion??(readerReady
     ? {action:returnToCourse&&!resume?'course':'quick-start',title:t('Five questions for today','Hôm nay luyện 5 câu'),copy:t('A short practice at your level.','Một bài luyện ngắn vừa sức.'),label:resume?t('Continue practice','Làm tiếp bài'):t('Start practice','Bắt đầu'),art:'practice'}
     : {action:'little-open',title:t('Listen and find a picture','Nghe và tìm tranh'),copy:t('Choose a picture with Nim and hear its name.','Cùng Nim chọn tranh và nghe tên gọi.'),label:t('Play with pictures','Chơi với tranh'),art:'pictures'});
+  const focus=next.action==='path-open'?t('Your study path','Lộ trình của bạn')
+    :next.action==='quick-start'?t('Quick practice','Luyện nhanh')
+    :next.action==='little-open'?t('Play with Nim','Chơi cùng Nim'):t('Suggested for you','Gợi ý cho bạn');
   const study=`<section class="home-study"><div class="shelf-heading"><h2>${t('Explore by subject','Chọn nội dung học')}</h2><button class="text-button" data-action="library">${t('All study tools','Góc học tập')} →</button></div>${studyDoors(t,{arrival:!readerReady})}</section>`;
   const play=playSection(t);
   return `<section class="experience-home"><div class="home-welcome">
@@ -31,7 +34,7 @@ export function homeView({language='en',name='',resume=false,readerReady=true,re
     ${todayHtml?`<div class="today-line" data-guide-group>${todayHtml}</div>`:''}
   </div>
     ${sectionTabs('home',t('Home','Trang chủ'),[
-     ['study',t('Study today','Học hôm nay'),'book',`<section class="home-recommendation daily-hero" aria-labelledby="recommended-heading"><div>${planHtml}<h2 id="recommended-heading">${esc(next.title)}</h2><p>${esc(next.copy)}</p><div class="daily-actions"><button class="primary" data-home-recommended data-action="${esc(next.action)}" data-value="${esc(next.value)}" data-id="${esc(next.id)}">${esc(next.label)} →</button><button class="text-button" data-action="goals">${t('Learning goal','Mục tiêu học')}</button></div></div><div class="home-panorama" aria-hidden="true"><img src="./assets/atlas-scenes/harbor.webp" srcset="./assets/atlas-scenes/harbor-small.webp 600w, ./assets/atlas-scenes/harbor.webp 1080w" sizes="(max-width: 650px) 95vw, (max-width: 1280px) 48vw, 640px" width="1080" height="432" decoding="async" alt=""></div></section>
+     ['study',t('Study today','Học hôm nay'),'book',`<section class="home-recommendation daily-hero" aria-labelledby="recommended-heading"><div>${planHtml}<span class="daily-focus">${focus}</span><h2 id="recommended-heading">${esc(next.title)}</h2><p>${esc(next.copy)}</p><div class="daily-actions"><button class="primary" data-home-recommended data-action="${esc(next.action)}" data-value="${esc(next.value)}" data-id="${esc(next.id)}">${esc(next.label)} →</button><button class="text-button" data-action="goals">${t('Learning goal','Mục tiêu học')}</button></div></div><div class="home-panorama" aria-hidden="true"><img src="./assets/atlas-scenes/harbor.webp" srcset="./assets/atlas-scenes/harbor-small.webp 600w, ./assets/atlas-scenes/harbor.webp 1080w" sizes="(max-width: 650px) 95vw, (max-width: 1280px) 51vw, 680px" width="1080" height="432" decoding="async" alt=""></div></section>
     ${assignment}${study}`],
      ['games',t('Games with Nim','Chơi cùng Nim'),'play',play]
     ])}

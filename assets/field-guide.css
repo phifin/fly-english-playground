@@ -19,13 +19,34 @@
 }
 .welcome .welcome-copy h1 { color: var(--atlas-ink); max-width: 14ch; }
 .home-heading h1 { margin: 0; font-size: clamp(1.75rem, 3vw, 2.55rem); }
+/* The text and painting form a single spread. Only the image fades, so
+   the text stays on solid paper even with a long lesson title or plan. */
 .home-recommendation.daily-hero {
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1.04fr); padding: 0; gap: 0;
-  background: transparent; overflow: visible; color: var(--atlas-ink); border-radius: 0;
+  grid-template-columns: minmax(0, .89fr) minmax(0, 1.11fr);
+  padding: 0; gap: 0; background: var(--atlas-wash); color: var(--atlas-ink);
+  border-radius: var(--atlas-radius); overflow: visible;
 }
-.daily-hero > div:first-child { padding: clamp(1.1rem, 2.9vw, 2.3rem) 1rem clamp(1.1rem, 2.9vw, 2.3rem) 0; }
-.daily-hero .home-panorama { align-self: stretch; max-width: none; min-height: 160px; }
-.home-panorama img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: 73% center; border-radius: 14px; }
+.daily-hero > div:first-child {
+  padding: clamp(1.25rem, 2.45vw, 2rem) 0 clamp(1.25rem, 2.45vw, 2rem) clamp(1.3rem, 3vw, 2.5rem);
+  min-width: 0;
+}
+.daily-focus {
+  display: flex; align-items: center; gap: .55em; margin: 0 0 .55rem;
+  font-size: .92rem; font-weight: 800; color: #825020;
+}
+.daily-focus::before {
+  content: ""; width: .85em; height: 1.03em; background: #b36a1f;
+  clip-path: polygon(50% 0, 62% 36%, 100% 50%, 62% 64%, 50% 100%, 38% 64%, 0 50%, 38% 36%);
+}
+[data-home-plan]:not(:empty) + .daily-focus { display: none; }
+.daily-hero .home-panorama {
+  align-self: stretch; max-width: none; min-height: clamp(12rem, 19vw, 16.5rem);
+  position: relative; border-radius: 0 var(--atlas-radius) var(--atlas-radius) 0; overflow: hidden;
+}
+.home-panorama img {
+  position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 79% center;
+  mask-image: linear-gradient(to right, transparent, #0009 14%, black 32%);
+}
 .daily-hero h2 { font-size: clamp(1.5rem, 2.7vw, 2.35rem); line-height: 1.2; max-width: 24ch; text-wrap: balance; }
 .daily-hero p { max-width: 44ch; color: var(--atlas-muted); text-wrap: pretty; }
 .home-study { margin-block: 1.5rem; }
@@ -49,7 +70,7 @@
 /* Pair the greeting with today's journal, leaving the panorama as the focal point. */
 .home-welcome {
   display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap;
-  gap: .55rem 2rem; margin-bottom: clamp(.65rem, 1.5vw, 1.2rem);
+  gap: .55rem 2rem; margin-bottom: clamp(.55rem, 1.1vw, 1rem);
 }
 .home-heading {
   display: grid; align-items: center; grid-template-columns: auto minmax(0,1fr);
@@ -73,7 +94,7 @@
 .home-play { margin: clamp(1.4rem,2.3vw,2.3rem) 0 1rem; }
 .play-doors { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: clamp(.65rem,1.5vw,1.15rem); }
 .game-choice {
-  position: relative; min-width: 0; border-radius: 15px; background: transparent; color: var(--atlas-ink);
+  position: relative; min-width: 0; border-radius: 15px; background: var(--atlas-paper); color: var(--atlas-ink);
 }
 .game-preview {
   display: flex; justify-content: center; align-items: center; gap: 4%; overflow: hidden;
@@ -106,7 +127,7 @@
 .game-choice:has(.game-link:active) { background: #d9e4d1; }
 .game-description .game-link:focus-visible { outline: none; }
 .game-description .game-link:focus-visible::after { outline: 3px solid var(--focus); outline-offset: 3px; }
-.home-next { padding-top: .2rem; }
+.home-next { border-top: var(--atlas-rule); padding-top: .75rem; }
 .home-next button { border-radius: 10px; padding: .55rem .7rem; }
 .learning-home .study-start {
   display: flex; flex-wrap: wrap; gap: .55rem .8rem; align-items: center;
@@ -147,12 +168,14 @@
   transform: rotate(45deg); margin: -.22rem var(--row-inset) 0 .1rem;
 }
 .study-area[open] summary i { color:#996123; transform: rotate(225deg); margin-top: .22rem; }
+.study-area[open] summary { background: var(--atlas-wash); }
 .study-area[open] summary strong { color: var(--atlas-accent); }
+.study-area:not([open]) + .study-area:not([open]) { border-block-start: var(--atlas-rule); }
 .study-area summary:is(:hover,:focus-visible) strong { text-decoration: underline; text-underline-offset: .21em; }
 .study-area summary:active { background: #d9e4d0; }
 .study-area summary:focus-visible, .study-area button:focus-visible { outline-offset: -3px; }
 .study-groups { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); padding: .4rem 0 1rem; gap: .8rem .35rem; }
-.study-groups h3 { margin: 0 0 .2rem; padding: 0 .75rem; font-size: .93rem; color: #4b624d; }
+.study-groups h3 { margin: .4rem 0 .2rem; padding: 0 .75rem; font-size: .9rem; color: #865322; }
 .study-area ul { margin: 0; padding: 0; list-style: none; }
 .study-area li button {
   display: flex; justify-content: space-between; align-items: center; width: 100%; min-height: 44px;
@@ -240,9 +263,15 @@
   .welcome .welcome-world:has(.arrival-panorama) { display: block; height: clamp(5rem, 24vw, 9rem); }
   .welcome .arrival-panorama { object-position: center 62%; }
   .home-recommendation.daily-hero { grid-template-columns: 1fr; }
-  .daily-hero > div:first-child { padding: 1rem 0; }
-  .daily-hero .home-panorama { min-height: 0; height: clamp(3.9rem, 17vw, 6rem); }
-  .home-panorama img { object-position: center 66%; }
+  .daily-hero > div:first-child { padding: 1rem 1rem .35rem; }
+  .daily-hero .home-panorama {
+    min-height: 0; height: clamp(5.6rem, 26vw, 8rem);
+    border-radius: 0 0 var(--atlas-radius) var(--atlas-radius);
+  }
+  .home-panorama img { object-position: center 65%; mask-image: linear-gradient(transparent,black 41%); }
+  .daily-focus { margin-bottom: .22rem; font-size: .86rem; }
+  .daily-hero .daily-actions { gap: .1rem .25rem; }
+  .daily-hero .daily-actions button { padding-inline: .6rem; }
   .illustrated-doors { grid-template-columns: 1fr; gap: .6rem; }
   .illustrated-doors button.study-door { grid-template-columns: clamp(68px, 20vw, 105px) minmax(0,1fr) auto; grid-template-rows: auto; padding: 0 0 .6rem; align-items: center; gap: .65rem; }
   .illustrated-doors .study-door > img { grid-area: 1 / 1; width: 100%; height: 100%; min-height: 4.4rem; max-height: 6.5rem; border-radius: 8px; }
